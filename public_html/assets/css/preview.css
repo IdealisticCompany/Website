@@ -693,8 +693,11 @@ html.preview-page .preview .preview-body {
     clip-path: none;
 }
 
-html.preview-page body > #main,
-html.preview-page .home-shards {
+/* whatever is open (a page, a card, the search), what's behind is blurred: on the open state itself, so no way of
+   opening something can miss it */
+html.preview-locked body > :not(.preview):not(#nav):not(.dock):not(.menu-backdrop),
+html.island-hosting body > :not(.preview):not(#nav):not(.dock):not(.menu-backdrop) {
+    /* everything behind the panel: home, its pieces, and the footer too (it stays whole when home breaks apart) */
     filter: blur(28px) saturate(150%);
 }
 
@@ -711,4 +714,42 @@ html.embedded *::before,
 html.embedded *::after {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
+}
+
+/* ---------- inside a page in the panel, nothing is see-through but the page itself ----------
+   the page's background shows the blurred home behind it; every card, box, chip and button on it is solid */
+html.embedded {
+    --solid-card: #11141b;
+    --solid-chip: #1c212b;
+}
+
+html.embedded[data-theme="light"] {
+    --solid-card: #f4f7fb;
+    --solid-chip: #e6ebf2;
+}
+
+html.embedded .island:not(#nav),
+html.embedded .trust > div,
+html.embedded .store-info,
+html.embedded .compose,
+html.embedded .compose-menu,
+html.embedded .compose-field,
+html.embedded .plan-picker a,
+html.embedded .legal-tabs a,
+html.embedded .faq-domains li,
+html.embedded .dm-step.is-active,
+html.embedded .dm-all summary,
+html.embedded .button:not(.solid) {
+    background: var(--solid-card) !important;
+}
+
+html.embedded code,
+html.embedded .hint,
+html.embedded .dm-type-field {
+    background: var(--solid-chip) !important;
+}
+
+html.embedded .hint > .hint-tip,
+html.embedded .app-logo-tip {
+    background: var(--solid-card) !important;
 }

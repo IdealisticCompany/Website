@@ -200,6 +200,10 @@
   const SETTLE_UNDER_PAGE = 1.2;
 
   function step(now) {
+    // moving again: no swaying while the pieces fly
+    if (layer) {
+      layer.classList.remove('is-resting');
+    }
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
     const width = window.innerWidth;
@@ -303,6 +307,10 @@
     if (still || (root.classList.contains('preview-page') && elapsed > SETTLE_UNDER_PAGE)) {
       snapshot();
       frame = null;
+      // at rest they sway a little, all together (layout.css), so it never looks frozen in time
+      if (layer) {
+        layer.classList.add('is-resting');
+      }
       return;
     }
     frame = window.requestAnimationFrame(step);

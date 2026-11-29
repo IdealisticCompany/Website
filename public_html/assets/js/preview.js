@@ -1485,51 +1485,62 @@
   // first, and words after it can also match what a command does ("/ block someone"), each opens the command list
   const COMMAND_TILE = 'linear-gradient(180deg, #6ef08a 0%, #1fb84b 100%)';
 
+  // the website's command documentation (commands.js, generated from the same list as the doremi.chat page):
+  // every use is its own result, simplest first, found by how it's written, by any word that does it (/accept is
+  // /a), or by what it does
   function commandResults(query) {
     const typed = query.trim().toLowerCase();
+    const symbol = typed.charAt(0);
     const rest = plain(typed.slice(1));
-    const commands = window.DOREMI_COMMANDS || [];
+    const docs = window.DOREMI_DOCS || [];
+    const found = [];
+    let order = 0;
 
-    return commands.map(function (command, index) {
-      const names = [command.short, command.word].filter(Boolean);
-      // other words that do the same (/accept is /a) find it too
-      const also = command.also || [];
-      let rank = 0;
+    docs.forEach(function (entry) {
+      const words = entry.words || [];
+      const glyph = (words[0] || '/').charAt(0);
+      entry.uses.forEach(function (use) {
+        const how = use.how.toLowerCase();
+        let rank = 0;
 
-      if (typed === '/') {
-        rank = 1;
-      } else if (names.indexOf(typed) !== -1 || also.indexOf(typed) !== -1) {
-        rank = 100;
-      } else if (command.short.indexOf(typed) === 0) {
-        rank = 80;
-      } else if (command.word && command.word.indexOf(typed) === 0) {
-        rank = 60;
-      } else if (also.some(function (word) { return word.indexOf(typed) === 0; })) {
-        rank = 50;
-      } else if (rest.length >= 3 && rest.split(' ').every(function (word) {
-        return plain(command.text + ' ' + command.group).indexOf(word) !== -1;
-      })) {
-        rank = 20;
-      }
-      return {command: command, index: index, rank: rank, names: names};
-    }).filter(function (entry) {
-      return entry.rank > 0;
-    }).sort(function (a, b) {
-      return b.rank - a.rank || a.index - b.index;
+        if (typed.length === 1) {
+          rank = glyph === symbol ? 1 : 0;
+        } else if (how === typed) {
+          rank = 100;
+        } else if (how.indexOf(typed) === 0) {
+          rank = 80;
+        } else if (words.indexOf(typed) !== -1) {
+          rank = 70;
+        } else if (words.some(function (word) { return word.indexOf(typed) === 0; })) {
+          rank = 50;
+        } else if (rest.length >= 3 && rest.split(' ').every(function (word) {
+          return plain(use.what + ' ' + entry.title).indexOf(word) !== -1;
+        })) {
+          rank = 20;
+        }
+        if (rank > 0) {
+          found.push({use: use, glyph: glyph, rank: rank, order: order});
+        }
+        order++;
+      });
+    });
+    return found.sort(function (a, b) {
+      return b.rank - a.rank || a.order - b.order;
     }).map(function (entry) {
       return {
         href: '/doremi.chat/#commands',
-        label: entry.names.join('  '),
-        place: entry.command.text,
+        label: entry.use.how,
+        place: entry.use.what,
         command: true,
-        icon: {tile: COMMAND_TILE, glyph: '/'}
+        icon: {tile: COMMAND_TILE, glyph: entry.glyph}
       };
     });
   }
 
   function renderResults() {
     const query = searchInput.value;
-    const commands = query.trim().charAt(0) === '/';
+    // /, #, . and @ search the commands
+    const commands = /^[/#.@]/.test(query.trim());
     // best matches first; equal ones keep their usual order (the Dock's apps first)
     searchShown = commands ? commandResults(query) : searchItems.map(function (item, index) {
       return {item: item, index: index, score: score(item, query)};

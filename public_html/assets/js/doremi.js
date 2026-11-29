@@ -203,10 +203,170 @@
     }
   }
 
-  // links to /doremi.chat/#commands open the full list
-  const all = document.querySelector('.dm-all');
+  // ---------- the command documentation ----------
+  const docs = document.querySelector('.dm-commands');
 
-  if (all && location.hash === '#commands') {
-    all.open = true;
+  if (docs) {
+    // in each category, the stacked single-use tiles set how tall the others are; longer ones scroll beyond that
+    const sizeTiles = function () {
+      docs.querySelectorAll('.dm-group').forEach(function (group) {
+        let tallest = 0;
+        group.querySelectorAll('.dm-stack').forEach(function (stack) {
+          tallest = Math.max(tallest, stack.offsetHeight);
+        });
+        group.style.setProperty('--tile-h', (tallest || 320) + 'px');
+      });
+    };
+    let sizing = null;
+    window.addEventListener('resize', function () {
+      clearTimeout(sizing);
+      sizing = setTimeout(sizeTiles, 150);
+    });
+    sizeTiles();
+
+    // tapping an example shows what the bot answers, from api.doremi.chat/showcase: written with the bot's own
+    // words, so it's always what the bot really says
+    let answers = null;
+
+    // the answers come with how long they stay good (the server's one constant): kept here in local storage for
+    // that long, so each visitor asks at most once in that time
+    const STORE = 'doremi-showcase';
+    // a failed try is never kept: only, for a few seconds, no new try is made, so taps don't flood the server
+    const RETRY_AFTER = 20 * 1000;
+    let failedAt = 0;
+
+    function loadAnswers() {
+      if (!answers && Date.now() - failedAt < RETRY_AFTER) {
+        return Promise.reject(new Error('showcase: wait'));
+      }
+      if (!answers) {
+        try {
+          const kept = JSON.parse(localStorage.getItem(STORE) || 'null');
+
+          if (kept && kept.until > Date.now() && kept.answers) {
+            answers = Promise.resolve(kept.answers);
+            return answers;
+          }
+        } catch (error) {
+          // nothing kept, or no storage: ask
+        }
+        const api = docs.getAttribute('data-api') || 'https://api.doremi.chat';
+        answers = fetch(api + '/showcase').then(function (res) {
+          if (!res.ok) {
+            throw new Error('showcase');
+          }
+          return res.json();
+        }).then(function (got) {
+          try {
+            localStorage.setItem(STORE, JSON.stringify({until: Date.now() + (got.ttl || 0) * 1000, answers: got.answers}));
+          } catch (error) {
+            // not kept: the browser's own cache still has it
+          }
+          return got.answers;
+        }).catch(function (error) {
+          answers = null;
+          failedAt = Date.now();
+          throw error;
+        });
+      }
+      return answers;
+    }
+
+    // the bot writes a little html (bold, italics, links): only those make it onto the page, the rest is text
+    function render(html, into) {
+      const parsed = new DOMParser().parseFromString('<div>' + html + '</div>', 'text/html').body.firstChild;
+
+      function copy(from, to) {
+        from.childNodes.forEach(function (node) {
+          if (node.nodeType === 3) {
+            node.textContent.split('\n').forEach(function (line, i) {
+              if (i) {
+                to.appendChild(document.createElement('br'));
+              }
+              to.appendChild(document.createTextNode(line));
+            });
+            return;
+          }
+          if (node.nodeType !== 1) {
+            return;
+          }
+          const tag = node.tagName.toLowerCase();
+          let el = null;
+
+          if (tag === 'b' || tag === 'strong' || tag === 'i' || tag === 'em') {
+            el = document.createElement(tag);
+          } else if (tag === 'a' && /^https:\/\//.test(node.getAttribute('href') || '')) {
+            el = document.createElement('a');
+            el.href = node.getAttribute('href');
+            el.rel = 'noopener';
+          }
+          if (el) {
+            copy(node, el);
+            to.appendChild(el);
+          } else {
+            copy(node, to);
+          }
+        });
+      }
+      copy(parsed, into);
+    }
+
+    // the answer scrolls into view: inside its tile (which scrolls) and on the page
+    function reveal(reply) {
+      if (reply.isConnected) {
+        reply.scrollIntoView({block: 'nearest', behavior: reduceMotion.matches ? 'auto' : 'smooth'});
+      }
+    }
+
+    docs.addEventListener('click', function (event) {
+      const button = event.target.closest('.dm-try');
+
+      if (!button) {
+        return;
+      }
+      const row = button.closest('div');
+      const open = row.querySelector('.dm-reply');
+
+      if (open) {
+        open.remove();
+        button.setAttribute('aria-expanded', 'false');
+        return;
+      }
+      // one answer open at a time
+      docs.querySelectorAll('.dm-reply').forEach(function (other) {
+        const owner = other.parentNode.querySelector('.dm-try');
+
+        if (owner) {
+          owner.setAttribute('aria-expanded', 'false');
+        }
+        other.remove();
+      });
+      const reply = document.createElement('div');
+      reply.className = 'dm-reply';
+      reply.setAttribute('role', 'status');
+      reply.textContent = '…';
+      row.appendChild(reply);
+      button.setAttribute('aria-expanded', 'true');
+      loadAnswers().then(function (all) {
+        const html = all[button.getAttribute('data-how')];
+        reply.textContent = '';
+        const who = document.createElement('span');
+        who.className = 'dm-reply-who';
+        who.textContent = 'doremi.chat';
+        reply.appendChild(who);
+        const body = document.createElement('div');
+
+        if (html) {
+          render(html, body);
+        } else {
+          body.textContent = 'No example answer for this one yet.';
+        }
+        reply.appendChild(body);
+        reveal(reply);
+      }).catch(function () {
+        reply.textContent = 'The example answer couldn\'t load right now. Try again in a moment.';
+        reveal(reply);
+      });
+    });
   }
 })();

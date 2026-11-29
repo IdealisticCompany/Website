@@ -953,3 +953,24 @@ html[data-theme="light"] .hint > .hint-tip {
         transition: none;
     }
 }
+
+/* the broken pieces at rest sway a little, left and right, all together. only the layer moves (its blur is worked
+   out once and slides along), so nothing has to be redrawn under an open page */
+.home-shards.is-resting {
+    animation: shards-sway 7s ease-in-out infinite alternate;
+}
+
+@keyframes shards-sway {
+    from {
+        transform: translate3d(-7px, 0, 0);
+    }
+    to {
+        transform: translate3d(7px, 0, 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-shards.is-resting {
+        animation: none;
+    }
+}

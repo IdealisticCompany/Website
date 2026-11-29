@@ -29,8 +29,8 @@
     <link rel="stylesheet" href="/assets/css/island.css?v=8998cf2f3a">
     <link rel="stylesheet" href="/assets/css/dock.css?v=69e027dd48">
     <link rel="stylesheet" href="/assets/css/brand.css?v=c749a903ca">
-    <link rel="stylesheet" href="/assets/css/layout.css?v=a4dd110d67">
-    <link rel="stylesheet" href="/assets/css/preview.css?v=19a832a447">
+    <link rel="stylesheet" href="/assets/css/layout.css?v=6d440622a6">
+    <link rel="stylesheet" href="/assets/css/preview.css?v=f2c4a89820">
     <link rel="stylesheet" href="/assets/css/performance.css?v=d67ba056b0">
     <link rel="stylesheet" href="/assets/css/theme.css?v=d1de1121e7">
     <link rel="stylesheet" href="/assets/css/corners.css?v=9fd435d5c0">
@@ -73,7 +73,7 @@
             </ul>
             <div class="legal-intro">
                 <p>This Privacy Policy explains what personal data Idealistic OÜ collects when you use our websites, doremi.chat and the idealistic.club plans, why, and what you can do about it.</p>
-                <p>In short: nothing is kept until you confirm your email. Your messages are deleted after 30 days. No one at Idealistic reads your conversations unless they are reported. We do not sell your data or show ads. Send /x for a copy of everything we keep, and /q to delete it all.</p>
+                <p>In short: before you sign up, only numbers that describe what you write are kept, for 30 days. Your messages are deleted after 30 days. No one at Idealistic reads your conversations unless they are reported. We do not sell your data or show ads. Send /x for a copy of everything we keep, and /q to delete it all.</p>
             </div>
         </div>
     </div>
@@ -86,18 +86,18 @@
             </article>
             <article class="island legal-section" id="what-we-collect">
                 <h2>What we collect</h2>
-                <ul><li><strong>Your account:</strong> the ID a messaging app gives us (your phone number on WhatsApp; your user ID and username elsewhere), your email address and the apps you connected.</li><li><strong>Your messages:</strong> what you send to doremi.chat and post in channels and parties: text, images, voice messages and videos.</li><li><strong>Interest data:</strong> numbers that describe the topics of your messages (embeddings), and your discoveries.</li><li><strong>Your connections and settings:</strong> contacts and requests, blocks and mutes, channels and parties, your request and notification settings, and whether you let AI use your messages.</li><li><strong>Plans:</strong> which plans you have, and when they start and end. Stripe tells us about your payment, but we never see your card details.</li><li><strong>Support:</strong> what you write in support tickets, and the email address you give.</li><li><strong>Our websites:</strong> technical data needed to deliver them safely, like your IP address and browser, handled by Cloudflare. We use no analytics or tracking.</li></ul>
+                <ul><li><strong>Before you have an account:</strong> if you write to doremi.chat before signing up, what you write is turned into numbers that describe its topics (with Google Gemini), to prepare your matching. Only those numbers are kept, linked to the ID your messaging app gives us, not your messages. They are deleted 30 days after your last message, or when you send /q, and join your account when you sign up.</li><li><strong>Your account:</strong> the ID a messaging app gives us (your phone number on WhatsApp; your user ID and username elsewhere), your email address and the apps you connected.</li><li><strong>Your messages:</strong> what you send to doremi.chat and post in channels and parties: text, images, voice messages and videos.</li><li><strong>Interest data:</strong> numbers that describe the topics of your messages (embeddings), and your discoveries.</li><li><strong>Your connections and settings:</strong> contacts and requests, blocks and mutes, channels and parties, your request and notification settings, and whether you let AI use your messages.</li><li><strong>Plans:</strong> which plans you have, and when they start and end. Stripe tells us about your payment, but we never see your card details.</li><li><strong>Support:</strong> what you write in support tickets, and the email address you give.</li><li><strong>Our websites:</strong> technical data needed to deliver them safely, like your IP address and browser, handled by Cloudflare. We use no analytics or tracking.</li></ul>
                 <p>We never ask for your real name. Please do not share sensitive things about yourself, like your health, beliefs or sexuality, unless you are happy for others to see them. If you do, they are part of what doremi.chat uses to match you: by confirming your email, you explicitly agree to that.</p>
             </article>
             <article class="island legal-section" id="why">
                 <h2>Why we use it</h2>
-                <ul><li><strong>To run doremi.chat for you</strong> (your account, messages, matching, channels, parties, contacts and plans): this is needed to provide the service you asked for.</li><li><strong>To match you by what you send</strong>, including anything sensitive you choose to share: your explicit consent, given by confirming your email.</li><li><strong>To let people you share a channel or party with ask AI about your messages there</strong>: our legitimate interest in offering this feature, which you can turn off under /r at any time.</li><li><strong>To keep doremi.chat and our websites safe</strong>, stop abuse and handle reports: our legitimate interest, and our duties under the EU Digital Services Act.</li><li><strong>To answer support tickets</strong>: our legitimate interest in helping you, or our agreement with you when it is about your account or plan.</li><li><strong>To keep the records the law requires</strong>, such as about purchases: a legal obligation.</li></ul>
+                <ul><li><strong>To run doremi.chat for you</strong> (your account, messages, matching, channels, parties, contacts and plans): this is needed to provide the service you asked for.</li><li><strong>To match you by what you send</strong>, including anything sensitive you choose to share: your explicit consent, given by confirming your email.</li><li><strong>To let people you share a channel or party with ask AI about your messages there</strong>: our legitimate interest in offering this feature, which you can turn off with /o out at any time.</li><li><strong>To keep doremi.chat and our websites safe</strong>, stop abuse and handle reports: our legitimate interest, and our duties under the EU Digital Services Act.</li><li><strong>To answer support tickets</strong>: our legitimate interest in helping you, or our agreement with you when it is about your account or plan.</li><li><strong>To keep the records the law requires</strong>, such as about purchases: a legal obligation.</li></ul>
                 <p>We do not sell your data, use it for advertising, or show ads.</p>
             </article>
             <article class="island legal-section" id="ai">
                 <h2>Matching and AI</h2>
                 <p>To match you, we send what you send us (text, images, voice messages and videos) to Google’s Gemini API, which turns it into embeddings: lists of numbers that describe what it is about. We use them to find people and channels with similar interests, and never show them to anyone.</p>
-                <p>When someone uses /ai or /deep, we send OpenAI’s API only the messages that person may use: messages posted in channels and parties they share with you, and never those of people who turned this off under /r.</p>
+                <p>When someone uses /ai or /deep, we send OpenAI’s API only the messages that person may use: messages posted in channels and parties they share with you, at most the last 50 of each, and never those of people who turned this off with /o out: theirs show as “[withheld by its author]”.</p>
                 <p>Neither Google nor OpenAI may use this content to train or improve their models. OpenAI may keep it for up to 30 days to check for abuse, then deletes it. AI never makes decisions about you that have legal or similarly significant effects.</p>
             </article>
             <article class="island legal-section" id="who-sees-it">
@@ -119,7 +119,7 @@
             </article>
             <article class="island legal-section" id="your-rights">
                 <h2>Your rights</h2>
-                <ul><li><strong>Get a copy</strong> of your data: send /x.</li><li><strong>Delete</strong> it: send /q, or see <a href="/legal/user_data_deletion/">Data deletion</a>.</li><li><strong>Correct</strong> it: change your email with /e, or ask us.</li><li><strong>Object:</strong> turn off AI use of your messages under /r, or object to anything we do based on our legitimate interest.</li><li><strong>Withdraw your consent:</strong> delete your account with /q. This does not affect what we did before.</li><li><strong>Restrict</strong> how we use your data, or <strong>move</strong> it elsewhere: ask in a support ticket.</li></ul>
+                <ul><li><strong>Get a copy</strong> of your data: send /x.</li><li><strong>Delete</strong> it: send /q, or see <a href="/legal/user_data_deletion/">Data deletion</a>.</li><li><strong>Correct</strong> it: change your email with /e, or ask us.</li><li><strong>Object:</strong> turn off AI use of your messages with /o out, or object to anything we do based on our legitimate interest.</li><li><strong>Withdraw your consent:</strong> delete your account with /q. This does not affect what we did before.</li><li><strong>Restrict</strong> how we use your data, or <strong>move</strong> it elsewhere: ask in a support ticket.</li></ul>
                 <p>We answer within one month. You can also complain to the Estonian Data Protection Inspectorate (Andmekaitse Inspektsioon, <a href="https://www.aki.ee/en">aki.ee</a>) or the authority in your country.</p>
             </article>
             <article class="island legal-section" id="age">
@@ -191,8 +191,8 @@
 <script data-cfasync="false" src="/assets/js/landing.js?v=3e32361f5f" defer></script>
 <script data-cfasync="false" src="/assets/js/island.js?v=dcfbb27e4d" defer></script>
 <script data-cfasync="false" src="/assets/js/dock.js?v=1baff5316a" defer></script>
-<script data-cfasync="false" src="/assets/js/commands.js?v=56ae5a2d06" defer></script>
-<script data-cfasync="false" src="/assets/js/preview.js?v=9c4939dfd2" defer></script>
+<script data-cfasync="false" src="/assets/js/commands.js?v=3dc3e4e609" defer></script>
+<script data-cfasync="false" src="/assets/js/preview.js?v=f38a9c7baf" defer></script>
 <script data-cfasync="false" src="/assets/js/hints.js?v=21d3310fcc" defer></script>
 </body>
 </html>

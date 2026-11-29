@@ -537,3 +537,150 @@ html[data-theme="light"] {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
+
+/* the command documentation: each category a block of small tiles side by side, simplest uses first in each */
+.dm-docs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    align-items: start;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.dm-docs .dm-cmd {
+    margin: 0;
+    padding: 14px 16px;
+}
+
+.dm-docs .dm-cmd h3 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.dm-docs .dm-cmd-words {
+    gap: 4px;
+    margin: 6px 0 10px;
+    font-size: 0.78rem;
+}
+
+.dm-docs .commands > div {
+    margin: 0 0 8px;
+}
+
+.dm-docs .commands dt code {
+    font-size: 0.78rem;
+}
+
+.dm-docs .commands dd {
+    margin: 3px 0 0;
+    font-size: 0.85rem;
+    line-height: 1.45;
+}
+
+/* the documentation's categories: a name, then its own block of tiles */
+.dm-group {
+    margin-top: 26px;
+}
+
+.dm-group-title {
+    margin: 0 0 4px;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+/* the symbols and the typed example: #, . and @ on top; under them the example (two columns wide) and / beside it,
+   right under @. same sizes as the row of four, nothing else moves */
+.dm-symbols .dm-type {
+    grid-column: 1 / span 2;
+    max-width: none;
+    margin: 0;
+}
+
+@media (min-width: 1101px) {
+    .dm-symbols > .dm-symbol:last-child {
+        grid-column: 3;
+    }
+}
+
+@media (max-width: 640px) {
+    .dm-symbols .dm-type {
+        grid-column: auto;
+    }
+}
+
+/* the command documentation, right on the page: bigger, bolder category names */
+.dm-commands {
+    margin-top: 30px;
+}
+
+.dm-group-title {
+    margin: 0 0 6px;
+    color: var(--ink);
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-transform: none;
+}
+
+/* single-use tiles stack; the stack's height is how tall the other tiles are, and they scroll beyond it */
+.dm-stack {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+}
+
+.dm-docs > .dm-cmd {
+    display: flex;
+    flex-direction: column;
+    max-height: var(--tile-h, 320px);
+}
+
+.dm-docs > .dm-cmd .commands {
+    flex: 1;
+    min-height: 0;
+    margin-right: -6px;
+    padding-right: 6px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+/* an example is a button: tapping it shows the bot's answer under it */
+.dm-try {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+}
+
+.dm-try code {
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.dm-try:hover code,
+.dm-try[aria-expanded="true"] code {
+    border-color: var(--blue);
+    background: rgba(59, 130, 246, 0.12);
+}
+
+.dm-reply {
+    margin: 8px 0 4px;
+    padding: 8px 11px;
+    border: 1px solid var(--line);
+    border-radius: var(--os-r-sm, 0) !important;
+    background: var(--dm-surface-2);
+    color: var(--ink);
+    font-size: 0.83rem;
+    line-height: 1.5;
+}
+
+.dm-reply-who {
+    display: block;
+    margin-bottom: 2px;
+    color: #1fb84b;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
