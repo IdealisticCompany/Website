@@ -1,6 +1,6 @@
-/* Light theme. prefs.js sets html[data-theme] to "light" or "dark": the visitor's saved choice, otherwise the
-   system setting, and light when the system has none. The other stylesheets are the dark design; this file,
-   loaded last, turns them light. */
+/* light theme. prefs.js sets html[data-theme] to "light" or "dark": the visitor's saved choice, otherwise the
+   system setting, and light when the system has none, the other stylesheets are the dark design; this file,
+   loaded last, turns them light */
 
 html[data-theme="dark"] {
     color-scheme: dark;
@@ -195,7 +195,7 @@ html[data-theme="light"] .dock-label {
     color: var(--ink);
 }
 
-/* Dock inside the island (wide screens, "move to top"): no shelf of its own */
+/* dock inside the island (wide screens, "move to top"): no shelf of its own */
 @media (min-width: 821px) {
     html[data-theme="light"][data-dock="top"] #nav .dock {
         border: 0;
@@ -204,7 +204,7 @@ html[data-theme="light"] .dock-label {
     }
 }
 
-/* Phones and portrait tablets: the menu list on a light gray panel */
+/* phones and portrait tablets: the menu list on a light gray panel */
 @media (max-width: 820px) {
     html[data-theme="light"] .dock,
     html[data-theme="light"][data-dock="top"] .dock {
@@ -341,13 +341,13 @@ html[data-theme="light"] .preview-card-go {
     display: none;
 }
 
-/* The icon shows the current theme: sun in light, moon in dark */
+/* the icon shows the current theme: sun in light, moon in dark */
 html[data-theme="light"] .theme-toggle .theme-light,
 html[data-theme="dark"] .theme-toggle .theme-dark {
     display: block;
 }
 
-/* Wide screens: the brand on the left, the theme button and Contact on the right */
+/* wide screens: the brand on the left, the theme button and Contact on the right */
 #nav .brand {
     margin-right: auto;
 }
@@ -360,7 +360,7 @@ html[data-theme="dark"] .theme-toggle .theme-dark {
     }
 }
 
-/* Narrow phones: brand, theme, menu and Contact must all fit in the island */
+/* narrow phones: brand, theme, menu and Contact must all fit in the island */
 @media (max-width: 440px) {
     #nav.nav,
     #nav.nav.is-compact {
@@ -379,7 +379,7 @@ html[data-theme="dark"] .theme-toggle .theme-dark {
     }
 }
 
-/* Phone menu launcher (bottom centre) in the light theme */
+/* phone menu launcher (bottom centre) in the light theme */
 @media (max-width: 820px) {
     html[data-theme="light"] .island-menu {
         border-color: rgba(15, 20, 30, 0.1);
@@ -459,7 +459,7 @@ html[data-theme="light"] .app-logo-tip {
     }
 }
 
-/* Light: the island lends its row to the open panel without its own shadow; bar lines are dark */
+/* light: the island lends its row to the open panel without its own shadow; bar lines are dark */
 html[data-theme="light"].island-hosting #nav.nav {
     box-shadow: none;
 }
@@ -469,7 +469,7 @@ html[data-theme="light"] .preview-bar {
     border-bottom-color: rgba(30, 45, 75, 0.1);
 }
 
-/* Phone Dock (iPhone-style, paged) in the light theme */
+/* phone Dock (iPhone-style, paged) in the light theme */
 @media (max-width: 820px) {
     html[data-theme="light"] .dock,
     html[data-theme="light"][data-dock="top"] .dock {
@@ -496,7 +496,7 @@ html[data-theme="light"] .preview-bar {
 
 }
 
-/* While an app is open, the theme button is the ✕ that closes it */
+/* while an app is open, the theme button is the ✕ that closes it */
 html.preview-locked .theme-toggle .theme-light,
 html.preview-locked .theme-toggle .theme-dark {
     display: none;
@@ -506,8 +506,8 @@ html.preview-locked .theme-toggle .theme-close {
     display: block;
 }
 
-/* Changing the theme: the sun and the moon sit in the same spot and swap smoothly. The one leaving turns away and
-   shrinks as it fades; the new one turns in and settles with a slight spring. */
+/* changing the theme: the sun and the moon sit in the same spot and swap smoothly, the one leaving turns away and
+   shrinks as it fades; the new one turns in and settles with a slight spring */
 .theme-toggle .theme-light,
 .theme-toggle .theme-dark,
 .theme-toggle .theme-close {
@@ -535,7 +535,7 @@ html[data-theme="dark"] .theme-toggle .theme-dark {
     transform: none;
 }
 
-/* While an app is open the button is its ✕: the sun or moon turns away as the ✕ turns in, and back on closing */
+/* while an app is open the button is its ✕: the sun or moon turns away as the ✕ turns in, and back on closing */
 .theme-toggle .theme-close {
     display: block;
     opacity: 0;

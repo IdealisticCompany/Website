@@ -1,11 +1,11 @@
-/* Loaded in <head> without defer: applies the visitor's saved preferences (theme, Dock position) before the first paint. */
+/* loaded in <head> without defer: applies the visitor's saved preferences (theme, Dock position) before the first paint */
 (function () {
   'use strict';
 
-  // Marks that JavaScript runs: buttons that only work with it (theme, Dock position) are hidden otherwise
+  // marks that JavaScript runs: buttons that only work with it (theme, Dock position) are hidden otherwise
   document.documentElement.classList.add('js');
 
-  // Arriving from another whole page that faded out (browsers without page cross-fades, see preview.js): fade in
+  // arriving from another whole page that faded out (browsers without page cross-fades, see preview.js): fade in
   try {
     if (sessionStorage.getItem('page-fade') === '1') {
       sessionStorage.removeItem('page-fade');
@@ -15,28 +15,41 @@
       }, 400);
     }
   } catch (error) {
-    // No storage: the page simply appears
+    // no storage: the page simply appears
   }
 
-  // Search engine crawlers: every page stays itself, so each one is indexed with its own address, title and
-  // content. Without this they would follow the move to Home below and see every page as Home. Same content as
+  // search engine crawlers: every page stays itself, so each one is indexed with its own address, title and
+  // content, without this they would follow the move to Home below and see every page as Home, same content as
   // visitors get, only not moved on top of Home. (Link previews read the HTML without running this, so they need
   // nothing; the names are specific so no visitor's browser matches.)
   const CRAWLER = /googlebot|google-inspectiontool|adsbot-google|mediapartners-google|bingbot|bingpreview|duckduckbot|yandexbot|baiduspider|applebot|slurp|petalbot|seznambot|qwantbot|ecosia|chrome-lighthouse/i;
   const crawler = CRAWLER.test(navigator.userAgent || '');
 
-  // Shown inside the preview sheet of another page of this site: drop the island, Dock and footer
+  // idealistic.app opened from your install link, or from the home screen: it's a page of its own, since
+  // installing needs the whole window (iphones only allow it from the home screen app)
+  function installing() {
+    const standalone = window.navigator.standalone === true
+      || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    return location.pathname.indexOf('/idealistic.app/') === 0 && (/[?&]u=/.test(location.search) || standalone);
+  }
+
+  // shown inside the preview sheet of another page of this site: drop the island, Dock and footer
   if (window.self !== window.top) {
     document.documentElement.classList.add('embedded');
   } else if (!crawler && location.pathname !== '/' && location.pathname !== '/index.html'
-    && !/^\/legal(\/|$)/.test(location.pathname)) {
-    // Home is always there: a page opened directly is shown on top of Home, in the sheet.
-    // Legal pages (/legal/...) are the exception: they load as ordinary pages.
+    && !/^\/legal(\/|$)/.test(location.pathname) && !installing()) {
+    // Home is always there: a page opened directly is shown on top of Home, in the sheet
+    // legal pages (/legal/...) are the exception: they load as ordinary pages
     location.replace('/?page=' + encodeURIComponent(location.pathname + location.search + location.hash));
     return;
   }
 
-  // Theme: the visitor's choice (light / dark) if they made one, otherwise the system's; light when the system has none
+  // the system you're on, for the corners (corners.css): apple, android, windows or anything else
+  const agent = navigator.userAgent || '';
+  document.documentElement.setAttribute('data-os', /iPhone|iPad|iPod|Macintosh/.test(agent) ? 'apple'
+    : /Android/.test(agent) ? 'android' : /Windows/.test(agent) ? 'windows' : 'other');
+
+  // theme: the visitor's choice (light / dark) if they made one, otherwise the system's; light when the system has none
   const root = document.documentElement;
   const darkSystem = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
@@ -75,7 +88,7 @@
   applyTheme();
   document.addEventListener('DOMContentLoaded', applyTheme);
 
-  // Follow the system while no choice is saved
+  // follow the system while no choice is saved
   if (darkSystem && darkSystem.addEventListener) {
     darkSystem.addEventListener('change', applyTheme);
   }
@@ -86,12 +99,12 @@
     }
   });
 
-  // The island's theme button: every click switches to the other theme, visibly. A choice equal to the
-  // system's setting is not stored, so the site goes back to following the system.
+  // the island's theme button: every click switches to the other theme, visibly, A choice equal to the
+  // system's setting is not stored, so the site goes back to following the system
   document.addEventListener('click', function (event) {
     const button = event.target.closest ? event.target.closest('.theme-toggle') : null;
 
-    // While an app is open this button is its ✕ (preview.js closes it); it does not switch the theme
+    // while an app is open this button is its ✕ (preview.js closes it); it does not switch the theme
     if (!button || root.classList.contains('preview-locked')) {
       return;
     }
@@ -105,23 +118,23 @@
         localStorage.setItem('theme', next);
       }
     } catch (error) {
-      // Not remembered in this browser, but it still changes for this page
+      // not remembered in this browser, but it still changes for this page
     }
     root.setAttribute('data-theme', next);
     root.setAttribute('data-theme-choice', next === system ? 'system' : next);
     applyLabel();
   });
 
-  // Dock position chosen with the Dock's own button: "bottom" (default) or "top" (inside the island)
+  // dock position chosen with the Dock's own button: "bottom" (default) or "top" (inside the island)
   try {
     if (localStorage.getItem('dock-position') === 'top') {
       document.documentElement.setAttribute('data-dock', 'top');
     }
   } catch (error) {
-    // Storage unavailable (private mode or blocked): the Dock stays at the bottom
+    // storage unavailable (private mode or blocked): the Dock stays at the bottom
   }
 
-  // The reply address hint: a tap shows it (phones do not focus plain text), a tap anywhere else hides it
+  // the reply address hint: a tap shows it (phones do not focus plain text), a tap anywhere else hides it
   document.addEventListener('click', function (event) {
     const address = event.target.closest ? event.target.closest('.reply-address') : null;
     document.querySelectorAll('.reply-address.is-hinting').forEach(function (other) {
@@ -133,7 +146,7 @@
       address.classList.toggle('is-hinting');
     }
   });
-  /* Tooltips: the browser's own (from title="…") are rounded and do not follow the site's theme, so every title
+  /* tooltips: the browser's own (from title="…") are rounded and do not follow the site's theme, so every title
      becomes data-tip (kept for screen readers as aria-description) and a square one of ours shows on mouse hover */
   function takeTitle(element) {
     const text = element.getAttribute('title');
@@ -199,7 +212,7 @@
     const size = tip.getBoundingClientRect();
     const gap = 8;
     const left = Math.max(gap, Math.min(window.innerWidth - size.width - gap, box.left + box.width / 2 - size.width / 2));
-    // Under the element, or over it when there is no room below
+    // under the element, or over it when there is no room below
     const top = box.bottom + gap + size.height <= window.innerHeight - gap ? box.bottom + gap : Math.max(gap, box.top - gap - size.height);
     tip.style.left = Math.round(left) + 'px';
     tip.style.top = Math.round(top) + 'px';

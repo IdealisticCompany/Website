@@ -1,5 +1,5 @@
-/* Dynamic Island at the top: the iDEALISTIC® name and the main button, in transparent glass.
-   Navigation lives in the Dock at the bottom (dock.css). States set by island.js on #nav:
+/* dynamic Island at the top: the iDEALISTIC® name and the main button, in transparent glass,
+   navigation lives in the Dock at the bottom (dock.css), states set by island.js on #nav:
    - default        wide pill at the top of the page
    - .is-compact    small pill once the page is scrolled */
 
@@ -10,15 +10,16 @@
     --island-glass-strong: rgba(255, 255, 255, 0.045);
     --island-edge: rgba(255, 255, 255, 0.16);
     --island-full: min(1180px, calc(100% - 24px));
-    /* With an app open, the island grows past its usual width to give the app more of the screen */
+    /* with an app open, the island grows past its usual width to give the app more of the screen */
     --island-open: min(1560px, calc(100% - 24px));
     --island-compact: min(380px, calc(100% - 32px));
 }
 
-/* The page resets every radius to 0 with !important, so the island needs an ID selector to stay round */
+/* the page resets every radius to 0 with !important, so the island needs an ID selector to stay round.
+   it's a notch now, sits on the top edge, flat on top and round at the bottom */
 #nav.nav,
 #nav.nav::before {
-    border-radius: 30px !important;
+    border-radius: 0 0 30px 30px !important;
 }
 
 #nav.nav {
@@ -26,6 +27,7 @@
     overflow: clip;
     padding: 9px 9px 9px 22px;
     border: 1px solid var(--island-edge);
+    border-top-width: 0;
     background: var(--island-glass);
     -webkit-backdrop-filter: blur(16px) saturate(180%);
     backdrop-filter: blur(16px) saturate(180%);
@@ -41,7 +43,7 @@
         box-shadow 0.45s ease;
 }
 
-/* Glass sheen across the top edge */
+/* glass sheen across the top edge */
 #nav.nav::before {
     content: '';
     position: absolute;
@@ -77,7 +79,7 @@
     transition-duration: 0.12s;
 }
 
-/* Compact pill once the page is scrolled */
+/* compact pill once the page is scrolled */
 #nav.nav.is-compact {
     width: var(--island-compact);
     padding: 9px 9px 9px 18px;
@@ -97,7 +99,7 @@
     }
 }
 
-/* Browsers without backdrop blur get a darker glass so the text stays readable */
+/* browsers without backdrop blur get a darker glass so the text stays readable */
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
     #nav.nav,
     #nav.nav.scrolled {
@@ -115,8 +117,8 @@
 }
 
 /* ---------- Search in the island (preview.js) ----------
-   Clicking the island turns its name into a search field for the apps; the results open in the panel, like an app.
-   Not while an app is open, and not while the Dock sits in the island. */
+   Clicking the island turns its name into a search field for the apps; the results open in the panel, like an app,
+   not while an app is open, and not while the Dock sits in the island */
 html:not(.preview-locked) #nav.nav:not(.is-searching) {
     cursor: text;
 }
@@ -132,8 +134,8 @@ html:not(.preview-locked) #nav.nav:not(.is-searching) .theme-toggle {
     }
 }
 
-/* The name and the search field share the same place in the island and cross-fade, both ways: the name slides
-   a little and fades out as the field fades in, and back when the search closes. The hidden one takes no clicks. */
+/* the name and the search field share the same place in the island and cross-fade, both ways: the name slides
+   a little and fades out as the field fades in, and back when the search closes, the hidden one takes no clicks */
 .island-search {
     position: absolute;
     top: 50%;
@@ -218,10 +220,10 @@ html:not(.preview-locked) #nav.nav:not(.is-searching) .theme-toggle {
     display: none;
 }
 
-/* Results: inside the panel, which grows down out of the island like an app (preview.css), so no glass of their
-   own. They scroll when there are more than fit above the Dock. */
+/* results: inside the panel, which grows down out of the island like an app (preview.css), so no glass of their
+   own, they scroll when there are more than fit above the Dock */
 .island-results {
-    /* The list reaches from the line under the search field down to the very bottom of the island (its first and
+    /* the list reaches from the line under the search field down to the very bottom of the island (its first and
        last apps keep a 10px gap inside it), so apps scrolled up or down blur away right up to its edges; at the
        bottom, the island's own rounded corners shape the edge */
     margin: 0 10px;
@@ -232,7 +234,7 @@ html:not(.preview-locked) #nav.nav:not(.is-searching) .theme-toggle {
     overscroll-behavior: contain;
 }
 
-/* Phones: the Dock leaves while searching, so the results can use the height down to the bottom of the screen */
+/* phones: the Dock leaves while searching, so the results can use the height down to the bottom of the screen */
 @media (max-width: 820px) {
     .island-results {
         max-height: calc(100vh - var(--island-top, 16px) - var(--island-h, 60px) - 56px);
@@ -240,8 +242,8 @@ html:not(.preview-locked) #nav.nav:not(.is-searching) .theme-toggle {
     }
 }
 
-/* While searching, the field sits in the island's own row: no title bar, and the field takes clicks.
-   The grab handle stays: on phones the search slides away in any direction, like an app. */
+/* while searching, the field sits in the island's own row: no title bar, and the field takes clicks,
+   the grab handle stays: on phones the search slides away in any direction, like an app */
 .preview.is-search .preview-bar {
     display: none;
 }
@@ -250,7 +252,7 @@ html.island-hosting #nav .island-search {
     pointer-events: auto;
 }
 
-/* Phones: the search row is also the handle to slide the search away (preview.js), so the browser must not
+/* phones: the search row is also the handle to slide the search away (preview.js), so the browser must not
    scroll or zoom on it */
 @media (max-width: 820px) {
     html.island-hosting #nav .island-search {
@@ -258,7 +260,7 @@ html.island-hosting #nav .island-search {
     }
 }
 
-/* Each app's highlight is round like the island (concentric with the list's corners: 26px - 8px padding),
+/* each app's highlight is round like the island (concentric with the list's corners: 26px - 8px padding),
    and only one is highlighted at a time: the one under the pointer, or chosen with the arrow keys */
 .island-result {
     display: flex;
@@ -271,8 +273,8 @@ html.island-hosting #nav .island-search {
     transition: background 0.15s ease;
 }
 
-/* Partly out of view at the top or bottom of the list: blurred, more the further out (preview.js sets the amount).
-   No transition on the blur: it follows the scrolling exactly. */
+/* partly out of view at the top or bottom of the list: blurred, more the further out (preview.js sets the amount),
+   no transition on the blur: it follows the scrolling exactly */
 .island-result.is-peek {
     filter: blur(calc(var(--peek-amount, 1) * 3px));
     opacity: calc(1 - var(--peek-amount, 1) * 0.4);
@@ -305,7 +307,7 @@ html.island-hosting #nav .island-search {
     stroke-linejoin: round;
 }
 
-/* Brand logos (GitHub, Discord, ...) in the results: painted white from the local SVG */
+/* brand logos (GitHub, Discord, ...) in the results: painted white from the local SVG */
 .island-result-logo {
     width: 56%;
     height: 56%;
@@ -356,7 +358,7 @@ html[data-theme="light"] .island-result.is-active {
     }
 }
 
-/* The smallest phones: the hint text in the empty field is a little smaller so all of it fits (what is typed stays
+/* the smallest phones: the hint text in the empty field is a little smaller so all of it fits (what is typed stays
    16px, so the phone does not zoom in) */
 @media (max-width: 360px) {
     .island-search input::placeholder {
@@ -364,7 +366,7 @@ html[data-theme="light"] .island-result.is-active {
     }
 }
 
-/* Holding the Dock (dock at the top, wide screens): once the page is scrolled the island shrinks as far as its
+/* holding the Dock (dock at the top, wide screens): once the page is scrolled the island shrinks as far as its
    apps allow (--island-fit, from island.js), never wider than usual */
 @media (min-width: 821px) {
     html[data-dock="top"] #nav.nav.is-compact {
@@ -388,4 +390,69 @@ html[data-theme="light"] .island-result.is-active {
     font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 1.1rem;
     font-weight: 700;
+}
+
+/* a hint in the middle of the bar that it can be clicked to search: a pointer with a mouse, a fingerprint on
+   phones and tablets. only while nothing is open and the bar can search (not with the dock up there) */
+.island-hint {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: none;
+    width: 22px;
+    height: 22px;
+    color: var(--muted);
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    transition: opacity 0.25s ease;
+}
+
+html.js .island-hint {
+    display: block;
+}
+
+.island-hint svg {
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.island-hint-finger {
+    display: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+    .island-hint-pointer {
+        display: none;
+    }
+
+    .island-hint-finger {
+        display: block;
+    }
+}
+
+html.preview-locked .island-hint,
+#nav.nav.is-searching .island-hint {
+    opacity: 0;
+}
+
+@media (min-width: 821px) {
+    html[data-dock="top"] .island-hint {
+        display: none;
+    }
+}
+
+/* the shortened bar: the hint glides to the middle between the name and the theme button (island.js measures
+   them into --brand-end and --toggle-w), the full bar keeps it in the middle of the bar. only left moves, with the
+   bar's own width animation, so it travels with it instead of jumping */
+.island-hint {
+    transition: opacity 0.25s ease, left 0.6s var(--island-ease);
+}
+
+#nav.nav.is-compact .island-hint {
+    left: calc(var(--brand-end, 50%) + (100% - var(--brand-end, 0px) - var(--toggle-w, 0px)) / 2);
 }

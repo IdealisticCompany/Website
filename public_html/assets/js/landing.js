@@ -66,13 +66,13 @@
     }
     event.preventDefault();
 
-    // The plan picker: pressing the plan that is already picked unselects it
+    // the plan picker: pressing the plan that is already picked unselects it
     if (link.closest('.plan-picker') && link.getAttribute('aria-current') === 'true') {
       pickPlan('');
       return;
     }
     smoothScrollTo(Math.max(0, target.getBoundingClientRect().top + window.scrollY - 88));
-    // Inside the panel, replace the address instead of adding a history step: closing the panel goes back in
+    // inside the panel, replace the address instead of adding a history step: closing the panel goes back in
     // history, and must not land on the previous plan instead
     if (window.self !== window.top) {
       history.replaceState(null, '', url.hash);
@@ -80,40 +80,73 @@
       history.pushState(null, '', url.hash);
     }
     highlightPlan();
-    // Inside the panel, the page around this one shows the new address (e.g. /club/#pro) so it can be shared
+    // inside the panel, the page around this one shows the new address (like /idealistic.club/#pro) so it can be shared
     window.dispatchEvent(new Event('urlchange'));
   });
 
   const plans = Array.from(document.querySelectorAll('.plan[id]'));
 
-  function highlightPlan() {
-    let wanted = '';
+  // the plan picked: its own address (/idealistic.pro/), or an old link's #pro on /idealistic.club/
+  function planFromAddress() {
+    const path = /^\/idealistic\.([a-z]+)\/$/.exec(window.location.pathname);
 
-    try {
-      wanted = decodeURIComponent(window.location.hash.slice(1)).toLowerCase();
-    } catch (error) {
-      wanted = '';
+    if (path && document.getElementById(path[1])) {
+      return path[1];
     }
+    try {
+      return decodeURIComponent(window.location.hash.slice(1)).toLowerCase();
+    } catch (error) {
+      return '';
+    }
+  }
+
+  function highlightPlan() {
+    const wanted = planFromAddress();
     let found = false;
     plans.forEach(function (plan) {
       const active = plan.id === wanted;
       plan.classList.toggle('is-highlighted', active);
       found = found || active;
     });
-    // Plans can be split over several groups (one-time purchases, subscriptions): dim the others in all of them
+    // plans can be split over several groups (one-time purchases, subscriptions): dim the others in all of them
     document.querySelectorAll('.plans').forEach(function (container) {
       container.classList.toggle('has-highlight', found);
     });
     document.querySelectorAll('.plan-picker a').forEach(function (link) {
-      link.setAttribute('aria-current', found && link.getAttribute('href') === '#' + wanted ? 'true' : 'false');
+      link.setAttribute('aria-current', found && link.getAttribute('data-plan') === wanted ? 'true' : 'false');
     });
   }
 
   if (plans.length) {
     window.addEventListener('hashchange', highlightPlan);
+    window.addEventListener('popstate', highlightPlan);
     highlightPlan();
 
-    // Clicking a plan picks it, like the picker above (highlighted, and its address #pro, ... set); clicking it
+    // the picker: each plan is its own address, picked here without loading the page again; pressing the picked
+    // one unselects it
+    document.querySelectorAll('.plan-picker a[data-plan]').forEach(function (link) {
+      link.addEventListener('click', function (event) {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+          return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        const slug = link.getAttribute('data-plan');
+
+        if (link.getAttribute('aria-current') === 'true') {
+          pickPlan('');
+          return;
+        }
+        pickPlan(slug);
+        const target = document.getElementById(slug);
+
+        if (target) {
+          smoothScrollTo(Math.max(0, target.getBoundingClientRect().top + window.scrollY - 88));
+        }
+      });
+    });
+
+    // clicking a plan picks it, like the picker above (highlighted, and its address #pro, ... set); clicking it
     // again unselects it, and so does clicking anywhere else on the page
     document.addEventListener('click', function (event) {
       const selection = window.getSelection ? String(window.getSelection()) : '';
@@ -136,10 +169,11 @@
     });
   }
 
-  // Pick a plan (its id), or none (''): the highlight, and the address (#pro, ... or none) so it can be shared.
-  // Inside the panel the address is replaced, not added, so closing the panel never steps back to a plan.
+  // pick a plan (its id), or none (''): the highlight, and the address (/idealistic.pro/, or /idealistic.club/ for
+  // none) so it can be shared. inside the panel the address is replaced, not added, so closing the panel never
+  // steps back to a plan
   function pickPlan(id) {
-    const address = id ? '#' + id : window.location.pathname + window.location.search;
+    const address = (id ? '/idealistic.' + id + '/' : '/idealistic.club/') + window.location.search;
 
     if (window.self !== window.top) {
       history.replaceState(null, '', address);
@@ -186,7 +220,7 @@
   }
 
   // Home: the letters of the big iDEALISTIC® rise towards the mouse as it passes over them (like the Dock),
-  // then settle back when it leaves. Mouse only, and not with reduced motion.
+  // then settle back when it leaves, mouse only, and not with reduced motion
   const homeBrand = document.querySelector('.home-brand .brand-word');
 
   if (homeBrand && !reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -261,7 +295,7 @@
       index = (index + 1) % items.length;
       const next = items[index];
 
-      // The next one starts below, without animating there, then slides up in as the previous one slides out
+      // the next one starts below, without animating there, then slides up in as the previous one slides out
       next.style.transition = 'none';
       next.classList.remove('is-leaving');
       void next.offsetWidth;

@@ -1,5 +1,5 @@
-/* Email app: a macOS Mail compose window. No page around it: toolbar with Send, To / Subject / From rows,
-   and the message filling the rest. The captcha stays invisible unless Cloudflare needs a click. */
+/* email app: a macOS Mail compose window, no page around it: toolbar with Send, To / Subject / From rows,
+   and the message filling the rest, the captcha stays invisible unless Cloudflare needs a click */
 
 html.embedded body:has(.compose-page),
 body:has(.compose-page) {
@@ -68,7 +68,7 @@ body:has(.compose-page) {
     color: #ef4444;
 }
 
-/* Header rows */
+/* header rows */
 .compose-field {
     display: flex;
     align-items: center;
@@ -107,7 +107,7 @@ body:has(.compose-page) {
     outline: none;
 }
 
-/* To: the fixed recipient, blue like a Mail address */
+/* to: the fixed recipient, blue like a Mail address */
 .compose-to {
     flex: 1;
     color: var(--blue-soft);
@@ -125,7 +125,7 @@ body:has(.compose-page) {
     stroke-linejoin: round;
 }
 
-/* Message: fills the rest of the window */
+/* message: fills the rest of the window */
 .compose-body {
     flex: 1;
     min-height: 160px;
@@ -140,7 +140,7 @@ body:has(.compose-page) {
     resize: none;
 }
 
-/* Captcha: invisible unless a click is needed, then it sits at the bottom */
+/* captcha: invisible unless a click is needed, then it sits at the bottom */
 .compose-check {
     display: flex;
     justify-content: flex-end;
@@ -160,7 +160,7 @@ body:has(.compose-page) {
     white-space: nowrap;
 }
 
-/* Honeypot: hidden from people, filled in by bots */
+/* honeypot: hidden from people, filled in by bots */
 .contact-trap {
     position: absolute;
     left: -9999px;
@@ -257,7 +257,7 @@ html[data-theme="light"] .compose-to {
     box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
 }
 
-/* Status: same nearly solid background as the hover notices */
+/* status: same nearly solid background as the hover notices */
 .compose-actions .contact-status {
     padding: 7px 11px;
     border: 1px solid var(--line);
@@ -291,7 +291,7 @@ html[data-theme="light"] .compose-actions .contact-status.is-error {
     color: #dc2626;
 }
 
-/* Send: a square with just the icon, like every other button on the pages */
+/* send: a square with just the icon, like every other button on the pages */
 .compose-actions .compose-send {
     display: grid;
     place-items: center;
@@ -307,7 +307,7 @@ html[data-theme="light"] .compose-actions .contact-status.is-error {
     margin-left: -2px;
 }
 
-/* Locked subject (Discount request): plain text with the request ID, and a lock like the recipient */
+/* locked subject (Discount request): plain text with the request ID, and a lock like the recipient */
 .compose-fixed {
     flex: 1;
     min-width: 0;
@@ -317,7 +317,7 @@ html[data-theme="light"] .compose-actions .contact-status.is-error {
     overflow-wrap: anywhere;
 }
 
-/* Choices (product, reason): a plain line like the other rows, with a small chevron */
+/* choices (product, reason): a plain line like the other rows, with a small chevron */
 .compose-field select {
     flex: 1;
     min-width: 0;
@@ -362,7 +362,7 @@ html[data-theme="dark"] .compose-field select {
     pointer-events: none;
 }
 
-/* The status can be longer here (it repeats the request ID): let it wrap beside the Send button */
+/* the status can be longer here (it repeats the request ID): let it wrap beside the Send button */
 .compose-actions .contact-status {
     max-width: min(420px, calc(100vw - 120px));
     overflow-wrap: anywhere;
@@ -371,7 +371,7 @@ html[data-theme="dark"] .compose-field select {
 /* ---------- Send stays in place ----------
    Send and its status are a row under the message, part of the layout (not floating over it), so zooming, the
    phone keyboard or a resized window can never move them somewhere else: they always end the window, at the
-   bottom right. */
+   bottom right */
 .compose-write {
     flex-direction: column;
 }
@@ -391,7 +391,7 @@ html[data-theme="dark"] .compose-field select {
     padding: 0 16px 16px 16px;
 }
 
-/* Phones zoom in on fields with text under 16px when they are tapped, which shifted the whole window:
+/* phones zoom in on fields with text under 16px when they are tapped, which shifted the whole window:
    16px everywhere on touch screens keeps the page still */
 @media (max-width: 820px), (pointer: coarse) {
     .compose-field input,
@@ -416,7 +416,7 @@ html[data-theme="light"] .compose-address {
     color: #2563eb;
 }
 
-/* Fixed-width letters, so the address does not jump around while it changes */
+/* fixed-width letters, so the address does not jump around while it changes */
 .compose-local {
     flex: none;
     font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
@@ -436,7 +436,7 @@ html[data-theme="light"] .compose-address {
     white-space: nowrap;
 }
 
-/* Replies: the one address we answer from, muted beside the label, blue like the recipient */
+/* replies: the one address we answer from, muted beside the label, blue like the recipient */
 .compose-reply {
     color: var(--muted);
 }
@@ -502,7 +502,7 @@ html[data-theme="light"] .compose-address {
     transform: rotate(180deg);
 }
 
-/* The list: one row per department, with what it handles beside it */
+/* the list: one row per department, with what it handles beside it */
 .compose-menu {
     position: absolute;
     top: calc(100% + 1px);
@@ -601,7 +601,7 @@ html[data-theme="light"] .compose-option[aria-selected="true"] {
     display: none;
 }
 
-/* The placeholder ("Choose a product") until something is chosen */
+/* the placeholder ("Choose a product") until something is chosen */
 .compose-picker.is-empty .compose-picker-name {
     color: var(--muted);
     font-weight: 400;
@@ -629,7 +629,7 @@ html[data-theme="light"] .compose-option[aria-selected="true"] {
     display: none;
 }
 
-/* In the writing area it sits just under the first line */
+/* in the writing area it sits just under the first line */
 .compose-write > .compose-problem {
     top: 44px;
     left: 16px;
@@ -657,7 +657,7 @@ html[data-theme="light"] .compose-problem {
 }
 
 /* ---------- Email form: the To address follows the Subject ---------- */
-/* Until a subject is picked, the row says so instead of showing an address */
+/* until a subject is picked, the row says so instead of showing an address */
 .compose-pending {
     display: none;
     flex: 1;
@@ -674,7 +674,7 @@ html[data-theme="light"] .compose-problem {
     display: block;
 }
 
-/* Clicking the (locked) address opens the subject list */
+/* clicking the (locked) address opens the subject list */
 .compose-ticket.is-linked {
     cursor: pointer;
 }

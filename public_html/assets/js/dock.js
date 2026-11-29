@@ -19,11 +19,11 @@
   let pointerX = null;
   let frame = null;
 
-  // Remember where the Dock lives at the bottom, so it can return there
+  // remember where the Dock lives at the bottom, so it can return there
   dock.parentNode.insertBefore(home, dock);
 
   function place(position) {
-    // Phones and portrait tablets always keep the links in the menu list, never inside the island
+    // phones and portrait tablets always keep the links in the menu list, never inside the island
     if (position === 'top' && island && !narrow.matches) {
       root.setAttribute('data-dock', 'top');
       island.insertBefore(dock, island.querySelector('.button'));
@@ -42,7 +42,7 @@
     }
     pointerX = null;
     apply();
-    // Let the island re-check its compact state (it stays full width while it holds the Dock)
+    // let the island re-check its compact state (it stays full width while it holds the Dock)
     window.dispatchEvent(new Event('scroll'));
   }
 
@@ -62,19 +62,19 @@
       try {
         localStorage.setItem(KEY, next);
       } catch (error) {
-        // Not remembered in this browser, but the move still happens
+        // not remembered in this browser, but the move still happens
       }
       move(next);
     });
   }
 
-  // Animated move: every icon flies from its old place to its new one, one after another (FLIP),
+  // animated move: every icon flies from its old place to its new one, one after another (FLIP),
   // while the shelf fades in (moving to the bottom) or the icons settle into the island (moving to the top)
-  // While the Dock moves (and until the mouse moves again afterwards), no app shows its name: the icons fly past
+  // while the Dock moves (and until the mouse moves again afterwards), no app shows its name: the icons fly past
   // the pointer, which would otherwise count as hovering them
   let quietTimer = null;
 
-  // The apps' names (always shown under them) leave while the icons fly, and fade back in once they have landed
+  // the apps' names (always shown under them) leave while the icons fly, and fade back in once they have landed
   let settleTimer = null;
 
   function quietLabels(duration) {
@@ -131,7 +131,7 @@
       });
     });
 
-    // The line before the Move button does not fly: it stays hidden until the last app has landed, then fades in
+    // the line before the Move button does not fly: it stays hidden until the last app has landed, then fades in
     const separator = dock.querySelector('.dock-separator');
 
     if (separator) {
@@ -151,7 +151,7 @@
     }
   }
 
-  // Menu list (phones and portrait tablets): the button in the island opens the links in the middle of the screen
+  // menu list (phones and portrait tablets): the button in the island opens the links in the middle of the screen
   const menuButton = document.querySelector('.island-menu');
   const backdrop = document.createElement('div');
   backdrop.className = 'menu-backdrop';
@@ -201,7 +201,7 @@
     }
   });
 
-  // Rotating a tablet or resizing a window across the breakpoint: put the Dock back where it belongs
+  // rotating a tablet or resizing a window across the breakpoint: put the Dock back where it belongs
   narrow.addEventListener('change', function () {
     setMenu(false);
     let saved = 'bottom';
@@ -214,8 +214,8 @@
     place(saved);
   });
 
-  // Phones: 4 apps at a time, a swipe moves 4 further (the last swipe shows the last 4). The apps beyond the
-  // edges peek in, blurred, only on the side where there are more: at first only on the right.
+  // phones: 4 apps at a time, a swipe moves 4 further (the last swipe shows the last 4), the apps beyond the
+  // edges peek in, blurred, only on the side where there are more: at first only on the right
   const track = dock.querySelector('.dock-track');
   const PER_PAGE = 5; // all the apps fit across now (dock.css); more would scroll, 5 at a time
 
@@ -234,8 +234,8 @@
     dock.classList.toggle('more-left', phone && track.scrollLeft > 2);
     dock.classList.toggle('more-right', phone && track.scrollLeft < maxScroll() - 2);
 
-    // The apps outside the 4 in full view are the blurred ones peeking in. The blur follows the finger: it grows
-    // gradually as an app slides out past the edge of the 4 in full view, and fades as it slides back in.
+    // the apps outside the 4 in full view are the blurred ones peeking in, the blur follows the finger: it grows
+    // gradually as an app slides out past the edge of the 4 in full view, and fades as it slides back in
     const box = track.getBoundingClientRect();
     const peek = parseFloat(getComputedStyle(track).paddingLeft) || 0;
     const inLeft = box.left + peek;
@@ -262,7 +262,7 @@
     if (!track) {
       return;
     }
-    // Start on the 4 that hold the app that is open
+    // start on the 4 that hold the app that is open
     if (narrow.matches) {
       const apps = items.filter(function (item) {
         return item.hasAttribute('data-app');
@@ -289,12 +289,12 @@
     buildPages();
   }
 
-  // macOS Dock magnification: with a mouse, icons grow towards the pointer. Only at the bottom: in the island
-  // (Dock moved to the top) the apps keep their size and simply show their name on hover.
-  // macOS Dock magnification: with a mouse, the icons near it grow and the Dock grows with them. It grows on the
+  // macOS Dock magnification: with a mouse, icons grow towards the pointer, only at the bottom: in the island
+  // (Dock moved to the top) the apps keep their size and simply show their name on hover
+  // macOS Dock magnification: with a mouse, the icons near it grow and the Dock grows with them, it grows on the
   // side where the growing apps are (hovering an app on the left, it grows mostly to the right, and the other way
-  // round), so the app under the mouse stays where it is instead of the Dock growing evenly from its middle.
-  // Worked out from the resting layout, so it never chases its own movement.
+  // round), so the app under the mouse stays where it is instead of the Dock growing evenly from its middle
+  // worked out from the resting layout, so it never chases its own movement
   function apply() {
     frame = null;
     const top = root.getAttribute('data-dock') === 'top';
@@ -307,7 +307,7 @@
       return part.offsetParent !== null;
     });
 
-    // Where each part sits when nothing is zoomed
+    // where each part sits when nothing is zoomed
     let x = parseFloat(style.paddingLeft) || 0;
     const rest = parts.map(function (part) {
       const partStyle = getComputedStyle(part);
@@ -327,7 +327,7 @@
     rest.forEach(function (place) {
       let scale = 1;
 
-      // The Move to top / bottom button never grows: on hover it only shows its name
+      // the Move to top / bottom button never grows: on hover it only shows its name
       if (pointer !== null && place.part.classList.contains('dock-item') && !place.part.classList.contains('dock-toggle')) {
         const distance = Math.abs(pointer - (place.left + place.width / 2));
         scale = 1 + (maxScale - 1) * Math.cos(Math.min(distance / range, 1) * Math.PI / 2);
@@ -356,7 +356,7 @@
     if (event.pointerType !== 'mouse' || !finePointer.matches || reduceMotion.matches || narrow.matches) {
       return;
     }
-    // On the Move to top / bottom button (or the line before it), the apps stay their normal size
+    // on the Move to top / bottom button (or the line before it), the apps stay their normal size
     pointerX = event.target.closest('.dock-toggle, .dock-separator') ? null : event.clientX;
     schedule();
   });

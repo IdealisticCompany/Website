@@ -1,19 +1,19 @@
 (function () {
   'use strict';
 
-  /* The shapes of Home are Home itself. There are none until an app opens: then whatever is on screen (the brand,
+  /* the shapes of Home are Home itself, there are none until an app opens: then whatever is on screen (the brand,
      its lines, the news; never the footer, the Dock or the island) breaks into random pieces that burst apart and
-     keep floating in every direction behind the app (apps are see-through), like stars across the night sky. Pieces
+     keep floating in every direction behind the app (apps are see-through), like stars across the night sky, pieces
      bounce off the edges of the screen and off each other, breaking into smaller ones when they hit hard enough
-     (until they are small). Everything loses energy over time until it is still; then nothing moves or runs any
-     more. Closing the app plays it all back quickly in reverse, a rewind, until Home is whole again.
+     (until they are small), everything loses energy over time until it is still; then nothing moves or runs any
+     more, closing the app plays it all back quickly in reverse, a rewind, until Home is whole again,
 
-     Each piece is a copy of its block, cut to a polygon with clip-path (in the block's own coordinates), and moved
-     with a transform around its middle, so putting it back is just going back to no transform. */
+     each piece is a copy of its block, cut to a polygon with clip-path (in the block's own coordinates), and moved
+     with a transform around its middle, so putting it back is just going back to no transform */
 
   const root = document.documentElement;
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-  // More pieces, breaking more easily (the user's wish): up to 90 at once, down to small fragments
+  // more pieces, breaking more easily (the user's wish): up to 90 at once, down to small fragments
   const MAX_PIECES = 90;
   const MIN_AREA = 900;
   let layer = null;
@@ -21,18 +21,18 @@
   let frame = null;
   let last = 0;
   let broken = false;
-  // Everything that happened, for the rewind: every piece ever made (pieces that broke are hidden, not removed) and
+  // everything that happened, for the rewind: every piece ever made (pieces that broke are hidden, not removed) and
   // snapshots of all of them, a few times a second
   let made = [];
   let history = [];
   let lastShot = 0;
   let rewind = null;
   let shotEvery = 50;
-  // At most this many snapshots are kept: when full, every other one is dropped and they are taken half as often,
+  // at most this many snapshots are kept: when full, every other one is dropped and they are taken half as often,
   // so the rewind still covers everything with little memory
   const MAX_SHOTS = 240;
-  // Energy: the pieces' cruising speed fades with time (ENERGY_TIME seconds to lose about two thirds of it). Hits
-  // slower than BREAK_SPEED (px/s) only bounce. Below STILL_SPEED and STILL_SPIN everything has come to rest.
+  // energy: the pieces' cruising speed fades with time (ENERGY_TIME seconds to lose about two thirds of it), hits
+  // slower than BREAK_SPEED (px/s) only bounce, below STILL_SPEED and STILL_SPIN everything has come to rest
   const ENERGY_TIME = 4;
   const BREAK_SPEED = 18;
   const STILL_SPEED = 1.5;
@@ -49,7 +49,7 @@
 
   // ---------- Polygons (arrays of [x, y]) ----------
 
-  // Keep the part of a convex polygon on one side of a line: points p with nx * x + ny * y <= d
+  // keep the part of a convex polygon on one side of a line: points p with nx * x + ny * y <= d
   function cut(poly, nx, ny, d) {
     const out = [];
 
@@ -139,7 +139,7 @@
       vx: vx,
       vy: vy,
       spin: spin,
-      // After the burst, each piece settles to its own cruising speed
+      // after the burst, each piece settles to its own cruising speed
       cruise: random(22, 70),
       calm: 0.5,
       opacity: 1,
@@ -155,12 +155,12 @@
     piece.el.style.opacity = piece.opacity.toFixed(3);
   }
 
-  // Where the middle of a piece is on screen
+  // where the middle of a piece is on screen
   function centre(piece) {
     return [piece.source.box.left + piece.cx + piece.x, piece.source.box.top + piece.cy + piece.y];
   }
 
-  // Break a piece in two along a random line through its middle; the halves push apart
+  // break a piece in two along a random line through its middle; the halves push apart
   function split(piece) {
     if (pieces.length >= MAX_PIECES || piece.area < MIN_AREA) {
       return false;
@@ -183,7 +183,7 @@
       const s = Math.sin(piece.turn);
       const child = makePiece(piece.source, poly, piece.x, piece.y, piece.turn,
         piece.vx + (c * nx - s * ny) * push, piece.vy + (s * nx + c * ny) * push, piece.spin + random(-0.8, 0.8));
-      // The parent turned around its own middle: move the half so it stays exactly where it was on screen
+      // the parent turned around its own middle: move the half so it stays exactly where it was on screen
       const dx = child.cx - piece.cx;
       const dy = child.cy - piece.cy;
       child.x += (c * dx - s * dy) - dx;
@@ -196,6 +196,9 @@
     return true;
   }
 
+  // seconds the pieces fly before they rest under a page
+  const SETTLE_UNDER_PAGE = 1.2;
+
   function step(now) {
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
     last = now;
@@ -205,7 +208,7 @@
     const energy = Math.exp(-elapsed / ENERGY_TIME);
 
     pieces.forEach(function (piece) {
-      // The burst slows down to the piece's own cruising speed, which itself fades as the energy runs out
+      // the burst slows down to the piece's own cruising speed, which itself fades as the energy runs out
       const speed = Math.hypot(piece.vx, piece.vy) || 1;
       const cruise = piece.cruise * energy;
       const target = cruise + (speed - cruise) * Math.pow(0.35, dt);
@@ -216,11 +219,11 @@
       piece.y += piece.vy * dt;
       piece.turn += piece.spin * dt;
       piece.calm = Math.max(0, piece.calm - dt);
-      // They fade back a little, so they never compete with the app over them
+      // they fade back a little, so they never compete with the app over them
       piece.opacity += (0.4 - piece.opacity) * Math.min(1, dt * 1.6);
     });
 
-    // Off an edge of the screen: bounce back, and break
+    // off an edge of the screen: bounce back, and break
     pieces.slice().forEach(function (piece) {
       const at = centre(piece);
       const reach = piece.r * 0.45;
@@ -240,7 +243,7 @@
       }
     });
 
-    // Two pieces meeting break each other (small ones bounce off instead)
+    // two pieces meeting break each other (small ones bounce off instead)
     let hit = true;
     while (hit) {
       hit = false;
@@ -261,7 +264,7 @@
           if (distance < (a.r + b.r) * 0.55) {
             const nx = dx / distance;
             const ny = dy / distance;
-            // Bounce: swap their speeds along the line between them
+            // bounce: swap their speeds along the line between them
             const along = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
             if (along < 0) {
               a.vx += along * nx;
@@ -271,7 +274,7 @@
             }
             a.calm = 0.3;
             b.calm = 0.3;
-            // Only a hard enough hit breaks them
+            // only a hard enough hit breaks them
             if (-along > BREAK_SPEED) {
               split(a);
               split(b);
@@ -289,13 +292,15 @@
       snapshot();
     }
 
-    // Everything at rest: keep the last picture and stop
+    // everything at rest: keep the last picture and stop
     const still = pieces.every(function (piece) {
       return Math.hypot(piece.vx, piece.vy) < STILL_SPEED && Math.abs(piece.spin) < STILL_SPIN
         && Math.abs(piece.opacity - 0.4) < 0.01;
     });
 
-    if (still) {
+    // a page open in the panel sits on a blur of these pieces: anything still moving under it makes the browser
+    // redo that blur every frame, and the page flickers. so the burst plays, then everything rests where it is
+    if (still || (root.classList.contains('preview-page') && elapsed > SETTLE_UNDER_PAGE)) {
       snapshot();
       frame = null;
       return;
@@ -405,7 +410,7 @@
         return;
       }
       const source = {block: block, shell: block.parentNode, box: box};
-      // Wedges around a random point near the middle of the block, cut to the block
+      // wedges around a random point near the middle of the block, cut to the block
       const cx = box.width * random(0.35, 0.65);
       const cy = box.height * random(0.35, 0.65);
       const reach = Math.hypot(box.width, box.height) * 2;
@@ -432,7 +437,7 @@
         if (poly.length < 3) {
           continue;
         }
-        // Like glass, each wedge also cracks across, into up to three rings (each crack at its own distance): the
+        // like glass, each wedge also cracks across, into up to three rings (each crack at its own distance): the
         // outer parts fly off faster than the inner ones
         const nx = Math.cos(middle);
         const ny = Math.sin(middle);
@@ -461,7 +466,7 @@
         });
       }
     });
-    // The first snapshot is the page whole, where the rewind ends
+    // the first snapshot is the page whole, where the rewind ends
     snapshot();
     frame = window.requestAnimationFrame(step);
   }

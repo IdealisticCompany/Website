@@ -155,7 +155,7 @@
     font-weight: 600;
 }
 
-/* List items read like the paragraphs around them; their bold start stands out */
+/* list items read like the paragraphs around them; their bold start stands out */
 .legal-section li {
     color: var(--muted);
 }
@@ -190,7 +190,7 @@
     }
 }
 
-/* Tabs connecting the legal pages (Terms of Use, Privacy Policy, Data deletion): square, the current one in blue */
+/* tabs connecting the legal pages (Terms of Use, Privacy Policy, Data deletion): square, the current one in blue */
 .legal-tabs {
     display: flex;
     flex-wrap: wrap;
@@ -219,7 +219,7 @@
     color: #ffffff;
 }
 
-/* Phones: all three tabs on one line */
+/* phones: all three tabs on one line */
 @media (max-width: 640px) {
     .legal-tabs {
         flex-wrap: nowrap;
@@ -235,7 +235,7 @@
     }
 }
 
-/* The smallest phones: let them wrap instead of running off the edge */
+/* the smallest phones: let them wrap instead of running off the edge */
 @media (max-width: 359px) {
     .legal-tabs {
         flex-wrap: wrap;

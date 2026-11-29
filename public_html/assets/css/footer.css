@@ -116,7 +116,7 @@
     }
 }
 
-/* Each footer link starts with the icon of its app (the same tiles as the Dock and the search) */
+/* each footer link starts with the icon of its app (the same tiles as the Dock and the search) */
 .footer-grid a.footer-link {
     display: flex;
     align-items: center;

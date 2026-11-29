@@ -1,16 +1,16 @@
-// Contact form backend for idealistic.enterprises (Cloudflare Worker).
+// contact form backend for idealistic.enterprises (Cloudflare Worker)
 // POST /api/contact with JSON {form, to, email, message, token, website} (name optional), plus:
 //   - to: the ticket's own address, made at random in the browser: 12 letters and digits @ one of the domains in DEPARTMENTS (every
-//     address on them reaches us through Email Routing), each a department of the company. It is the email's To header and is in the subject;
+//     address on them reaches us through Email Routing), each a department of the company, it is the email's To header and is in the subject;
 //   - form "contact" (the default, the Email page): the visitor picks the department as the subject (the address
-//     follows it), and this Worker builds the subject from it: "<department> (<to>)", e.g. "Billing (…@idealistic.shop)";
-//   - form "discount": product and reason, always to the Discounts department (idealistic.discount). The subject is
-//     locked: "Discount request (<to>)".
-//   Subjects are never taken from the page, so they cannot be changed there.
+//     follows it), and this Worker builds the subject from it: "<department> (<to>)", like "Billing (…@idealistic.shop)";
+//   - form "discount": product and reason, always to the Discounts department (idealistic.discount), the subject is
+//     locked: "Discount request (<to>)"
+//   subjects are never taken from the page, so they cannot be changed there
 //   1. checks the request comes from the site and the fields are valid,
 //   2. verifies the Cloudflare Turnstile token (secret: TURNSTILE_SECRET),
 //   3. delivers the message to the inbox TO_ADDRESS through Cloudflare Email Routing (binding: CONTACT_EMAIL),
-//      with To: set to the ticket's address and Reply-To set to the visitor, so replying answers them directly.
+//      with To: set to the ticket's address and Reply-To set to the visitor, so replying answers them directly
 
 import { EmailMessage } from "cloudflare:email";
 
@@ -18,7 +18,7 @@ const LIMITS = { name: 100, email: 254, subject: 150, message: 5000 };
 const EMAIL_PATTERN = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[^\s@<>()",;:]{2,}$/;
 const LOCAL_PATTERN = /^[a-z0-9]{12}$/;
 
-// The domains the forms offer, each a department of the company. Must match TICKET_DOMAINS in the site generator.
+// the domains the forms offer, each a department of the company, must match TICKET_DOMAINS in the site generator
 const DEPARTMENTS = {
   "idealistic.email": "Support",
   "idealistic.help": "Help",
@@ -49,7 +49,7 @@ const DEPARTMENTS = {
 };
 
 
-// Must match DISCOUNT_* in the site generator (the fixed product and the reasons on the Discount request form)
+// must match DISCOUNT_* in the site generator (the fixed product and the reasons on the Discount request form)
 const DISCOUNT = {
   title: "Discount request",
   domain: "idealistic.discount",
@@ -82,7 +82,7 @@ export default {
       return reply(400, "The form could not be read. Please try again.", cors);
     }
 
-    // Honeypot: a hidden field that only bots fill in. Pretend it worked.
+    // honeypot: a hidden field that only bots fill in, pretend it worked
     if (typeof data.website === "string" && data.website.trim() !== "") {
       return reply(200, null, cors);
     }
@@ -131,7 +131,7 @@ export default {
       return reply(400, "Please complete the check.", cors);
     }
 
-    // Verify the captcha
+    // verify the captcha
     const form = new FormData();
     form.append("secret", env.TURNSTILE_SECRET || "");
     form.append("response", token);
@@ -150,7 +150,7 @@ export default {
       return reply(400, "The check failed. Please try again.", cors);
     }
 
-    // Build and send the email
+    // build and send the email
     const fromDomain = env.FROM_ADDRESS.split("@")[1];
     const country = request.cf && request.cf.country ? request.cf.country : "unknown";
     const body = [
@@ -195,7 +195,7 @@ function reply(status, error, headers) {
   });
 }
 
-// One line, no control characters (stops header injection)
+// one line, no control characters (stops header injection)
 function clean(value) {
   return typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim() : "";
 }

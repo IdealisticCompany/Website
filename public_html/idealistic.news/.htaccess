@@ -1,0 +1,5 @@
+# idealistic.news: its own error pages
+ErrorDocument 401 /idealistic.news/401/index.html
+ErrorDocument 403 /idealistic.news/403/index.html
+ErrorDocument 404 /idealistic.news/404/index.html
+ErrorDocument 500 /idealistic.news/500/index.html

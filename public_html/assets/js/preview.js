@@ -1,14 +1,14 @@
 (function () {
   'use strict';
 
-  /* External links open in a preview sheet instead of leaving the site.
-     Sites that allow being framed load inside the sheet (sandboxed, so they cannot take over the window).
+  /* external links open in a preview sheet instead of leaving the site,
+     sites that allow being framed load inside the sheet (sandboxed, so they cannot take over the window).
      (set `frame: <url>` on a service once its site allows framing; as of 2026-11-19 none of ours do, the App Store
-     included, so every service uses the card).
-     Sites that forbid it (X-Frame-Options / frame-ancestors) get a preview card with an
-     "Open" button that opens a new tab (or the app on phones), so this site stays open. */
+     included, so every service uses the card),
+     sites that forbid it (X-Frame-Options / frame-ancestors) get a preview card with an
+     "Open" button that opens a new tab (or the app on phones), so this site stays open */
 
-  // Keyed by the last path part of a short link (/whatsapp, idealistic.chat/whatsapp) or by host
+  // keyed by the last path part of a short link (/whatsapp, idealistic.chat/whatsapp) or by host
   const SERVICES = {
     ios: {name: 'App Store', host: 'apps.apple.com', text: 'iDEALISTIC® for iPhone and iPad.', logo: 'appstore', tile: 'linear-gradient(180deg, #6cc6ff, #1677ff)', glyph: 'A'},
     ipados: 'ios',
@@ -21,7 +21,7 @@
     discord: {name: 'Discord', host: 'discord.com', text: 'Use doremi.chat in Discord.', logo: 'discord', tile: 'linear-gradient(180deg, #8b93ff, #5865f2)', glyph: 'D'},
     x: {name: 'X', host: 'x.com', text: 'Use doremi.chat on X.', logo: 'x', tile: 'linear-gradient(180deg, #4b5563, #111318)', glyph: 'X'},
     twitter: 'x',
-    // The community is the creator's Discord server at vagdedes.com (idealistic.community leads there too)
+    // the community is the creator's Discord server at vagdedes.com (idealistic.community leads there too)
     'vagdedes.com': {name: 'Community', host: 'vagdedes.com', text: 'The creator\'s Discord server, where the iDEALISTIC® community meets.', logo: 'discord', tile: 'linear-gradient(180deg, #8b93ff, #5865f2)', glyph: 'D'},
     'idealistic.community': 'vagdedes.com',
     github: {name: 'GitHub', host: 'github.com', text: 'IdealisticEnterprises on GitHub.', logo: 'github', tile: 'linear-gradient(180deg, #4b5563, #111318)', glyph: 'G'},
@@ -30,57 +30,54 @@
     'euipo.europa.eu': {name: 'EU trademark', host: 'euipo.europa.eu', text: 'EU trademark no. 019353308 for iDEALISTIC®.', tile: 'linear-gradient(180deg, #6c8cff, #1a3a9e)', glyph: '®'}
   };
 
-  // Our own domains: they only redirect back here, so go to the page directly
+  // our own domains: they only redirect back here, so go to the page directly
   const OWN_DOMAINS = {
-    'idealistic.club': '/club/',
-    'doremi.chat': '/doremi/',
-    'idealistic.work': '/work/',
-    'idealistic.download': '/apps/',
-    'idealistic.app': '/apps/',
-    'idealistic.ai': '/ai/',
-    'idealistic.click': '/ads/',
-    'idealistic.gives': '/giveaways/',
-    'idealistic.discount': '/discounts/',
-    'idealistic.sale': '/sales/',
-    'idealistic.email': '/email/',
-    'idealistic.help': '/faq/',
-    'idealistic.contact': '/email/',
-    'idealistic.company': '/company/',
-    'idealistic.business': '/company/',
-    'idealistic.trade': '/trademark/',
-    'idealistic.news': '/news/',
-    'idealistic.shop': '/club/',
+    'idealistic.club': '/idealistic.club/',
+    'doremi.chat': '/doremi.chat/',
+    'idealistic.work': '/idealistic.work/',
+    'idealistic.download': '/idealistic.app/',
+    'idealistic.app': '/idealistic.app/',
+    'idealistic.ai': '/idealistic.ai/',
+    'idealistic.click': '/idealistic.click/',
+    'idealistic.gives': '/idealistic.gives/',
+    'idealistic.discount': '/idealistic.discount/',
+    'idealistic.sale': '/idealistic.sale/',
+    'idealistic.email': '/idealistic.email/',
+    'idealistic.help': '/idealistic.help/',
+    'idealistic.contact': '/idealistic.email/',
+    'idealistic.company': '/idealistic.company/',
+    'idealistic.business': '/idealistic.company/',
+    'idealistic.trade': '/idealistic.trade/',
+    'idealistic.news': '/idealistic.news/',
+    'idealistic.shop': '/idealistic.club/',
     'idealistic.enterprises': null,
     'idealistic.navy': null,
-    'idealistic.party': '/doremi/party/',
-    // One domain per plan: each opens Club at its plan (Cloudflare sends idealistic.plus to /club#plus, and so on)
-    'idealistic.plus': '/club/',
-    'idealistic.pro': '/club/',
-    'idealistic.vip': '/club/',
-    'idealistic.red': '/club/'
+    'idealistic.party': '/idealistic.party/',
+
+    // one domain per plan, and one address each: the club page with that plan picked
+    'idealistic.plus': '/idealistic.plus/',
+    'idealistic.pro': '/idealistic.pro/',
+    'idealistic.vip': '/idealistic.vip/',
+    'idealistic.red': '/idealistic.red/'
   };
 
-  const PAGE_DOMAIN = {
-    '/club/': 'idealistic.club',
-    '/doremi/': 'doremi.chat',
-    '/doremi/party/': 'idealistic.party',
-    '/work/': 'idealistic.work',
-    '/apps/': 'idealistic.app',
-    '/ai/': 'idealistic.ai',
-    '/ads/': 'idealistic.click',
-    '/giveaways/': 'idealistic.gives',
-    '/discounts/': 'idealistic.discount',
-    '/sales/': 'idealistic.sale',
-    '/email/': 'idealistic.email',
-    '/company/': 'idealistic.company',
-    '/trademark/': 'idealistic.trade',
-    '/news/': 'idealistic.news',
-    '/faq/': 'idealistic.help'
-  };
+  // every page lives in a folder named after its domain (/idealistic.club/), so its address already says which
+  // app it is
+  const DIRS = {};
+  Object.keys(OWN_DOMAINS).forEach(function (domain) {
+    if (OWN_DOMAINS[domain]) {
+      DIRS[OWN_DOMAINS[domain]] = true;
+    }
+  });
 
-  // Email addresses that open the Email app (a support ticket) instead of the mail program, as
-  // {'address': 'https://idealistic.email'}. None right now: support tickets get their own random address there.
-  // The links stay ordinary email links, so they still work without JavaScript.
+  function domainDir(pathname) {
+    const first = pathname.split('/')[1] || '';
+    return DIRS['/' + first + '/'] ? first : null;
+  }
+
+  // email addresses that open the Email app (a support ticket) instead of the mail program, as
+  // {'address': 'https://idealistic.email'}. None right now: support tickets get their own random address there
+  // the links stay ordinary email links, so they still work without JavaScript
   const EMAIL_APP = {};
 
   function emailApp(url) {
@@ -109,14 +106,11 @@
   let lastFocus = null;
   let historyEntry = false;
 
-  // The address as it was clicked, before any redirect: host and path, without the protocol
+  // the address as it was clicked, before any redirect: host and path, without the protocol
   function shown(url) {
-    if (url.origin === location.origin && PAGE_DOMAIN[url.pathname]) {
-      return PAGE_DOMAIN[url.pathname] + url.search + url.hash;
-    }
-    // A story on idealistic.news: /news/<story>/ is shown as idealistic.news/<story>
-    if (url.origin === location.origin && /^\/news\/./.test(url.pathname)) {
-      return 'idealistic.news/' + url.pathname.slice('/news/'.length).replace(/\/$/, '') + url.search + url.hash;
+    // a page here: its folder is its domain (/idealistic.news/story/ is idealistic.news/story)
+    if (url.origin === location.origin && domainDir(url.pathname)) {
+      return url.pathname.slice(1).replace(/\/$/, '') + url.search + url.hash;
     }
     const path = url.pathname === '/' ? '' : url.pathname;
     return url.hostname.replace(/^www\./, '') + path + url.search + url.hash;
@@ -126,10 +120,10 @@
   function isPage(url) {
     return url.origin === location.origin
       && !serviceFor(url)
-      && !/\.[a-z0-9]{2,5}$/i.test(url.pathname);
+      && (!/\.[a-z0-9]{2,5}$/i.test(url.pathname) || domainDir(url.pathname) !== null);
   }
 
-  // Legal pages (/legal/..., and their old addresses, which the server sends there) load as ordinary pages,
+  // legal pages (/legal/..., and their old addresses, which the server sends there) load as ordinary pages,
   // never inside the panel
   function isStandalone(url) {
     return url.origin === location.origin && /^\/(legal|terms|policies|instructions)(\/|$)/.test(url.pathname);
@@ -138,7 +132,7 @@
   // Home itself, or a legal page that loaded on its own
   const ON_HOME = location.pathname === '/' || location.pathname === '/index.html';
 
-  // Inside the sheet, a page hands every link it cannot handle itself up to the page around it
+  // inside the sheet, a page hands every link it cannot handle itself up to the page around it
   if (EMBEDDED) {
     document.addEventListener('click', function (event) {
       const link = event.target.closest ? event.target.closest('a[href]') : null;
@@ -154,7 +148,7 @@
       } catch (error) {
         return;
       }
-      // The support address opens the Email app, in the panel
+      // the support address opens the Email app, in the panel
       if (emailApp(url)) {
         event.preventDefault();
         window.parent.postMessage({type: 'preview-open', href: emailApp(url)}, location.origin);
@@ -175,19 +169,23 @@
         window.top.location.href = url.href;
         return;
       }
-      // Same-page anchors and other pages of this site load inside the sheet, in place of this page: replaced, not
-      // added to the browser's history. A step added inside the sheet would be the one closing the panel goes back
-      // over, leaving a stale "app open" step behind that a later close would reopen (News → a story → close).
+      // same-page anchors and other pages of this site load inside the sheet, in place of this page: replaced, not
+      // added to the browser's history, A step added inside the sheet would be the one closing the panel goes back
+      // over, leaving a stale "app open" step behind that a later close would reopen (News → a story → close)
       if (isPage(url) && !OWN_DOMAINS[url.hostname.replace(/^www\./, '')]) {
         event.preventDefault();
+        // another page (not a jump inside this one): the panel remembers this one, for its back button
+        if (url.pathname !== location.pathname) {
+          window.parent.postMessage({type: 'preview-from', href: location.href}, location.origin);
+        }
         location.replace(url.href);
         return;
       }
       event.preventDefault();
-      window.parent.postMessage({type: 'preview-open', href: link.href}, location.origin);
+      window.parent.postMessage({type: 'preview-open', href: link.href, from: location.href}, location.origin);
     });
 
-    // The address of this page changed inside the panel (a plan picked on Club: #pro, ...): tell the page around
+    // the address of this page changed inside the panel (a plan picked on Club: #pro, ...): tell the page around
     // it, which shows it in the browser bar, so the link can be shared
     const tellAddress = function () {
       window.parent.postMessage({type: 'preview-url', href: location.href}, location.origin);
@@ -196,8 +194,8 @@
     window.addEventListener('hashchange', tellAddress);
     window.addEventListener('popstate', tellAddress);
 
-    // Opened at a part of the page (idealistic.vip is Club at #vip): the page loads while the panel is still
-    // growing, so the browser's own jump there gets lost. Go there once loaded, and again once the panel is open.
+    // opened at a part of the page (idealistic.vip is Club at #vip): the page loads while the panel is still
+    // growing, so the browser's own jump there gets lost, go there once loaded, and again once the panel is open
     if (location.hash.length > 1) {
       window.addEventListener('load', function () {
         let target = null;
@@ -205,7 +203,7 @@
         try {
           target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
         } catch (error) {
-          // Not a valid id
+          // not a valid id
         }
         if (target) {
           [0, 600].forEach(function (wait) {
@@ -219,15 +217,72 @@
     return;
   }
 
-  // Opening an app adds a history step and closing it goes back; the browser must not move the page then
+  // opening an app adds a history step and closing it goes back; the browser must not move the page then
   // (it restored an old scroll position, leaving Home scrolled down to the footer)
   if ('scrollRestoration' in history) {
     history.scrollRestoration = 'manual';
   }
 
+  // back, inside the panel: pages opened from a page in it (its links) remember where they came from, and a back
+  // button shows next to the ✕ while there's somewhere to go back to. opening something from outside (home, the
+  // dock, the search) starts over, and closing forgets it all
+  let trail = [];
+  let fromInside = false;
+  let goingBack = false;
+
+  function showBack() {
+    document.documentElement.classList.toggle('preview-can-back', isOpen && trail.length > 0);
+  }
+
+  function remember(href) {
+    if (href && trail[trail.length - 1] !== href) {
+      trail.push(href);
+    }
+    if (trail.length > 30) {
+      trail.shift();
+    }
+    showBack();
+  }
+
+  // a fresh start unless it came from inside the panel or from the back button
+  function startTrail() {
+    if (!fromInside && !goingBack) {
+      trail = [];
+    }
+  }
+
+  function goBack() {
+    const previous = trail.pop();
+
+    if (!previous) {
+      return;
+    }
+    goingBack = true;
+    try {
+      route(previous, null);
+    } finally {
+      goingBack = false;
+    }
+    showBack();
+  }
+
+  const backButton = document.querySelector('#nav .island-back');
+
+  if (backButton) {
+    backButton.addEventListener('click', goBack);
+  }
+
   window.addEventListener('message', function (event) {
     if (event.origin === location.origin && event.data && event.data.type === 'preview-open') {
-      route(event.data.href, null);
+      remember(event.data.from);
+      fromInside = true;
+      try {
+        route(event.data.href, null);
+      } finally {
+        fromInside = false;
+      }
+    } else if (event.origin === location.origin && event.data && event.data.type === 'preview-from') {
+      remember(event.data.href);
     } else if (event.origin === location.origin && event.data && event.data.type === 'preview-close') {
       close();
     } else if (event.origin === location.origin && event.data && event.data.type === 'preview-url') {
@@ -261,15 +316,15 @@
     enableDrag();
   }
 
-  // Shows the sheet. barUrl: the address to show in the browser bar while it is open (pages of this site)
+  // shows the sheet. barUrl: the address to show in the browser bar while it is open (pages of this site)
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const phone = window.matchMedia('(max-width: 640px)');
   let isOpen = false;
   let hideTimer = null;
   let widenTimer = null;
 
-  // Only transform and opacity animate (graphics chip only), so it stays smooth on slow machines
-  // Put the island and the shell back exactly as they were (no drag offsets, fully visible)
+  // only transform and opacity animate (graphics chip only), so it stays smooth on slow machines
+  // put the island and the shell back exactly as they were (no drag offsets, fully visible)
   let openToken = 0;
   let openedFrom = '/';
 
@@ -292,7 +347,7 @@
     }
   }
 
-  // The shell starts where the island is, with its size, and grows to host the app (and back again)
+  // the shell starts where the island is, with its size, and grows to host the app (and back again)
   function measure(deferShrink) {
     const nav = document.getElementById('nav');
     const panel = sheet.querySelector('.preview-sheet');
@@ -301,22 +356,24 @@
     const box = nav.getBoundingClientRect();
     const islandH = nav.offsetHeight;
     const dock = document.querySelector('body > .dock');
-    // Wide screens with the Dock at the bottom: stop above it (on phones the Dock element is the hidden menu list)
-    // Stop above the Dock when it is at the bottom (always on phones, unless moved to the top on wide screens)
+    // wide screens with the Dock at the bottom: stop above it (on phones the Dock element is the hidden menu list)
+    // stop above the Dock when it is at the bottom (always on phones, unless moved to the top on wide screens)
     const narrowScreen = window.matchMedia('(max-width: 820px)').matches;
-    // Wide screens with the Dock at the bottom: stop above it. Phones: the Dock leaves, so use the full height.
-    const dockBox = dock && !narrowScreen && !document.documentElement.hasAttribute('data-dock')
+    // wide screens with the Dock at the bottom: stop above it, phones: the Dock leaves, so use the full height
+    // pages make the dock go down, so they only stop for small bubbles
+    const isPage = sheet.classList.contains('is-page');
+    const dockBox = dock && !isPage && !narrowScreen && !document.documentElement.hasAttribute('data-dock')
       ? dock.getBoundingClientRect() : null;
-    // Phones: the visible part of the screen, so the panel ends above the keyboard while it is open and grows
+    // phones: the visible part of the screen, so the panel ends above the keyboard while it is open and grows
     // back when it closes
     const view = window.visualViewport;
     // (a pinch zoom also shrinks the visible part, but the panel keeps its size then: only the keyboard counts)
     const keyboardOnly = narrowScreen && view && view.scale < 1.01;
     const visibleBottom = keyboardOnly ? view.offsetTop + view.height : window.innerHeight;
-    const bottomEdge = dockBox ? dockBox.top - 14 : visibleBottom - 16;
+    const bottomEdge = dockBox ? dockBox.top - 14 : visibleBottom - (isPage ? 10 : 16);
     let openH;
 
-    if (sheet.classList.contains('is-page')) {
+    if (isPage) {
       openH = bottomEdge - box.top;
     } else {
       const card = body.querySelector(':scope > :not(.preview-leaving)');
@@ -324,9 +381,9 @@
       openH = islandH + (card ? card.offsetHeight + parseFloat(cardStyle.marginTop) + parseFloat(cardStyle.marginBottom) : 0);
     }
 
-    // The bar (✕, title, address) sits in the island's own row: between the brand and the theme button
-    // (or the Dock, when it is in the island). Measured from layout sizes, so the island's width animation
-    // does not matter.
+    // the bar (✕, title, address) sits in the island's own row: between the brand and the theme button
+    // (or the Dock, when it is in the island), measured from layout sizes, so the island's width animation
+    // does not matter
     const style = getComputedStyle(nav);
     const brand = nav.querySelector('.brand');
     const toggle = nav.querySelector('.theme-toggle');
@@ -342,14 +399,15 @@
     panel.style.setProperty('--island-h', islandH + 'px');
     panel.style.setProperty('--bar-left', barLeft + 'px');
     panel.style.setProperty('--bar-right', barRight + 'px');
-    // Search results fit exactly (one result is a short panel); other bubbles keep a minimum size
+    // search results fit exactly (one result is a short panel); other bubbles keep a minimum size
     const minBody = sheet.classList.contains('is-search') ? 40 : 120;
     panel.style.setProperty('--open-h', Math.max(openH, islandH + minBody) + 'px');
-    const bodyH = Math.max(openH - islandH, Math.min(minBody, 60));
+    // a page gets the whole height: no title row, only the ✕ floating over it
+    const bodyH = sheet.classList.contains('is-page') ? openH : Math.max(openH - islandH, Math.min(minBody, 60));
     const oldBodyH = parseFloat(panel.style.getPropertyValue('--body-h')) || 0;
     clearTimeout(shrinkTimer);
 
-    // Shrinking while open: the content keeps its size until the shell has finished getting shorter, so the
+    // shrinking while open: the content keeps its size until the shell has finished getting shorter, so the
     // bottom never shows a gap (growing needs no wait: the shell simply reveals more of it)
     if (deferShrink && bodyH < oldBodyH && !reduceMotion.matches) {
       shrinkTimer = setTimeout(function () {
@@ -360,7 +418,7 @@
     }
   }
 
-  // The Dock moved (into the island or back to the bottom) while an app is open: the shell follows it,
+  // the Dock moved (into the island or back to the bottom) while an app is open: the shell follows it,
   // stopping above the Dock at the bottom and using the full height when the Dock is in the island
   let shrinkTimer = null;
   new MutationObserver(function () {
@@ -375,7 +433,7 @@
     }
   });
 
-  // The phone keyboard opening and closing changes only the visible part of the screen (no window resize on
+  // the phone keyboard opening and closing changes only the visible part of the screen (no window resize on
   // iPhone): the open panel follows it
   if (window.visualViewport) {
     let viewFrame = null;
@@ -407,7 +465,7 @@
         if (!isOpen) {
           return;
         }
-        // The island takes the shell's width and lends it its row; the shell appears at the island's size
+        // the island takes the shell's width and lends it its row; the shell appears at the island's size
         root.classList.add('island-hosting');
         root.classList.remove('island-widening');
         sheet.hidden = false;
@@ -418,7 +476,7 @@
         });
       };
 
-      // The island first widens to the open width (wider than usual, or from its shortened pill), keeping its
+      // the island first widens to the open width (wider than usual, or from its shortened pill), keeping its
       // glass, then grows down into the app
       let narrower = false;
 
@@ -445,7 +503,7 @@
       hideTimer = setTimeout(function () {
         sheet.hidden = true;
         sheet.querySelector('.preview-body').textContent = '';
-        // Back to just the island: it shows its own glass again, then (when shortened) narrows back
+        // back to just the island: it shows its own glass again, then (when shortened) narrows back
         document.documentElement.classList.remove('island-hosting', 'island-widening');
         restoreIsland();
       }, reduceMotion.matches || instant ? 0 : 500);
@@ -467,13 +525,14 @@
       measure();
     }
     document.documentElement.classList.add('preview-locked');
+    showBack();
     const panel = sheet.querySelector('.preview-sheet');
     panel.setAttribute('tabindex', '-1');
     panel.focus({preventScroll: true});
 
-    // The back button / back gesture closes the sheet instead of leaving Home
+    // the back button / back gesture closes the sheet instead of leaving Home
     if (!historyEntry) {
-      // Where the app was opened from (Home, or a legal page on its own): closing it must lead back there
+      // where the app was opened from (Home, or a legal page on its own): closing it must lead back there
       openedFrom = replace ? '/' : location.pathname + location.search;
 
       if (replace) {
@@ -488,9 +547,9 @@
   }
 
 
-  // The Dock's dot follows the page that is open in the panel (none while Home is showing). pathname is a page
-  // of this site (/club/), or the full address of an app that lives elsewhere (Community: https://vagdedes.com/).
-  // A page inside an app belongs to it: a story (/news/<story>/) keeps News the open app.
+  // the Dock's dot follows the page that is open in the panel (none while Home is showing). pathname is a page
+  // of this site (/idealistic.club/), or the full address of an app that lives elsewhere (Community: https://vagdedes.com/)
+  // A page inside an app belongs to it: a story (/idealistic.news/<story>/) keeps News the open app
   function markDock(pathname) {
     document.querySelectorAll('.dock .dock-item[href]').forEach(function (item) {
       const path = item.getAttribute('data-path') || new URL(item.href, location.href).pathname;
@@ -508,9 +567,9 @@
 
 
 
-  // Switching apps while the panel is open: the island stays and simply changes. The app that was open fades out
+  // switching apps while the panel is open: the island stays and simply changes, the app that was open fades out
   // at once; while the new page loads the panel beats softly in blue (a heartbeat), and the page fades in as soon
-  // as it has loaded. Opening and closing an app on its own keep their usual animation.
+  // as it has loaded, opening and closing an app on its own keep their usual animation
   function beginSwitch(body) {
     if (!isOpen || !body.children.length) {
       body.textContent = '';
@@ -528,14 +587,14 @@
     });
     setTimeout(function () {
       leaving.forEach(function (element) {
-        // Unless it came back in the meantime (the search list is reused)
+        // unless it came back in the meantime (the search list is reused)
         if (element.classList.contains('preview-leaving')) {
           element.classList.remove('preview-leaving', 'is-gone');
           element.remove();
         }
       });
     }, reduceMotion.matches ? 0 : 380);
-    // The title and address change with it
+    // the title and address change with it
     const where = sheet.querySelector('.preview-where');
     where.classList.remove('is-switching');
     void where.offsetWidth;
@@ -558,12 +617,12 @@
         entering.classList.add('is-in');
       });
     };
-    // Never wait long for a slow page
+    // never wait long for a slow page
     setTimeout(reveal, 2500);
     return reveal;
   }
 
-  // The page has loaded: the heartbeat does not jump off mid-beat, it fades out smoothly from where it is
+  // the page has loaded: the heartbeat does not jump off mid-beat, it fades out smoothly from where it is
   function stopHeartbeat() {
     if (!sheet || !sheet.classList.contains('is-loading')) {
       return;
@@ -582,7 +641,7 @@
       try {
         body.animate([{opacity: glow}, {opacity: 0}], {duration: 450, easing: 'ease-out', pseudoElement: '::after'});
       } catch (error) {
-        // Older browsers: it simply stops
+        // older browsers: it simply stops
       }
     }
   }
@@ -592,6 +651,7 @@
     if (!sheet) {
       build();
     }
+    startTrail();
     leaveSearch();
     const sameSite = url.origin === location.origin;
     const body = sheet.querySelector('.preview-body');
@@ -599,7 +659,7 @@
     sheet.classList.add('is-page');
     sheet.querySelector('#preview-title').textContent = '';
     sheet.querySelector('.preview-host').textContent = display;
-    // Our own domains lead to their own address; pages of this site are already where they belong
+    // our own domains lead to their own address; pages of this site are already where they belong
     const path = sameSite ? url.pathname : (pagePath || null);
     markDock(path);
     let first = true;
@@ -619,11 +679,12 @@
 
       try {
         const inner = frame.contentWindow.location;
-        const title = frame.contentDocument.title.replace(/\s*\|\s*iDEALISTIC®\s*$/, '');
+        // every tab says iDEALISTIC®, so the frame is named by its address (idealistic.club)
+        const title = shown(inner);
         sheet.querySelector('#preview-title').textContent = title;
         frame.title = title;
 
-        // Keep the clicked address for the first page; later pages opened inside the sheet show their own
+        // keep the clicked address for the first page; later pages opened inside the sheet show their own
         if (!first) {
           sheet.querySelector('.preview-host').textContent = shown(inner);
         }
@@ -635,25 +696,26 @@
         }
         first = false;
       } catch (error) {
-        // Not readable (should not happen for pages of this site)
+        // not readable (should not happen for pages of this site)
       }
     });
     body.appendChild(frame);
     show(sameSite ? url.pathname + url.search + url.hash : (pagePath ? pagePath + url.search + url.hash : null), replace);
   }
 
-  // An external site: shown inside the sheet when it allows it, otherwise a message-like card
+  // an external site: shown inside the sheet when it allows it, otherwise a message-like card
   function openExternal(href, url, service, display) {
     if (!sheet) {
       build();
     }
+    startTrail();
     leaveSearch();
     sheet.classList.remove('is-page');
     const host = url.hostname.replace(/^www\./, '');
     const info = service || {name: host, host: host, text: 'An external website.', tile: 'linear-gradient(180deg, #6b7280, #374151)', glyph: '↗'};
     sheet.querySelector('#preview-title').textContent = info.name;
     sheet.querySelector('.preview-host').textContent = display;
-    // An app that lives elsewhere (Community) is still the open app: its Dock icon shows it, and tapping it closes it
+    // an app that lives elsewhere (Community) is still the open app: its Dock icon shows it, and tapping it closes it
     sheet.setAttribute('data-href', url.href);
     markDock(url.href);
     stopHeartbeat();
@@ -665,7 +727,7 @@
       frame.src = info.frame;
       frame.title = info.name;
       frame.referrerPolicy = 'strict-origin-when-cross-origin';
-      // No allow-top-navigation: the framed page can never navigate this window away
+      // no allow-top-navigation: the framed page can never navigate this window away
       frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox');
       body.appendChild(frame);
       finishSwitch(leaving, frame)();
@@ -692,7 +754,7 @@
       }
       card.querySelector('strong').textContent = info.name;
       card.querySelector('.preview-text').textContent = info.text;
-      // Leaving for the app: close straight away, so this tab is clean when the visitor comes back
+      // leaving for the app: close straight away, so this tab is clean when the visitor comes back
       // (a tab in the background pauses animations and timers, which left a half-closed panel behind)
       card.addEventListener('click', function () {
         close(false, true);
@@ -710,6 +772,8 @@
     leaveSearch();
     sheet.classList.remove('is-loading');
     isOpen = false;
+    trail = [];
+    showBack();
     document.documentElement.classList.remove('preview-page');
     setOpen(false, instant);
     labelToggle();
@@ -726,9 +790,9 @@
 
       if (!fromHistory) {
         history.back();
-        // Safety net: if going back did not lead out of the app (a step was added inside the sheet after all), the
-        // address still shows the app. Make that step the page the app was opened from, so no later close or back
-        // can reopen it.
+        // safety net: if going back did not lead out of the app (a step was added inside the sheet after all), the
+        // address still shows the app, make that step the page the app was opened from, so no later close or back
+        // can reopen it
         const token = openToken;
         const from = openedFrom;
         setTimeout(function () {
@@ -740,12 +804,12 @@
     }
   }
 
-  // Phones and portrait tablets: grab the top of the app and slide it in any direction to close it.
-  // The app follows the finger while the island (brand and ✕) stays where it is, with its own glass back;
-  // let go far enough, or flick, and the app flies off that way. Otherwise it springs back into the island.
+  // phones and portrait tablets: grab the top of the app and slide it in any direction to close it
+  // the app follows the finger while the island (brand and ✕) stays where it is, with its own glass back;
+  // let go far enough, or flick, and the app flies off that way, otherwise it springs back into the island
   const touchScreen = window.matchMedia('(max-width: 820px)');
 
-  // Set by enableDrag: makes another area a handle to slide the panel away (the search row in the island)
+  // set by enableDrag: makes another area a handle to slide the panel away (the search row in the island)
   let addDragZone = null;
 
   function enableDrag() {
@@ -771,7 +835,7 @@
       backdrop.style.transition = animated ? 'opacity 0.3s ease' : 'none';
       panel.style.transform = '';
       backdrop.style.opacity = '';
-      // Back in place: the island hosts the app again
+      // back in place: the island hosts the app again
       if (isOpen) {
         document.documentElement.classList.add('island-hosting');
       }
@@ -808,7 +872,7 @@
         panel.style.transition = 'none';
         backdrop.style.transition = 'none';
         sheet.classList.add('was-dragged');
-        // The island lets go of the app and keeps its own glass, so it never leaves with it
+        // the island lets go of the app and keeps its own glass, so it never leaves with it
         document.documentElement.classList.remove('island-hosting');
       }
       delta = {x: x, y: y};
@@ -849,7 +913,7 @@
       }
 
       if (distance > 110 || speed > 0.5) {
-        // Fly off in the direction it was slid
+        // fly off in the direction it was slid
         const angle = Math.atan2(delta.y || 0.001, delta.x);
         const far = Math.max(window.innerWidth, window.innerHeight) * 1.2;
         const ease = 'transform 0.32s cubic-bezier(0.2, 0.7, 0.3, 1), opacity 0.32s ease';
@@ -862,11 +926,11 @@
         setTimeout(function () {
           flying = false;
 
-          // Only close the app this slide started on (another one may have been opened meanwhile)
+          // only close the app this slide started on (another one may have been opened meanwhile)
           if (token === openToken) {
             close(false, true);
           }
-          // The app is gone; put the (hidden) shell back in place for next time
+          // the app is gone; put the (hidden) shell back in place for next time
           panel.style.transition = 'none';
           panel.style.transform = '';
           panel.style.opacity = '';
@@ -887,7 +951,7 @@
       target.addEventListener('pointermove', move);
       target.addEventListener('pointerup', up);
       target.addEventListener('pointercancel', up);
-      // Only the drag area losing the finger counts. (On touch screens the browser first holds the finger on the
+      // only the drag area losing the finger counts. (On touch screens the browser first holds the finger on the
       // element under it and lets go of it when the drag takes over; that is not the finger lifting.)
       target.addEventListener('lostpointercapture', function (event) {
         if (event.target === zone && !dragging) {
@@ -899,7 +963,7 @@
     zones.forEach(addZone);
     addDragZone = addZone;
 
-    // However the finger leaves (anywhere on screen, a cancelled touch, a lost event), the drag always ends
+    // however the finger leaves (anywhere on screen, a cancelled touch, a lost event), the drag always ends
     ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'blur'].forEach(function (type) {
       window.addEventListener(type, function (event) {
         if (start) {
@@ -918,7 +982,7 @@
 
 
 
-  // Decide what a link does. Returns true when it was handled here.
+  // decide what a link does, returns true when it was handled here
   function route(href, event) {
     let url;
 
@@ -927,7 +991,7 @@
     } catch (error) {
       return false;
     }
-    // The support address opens the Email app instead of the mail program
+    // the support address opens the Email app instead of the mail program
     if (emailApp(url)) {
       return route(emailApp(url), event);
     }
@@ -937,11 +1001,11 @@
     const host = url.hostname.replace(/^www\./, '');
     const display = shown(url);
 
-    // Our own domains: load the address itself in the iframe (it redirects to the matching page inside the frame)
+    // our own domains: load the address itself in the iframe (it redirects to the matching page inside the frame)
     if (Object.prototype.hasOwnProperty.call(OWN_DOMAINS, host) && OWN_DOMAINS[host] !== null) {
       const pagePath = OWN_DOMAINS[host];
 
-      // Clicking the app that is already open closes it, like tapping its icon again
+      // clicking the app that is already open closes it, like tapping its icon again
       if (isOpen && sheet.classList.contains('is-page') && location.pathname === pagePath && !url.hash) {
         close();
         return true;
@@ -965,7 +1029,7 @@
         }
         return false;
       }
-      // Clicking the app that is already open closes it, like tapping its icon again
+      // clicking the app that is already open closes it, like tapping its icon again
       if (isOpen && sheet.classList.contains('is-page') && url.pathname === location.pathname && !url.hash) {
         close();
         return true;
@@ -973,7 +1037,7 @@
       openPage(url, display, false);
       return true;
     }
-    // Clicking the outside app that is already open (Community in the Dock) closes it, like any other app
+    // clicking the outside app that is already open (Community in the Dock) closes it, like any other app
     if (isOpen && !sheet.classList.contains('is-page') && sheet.getAttribute('data-href') === url.href) {
       close();
       return true;
@@ -996,7 +1060,7 @@
     }
     const frame = sheet.querySelector('.preview-body iframe');
 
-    // Only the page that is open right now may change the address
+    // only the page that is open right now may change the address
     try {
       if (!frame || frame.contentWindow.location.href !== url.href) {
         return;
@@ -1010,7 +1074,7 @@
     sheet.querySelector('.preview-host').textContent = shown(url);
   }
 
-  // While an app is open, the island's theme button is its ✕
+  // while an app is open, the island's theme button is its ✕
   function labelToggle() {
     const toggle = document.querySelector('#nav .theme-toggle');
 
@@ -1032,7 +1096,7 @@
     }
   });
 
-  // If no app is open, nothing of the panel may remain: no blur, no transparent island, no locked page
+  // if no app is open, nothing of the panel may remain: no blur, no transparent island, no locked page
   function settle() {
     if (isOpen || !sheet) {
       return;
@@ -1061,7 +1125,7 @@
       close(true);
     } else if (location.pathname !== '/' && location.pathname !== '/index.html'
       && !isStandalone(new URL(location.href))) {
-      // Forward to a page that was open: show it again on top of Home
+      // forward to a page that was open: show it again on top of Home
       openPage(new URL(location.href), shown(new URL(location.href)), true);
     }
   });
@@ -1090,20 +1154,20 @@
   });
 
   // ---------- Search in the island ----------
-  // Clicking the island (not its buttons or links) turns it into a search for everything: the Dock's apps first,
+  // clicking the island (not its buttons or links) turns it into a search for everything: the Dock's apps first,
   // then every link in the footer (other pages and products, the community, legal pages, the support email, the
-  // company records). The results open in the panel, exactly like an app: the island grows down to hold them, the
+  // company records), the results open in the panel, exactly like an app: the island grows down to hold them, the
   // page behind blurs, and the theme button is the ✕. Choosing one opens it like a click on it (an app turns the
-  // panel into that app). Not while an app is open, and not while the Dock sits in the island.
+  // panel into that app), not while an app is open, and not while the Dock sits in the island
   const SEARCH_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>';
   const EXTRA_ICONS = {
-    '/faq/': {tile: 'linear-gradient(180deg, #5eead4 0%, #0f9488 100%)', svg: '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.4"/><path d="M12 16.6v.1"/>'},
-    '/ads/': {tile: 'linear-gradient(180deg, #6ee7d8 0%, #0d8f84 100%)', svg: '<path d="M9 9l11 4-4.8 1.6L13.6 19.5z"/><path d="M5.5 3.5l1.2 2.4M3 8l2.6.6M11.5 3.2l-.9 2.6"/>'},
-    '/work/': {tile: 'linear-gradient(180deg, #a3aab5 0%, #4b5260 100%)', svg: '<rect x="3.5" y="7.5" width="17" height="12.5" rx="2.5"/><path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5"/><path d="M3.5 12.5h17"/>'},
-    '/news/': {tile: 'linear-gradient(180deg, #9aa2ff 0%, #4338ca 100%)', svg: '<path d="M5 4.5h11.5a1 1 0 0 1 1 1V18a1.5 1.5 0 0 0 3 0V8.5h-3"/><path d="M5 4.5a1 1 0 0 0-1 1V18a1.5 1.5 0 0 0 1.5 1.5h15"/><path d="M7.5 8h6.5M7.5 11.5h6.5M7.5 15h4"/>'},
-    '/company/': {tile: 'linear-gradient(180deg, #6cc6ff 0%, #0b5cad 100%)', svg: '<path d="M4.5 20.5V6.5l7-3 7 3v14"/><path d="M3 20.5h18"/><path d="M9 9.5h1.5M13.5 9.5H15M9 13h1.5M13.5 13H15M10.5 20.5v-3.5h3v3.5"/>'},
-    '/trademark/': {tile: 'linear-gradient(180deg, #6c8cff 0%, #1a3a9e 100%)', svg: '<circle cx="12" cy="12" r="8.5"/><path d="M10 16.5v-9h3a2.5 2.5 0 0 1 0 5h-3M13 12.5l2.5 4"/>'},
-    '/ai/': {tile: 'linear-gradient(180deg, #c4b5fd 0%, #6d28d9 100%)', svg: '<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>'}
+    '/idealistic.help/': {tile: 'linear-gradient(180deg, #5eead4 0%, #0f9488 100%)', svg: '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.4"/><path d="M12 16.6v.1"/>'},
+    '/idealistic.click/': {tile: 'linear-gradient(180deg, #6ee7d8 0%, #0d8f84 100%)', svg: '<path d="M9 9l11 4-4.8 1.6L13.6 19.5z"/><path d="M5.5 3.5l1.2 2.4M3 8l2.6.6M11.5 3.2l-.9 2.6"/>'},
+    '/idealistic.work/': {tile: 'linear-gradient(180deg, #a3aab5 0%, #4b5260 100%)', svg: '<rect x="3.5" y="7.5" width="17" height="12.5" rx="2.5"/><path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5"/><path d="M3.5 12.5h17"/>'},
+    '/idealistic.news/': {tile: 'linear-gradient(180deg, #9aa2ff 0%, #4338ca 100%)', svg: '<path d="M5 4.5h11.5a1 1 0 0 1 1 1V18a1.5 1.5 0 0 0 3 0V8.5h-3"/><path d="M5 4.5a1 1 0 0 0-1 1V18a1.5 1.5 0 0 0 1.5 1.5h15"/><path d="M7.5 8h6.5M7.5 11.5h6.5M7.5 15h4"/>'},
+    '/idealistic.company/': {tile: 'linear-gradient(180deg, #6cc6ff 0%, #0b5cad 100%)', svg: '<path d="M4.5 20.5V6.5l7-3 7 3v14"/><path d="M3 20.5h18"/><path d="M9 9.5h1.5M13.5 9.5H15M9 13h1.5M13.5 13H15M10.5 20.5v-3.5h3v3.5"/>'},
+    '/idealistic.trade/': {tile: 'linear-gradient(180deg, #6c8cff 0%, #1a3a9e 100%)', svg: '<circle cx="12" cy="12" r="8.5"/><path d="M10 16.5v-9h3a2.5 2.5 0 0 1 0 5h-3M13 12.5l2.5 4"/>'},
+    '/idealistic.ai/': {tile: 'linear-gradient(180deg, #c4b5fd 0%, #6d28d9 100%)', svg: '<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>'}
   };
   const searchNav = document.getElementById('nav');
   let searchForm = null;
@@ -1122,39 +1186,39 @@
     return url.origin === location.origin ? url.pathname : url.href;
   }
 
-  // Everything that can be searched: the Dock's apps first, then the pages in the footer that open as apps
-  // Everyday words people may type for each place, so the search finds it even without its exact name.
-  // Keyed by the page's path, the email address, or the website's host.
+  // everything that can be searched: the Dock's apps first, then the pages in the footer that open as apps
+  // everyday words people may type for each place, so the search finds it even without its exact name
+  // keyed by the page's path, the email address, or the website's host
   const SEARCH_WORDS = {
-    '/doremi/': 'doremi chat chatbot bot assistant ai message messages messaging talk text whatsapp telegram messenger instagram discord coming soon product new interests discover discovery meet people friends channel channels group groups party parties contacts commands command start',
-    '/club/': 'plans plan pricing price prices cost membership member premium subscription subscribe buy purchase pay payment upgrade plus pro vip red shop store tiers free limits euro euros once monthly one time ai deep',
-    '/sales/': 'sale deals deal offer offers promo promotion promotions cheap bargain black friday cyber monday reduced',
-    '/discounts/': 'discount coupon coupons code codes voucher student students teacher school university nonprofit non profit charity open source creator youtuber streamer hardship cheaper reduced price request',
-    '/giveaways/': 'giveaway free win winner prize prizes contest competition raffle gift gifts lottery',
-    '/apps/': 'app application download install iphone ipad ios apple app store android google play store phone mobile tablet',
-    '/faq/': 'help faq questions question answers support how what why info information guide problem problems issue trouble',
-    '/email/': 'email mail contact message write support ticket help complaint feedback reach us customer service talk human report bug address ticket address domain reply gmail idealistic.enterprises@gmail.com',
-    '/ads/': 'ads ad advertising advertisement advertise promote promotion sponsor sponsored marketing click',
-    '/work/': 'work job jobs career careers hiring hire apply application employment position positions vacancy vacancies team join recruit',
-    '/ai/': 'ai artificial intelligence robot machine learning gpt model how we use ai',
+    '/doremi.chat/': 'doremi chat chatbot bot assistant ai message messages messaging talk text whatsapp telegram messenger instagram discord coming soon product new interests discover discovery meet people friends channel channels group groups party parties contacts commands command start',
+    '/idealistic.club/': 'plans plan pricing price prices cost membership member premium subscription subscribe buy purchase pay payment upgrade plus pro vip red shop store tiers free limits euro euros once monthly one time ai deep',
+    '/idealistic.sale/': 'sale deals deal offer offers promo promotion promotions cheap bargain black friday cyber monday reduced',
+    '/idealistic.discount/': 'discount coupon coupons code codes voucher student students teacher school university nonprofit non profit charity open source creator youtuber streamer hardship cheaper reduced price request',
+    '/idealistic.gives/': 'giveaway free win winner prize prizes contest competition raffle gift gifts lottery',
+    '/idealistic.app/': 'app apps application download install installation notifications notification push alerts iphone ipad ios android phone mobile tablet mac windows linux browser chrome safari firefox edge home screen',
+    '/idealistic.help/': 'help faq questions question answers support how what why info information guide problem problems issue trouble',
+    '/idealistic.email/': 'email mail contact message write support ticket help complaint feedback reach us customer service talk human report bug address ticket address domain reply gmail idealistic.enterprises@gmail.com',
+    '/idealistic.click/': 'ads ad advertising advertisement advertise promote promotion sponsor sponsored marketing click',
+    '/idealistic.work/': 'work job jobs career careers hiring hire apply application employment position positions vacancy vacancies team join recruit',
+    '/idealistic.ai/': 'ai artificial intelligence deep ask questions answers openai gpt model doremi chat vip red',
     '/github': 'github code source source code open source repository repositories repo developer developers git',
     '/legal/terms_of_use/': 'terms terms of use terms of service tos rules conditions agreement legal',
     '/legal/privacy_policy/': 'privacy policy data personal data gdpr cookies tracking legal',
     '/legal/user_data_deletion/': 'delete deletion remove erase data account gdpr forget me right to be forgotten privacy legal',
     'spartan.report': 'spartan anticheat anti cheat cheat cheating hack hacks hacker minecraft plugin server protection',
     'vagdedes.com': 'community discord server people members forum join social chat creator friends',
-    '/news/': 'news announcements announcement updates update blog stories story articles article press latest new whats new changelog',
-    '/company/': 'company business register registry estonia estonian legal entity registration idealistic ou owner owns owned behind who official',
-    '/trademark/': 'trademark brand registered euipo eu europe legal'
+    '/idealistic.news/': 'news announcements announcement updates update blog stories story articles article press latest new whats new changelog',
+    '/idealistic.company/': 'company business register registry estonia estonian legal entity registration idealistic ou owner owns owned behind who official',
+    '/idealistic.trade/': 'trademark brand registered euipo eu europe legal'
   };
 
-  // Lower case, no accents, punctuation as spaces: "Idealistic OÜ" matches "idealistic ou"
+  // lower case, no accents, punctuation as spaces: "Idealistic OÜ" matches "idealistic ou"
   function plain(text) {
     return String(text).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
       .replace(/[^a-z0-9@]+/g, ' ').trim();
   }
 
-  // Up to one slip: a letter wrong, missing, extra, or two letters swapped (for words of 5 letters or more)
+  // up to one slip: a letter wrong, missing, extra, or two letters swapped (for words of 5 letters or more)
   function nearlySame(a, b) {
     if (Math.abs(a.length - b.length) > 1) {
       return false;
@@ -1187,13 +1251,13 @@
     return edits + (a.length - i) + (b.length - j) <= 1;
   }
 
-  // Little words that say nothing about where to go ("delete my data", "how do i get a discount")
+  // little words that say nothing about where to go ("delete my data", "how do i get a discount")
   const FILLER = ['a', 'an', 'the', 'my', 'me', 'i', 'to', 'of', 'for', 'do', 'can', 'want', 'need', 'where', 'is',
     'are', 'please', 'your', 'you', 'our', 'with', 'on', 'in', 'it', 'and', 'or', 'at', 'about', 'get', 'find', 'see',
     'how', 'what', 'why', 'when', 'which', 'there', 'any', 'some', 'have', 'has', 'does', 'will', 'would', 'this',
     'that', 'website', 'site', 'page'];
 
-  // How well an item matches what was typed: 0 is no match, higher is better. Every typed word must match.
+  // how well an item matches what was typed: 0 is no match, higher is better, every typed word must match
   function score(item, query) {
     const all = plain(query).split(' ').filter(Boolean);
     const meaningful = all.filter(function (word) {
@@ -1273,7 +1337,7 @@
       } catch (error) {
         return;
       }
-      // The support address is the Email app: listed once
+      // the support address is the Email app: listed once
       const key = emailApp(url) ? appKey(new URL(emailApp(url))) : url.protocol === 'mailto:' ? url.href : appKey(url);
 
       if (seen[key] || !label) {
@@ -1292,7 +1356,7 @@
       } else if (service) {
         place = service.host;
       } else if (url.origin === location.origin) {
-        place = PAGE_DOMAIN[url.pathname] || host + url.pathname.replace(/\/$/, '');
+        place = domainDir(url.pathname) ? url.pathname.slice(1).replace(/\/$/, '') : host + url.pathname.replace(/\/$/, '');
       }
       items.push({
         href: url.href,
@@ -1311,7 +1375,7 @@
         svg: svg ? svg.innerHTML : ''
       });
     });
-    // Then every other link in the footer (other products, the community, legal pages, support email, company
+    // then every other link in the footer (other products, the community, legal pages, support email, company
     // records), each with a fitting icon
     document.querySelectorAll('.footer a[href]').forEach(function (link) {
       let url;
@@ -1325,7 +1389,7 @@
         || ['http:', 'https:', 'mailto:'].indexOf(url.protocol) === -1) {
         return;
       }
-      // The link's name, without the icon in front of it
+      // the link's name, without the icon in front of it
       const name = Array.from(link.childNodes).filter(function (node) {
         return !(node.classList && node.classList.contains('footer-icon'));
       }).map(function (node) {
@@ -1355,7 +1419,7 @@
       ' role="combobox" aria-expanded="true" aria-controls="island-results" aria-autocomplete="list">';
     searchInput = searchForm.querySelector('input');
     searchNav.insertBefore(searchForm, searchNav.querySelector('.theme-toggle'));
-    // Phones: the search row is the handle to slide the search away in any direction, like an app's title bar
+    // phones: the search row is the handle to slide the search away in any direction, like an app's title bar
     if (addDragZone) {
       addDragZone(searchForm);
     }
@@ -1398,7 +1462,7 @@
     searchList.addEventListener('mousedown', function (event) {
       event.preventDefault(); // keep the field focused while choosing
     });
-    // The highlight follows the pointer: one app highlighted at a time, the same one Enter opens
+    // the highlight follows the pointer: one app highlighted at a time, the same one Enter opens
     searchList.addEventListener('mousemove', function (event) {
       const row = event.target.closest('[data-index]');
 
@@ -1418,7 +1482,7 @@
 
   // doremi.chat's commands (commands.js, made from the same list as the doremi.chat page): shown only once the search
   // starts with "/". "/" alone lists them all; then the shortcut or full word that starts with what was typed comes
-  // first, and words after it can also match what a command does ("/ block someone"). Each opens the command list.
+  // first, and words after it can also match what a command does ("/ block someone"), each opens the command list
   const COMMAND_TILE = 'linear-gradient(180deg, #6ef08a 0%, #1fb84b 100%)';
 
   function commandResults(query) {
@@ -1428,16 +1492,20 @@
 
     return commands.map(function (command, index) {
       const names = [command.short, command.word].filter(Boolean);
+      // other words that do the same (/accept is /a) find it too
+      const also = command.also || [];
       let rank = 0;
 
       if (typed === '/') {
         rank = 1;
-      } else if (names.indexOf(typed) !== -1) {
+      } else if (names.indexOf(typed) !== -1 || also.indexOf(typed) !== -1) {
         rank = 100;
       } else if (command.short.indexOf(typed) === 0) {
         rank = 80;
       } else if (command.word && command.word.indexOf(typed) === 0) {
         rank = 60;
+      } else if (also.some(function (word) { return word.indexOf(typed) === 0; })) {
+        rank = 50;
       } else if (rest.length >= 3 && rest.split(' ').every(function (word) {
         return plain(command.text + ' ' + command.group).indexOf(word) !== -1;
       })) {
@@ -1450,7 +1518,7 @@
       return b.rank - a.rank || a.index - b.index;
     }).map(function (entry) {
       return {
-        href: '/doremi/#commands',
+        href: '/doremi.chat/#commands',
         label: entry.names.join('  '),
         place: entry.command.text,
         command: true,
@@ -1462,7 +1530,7 @@
   function renderResults() {
     const query = searchInput.value;
     const commands = query.trim().charAt(0) === '/';
-    // Best matches first; equal ones keep their usual order (the Dock's apps first)
+    // best matches first; equal ones keep their usual order (the Dock's apps first)
     searchShown = commands ? commandResults(query) : searchItems.map(function (item, index) {
       return {item: item, index: index, score: score(item, query)};
     }).filter(function (entry) {
@@ -1520,7 +1588,7 @@
     blurEdgesSoon();
   }
 
-  // Apps only partly in view at the top or bottom of the list are blurred, more the further out they are (like the
+  // apps only partly in view at the top or bottom of the list are blurred, more the further out they are (like the
   // apps peeking in at the edges of the phone Dock), so it is clear there is more to scroll to
   let edgeFrame = null;
 
@@ -1582,7 +1650,7 @@
     searchInput.value = '';
     renderResults();
 
-    // The panel holds the results, like an app: no title bar, the field is in the island's own row
+    // the panel holds the results, like an app: no title bar, the field is in the island's own row
     stopHeartbeat();
     sheet.classList.remove('is-page');
     sheet.classList.add('is-search');
@@ -1594,19 +1662,19 @@
     body.appendChild(searchList);
     markDock(null);
     searchNav.classList.add('is-searching');
-    // Phones: the Dock leaves while searching, like it does for an app (preview.css)
+    // phones: the Dock leaves while searching, like it does for an app (preview.css)
     document.documentElement.classList.add('preview-search');
     show(null, false);
     blurEdgesSoon();
 
-    // With a mouse, type straight away. On touch screens the keyboard waits until the field itself is tapped,
-    // so the results can be looked through and scrolled first.
+    // with a mouse, type straight away, on touch screens the keyboard waits until the field itself is tapped,
+    // so the results can be looked through and scrolled first
     if (!window.matchMedia('(pointer: coarse)').matches) {
       searchInput.focus({preventScroll: true});
     }
   }
 
-  // Back to a plain island (the panel closed, or it now shows the chosen app)
+  // back to a plain island (the panel closed, or it now shows the chosen app)
   function leaveSearch() {
     document.documentElement.classList.remove('preview-search');
 
@@ -1626,7 +1694,7 @@
     if (!item) {
       return;
     }
-    // Close the keyboard first; the panel measures again as it goes (and once more after, to be sure)
+    // close the keyboard first; the panel measures again as it goes (and once more after, to be sure)
     searchInput.blur();
     [350, 800].forEach(function (wait) {
       setTimeout(function () {
@@ -1635,7 +1703,7 @@
         }
       }, wait);
     });
-    // Open it like a click on the app: the panel turns into it (or its card, for apps that live elsewhere)
+    // open it like a click on the app: the panel turns into it (or its card, for apps that live elsewhere)
     if (!route(item.href, null)) {
       close(false, true);
       location.href = item.href;
@@ -1651,7 +1719,7 @@
     });
   }
 
-  // Going to another whole page (a legal page and Home, both ways): browsers that cross-fade pages on their own
+  // going to another whole page (a legal page and Home, both ways): browsers that cross-fade pages on their own
   // (@view-transition in layout.css) need nothing; others fade this page out first, and the next one fades in
   if (!EMBEDDED && !('CSSViewTransitionRule' in window)
     && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -1677,21 +1745,21 @@
       try {
         sessionStorage.setItem('page-fade', '1');
       } catch (error) {
-        // Without storage the next page simply appears
+        // without storage the next page simply appears
       }
       document.documentElement.classList.add('page-leaving');
       setTimeout(function () {
         location.href = url.href;
       }, 220);
     });
-    // Coming back with the back button to a page that had faded out: show it again
+    // coming back with the back button to a page that had faded out: show it again
     window.addEventListener('pageshow', function () {
       document.documentElement.classList.remove('page-leaving');
     });
   }
 
-  // A page opened directly (prefs.js sent it here as /?page=...): Home with that page open on top.
-  // Last in this file: opening a page uses everything above (the search included), which must exist first.
+  // A page opened directly (prefs.js sent it here as /?page=...): Home with that page open on top
+  // last in this file: opening a page uses everything above (the search included), which must exist first
   const params = new URLSearchParams(location.search);
   const requested = params.get('page');
 
@@ -1699,7 +1767,7 @@
     const target = new URL(requested, location.origin);
 
     if (isStandalone(target)) {
-      // An old link to a legal page: show it on its own
+      // an old link to a legal page: show it on its own
       location.replace(target.pathname + target.search + target.hash);
     } else if (target.origin === location.origin && target.pathname !== '/') {
       history.replaceState(null, '', '/');

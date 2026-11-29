@@ -1,6 +1,6 @@
-/* Layout: compact vertical rhythm, then screen sizes and shapes
-   (phones, tablets, short landscape screens, large and ultra-wide monitors).
-   Loaded last, so it overrides the spacing in landing.css, footer.css, legal.css and club.css. */
+/* layout: compact vertical rhythm, then screen sizes and shapes
+   (phones, tablets, short landscape screens, large and ultra-wide monitors),
+   loaded last, so it overrides the spacing in landing.css, footer.css, legal.css and club.css */
 
 /* ---------- Compact spacing (all screens) ---------- */
 
@@ -93,7 +93,7 @@ h2 {
     padding-bottom: 40px;
 }
 
-/* Legal pages */
+/* legal pages */
 .legal-head {
     padding: 112px 0 20px 0;
 }
@@ -119,7 +119,7 @@ h2 {
     padding: 26px 28px;
 }
 
-/* Footer */
+/* footer */
 .footer {
     padding: 40px 0 24px 0;
 }
@@ -217,7 +217,7 @@ h2 {
     }
 
     #nav.nav {
-        top: 8px;
+        top: 0;
     }
 
     .hero,
@@ -289,14 +289,14 @@ h2 {
     }
 }
 
-/* Very wide but not very tall (21:9 and 32:9): keep headlines from eating the whole screen height */
+/* very wide but not very tall (21:9 and 32:9): keep headlines from eating the whole screen height */
 @media (min-aspect-ratio: 21/9) and (min-width: 1600px) {
     .hero h1 {
         font-size: clamp(3rem, 9vh, 7rem);
     }
 }
 
-/* Links inside footer sentences (emails, "Also at" domains) stay inline; only the column lists are stacked */
+/* links inside footer sentences (emails, "Also at" domains) stay inline; only the column lists are stacked */
 .footer-grid p a:not(.brand) {
     display: inline;
     margin: 0;
@@ -343,9 +343,9 @@ h2 {
     font-size: clamp(1rem, 2vw, 1.25rem);
 }
 
-/* The ® is the last character of the big brand: tight letter-spacing pushes it past the edge of the box.
-   Give the box room on the right (taken back with a negative margin, so the
-   layout does not move) and no extra letter-spacing on the ® itself. */
+/* the ® is the last character of the big brand: tight letter-spacing pushes it past the edge of the box,
+   give the box room on the right (taken back with a negative margin, so the
+   layout does not move) and no extra letter-spacing on the ® itself */
 .home-brand,
 .hero h1 {
     padding-right: 0.12em;
@@ -358,7 +358,7 @@ h2 {
     padding-left: 0.04em;
 }
 
-/* Room between the last content and the footer on every screen (the phone .wrap padding used to remove it) */
+/* room between the last content and the footer on every screen (the phone .wrap padding used to remove it) */
 .wrap.legal-layout {
     padding-bottom: 72px;
 }
@@ -369,14 +369,14 @@ h2 {
     }
 }
 
-/* Without JavaScript (legal pages work without it): hide the buttons that need it */
+/* without JavaScript (legal pages work without it): hide the buttons that need it */
 html:not(.js) .theme-toggle,
 html:not(.js) .dock-toggle,
 html:not(.js) .dock-separator {
     display: none !important;
 }
 
-/* Nothing below the footer: the room kept clear for the Dock is the footer's own bottom padding (so its
+/* nothing below the footer: the room kept clear for the Dock is the footer's own bottom padding (so its
    background runs to the very end of the page), and the page does not bounce past its end */
 html {
     overscroll-behavior-y: none;
@@ -402,8 +402,8 @@ body > .footer {
     }
 }
 
-/* Home: where doremi.chat is coming, one platform after another (landing.js). The platforms share one spot as wide
-   as the longest name, so the line never moves; each slides up in as the previous one slides up out. */
+/* Home: where doremi.chat is coming, one platform after another (landing.js), the platforms share one spot as wide
+   as the longest name, so the line never moves; each slides up in as the previous one slides up out */
 .home-where {
     display: flex;
     justify-content: center;
@@ -424,7 +424,7 @@ body > .footer {
     gap: 0.45em;
 }
 
-/* It leads to the doremi.chat page: the platform's name turns blue on hover */
+/* it leads to the doremi.chat page: the platform's name turns blue on hover */
 .home-where-link:hover .home-rotator-item,
 .home-where-link:focus-visible .home-rotator-item {
     color: var(--blue-soft);
@@ -444,7 +444,7 @@ html[data-theme="light"] .home-where-link:focus-visible .home-rotator-item {
     white-space: nowrap;
 }
 
-/* The clipping box reaches 12px past the line on every side (taken back with a negative margin, so nothing moves),
+/* the clipping box reaches 12px past the line on every side (taken back with a negative margin, so nothing moves),
    so the icons' shadows fit inside it; its top and bottom edges fade, so a platform sliding in or out melts away
    instead of being cut */
 .home-rotator {
@@ -525,8 +525,8 @@ html[data-theme="light"] .home-where-link:focus-visible .home-rotator-item {
 }
 
 /* ---------- Going between whole pages (a legal page ↔ Home, legal page ↔ legal page) ----------
-   Browsers that can cross-fade from one page to the next do it themselves (no JavaScript needed). Others fade the
-   page out and the next one in (prefs.js and preview.js add these classes). */
+   Browsers that can cross-fade from one page to the next do it themselves (no JavaScript needed), others fade the
+   page out and the next one in (prefs.js and preview.js add these classes) */
 @view-transition {
     navigation: auto;
 }
@@ -571,12 +571,12 @@ html.page-entering body {
     transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* Notes with more than one paragraph (the AI page's design note): room between the paragraphs */
+/* notes with more than one paragraph (the AI page's design note): room between the paragraphs */
 .human p:not(.label) + p:not(.label) {
     margin-top: 14px;
 }
 
-/* Company and Trademark pages: the official record as label / value rows, then the button to the registry */
+/* company and Trademark pages: the official record as label / value rows, then the button to the registry */
 .human p.record-fact,
 .human p.record-fact + p.record-fact {
     display: flex;
@@ -617,7 +617,7 @@ html.page-entering body {
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
 }
 
-/* Each card is a column: the button sits at the bottom, so the buttons of cards side by side line up and every
+/* each card is a column: the button sits at the bottom, so the buttons of cards side by side line up and every
    card has the same space under it, however long its title or summary */
 .news-card {
     display: flex;
@@ -653,7 +653,7 @@ html.page-entering body {
     margin-top: 28px;
 }
 
-/* Links in a story (e.g. to GitHub): blue, like links in the FAQ */
+/* links in a story (like to GitHub): blue, like links in the FAQ */
 .news-story p a {
     color: var(--blue-soft);
     text-underline-offset: 3px;
@@ -668,7 +668,7 @@ html[data-theme="light"] .news-story p a {
     padding-bottom: 40px;
 }
 
-/* The footer is glass on Home: the pieces of Home floating behind it (while an app is open) turn soft */
+/* the footer is glass on Home: the pieces of Home floating behind it (while an app is open) turn soft */
 body:has(.home-hero) .footer {
     -webkit-backdrop-filter: blur(22px) saturate(140%);
     backdrop-filter: blur(22px) saturate(140%);
@@ -681,7 +681,7 @@ body:has(.home-hero) .footer {
     text-decoration: none;
 }
 
-/* Opening an app breaks what is on screen of Home into pieces (drift.js) that float behind it: the real brand,
+/* opening an app breaks what is on screen of Home into pieces (drift.js) that float behind it: the real brand,
    lines and news hide meanwhile, and come back once the pieces are back together (the footer stays) */
 html.home-broken main .home-center,
 html.home-broken main .home-news > .wrap {
@@ -709,9 +709,9 @@ html.home-broken main .home-news > .wrap {
     will-change: transform, opacity;
 }
 
-/* ---------- Our reply address (Gmail) only sends replies: a hint over it says so, without taking any space.
-   It shows on hover, focus or tap, and once by itself when the Email forms open (contact.js). ---------- */
-/* The bubble belongs to the paragraph around the address (never wider than it), so even while hidden it can
+/* ---------- Our reply address (Gmail) only sends replies: a hint over it says so, without taking any space,
+   it shows on hover, focus or tap, and once by itself when the Email forms open (contact.js). ---------- */
+/* the bubble belongs to the paragraph around the address (never wider than it), so even while hidden it can
    never reach past the edge of the screen and widen the page on phones */
 .reply-address {
     cursor: help;
@@ -770,7 +770,7 @@ html[data-theme="light"] .reply-address::after {
     box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
 }
 
-/* In the Email forms the hint sits under the Replies row, across it */
+/* in the Email forms the hint sits under the Replies row, across it */
 .compose-field:has(.compose-reply) {
     position: relative;
 }
@@ -800,9 +800,9 @@ html[data-theme="light"] .reply-address::after {
     }
 }
 
-/* The footer does not break when an app opens: it stays behind it as it is (only the app blurs what is behind it) */
+/* the footer does not break when an app opens: it stays behind it as it is (only the app blurs what is behind it) */
 
-/* Tooltips (prefs.js): square and in the site's theme, in place of the browser's own */
+/* tooltips (prefs.js): square and in the site's theme, in place of the browser's own */
 .site-tip {
     position: fixed;
     z-index: 1000;
@@ -835,10 +835,10 @@ html[data-theme="light"] .site-tip {
     box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
 }
 
-/* Where scrollbars take room (a Mac with a mouse, Windows), a page gaining or losing its scrollbar jumps sideways:
+/* where scrollbars take room (a Mac with a mouse, Windows), a page gaining or losing its scrollbar jumps sideways:
    pages in an app's panel when the panel resizes (moving the Dock), and Home (its island and Dock too) when it
-   stops scrolling as an app opens. Neither shows a scrollbar, so nothing moves; they still scroll by wheel,
-   trackpad, keys and touch. The legal pages, long documents on their own, keep theirs. */
+   stops scrolling as an app opens, neither shows a scrollbar, so nothing moves; they still scroll by wheel,
+   trackpad, keys and touch, the legal pages, long documents on their own, keep theirs */
 html.embedded,
 html:has(body .home-hero) {
     scrollbar-width: none;
@@ -849,8 +849,8 @@ html:has(body .home-hero)::-webkit-scrollbar {
     display: none;
 }
 
-/* Hints: a small square "i" after a word that needs explaining (a seat name, a limit, "+ VAT"). Hover, focus or tap
-   it and the explanation appears above it (below when there is no room; hints.js keeps it inside the screen). */
+/* hints: a small square "i" after a word that needs explaining (a seat name, a limit, "+ VAT"), hover, focus or tap
+   it and the explanation appears above it (below when there is no room; hints.js keeps it inside the screen) */
 .hint {
     position: relative;
     display: inline-grid;
@@ -908,7 +908,7 @@ html:has(body .home-hero)::-webkit-scrollbar {
     transition: opacity 0.16s ease, transform 0.22s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-/* Cards are layers of their own (their blur), so a bubble could slip under the text or card next to it: the card
+/* cards are layers of their own (their blur), so a bubble could slip under the text or card next to it: the card
    holding an open hint comes to the front */
 .island:has(.hint:hover),
 .island:has(.hint:focus-visible),

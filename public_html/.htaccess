@@ -1,22 +1,24 @@
 # idealistic.enterprises (static site on Hetzner, behind Cloudflare)
 
 DirectoryIndex index.html
+# idealistic.app's manifest (installing it on phones)
+AddType application/manifest+json .webmanifest
 Options -Indexes
 
-# The host's PageSpeed module rewrites and combines our CSS and JS (new file names, merged files), which can serve
-# stale or mismatched copies. Our files are already small and versioned (?v=...), so it stays off.
+# the host's PageSpeed module rewrites and combines our CSS and JS (new file names, merged files), which can serve
+# stale or mismatched copies, our files are already small and versioned (?v=...), so it stays off
 <IfModule pagespeed_module>
     ModPagespeed off
 </IfModule>
 
-# Custom error pages
+# custom error pages
 ErrorDocument 401 /401/index.html
 ErrorDocument 403 /403/index.html
 ErrorDocument 404 /404/index.html
 ErrorDocument 500 /500/index.html
 
-# Legal pages (/legal/...) are never kept in a cache: not by browsers, not by Cloudflare.
-# Every visit gets the version on the server, so a change to them is seen at once.
+# legal pages (/legal/...) are never kept in a cache: not by browsers, not by Cloudflare
+# every visit gets the version on the server, so a change to them is seen at once
 <IfModule mod_headers.c>
     <If "%{REQUEST_URI} =~ m#^/legal(/|$)#">
         Header always set Cache-Control "no-store, max-age=0"
@@ -27,9 +29,9 @@ ErrorDocument 500 /500/index.html
         Header unset ETag
         Header unset Last-Modified
     </If>
-    # Every other page is checked with the server on each visit (a tiny "not modified" reply when nothing changed),
-    # so browsers never show an old page that still points at old scripts and styles. Those (/assets/...?v=...)
-    # stay cached: their version changes whenever they do.
+    # every other page is checked with the server on each visit (a tiny "not modified" reply when nothing changed),
+    # so browsers never show an old page that still points at old scripts and styles, those (/assets/...?v=...)
+    # stay cached: their version changes whenever they do
     <ElseIf "%{REQUEST_URI} =~ m#(/|\.html)$#">
         Header always set Cache-Control "no-cache"
     </ElseIf>
@@ -43,30 +45,50 @@ ErrorDocument 500 /500/index.html
     RewriteRule ^(.*)$ https://idealistic.enterprises/$1 [R=301,L]
 
     # idealistic.chat/<app> -> doremi.chat/<app> -> here as /doremi/<app>: pass it on to the short link
-    # (/<app> on this domain is a Cloudflare redirect to the app itself). 302 so a later Cloudflare fix is not cached away.
-    RewriteRule ^doremi/(ios|ipados|android|whatsapp|telegram|messenger|instagram|discord|x|twitter|facebook|github)/?$ /$1 [NC,R=302,L]
+    # (/<app> on this domain is a Cloudflare redirect to the app itself). 302 so a later Cloudflare fix is not cached away
+    RewriteRule ^doremi(?:\.chat)?/(ios|ipados|android|whatsapp|telegram|messenger|instagram|discord|x|twitter|facebook|github)/?$ /$1 [NC,R=302,L]
 
-    # idealistic.download and idealistic.app (Cloudflare) arrive as /downloadable: that is the Apps page
-    RewriteRule ^downloadable/?$ /apps/ [R=301,L]
+    # every page lives in a folder named after its domain: idealistic.enterprises/doremi.chat/, /idealistic.club/...
+    # the old addresses lead on to them (stories and anchors keep their place)
+    RewriteRule ^doremi/party(/.*)?$ /idealistic.party/ [R=301,L]
+    RewriteRule ^doremi(/(.*))?$ /doremi.chat/$2 [R=301,L]
+    RewriteRule ^club(/(.*))?$ /idealistic.club/$2 [R=301,L]
+    RewriteRule ^apps(/(.*))?$ /idealistic.app/$2 [R=301,L]
+    RewriteRule ^work(/(.*))?$ /idealistic.work/$2 [R=301,L]
+    RewriteRule ^ai(/(.*))?$ /idealistic.ai/$2 [R=301,L]
+    RewriteRule ^ads(/(.*))?$ /idealistic.click/$2 [R=301,L]
+    RewriteRule ^giveaways(/(.*))?$ /idealistic.gives/$2 [R=301,L]
+    RewriteRule ^discounts(/(.*))?$ /idealistic.discount/$2 [R=301,L]
+    RewriteRule ^sales(/(.*))?$ /idealistic.sale/$2 [R=301,L]
+    RewriteRule ^email(/(.*))?$ /idealistic.email/$2 [R=301,L]
+    RewriteRule ^company(/(.*))?$ /idealistic.company/$2 [R=301,L]
+    RewriteRule ^trademark(/(.*))?$ /idealistic.trade/$2 [R=301,L]
+    RewriteRule ^news(/(.*))?$ /idealistic.news/$2 [R=301,L]
+    RewriteRule ^faq(/(.*))?$ /idealistic.help/$2 [R=301,L]
 
-    # Each domain can simply be sent by Cloudflare to /<its name>: these lead on to its page
-    #   .click, .gives, .discount, .sale, .help (the FAQ), .contact (.email is /email itself), .shop,
-    #   .business (.company is /company itself), .trade (the trademark page), .party (doremi.chat Party)
-    # The email page used to be /contact: old links lead on to /email
-    RewriteRule ^click/?$ /ads/ [R=301,L]
-    RewriteRule ^gives/?$ /giveaways/ [R=301,L]
-    RewriteRule ^discount/?$ /discounts/ [R=301,L]
-    RewriteRule ^sale/?$ /sales/ [R=301,L]
-    RewriteRule ^help/?$ /faq/ [R=301,L]
-    RewriteRule ^contact/?$ /email/ [R=301,L]
-    RewriteRule ^shop/?$ /club/ [R=301,L]
-    RewriteRule ^business/?$ /company/ [R=301,L]
-    RewriteRule ^trade/?$ /trademark/ [R=301,L]
-    # idealistic.party arrives as /party: doremi.chat Party, where people create groups
-    RewriteRule ^party/?$ /doremi/party/ [R=301,L]
+    # cloudflare can send each domain to /<its name> or straight to /<the domain>/: the short names lead on too
+    #   idealistic.download and idealistic.app arrive as /downloadable; .click, .gives, .discount, .sale, .help,
+    #   .contact (.email is /email), .shop, .business (.company is /company), .trade, .party, and /contact
+    #   (the email page's old name)
+    RewriteRule ^downloadable/?$ /idealistic.app/ [R=301,L]
+    RewriteRule ^click/?$ /idealistic.click/ [R=301,L]
+    RewriteRule ^gives/?$ /idealistic.gives/ [R=301,L]
+    RewriteRule ^discount/?$ /idealistic.discount/ [R=301,L]
+    RewriteRule ^sale/?$ /idealistic.sale/ [R=301,L]
+    RewriteRule ^help/?$ /idealistic.help/ [R=301,L]
+    RewriteRule ^contact/?$ /idealistic.email/ [R=301,L]
+    RewriteRule ^shop/?$ /idealistic.club/ [R=301,L]
+    RewriteRule ^business/?$ /idealistic.company/ [R=301,L]
+    RewriteRule ^trade/?$ /idealistic.trade/ [R=301,L]
+    RewriteRule ^party/?$ /idealistic.party/ [R=301,L]
+    # the domains that have no page of their own
+    RewriteRule ^idealistic\.(download)/?$ /idealistic.app/ [R=301,L]
+    RewriteRule ^idealistic\.contact/?$ /idealistic.email/ [R=301,L]
+    RewriteRule ^idealistic\.business/?$ /idealistic.company/ [R=301,L]
+    RewriteRule ^idealistic\.shop/?$ /idealistic.club/ [R=301,L]
 
-    # All legal information lives in /legal. The old addresses (still registered with app stores and Meta, for
-    # example) lead on to the new ones; Terms of Service and Terms of Use are the same terms.
+    # all legal information lives in /legal, the old addresses (still registered with app stores and Meta, for
+    # example) lead on to the new ones; Terms of Service and Terms of Use are the same terms
     RewriteRule ^legal/?$ /legal/terms_of_use/ [R=301,L]
     RewriteRule ^(terms/)?terms_of_(use|service)/?$ /legal/terms_of_use/ [R=301,L]
     RewriteRule ^legal/terms_of_service/?$ /legal/terms_of_use/ [R=301,L]
@@ -76,10 +98,10 @@ ErrorDocument 500 /500/index.html
     RewriteRule ^(instructions/)?user_data_deletion/?$ /legal/user_data_deletion/ [R=301,L]
     RewriteRule ^instructions/?$ /legal/user_data_deletion/ [R=301,L]
 
-    # Hide dotfiles and dot-folders (.DS_Store, .git, ...), except .well-known
+    # hide dotfiles and dot-folders (.DS_Store, .git, ...), except .well-known
     RewriteRule (^|/)\.(?!well-known(/|$)) - [R=404,L]
 
-    # Not part of the public site
+    # not part of the public site
     RewriteRule ^README\.md$ - [R=404,L]
     RewriteRule \.php$ - [R=404,L]
 </IfModule>

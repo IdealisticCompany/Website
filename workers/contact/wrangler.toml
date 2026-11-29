@@ -1,18 +1,18 @@
-# Contact form Worker. Deploy with:  npx wrangler deploy   (from this folder)
-# Then set the captcha secret once:   npx wrangler secret put TURNSTILE_SECRET
+# contact form Worker, deploy with:  npx wrangler deploy   (from this folder)
+# then set the captcha secret once:   npx wrangler secret put TURNSTILE_SECRET
 name = "idealistic-contact"
 main = "worker.js"
 compatibility_date = "2026-11-01"
 
-# Runs on the site's own address, so the form posts to the same origin
+# runs on the site's own address, so the form posts to the same origin
 routes = [
   { pattern = "idealistic.enterprises/api/contact", zone_name = "idealistic.enterprises" }
 ]
 
 [vars]
-# The inbox that receives every ticket and request (the email's To: shows the ticket's own random address)
+# the inbox that receives every ticket and request (the email's To: shows the ticket's own random address)
 TO_ADDRESS = "idealistic.enterprises@gmail.com"
-# Must be on a domain with Cloudflare Email Routing turned on
+# must be on a domain with Cloudflare Email Routing turned on
 FROM_ADDRESS = "contact@idealistic.enterprises"
 ALLOWED_ORIGINS = "https://idealistic.enterprises"
 

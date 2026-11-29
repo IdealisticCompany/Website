@@ -1,6 +1,6 @@
-/* Apps page: app icons with a hover hint and trademark notice; buttons always at the bottom of each card. */
+/* apps page: app icons with a hover hint and trademark notice; buttons always at the bottom of each card */
 
-/* Consistent button places: cards are columns and the button row is pushed to the bottom */
+/* consistent button places: cards are columns and the button row is pushed to the bottom */
 .step {
     display: flex;
     flex-direction: column;
@@ -45,7 +45,7 @@
     pointer-events: none;
 }
 
-/* Brand glyph from the local SVG, painted white */
+/* brand glyph from the local SVG, painted white */
 .app-logo-glyph {
     position: relative;
     width: 30px;
@@ -67,7 +67,7 @@
     stroke-linejoin: round;
 }
 
-/* Hover / focus: click hint and trademark notice */
+/* hover / focus: click hint and trademark notice */
 .app-logo-tip {
     position: absolute;
     top: calc(100% + 10px);
@@ -126,12 +126,12 @@ html[data-theme="light"] .app-logo-tip span {
     }
 }
 
-/* Above the card's text, so the notice is never see-through */
+/* above the card's text, so the notice is never see-through */
 .app-logo {
     z-index: 3;
 }
 
-/* The notice is solid enough to read, just slightly see-through */
+/* the notice is solid enough to read, just slightly see-through */
 .app-logo-tip {
     background: rgba(20, 22, 28, 0.93);
     -webkit-backdrop-filter: blur(12px) saturate(150%);
@@ -142,7 +142,7 @@ html[data-theme="light"] .app-logo-tip {
     background: rgba(240, 244, 250, 0.93);
 }
 
-/* Compact cards (doremi.chat's messaging apps): the logo with the platform's name beside it, then the button */
+/* compact cards (doremi.chat's messaging apps): the logo with the platform's name beside it, then the button */
 .app-card-head {
     display: flex;
     align-items: center;
@@ -159,7 +159,7 @@ html[data-theme="light"] .app-logo-tip {
     padding-top: 22px;
 }
 
-/* Not available yet (doremi.chat coming soon): the logo is not a link */
+/* not available yet (doremi.chat coming soon): the logo is not a link */
 span.app-logo {
     cursor: default;
 }
@@ -183,7 +183,7 @@ html.embedded .store-listing:first-child {
     gap: 22px;
 }
 
-/* The app icon: rounded like every app icon */
+/* the app icon: rounded like every app icon */
 .store-icon {
     display: grid;
     place-items: center;
@@ -230,7 +230,7 @@ html.embedded .store-listing:first-child {
     justify-content: center;
 }
 
-/* Information row: small label above, value below, split by thin lines */
+/* information row: small label above, value below, split by thin lines */
 .store-info {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -300,7 +300,7 @@ html.embedded .store-listing:first-child {
     font-size: 0.78rem;
 }
 
-/* Phones: the button goes under the name, full width; the information row stays in three short columns */
+/* phones: the button goes under the name, full width; the information row stays in three short columns */
 @media (max-width: 640px) {
     .store-head {
         flex-wrap: wrap;

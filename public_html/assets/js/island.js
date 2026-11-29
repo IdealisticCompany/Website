@@ -9,7 +9,7 @@
   const COMPACT_AFTER = 80;
   let ticking = false;
 
-  // The narrowest the island can be while it holds the Dock (dock at the top): the apps in the middle, with room
+  // the narrowest the island can be while it holds the Dock (dock at the top): the apps in the middle, with room
   // for the name on the left and the theme button on the right (the Dock stays centred, so both sides get the
   // larger of the two)
   function fit() {
@@ -26,9 +26,23 @@
     return Math.ceil(dock.offsetWidth + 2 * Math.max(left, right) + 2);
   }
 
+  // where the name ends and how much the theme button takes on the right, for the hint in the shortened bar
+  function measureHint() {
+    const brand = nav.querySelector('.brand');
+    const toggle = nav.querySelector('.theme-toggle');
+
+    if (!brand || !toggle) {
+      return;
+    }
+    const style = getComputedStyle(nav);
+    nav.style.setProperty('--brand-end', (parseFloat(style.paddingLeft) + brand.offsetWidth) + 'px');
+    nav.style.setProperty('--toggle-w', (parseFloat(style.paddingRight) + toggle.offsetWidth) + 'px');
+  }
+
   function update() {
     ticking = false;
-    // Once the page is scrolled the island shrinks: to a small pill, or, while it holds the Dock, as far as
+    measureHint();
+    // once the page is scrolled the island shrinks: to a small pill, or, while it holds the Dock, as far as
     // its apps allow
     if (document.documentElement.getAttribute('data-dock') === 'top') {
       const width = fit();
@@ -42,7 +56,7 @@
 
   update();
 
-  // The Dock moving into the island or back, and a resized window, change how far it can shrink
+  // the Dock moving into the island or back, and a resized window, change how far it can shrink
   new MutationObserver(function () {
     requestAnimationFrame(update);
   }).observe(document.documentElement, {attributes: true, attributeFilter: ['data-dock']});

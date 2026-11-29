@@ -1,10 +1,10 @@
 (function () {
   'use strict';
 
-  /* Email forms (Support ticket, Discount request): Cloudflare Turnstile check, then POST to /api/contact
-     (the contact Worker, see /workers/contact). Each message goes to its own random address: a new one is made on
-     every keystroke (and on every change), so the one that is sent is whichever was showing at a random moment.
-     The visitor picks its domain; every address on those domains reaches us. The subject is locked. */
+  /* email forms (Support ticket, Discount request): Cloudflare Turnstile check, then POST to /api/contact
+     (the contact Worker, see /workers/contact), each message goes to its own random address: a new one is made on
+     every keystroke (and on every change), so the one that is sent is whichever was showing at a random moment,
+     the visitor picks its domain; every address on those domains reaches us, the subject is locked */
 
   const form = document.getElementById('contact-form');
 
@@ -42,16 +42,16 @@
     return text;
   }
 
-  // Empty until a subject is picked (Email form): the address is on the subject's domain
+  // empty until a subject is picked (Email form): the address is on the subject's domain
   function address() {
     return domainField.value ? local + '@' + domainField.value : '';
   }
 
-  /* Lists (Subject in the Email form, Product and Reason in the Discount request): the browser's own list is rounded
-     and does not follow the site's theme, so each <select> gets a square list of ours, built from it. The hidden
-     <select> still holds the value, so form.reset() and the request work as before. An option without a value is
-     the placeholder ("Choose a product"): shown on the button until something is chosen, never in the list.
-     In the Email form the locked To address follows the Subject. */
+  /* lists (Subject in the Email form, Product and Reason in the Discount request): the browser's own list is rounded
+     and does not follow the site's theme, so each <select> gets a square list of ours, built from it, the hidden
+     <select> still holds the value, so form.reset() and the request work as before, an option without a value is
+     the placeholder ("Choose a product"): shown on the button until something is chosen, never in the list,
+     in the Email form the locked To address follows the Subject */
   const domainLabel = form.querySelector('[data-domain]');
   const pickers = [];
 
@@ -150,7 +150,7 @@
       });
       menu.hidden = false;
       button.setAttribute('aria-expanded', 'true');
-      // Never taller than the window below the row
+      // never taller than the window below the row
       menu.style.maxHeight = Math.max(160, window.innerHeight - row.getBoundingClientRect().bottom - 16) + 'px';
       const chosen = items.findIndex(function (entry) {
         return entry.index === select.selectedIndex;
@@ -249,7 +249,7 @@
     });
   });
 
-  // The To row: locked in every case. Until a subject is picked it says so (.is-pending) and shows no address.
+  // the To row: locked in every case, until a subject is picked it says so (.is-pending) and shows no address
   const toRow = localField.closest('.compose-field');
 
   function showDomain() {
@@ -271,7 +271,7 @@
   }
   nextAddress();
 
-  // Email form: the address comes from the subject, so clicking it opens the subject list (it stays locked)
+  // email form: the address comes from the subject, so clicking it opens the subject list (it stays locked)
   const subjectPicker = pickers.find(function (picker) {
     return picker.select === domainField;
   });
@@ -287,7 +287,7 @@
     });
   }
 
-  /* Missing or wrong fields: the browser's own bubble is rounded and does not follow the theme (and cannot point at
+  /* missing or wrong fields: the browser's own bubble is rounded and does not follow the theme (and cannot point at
      a hidden list), so a square one of ours shows under the field instead, until the visitor changes something */
   form.noValidate = true;
   const problem = document.createElement('div');
@@ -318,7 +318,7 @@
     });
   }
 
-  // Returns true when everything is filled in
+  // returns true when everything is filled in
   function check() {
     hideProblem();
     const field = Array.prototype.find.call(form.elements, function (element) {
@@ -348,7 +348,7 @@
     }
   });
 
-  // The reply address only sends replies: show its hint once, a moment after the form opens, until the visitor
+  // the reply address only sends replies: show its hint once, a moment after the form opens, until the visitor
   // starts writing (or for a few seconds); it shows again on hover, focus or tap
   const intro = form.querySelector('[data-hint-intro]');
 
@@ -384,7 +384,7 @@
       callback: function (value) {
         token = value;
 
-        // Send was pressed before the check finished: send now
+        // send was pressed before the check finished: send now
         if (waiting) {
           waiting = false;
           send();
@@ -400,7 +400,7 @@
     });
   }
 
-  // The check follows the site's theme when it changes
+  // the check follows the site's theme when it changes
   new MutationObserver(function () {
     if (window.turnstile && widget !== null) {
       window.turnstile.remove(widget);
@@ -410,7 +410,7 @@
     }
   }).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
 
-  // Load Turnstile only on this page, after the callback exists
+  // load Turnstile only on this page, after the callback exists
   window.onTurnstileLoad = render;
   const script = document.createElement('script');
   script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad';
@@ -473,7 +473,7 @@
         syncPickers();
         form.classList.add('is-sent');
 
-        // Keep the address of this ticket or request in view (form.reset() put the domain back, so make a new one)
+        // keep the address of this ticket or request in view (form.reset() put the domain back, so make a new one)
         say('Sent to ' + sentTo + '. A human will reply from ' + form.getAttribute('data-reply') + '.', 'ok');
         nextAddress();
       } else {
@@ -488,7 +488,7 @@
     });
   }
 
-  // Every keystroke and every change makes a new address; writing again after a sent message clears the status
+  // every keystroke and every change makes a new address; writing again after a sent message clears the status
   form.addEventListener('input', function (event) {
     if (event.target !== form.elements.website) {
       nextAddress();
@@ -498,4 +498,21 @@
       say('');
     }
   });
+
+  // opened for something (Apply on Work: ?to=idealistic.work&text=...): that department is picked, and the message
+  // starts with the text, both can still be changed
+  const wanted = new URLSearchParams(location.search);
+  const to = wanted.get('to');
+
+  if (to && domainField && Array.prototype.some.call(domainField.options, function (option) { return option.value === to; })) {
+    domainField.value = to;
+    domainField.dispatchEvent(new Event('input', {bubbles: true}));
+    domainField.dispatchEvent(new Event('change', {bubbles: true}));
+    syncPickers();
+  }
+  const message = form.elements.message;
+
+  if (wanted.get('text') && message && !message.value) {
+    message.value = wanted.get('text').slice(0, 500);
+  }
 })();

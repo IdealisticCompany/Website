@@ -1,0 +1,62 @@
+/* idealistic.app: this device first, then every device */
+.in-here {
+    max-width: 640px;
+}
+
+.in-here h2 {
+    margin: 6px 0 10px;
+}
+
+.in-what {
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.in-status {
+    min-height: 1.5em;
+    margin-top: 14px;
+    font-weight: 500;
+}
+
+.in-device {
+    position: relative;
+}
+
+/* the one you're on */
+.in-device.is-mine {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 1px var(--blue);
+}
+
+.in-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 12px;
+    border-radius: 23% !important;
+    background: linear-gradient(180deg, #6cc6ff 0%, #1677ff 100%);
+    color: #fff;
+}
+
+.in-icon svg {
+    width: 56%;
+    height: 56%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.in-browsers {
+    margin: 2px 0 12px;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.in-steps {
+    margin: 0;
+    padding-left: 20px;
+    line-height: 1.6;
+}

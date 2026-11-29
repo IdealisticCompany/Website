@@ -2,135 +2,134 @@
 // The island search shows these once a "/" is typed.
 window.DOREMI_COMMANDS = [
  {
-  "short": "/start",
-  "word": "",
-  "text": "Agree to the Terms and Privacy Policy and begin. Nothing is kept until you do.",
-  "group": "Start"
- },
- {
-  "short": "/h",
-  "word": "/help",
-  "text": "What doremi.chat is, useful links and every command.",
-  "group": "Start"
- },
- {
-  "short": "/",
-  "word": "",
-  "text": "Keeps your chat open for 24 more hours on WhatsApp, Messenger and Instagram.",
-  "group": "Start"
- },
- {
-  "short": "/s",
-  "word": "/save",
-  "text": "Save your current discovery and start a new one.",
-  "group": "Discover"
- },
- {
-  "short": "/ai",
-  "word": "",
-  "text": "Ask about your discoveries, channels and contacts. With vip or red.",
-  "group": "Discover"
- },
- {
-  "short": "/deep",
-  "word": "",
-  "text": "A slower, deeper analysis of your discoveries, channels and contacts. With red.",
-  "group": "Discover"
- },
- {
-  "short": "/j",
-  "word": "/join",
-  "text": "Join a channel you discovered.",
-  "group": "Groups"
- },
- {
-  "short": "/l",
-  "word": "/leave",
-  "text": "Leave a channel.",
-  "group": "Groups"
- },
- {
-  "short": "/p",
-  "word": "/parties",
-  "text": "Create, rename or delete a party, invite people, answer invites, leave, or remove members.",
-  "group": "Groups"
- },
- {
-  "short": "/a",
-  "word": "/add",
-  "text": "Add a contact, or accept a request.",
-  "group": "People"
+  "short": "/e",
+  "word": "/email",
+  "also": [
+   "/signup",
+   "/confirm"
+  ],
+  "text": "Start here: we email you a link and a code. Confirming means you agree to the Terms and Privacy Policy, and nothing is kept until then. Confirm with the code instead of the link. Your email. /e and a new one changes it, and the same email connects your other apps.",
+  "group": "Your email"
  },
  {
   "short": "/d",
   "word": "/delete",
-  "text": "Remove a contact, or deny a request.",
-  "group": "People"
- },
- {
-  "short": "/c",
-  "word": "/contacts",
-  "text": "Your contacts and requests.",
-  "group": "People"
- },
- {
-  "short": "/i",
-  "word": "/info",
-  "text": "About a contact.",
-  "group": "People"
+  "also": [
+   "/leave",
+   "/exit",
+   "/deny",
+   "/decline",
+   "/remove",
+   "/reject"
+  ],
+  "text": "Leave the channel or party you're in, and shape your own discovery again. Remove a contact, or decline their request. The same, by their username. Delete a party you run. Everyone in it is told, and the name is free again. Remove @bob from all the parties you run. They can't join again unless you invite them. Only from .film.",
+  "group": "Back, remove, decline"
  },
  {
   "short": "/m",
   "word": "/mute",
-  "text": "Mute someone.",
-  "group": "People"
+  "also": [
+   "/unmute",
+   "/ignore"
+  ],
+  "text": "Mute a stranger in this channel. They won't know. A stranger muted by most of a channel is removed from it. The same, in another of your channels. Everyone you muted. Mute a contact everywhere, like a silent block: their messages and channels stop reaching you, they stay your contact and never know. Send any of these again to unmute.",
+  "group": "Mute"
  },
  {
   "short": "/b",
   "word": "/block",
-  "text": "Block someone.",
-  "group": "People"
+  "also": [
+   "/unblock"
+  ],
+  "text": "Block someone, contacts too: they're removed as a contact, can't add you again, and are muted in every channel you share, now and later. The same, in another of your channels. /b re again unblocks. Everyone you blocked.",
+  "group": "Block"
  },
  {
-  "short": "/r",
-  "word": "/requests",
-  "text": "Who can send you contact and party requests (everyone, friends of friends or nobody), and whether AI may read your messages.",
-  "group": "People"
- },
- {
-  "short": "/e",
-  "word": "/email",
-  "text": "Change your email, or connect another messaging app.",
-  "group": "Account"
- },
- {
-  "short": "/u",
-  "word": "/unlink",
-  "text": "Disconnect a messaging app from your account.",
-  "group": "Account"
+  "short": "/s",
+  "word": "/save",
+  "also": [
+   "/new"
+  ],
+  "text": "Save this discovery and start a new one. Your discoveries, by number. Go back to discovery 2. Name discovery 2.",
+  "group": "Discoveries"
  },
  {
   "short": "/n",
   "word": "/notifications",
-  "text": "Choose what doremi.chat tells you about.",
-  "group": "Account"
- },
- {
-  "short": "/z",
-  "word": "/pause",
-  "text": "Pause your account until your next message.",
-  "group": "Account"
+  "also": [
+   "/notify",
+   "/alerts",
+   "/install"
+  ],
+  "text": "Your link to install them on a device and browser, and where they're on. How close messages must be to reach you, in %. Pause them everywhere. Your devices stay installed. Turn them back on.",
+  "group": "Notifications"
  },
  {
   "short": "/x",
   "word": "/export",
-  "text": "Get a copy of everything we keep about you.",
-  "group": "Account"
+  "also": [
+   "/data",
+   "/copy"
+  ],
+  "text": "A copy of everything we keep about you. Only what's about them: contacts, parties and channels, separated by commas.",
+  "group": "Your data"
+ },
+ {
+  "short": "/h",
+  "word": "/help",
+  "also": [
+   "/commands",
+   "/menu"
+  ],
+  "text": "What doremi.chat is, useful links and every command.",
+  "group": "More"
  },
  {
   "short": "/q",
   "word": "/quit",
+  "also": [
+   "/delete-account"
+  ],
   "text": "Delete your account and everything in it. You confirm first.",
-  "group": "Account"
+  "group": "More"
+ },
+ {
+  "short": "/",
+  "word": "",
+  "also": [],
+  "text": "Keeps your chat open for 24 more hours on WhatsApp, Messenger and Instagram.",
+  "group": "More"
+ },
+ {
+  "short": "/ai",
+  "word": "",
+  "also": [],
+  "text": "Ask about your discoveries, channels and contacts. With vip or red. Soon.",
+  "group": "More"
+ },
+ {
+  "short": "/deep",
+  "word": "",
+  "also": [],
+  "text": "A slower, deeper analysis of your discoveries, channels and contacts. With red. Soon.",
+  "group": "More"
+ },
+ {
+  "short": "/r",
+  "word": "/requests",
+  "also": [
+   "/privacy"
+  ],
+  "text": "Who can send you contact requests, and whether AI may read your messages. Soon.",
+  "group": "More"
+ },
+ {
+  "short": "/u",
+  "word": "/unlink",
+  "also": [
+   "/disconnect"
+  ],
+  "text": "Disconnect a messaging app from your account. Soon.",
+  "group": "More"
  }
 ];

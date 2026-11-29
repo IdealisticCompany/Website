@@ -1,0 +1,539 @@
+/* doremi.chat page: your app on one side, your notifications on the other, playing step by step (doremi.js).
+   nothing here is blurred or fades in on scroll: the page sits inside the blurred panel, and moving blur flickers.
+   corners follow the system (corners.css): round on apple and android, a little on windows, square elsewhere */
+
+:root {
+    --dm-surface: #12151c;
+    --dm-surface-2: #1a1e27;
+}
+
+html[data-theme="light"] {
+    --dm-surface: #f7f9fc;
+    --dm-surface-2: #ffffff;
+}
+
+/* ---------- how it works: the scene on the left, the steps on the right ---------- */
+.dm-how {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 28px;
+    align-items: center;
+    margin-top: 28px;
+}
+
+.dm-scene {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+}
+
+.dm-pane {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--os-r, 0) !important;
+    background: var(--dm-surface);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.16);
+}
+
+.dm-pane-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+}
+
+.dm-pane-head strong,
+.dm-pane-head small {
+    display: block;
+    line-height: 1.25;
+}
+
+.dm-pane-head strong {
+    font-size: 0.92rem;
+}
+
+.dm-pane-head small {
+    color: var(--muted);
+    font-size: 0.74rem;
+}
+
+.dm-avatar,
+.dm-card-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50% !important;
+    background: linear-gradient(180deg, #6ef08a 0%, #1fb84b 100%);
+    color: #fff;
+}
+
+.dm-bell {
+    background: linear-gradient(180deg, #6cc6ff 0%, #1677ff 100%);
+}
+
+.dm-avatar svg,
+.dm-card-icon svg {
+    width: 58%;
+    height: 58%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* the chat: new lines come in at the bottom. notifications: the newest on top */
+.dm-pane-body {
+    display: flex;
+    gap: 8px;
+    height: 320px;
+    padding: 14px;
+    overflow: hidden;
+}
+
+.dm-chat-body {
+    flex-direction: column;
+    justify-content: flex-end;
+}
+
+.dm-notes-body {
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+}
+
+.dm-msg,
+.dm-typing,
+.dm-card {
+    display: none;
+    flex: none;
+}
+
+.dm-msg.is-shown,
+.dm-card.is-shown {
+    display: block;
+    animation: dm-pop 0.36s var(--ease) both;
+}
+
+.dm-typing.is-shown {
+    display: flex;
+    animation: dm-pop 0.36s var(--ease) both;
+}
+
+.dm-card.is-shown {
+    display: flex;
+}
+
+.dm-scene .is-instant {
+    animation: none !important;
+}
+
+@keyframes dm-pop {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+
+.dm-msg {
+    max-width: 88%;
+    padding: 8px 12px;
+    border-radius: var(--os-r-sm, 0) !important;
+    font-size: 0.88rem;
+    line-height: 1.4;
+}
+
+.dm-me {
+    align-self: flex-end;
+    border-bottom-right-radius: var(--os-r-xs, 0) !important;
+    background: var(--blue);
+    color: #fff;
+}
+
+.dm-bot {
+    align-self: flex-start;
+    border: 1px solid var(--line);
+    border-bottom-left-radius: var(--os-r-xs, 0) !important;
+    background: var(--dm-surface-2);
+    color: var(--ink);
+}
+
+.dm-typing {
+    align-self: flex-start;
+    gap: 5px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--os-r-sm, 0) !important;
+    background: var(--dm-surface-2);
+}
+
+.dm-typing i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50% !important;
+    background: var(--muted);
+}
+
+/* a notification, like the browser shows it */
+.dm-card {
+    gap: 10px;
+    align-items: flex-start;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--os-r-sm, 0) !important;
+    background: var(--dm-surface-2);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+.dm-card-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.35;
+}
+
+.dm-card-text strong {
+    overflow: hidden;
+    font-size: 0.82rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dm-card-text span {
+    color: var(--muted);
+    font-size: 0.82rem;
+}
+
+.dm-card small {
+    color: var(--muted);
+    font-size: 0.7rem;
+}
+
+/* ---------- the steps ---------- */
+.dm-steps {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dm-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid transparent;
+    border-radius: var(--os-r-sm, 0) !important;
+    cursor: pointer;
+}
+
+.dm-step.is-active {
+    border-color: var(--line);
+    background: var(--dm-surface);
+}
+
+.dm-step h3 {
+    margin: 0 0 3px;
+    font-size: 1.05rem;
+}
+
+.dm-step p {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+.dm-step-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 23% !important;
+    background: var(--tile);
+    color: #fff;
+}
+
+.dm-step-icon svg,
+.dm-mini-icon svg {
+    width: 54%;
+    height: 54%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.dm-step[data-kind="notify"] { --tile: linear-gradient(180deg, #6cc6ff 0%, #1677ff 100%); }
+.dm-step[data-kind="join"]   { --tile: linear-gradient(180deg, #6ef08a 0%, #1fb84b 100%); }
+.dm-step[data-kind="talk"]   { --tile: linear-gradient(180deg, #ffd66b 0%, #ff9500 100%); }
+.dm-step[data-kind="own"]    { --tile: linear-gradient(180deg, #f5a3ff 0%, #b5179e 100%); }
+
+/* ---------- messaging apps: their icons in a row ---------- */
+.dm-apps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 26px 34px;
+    margin-top: 28px;
+}
+
+.dm-app {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.dm-app-name {
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+/* ---------- notifications ---------- */
+.dm-install {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.dm-install h2 {
+    margin: 6px 0 8px;
+}
+
+.dm-install p {
+    margin: 0;
+    color: var(--muted);
+}
+
+/* ---------- commands: three symbols, then one typed at a time ---------- */
+.dm-symbols {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 26px;
+}
+
+.dm-symbol {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--os-r-sm, 0) !important;
+    background: var(--dm-surface);
+}
+
+.dm-symbol h3 {
+    margin: 0 0 2px;
+    font-size: 1rem;
+}
+
+.dm-symbol p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.dm-symbol-mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 23% !important;
+    background: var(--blue);
+    color: #fff;
+    font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+.dm-type {
+    max-width: 560px;
+    margin-top: 18px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--os-r, 0) !important;
+    background: var(--dm-surface);
+}
+
+.dm-type-field {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 18px;
+    border: 1px solid var(--line);
+    border-radius: 999px !important;
+    background: var(--dm-surface-2);
+    font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.dm-caret {
+    width: 2px;
+    height: 1.3em;
+    margin-left: 2px;
+    background: var(--blue);
+}
+
+.dm-type-what {
+    min-height: 1.5em;
+    margin: 12px 6px 2px;
+    color: var(--muted);
+}
+
+.dm-all {
+    margin-top: 20px;
+}
+
+.dm-all summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px;
+    border: 1px solid var(--line);
+    border-radius: 999px !important;
+    background: var(--dm-surface);
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+}
+
+.dm-all summary::-webkit-details-marker {
+    display: none;
+}
+
+.dm-all summary::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+}
+
+.dm-all[open] summary::after {
+    transform: translateY(2px) rotate(-135deg);
+}
+
+/* ---------- plans and your messages ---------- */
+.dm-privacy {
+    display: grid;
+    gap: 12px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dm-privacy li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.dm-mini-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 23% !important;
+    background: linear-gradient(180deg, #6ef08a 0%, #1fb84b 100%);
+    color: #fff;
+}
+
+/* ---------- phones and portrait tablets: the scene on top, one pane under the other ---------- */
+@media (max-width: 980px) {
+    .dm-how {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .dm-scene {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dm-pane-body {
+        height: 230px;
+    }
+
+    .dm-symbols {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dm-apps {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px 10px;
+    }
+}
+
+/* less motion: everything in place, nothing plays */
+@media (prefers-reduced-motion: reduce) {
+    .dm-scene .is-shown {
+        animation: none !important;
+    }
+}
+
+/* other words for the same command, under it */
+.commands .also {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 0.85em;
+}
+
+/* the end of the story: both panes fade out together before it starts over */
+.dm-scene .dm-pane-body {
+    transition: opacity 0.45s ease;
+}
+
+.dm-scene.is-fading .dm-pane-body {
+    opacity: 0;
+}
+
+/* older lines leave the chat at the top softly, like a chat scrolling (a gradient on top, no mask) */
+.dm-chat-body {
+    position: relative;
+}
+
+.dm-chat-body::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 1;
+    height: 48px;
+    background: linear-gradient(180deg, var(--dm-surface), transparent);
+    pointer-events: none;
+}
+
+/* a command's box: every word that does it under the title, then each way to use it */
+.dm-cmd-words {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 4px 0 14px;
+}
+
+.dm-cmd .commands dt code {
+    white-space: nowrap;
+}
+
+/* four symbols: two by two on narrower screens */
+@media (max-width: 1100px) and (min-width: 641px) {
+    .dm-symbols {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

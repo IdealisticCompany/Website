@@ -1,5 +1,5 @@
-// Hints (the small square "i"): hover or focus shows the explanation with CSS alone. This adds taps (touch screens
-// have no hover: a tap opens it, a tap elsewhere or Escape closes it) and keeps the bubble inside the screen.
+// hints (the small square "i"): hover or focus shows the explanation with CSS alone, this adds taps (touch screens
+// have no hover: a tap opens it, a tap elsewhere or Escape closes it) and keeps the bubble inside the screen
 (function () {
   'use strict';
 
@@ -11,7 +11,7 @@
     hint.style.setProperty('--shift', '0px');
     hint.classList.remove('is-below');
     const box = hint.getBoundingClientRect();
-    // Not enough room above: show it below
+    // not enough room above: show it below
     if (box.top - tip.offsetHeight - 16 < 0) {
       hint.classList.add('is-below');
     }
@@ -68,7 +68,7 @@
     hint.setAttribute('aria-expanded', open ? 'true' : 'false');
   }, true);
 
-  // Escape closes an open hint first (and only that: not the app around it too)
+  // escape closes an open hint first (and only that: not the app around it too)
   document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape' && document.querySelector('.hint.is-open')) {
       event.stopPropagation();

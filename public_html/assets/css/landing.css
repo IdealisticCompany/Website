@@ -77,7 +77,7 @@ img {
 
 .nav {
     position: fixed;
-    top: 16px;
+    top: 0;
     left: 50%;
     z-index: 50;
     width: min(1100px, calc(100% - 32px));
@@ -197,8 +197,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
     overflow: hidden;
 }
 
-/* Clip only sideways (the background mark reaches past the right edge). Clipping the bottom too cut the glow
-   under the hero's button off in a hard line where a short page ends. */
+/* clip only sideways (the background mark reaches past the right edge), clipping the bottom too cut the glow
+   under the hero's button off in a hard line where a short page ends */
 @supports (overflow-x: clip) {
     .hero {
         overflow: visible;
@@ -378,7 +378,7 @@ h2 {
     padding: 0 26px 26px 26px;
 }
 
-/* Links in answers: blue text, no underline */
+/* links in answers: blue text, no underline */
 .faq-body a {
     color: var(--blue-soft);
     font-weight: 500;
@@ -677,8 +677,8 @@ html[data-theme="light"] .faq-body a:hover {
     cursor: not-allowed;
 }
 
-/* FAQ: the list of our own domains, easy to read letter by letter (look-alike domains are not ours). Each domain
-   is as wide as its name, wrapping onto as many lines as needed, in line with the answer's text. */
+/* FAQ: the list of our own domains, easy to read letter by letter (look-alike domains are not ours), each domain
+   is as wide as its name, wrapping onto as many lines as needed, in line with the answer's text */
 .faq-domains {
     display: flex;
     flex-wrap: wrap;
@@ -702,7 +702,7 @@ html[data-theme="light"] .faq-domains li {
     background: rgba(15, 23, 42, 0.03);
 }
 
-/* Phones: a little smaller, so two fit side by side */
+/* phones: a little smaller, so two fit side by side */
 @media (max-width: 640px) {
     .faq-domains {
         gap: 5px;
@@ -714,7 +714,7 @@ html[data-theme="light"] .faq-domains li {
     }
 }
 
-/* Links inside cards (doremi.chat's idealistic.party, the AI page's privacy link) */
+/* links inside cards (doremi.chat's idealistic.party, the AI page's privacy link) */
 .step p a {
     color: var(--blue-soft);
 }

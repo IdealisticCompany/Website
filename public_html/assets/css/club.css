@@ -1,5 +1,5 @@
 /* /club: the four plans in strict order (plus, pro, vip, red).
-   landing.js highlights the plan named in the URL (#plus, #pro, #vip, #red). */
+   landing.js highlights the plan named in the URL (#plus, #pro, #vip, #red) */
 
 .plan-picker {
     display: flex;
@@ -42,7 +42,7 @@
     text-transform: uppercase;
 }
 
-/* Smooth highlight: the chosen plan lifts and glows, the others fade back */
+/* smooth highlight: the chosen plan lifts and glows, the others fade back */
 .plans .plan {
     transition:
         opacity 0.55s var(--ios-ease, ease),
@@ -67,7 +67,7 @@
     }
 }
 
-/* The plan links lead straight into the two groups (one-time purchases, then subscriptions) */
+/* the plan links lead straight into the two groups (one-time purchases, then subscriptions) */
 #plans {
     padding-bottom: 0;
 }
