@@ -266,9 +266,7 @@ window.DOREMI_DOCS = [
   "title": "Mute",
   "words": [
    "/m",
-   "/mute",
-   "/unmute",
-   "/ignore"
+   "/mute"
   ],
   "uses": [
    {
@@ -277,15 +275,11 @@ window.DOREMI_DOCS = [
    },
    {
     "how": "/m re",
-    "what": "Mute a stranger in this channel. They won't know. A stranger muted by most of a channel is removed from it."
+    "what": "Mute a stranger in this channel. They won't know. A stranger muted by most of a channel is removed from it. /m re again unmutes them."
    },
    {
     "how": "/m @alice",
     "what": "Mute a contact everywhere, like a silent block: their messages and channels stop reaching you, they stay your contact and never know."
-   },
-   {
-    "how": "/unmute re",
-    "what": "Unmute them."
    },
    {
     "how": "/m re #mi4821",
