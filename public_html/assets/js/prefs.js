@@ -33,9 +33,22 @@
     return location.pathname.indexOf('/idealistic.app/') === 0 && (/[?&]u=/.test(location.search) || standalone);
   }
 
+  // in a frame of this site's own panel? (another website showing this page in its own frame can't be read from
+  // here, so that's a no)
+  function inOurPanel() {
+    try {
+      return window.self !== window.top && window.parent.location.origin === location.origin;
+    } catch (error) {
+      return false;
+    }
+  }
+
   // shown inside the preview sheet of another page of this site: drop the island, Dock and footer
-  if (window.self !== window.top) {
+  if (inOurPanel()) {
     document.documentElement.classList.add('embedded');
+  } else if (window.self !== window.top) {
+    // another website shows this page in its frame: the page stays itself there, whole, without moving to Home
+    document.documentElement.classList.add('framed');
   } else if (!crawler && location.pathname !== '/' && location.pathname !== '/index.html'
     && !/^\/legal(\/|$)/.test(location.pathname) && !installing()) {
     // Home is always there: a page opened directly is shown on top of Home, in the sheet

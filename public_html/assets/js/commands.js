@@ -6,9 +6,7 @@ window.DOREMI_DOCS = [
   "title": "Your email",
   "words": [
    "/e",
-   "/email",
-   "/signup",
-   "/confirm"
+   "/email"
   ],
   "uses": [
    {
@@ -35,9 +33,7 @@ window.DOREMI_DOCS = [
   "words": [
    "/n",
    "/notifications",
-   "/notify",
-   "/alerts",
-   "/install"
+   "/notify"
   ],
   "uses": [
    {
@@ -153,7 +149,7 @@ window.DOREMI_DOCS = [
   "uses": [
    {
     "how": "#mi4821",
-    "what": "Join that channel, or go back to it."
+    "what": "Join that channel, or go back to it. You're in one at a time, 2 with idealistic.vip, 3 with idealistic.red: joining one more leaves the one you've been quiet in the longest."
    },
    {
     "how": "#fa2736",
@@ -244,8 +240,7 @@ window.DOREMI_DOCS = [
   "title": "Discoveries",
   "words": [
    "/s",
-   "/save",
-   "/new"
+   "/save"
   ],
   "uses": [
    {
@@ -307,25 +302,28 @@ window.DOREMI_DOCS = [
   "title": "Block",
   "words": [
    "/b",
-   "/block",
-   "/unblock"
+   "/block"
   ],
   "uses": [
    {
     "how": "/b",
-    "what": "Everyone you blocked."
+    "what": "Everyone you blocked, each with their number."
+   },
+   {
+    "how": "@12345678",
+    "what": "Who that number is: someone you blocked."
    },
    {
     "how": "/b re",
-    "what": "Block someone, contacts too: they're removed as a contact, can't add you again, and are muted in every channel you share, now and later."
+    "what": "Block someone, contacts too: they're removed as a contact, can't add you again, and are muted in every channel you share, now and later. /b re again unblocks them."
    },
    {
-    "how": "/unblock re",
-    "what": "Unblock them."
+    "how": "/b sol",
+    "what": "sol, the 5th seat, in this channel."
    },
    {
-    "how": "/b si",
-    "what": "si, the 7th seat, in this channel."
+    "how": "/b @12345678",
+    "what": "Unblock someone by their number, from anywhere, even after the channel closed."
    },
    {
     "how": "/b re #mi4821",
@@ -340,9 +338,7 @@ window.DOREMI_DOCS = [
    "/d",
    "/delete",
    "/deny",
-   "/decline",
-   "/remove",
-   "/reject"
+   "/decline"
   ],
   "uses": [
    {
@@ -410,15 +406,7 @@ window.DOREMI_DOCS = [
   "uses": [
    {
     "how": "/o",
-    "what": "Whether others' /ai and /deep may read your messages. They can, unless you opt out."
-   },
-   {
-    "how": "/o out",
-    "what": "Leave your messages out: the AI sees them as “[withheld by its author]”."
-   },
-   {
-    "how": "/o in",
-    "what": "Let them read your messages again."
+    "what": "Switch whether others' /ai and /deep may read your messages. They can until you switch it: then the AI sees them as “[withheld by its author]”, and /o again lets them in."
    }
   ]
  },
@@ -427,9 +415,7 @@ window.DOREMI_DOCS = [
   "title": "Your data",
   "words": [
    "/x",
-   "/export",
-   "/data",
-   "/copy"
+   "/export"
   ],
   "uses": [
    {
@@ -437,7 +423,7 @@ window.DOREMI_DOCS = [
     "what": "A copy of everything we keep about you."
    },
    {
-    "how": "/x @alice, .film club, #mi4821",
+    "how": "/x @alice, .film, #mi4821",
     "what": "Only what's about them: contacts, parties and channels, separated by commas."
    }
   ]

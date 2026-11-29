@@ -20,6 +20,10 @@ ErrorDocument 500 /500/index.html
 # legal pages (/legal/...) are never kept in a cache: not by browsers, not by Cloudflare
 # every visit gets the version on the server, so a change to them is seen at once
 <IfModule mod_headers.c>
+    # any website may show our pages in its own frame (iframe): nothing here, or in front of it, forbids it
+    Header always unset X-Frame-Options
+    Header always set Content-Security-Policy "frame-ancestors *"
+
     <If "%{REQUEST_URI} =~ m#^/legal(/|$)#">
         Header always set Cache-Control "no-store, max-age=0"
         Header always set CDN-Cache-Control "no-store"

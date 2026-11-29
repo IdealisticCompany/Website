@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>iDEALISTIC®</title>
-    <meta name="description" content="Install idealistic.app on each device and browser to get doremi.chat&#x27;s messages as notifications. No app store needed.">
+    <meta name="description" content="doremi.chat on the web: sign in with your email and chat right here. Install idealistic.app on each device and browser for notifications. No app store needed.">
     <meta name="robots" content="index, follow">
     <meta name="theme-color" content="#06070a">
     <link rel="canonical" href="https://idealistic.enterprises/idealistic.app/">
@@ -19,10 +19,10 @@
     <meta property="og:locale" content="en_US">
     <meta property="og:url" content="https://idealistic.enterprises/idealistic.app/">
     <meta property="og:title" content="Apps | iDEALISTIC®">
-    <meta property="og:description" content="Install idealistic.app on each device and browser to get doremi.chat&#x27;s messages as notifications. No app store needed.">
+    <meta property="og:description" content="doremi.chat on the web: sign in with your email and chat right here. Install idealistic.app on each device and browser for notifications. No app store needed.">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Apps | iDEALISTIC®">
-    <meta name="twitter:description" content="Install idealistic.app on each device and browser to get doremi.chat&#x27;s messages as notifications. No app store needed.">
+    <meta name="twitter:description" content="doremi.chat on the web: sign in with your email and chat right here. Install idealistic.app on each device and browser for notifications. No app store needed.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
@@ -30,15 +30,16 @@
     <link rel="stylesheet" href="/assets/css/footer.css?v=ef3bef1e0f">
     <link rel="stylesheet" href="/assets/css/apps.css?v=f8b628d3b1">
     <link rel="stylesheet" href="/assets/css/install.css?v=a2aa1dc17a">
+    <link rel="stylesheet" href="/assets/css/chat.css?v=526520ae88">
     <link rel="stylesheet" href="/assets/css/island.css?v=8998cf2f3a">
     <link rel="stylesheet" href="/assets/css/dock.css?v=69e027dd48">
     <link rel="stylesheet" href="/assets/css/brand.css?v=c749a903ca">
     <link rel="stylesheet" href="/assets/css/layout.css?v=6d440622a6">
-    <link rel="stylesheet" href="/assets/css/preview.css?v=f2c4a89820">
+    <link rel="stylesheet" href="/assets/css/preview.css?v=d9b362c682">
     <link rel="stylesheet" href="/assets/css/performance.css?v=d67ba056b0">
     <link rel="stylesheet" href="/assets/css/theme.css?v=d1de1121e7">
     <link rel="stylesheet" href="/assets/css/corners.css?v=9fd435d5c0">
-    <script data-cfasync="false" src="/assets/js/prefs.js?v=f2ed0a2aa3"></script>
+    <script data-cfasync="false" src="/assets/js/prefs.js?v=0b1ad9d8f1"></script>
     <noscript><style>
         body > :not(noscript) { display: none !important; }
         .js-required { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
@@ -81,15 +82,61 @@
     <section class="hero compact">
         <div class="wrap">
             <h1>Apps<br><span>On every device.</span></h1>
-            <p class="lead">Install our products on each device and browser you use, straight from here. No app store needed.</p>
+            <p class="lead">Chat on doremi.chat right here, or in the messaging apps you already use. No app store needed.</p>
+        </div>
+    </section>
+
+    <section id="chat">
+        <div class="wrap">
+            <p class="label">doremi.chat</p>
+            <h2>Chat on the web.</h2>
+            <p class="section-text">The same doremi.chat as in your messaging apps, and the same account: sign in with your email, and write about what you love.</p>
+            <div class="island chat" data-api="https://api.doremi.chat">
+                <form class="chat-sign" novalidate>
+                    <p class="label">Sign in</p>
+                    <h2>Your email, then its code.</h2>
+                    <p class="chat-what">We email you a code: it's your password, once. The first time, it's how you sign up.</p>
+                    <div class="chat-row chat-email-row">
+                        <label class="visually-hidden" for="chat-email">Email</label>
+                        <input id="chat-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com">
+                        <button class="button solid large" type="submit">Send code</button>
+                    </div>
+                    <div class="chat-row chat-code-row" hidden>
+                        <label class="visually-hidden" for="chat-code">Code</label>
+                        <input id="chat-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456">
+                        <button class="button solid large" type="submit">Sign in</button>
+                    </div>
+                    <button class="chat-again" type="button" hidden>Use another email, or send a new code</button>
+                    <p class="chat-terms">By signing in, you agree to the <a href="/legal/terms_of_use/">Terms of Use</a> and <a href="/legal/privacy_policy/">Privacy Policy</a>, and that what you write is used to match you, including anything sensitive you choose to share.</p>
+                    <p class="chat-status" role="status" aria-live="polite"></p>
+                </form>
+                <div class="chat-room" hidden>
+                    <header class="chat-head">
+                        <strong>doremi.chat<span class="chat-who"></span></strong>
+                        <button class="chat-icon chat-bell" type="button" aria-label="Notifications on this browser" title="Notifications on this browser"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button>
+                        <button class="chat-icon chat-out" type="button" aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4.5h4a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-4"/><path d="M10 16.5 5.5 12 10 7.5M5.5 12H15"/></svg></button>
+                    </header>
+                    <ol class="chat-log" aria-live="polite"><li class="chat-empty">Your conversation shows here.</li></ol>
+                    <form class="chat-write">
+                        <label class="visually-hidden" for="chat-text">Message</label>
+                        <textarea id="chat-text" rows="1" maxlength="4096" placeholder="Write about what you love…"></textarea>
+                        <button class="chat-send" type="submit" aria-label="Send" title="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/></svg></button>
+                    </form>
+                    <p class="chat-status" role="status" aria-live="polite"></p>
+                </div>
+                <div class="chat-captcha" hidden>
+                    <p>One quick check, then we carry on.</p>
+                    <div class="chat-turnstile"></div>
+                </div>
+            </div>
         </div>
     </section>
 
     <section id="install">
         <div class="wrap">
-            <p class="label">doremi.chat</p>
+            <p class="label">doremi.chat in your apps</p>
             <h2>Its messages, as notifications.</h2>
-            <p class="section-text">You write in the messaging apps you already use, and everyone's messages reach you here. Install it on each device and browser you want them on.</p>
+            <p class="section-text">Writing in a messaging app? Everyone's messages reach you here. Install it on each device and browser you want them on. On the web, the bell above does the same.</p>
             <div class="island step in-here" aria-live="polite" data-api="https://api.doremi.chat">
                 <p class="label">This device</p>
                 <h2 class="in-pair">Your browser</h2>
@@ -191,12 +238,13 @@
         <p class="copyright">&copy; 2026 <a href="/idealistic.company/">Idealistic OÜ</a>, Järvevana tee 9, Tallinn, 11314, Estonia. All rights reserved. <a href="/idealistic.trade/">EU trademark no. 019353308</a>.</p>
     </div>
 </footer>
-<script data-cfasync="false" src="/assets/js/landing.js?v=3e32361f5f" defer></script>
+<script data-cfasync="false" src="/assets/js/landing.js?v=cb2a66a37b" defer></script>
 <script data-cfasync="false" src="/assets/js/island.js?v=dcfbb27e4d" defer></script>
 <script data-cfasync="false" src="/assets/js/dock.js?v=1baff5316a" defer></script>
-<script data-cfasync="false" src="/assets/js/commands.js?v=3dc3e4e609" defer></script>
-<script data-cfasync="false" src="/assets/js/preview.js?v=f38a9c7baf" defer></script>
+<script data-cfasync="false" src="/assets/js/commands.js?v=93461428a6" defer></script>
+<script data-cfasync="false" src="/assets/js/preview.js?v=25f0dd22e5" defer></script>
 <script data-cfasync="false" src="/assets/js/hints.js?v=21d3310fcc" defer></script>
 <script data-cfasync="false" src="/assets/js/install.js?v=1cb040584c" defer></script>
+<script data-cfasync="false" src="/assets/js/chat.js?v=200c208f62" defer></script>
 </body>
 </html>

@@ -74,7 +74,7 @@
     smoothScrollTo(Math.max(0, target.getBoundingClientRect().top + window.scrollY - 88));
     // inside the panel, replace the address instead of adding a history step: closing the panel goes back in
     // history, and must not land on the previous plan instead
-    if (window.self !== window.top) {
+    if (document.documentElement.classList.contains('embedded')) {
       history.replaceState(null, '', url.hash);
     } else {
       history.pushState(null, '', url.hash);
@@ -175,7 +175,7 @@
   function pickPlan(id) {
     const address = (id ? '/idealistic.' + id + '/' : '/idealistic.club/') + window.location.search;
 
-    if (window.self !== window.top) {
+    if (document.documentElement.classList.contains('embedded')) {
       history.replaceState(null, '', address);
     } else {
       history.pushState(null, '', address);

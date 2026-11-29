@@ -31,11 +31,11 @@
     <link rel="stylesheet" href="/assets/css/dock.css?v=69e027dd48">
     <link rel="stylesheet" href="/assets/css/brand.css?v=c749a903ca">
     <link rel="stylesheet" href="/assets/css/layout.css?v=6d440622a6">
-    <link rel="stylesheet" href="/assets/css/preview.css?v=f2c4a89820">
+    <link rel="stylesheet" href="/assets/css/preview.css?v=d9b362c682">
     <link rel="stylesheet" href="/assets/css/performance.css?v=d67ba056b0">
     <link rel="stylesheet" href="/assets/css/theme.css?v=d1de1121e7">
     <link rel="stylesheet" href="/assets/css/corners.css?v=9fd435d5c0">
-    <script data-cfasync="false" src="/assets/js/prefs.js?v=f2ed0a2aa3"></script>
+    <script data-cfasync="false" src="/assets/js/prefs.js?v=0b1ad9d8f1"></script>
     <noscript><style>
         body > :not(noscript) { display: none !important; }
         .js-required { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
@@ -130,14 +130,14 @@
                         <span class="dm-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 4 7 20M17 4l-2 16M4.5 9h16M3.5 15h16"/></svg></span>
                         <div>
                             <h3>Join by name</h3>
-                            <p>Write a channel's name, like #mi4821, in your app.<button type="button" class="hint" aria-expanded="false"><span class="hint-tip" role="tooltip">Up to 7 people: do, re, mi, fa and sol for everyone, la with vip, si with red. A full channel tells you so. While you&#x27;re in a channel, your discovery waits.</span></button></p>
+                            <p>Write a channel's name, like #mi4821, in your app or on idealistic.app.<button type="button" class="hint" aria-expanded="false"><span class="hint-tip" role="tooltip">Up to 7 people: do, re, mi, fa and sol for everyone, la with vip, si with red. A full channel tells you so. While you&#x27;re in a channel, your discovery waits.</span></button></p>
                         </div>
                     </li>
                     <li class="dm-step" data-step="2" data-kind="talk" tabindex="0">
                         <span class="dm-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.6L3.5 21l1.4-4.4A8.5 8.5 0 1 1 20.5 12z"/></svg></span>
                         <div>
                             <h3>Talk</h3>
-                            <p>Replies come as notifications, and you answer in your app.<button type="button" class="hint" aria-expanded="false"><span class="hint-tip" role="tooltip">Tapping a notification opens doremi.chat in the app you last wrote from. /d takes you back to your own discovery.</span></button></p>
+                            <p>Replies come as notifications, and you answer in your app or on idealistic.app.<button type="button" class="hint" aria-expanded="false"><span class="hint-tip" role="tooltip">Tapping a notification opens doremi.chat in the app you last wrote from. /d takes you back to your own discovery.</span></button></p>
                         </div>
                     </li>
                     <li class="dm-step" data-step="3" data-kind="own" tabindex="0">
@@ -203,7 +203,7 @@
                     <div class="dm-docs">
                     <article class="island step dm-cmd">
                         <h3>Your email</h3>
-                        <p class="dm-cmd-words"><code>/e</code> <code>/email</code> <code>/signup</code> <code>/confirm</code></p>
+                        <p class="dm-cmd-words"><code>/e</code> <code>/email</code></p>
                         <dl class="commands">
                             <div><dt><button type="button" class="dm-try" data-how="/e"><code>/e</code></button></dt><dd>Your email.</dd></div>
                             <div><dt><button type="button" class="dm-try" data-how="/e you@example.com"><code>/e you@example.com</code></button></dt><dd>Sign up: we email you a link and a code. Confirming means you agree to the Terms and Privacy Policy.</dd></div>
@@ -213,7 +213,7 @@
                     </article>
                     <article class="island step dm-cmd">
                         <h3>Notifications</h3>
-                        <p class="dm-cmd-words"><code>/n</code> <code>/notifications</code> <code>/notify</code> <code>/alerts</code> <code>/install</code></p>
+                        <p class="dm-cmd-words"><code>/n</code> <code>/notifications</code> <code>/notify</code></p>
                         <dl class="commands">
                             <div><dt><button type="button" class="dm-try" data-how="/n"><code>/n</code></button></dt><dd>Your link to install them on a device and browser, and where they&#x27;re on.</dd></div>
                             <div><dt><button type="button" class="dm-try" data-how="/n 70"><code>/n 70</code></button></dt><dd>How close messages must be to reach you: 70% match.</dd></div>
@@ -263,7 +263,7 @@
                         <h3>Channels</h3>
                         <p class="dm-cmd-words"><code>#</code></p>
                         <dl class="commands">
-                            <div><dt><button type="button" class="dm-try" data-how="#mi4821"><code>#mi4821</code></button></dt><dd>Join that channel, or go back to it.</dd></div>
+                            <div><dt><button type="button" class="dm-try" data-how="#mi4821"><code>#mi4821</code></button></dt><dd>Join that channel, or go back to it. You&#x27;re in one at a time, 2 with <a href="/idealistic.vip/">idealistic.vip</a>, 3 with <a href="/idealistic.red/">idealistic.red</a>: joining one more leaves the one you&#x27;ve been quiet in the longest.</dd></div>
                             <div><dt><button type="button" class="dm-try" data-how="#fa2736"><code>#fa2736</code></button></dt><dd>Every channel has one name, the same for everyone: a seat and a number. Remember it, and you can come back.</dd></div>
                             <div><dt><button type="button" class="dm-try" data-how="#"><code>#</code></button></dt><dd>Your channels: the ones you joined that are still open.</dd></div>
                             <div><dt><button type="button" class="dm-try" data-how="#mi4821 hello"><code>#mi4821 hello</code></button></dt><dd>Join it and say hello there.</dd></div>
@@ -296,7 +296,7 @@
                     </article>
                     <article class="island step dm-cmd">
                         <h3>Discoveries</h3>
-                        <p class="dm-cmd-words"><code>/s</code> <code>/save</code> <code>/new</code></p>
+                        <p class="dm-cmd-words"><code>/s</code> <code>/save</code></p>
                         <dl class="commands">
                             <div><dt><button type="button" class="dm-try" data-how="/s"><code>/s</code></button></dt><dd>Save this discovery and start a new one.</dd></div>
                             <div><dt><button type="button" class="dm-try" data-how="/s list"><code>/s list</code></button></dt><dd>Your discoveries, by number.</dd></div>
@@ -323,18 +323,19 @@
                     </article>
                     <article class="island step dm-cmd">
                         <h3>Block</h3>
-                        <p class="dm-cmd-words"><code>/b</code> <code>/block</code> <code>/unblock</code></p>
+                        <p class="dm-cmd-words"><code>/b</code> <code>/block</code></p>
                         <dl class="commands">
-                            <div><dt><button type="button" class="dm-try" data-how="/b"><code>/b</code></button></dt><dd>Everyone you blocked.</dd></div>
-                            <div><dt><button type="button" class="dm-try" data-how="/b re"><code>/b re</code></button></dt><dd>Block someone, contacts too: they&#x27;re removed as a contact, can&#x27;t add you again, and are muted in every channel you share, now and later.</dd></div>
-                            <div><dt><button type="button" class="dm-try" data-how="/unblock re"><code>/unblock re</code></button></dt><dd>Unblock them.</dd></div>
-                            <div><dt><button type="button" class="dm-try" data-how="/b si"><code>/b si</code></button></dt><dd>si, the 7th seat, in this channel.</dd></div>
+                            <div><dt><button type="button" class="dm-try" data-how="/b"><code>/b</code></button></dt><dd>Everyone you blocked, each with their number.</dd></div>
+                            <div><dt><button type="button" class="dm-try" data-how="@12345678"><code>@12345678</code></button></dt><dd>Who that number is: someone you blocked.</dd></div>
+                            <div><dt><button type="button" class="dm-try" data-how="/b re"><code>/b re</code></button></dt><dd>Block someone, contacts too: they&#x27;re removed as a contact, can&#x27;t add you again, and are muted in every channel you share, now and later. /b re again unblocks them.</dd></div>
+                            <div><dt><button type="button" class="dm-try" data-how="/b sol"><code>/b sol</code></button></dt><dd>sol, the 5th seat, in this channel.</dd></div>
+                            <div><dt><button type="button" class="dm-try" data-how="/b @12345678"><code>/b @12345678</code></button></dt><dd>Unblock someone by their number, from anywhere, even after the channel closed.</dd></div>
                             <div><dt><button type="button" class="dm-try" data-how="/b re #mi4821"><code>/b re #mi4821</code></button></dt><dd>The same, in another of your channels.</dd></div>
                         </dl>
                     </article>
                     <article class="island step dm-cmd">
                         <h3>Back, remove, decline</h3>
-                        <p class="dm-cmd-words"><code>/d</code> <code>/delete</code> <code>/deny</code> <code>/decline</code> <code>/remove</code> <code>/reject</code></p>
+                        <p class="dm-cmd-words"><code>/d</code> <code>/delete</code> <code>/deny</code> <code>/decline</code></p>
                         <dl class="commands">
                             <div><dt><button type="button" class="dm-try" data-how="/d"><code>/d</code></button></dt><dd>Leave the channel or party you&#x27;re in, and shape your own discovery again.</dd></div>
                             <div><dt><button type="button" class="dm-try" data-how="/d re"><code>/d re</code></button></dt><dd>Remove a contact, or decline their request.</dd></div>
@@ -366,15 +367,15 @@
                         </dl>
                     </article>
                     </div>
+                    <div class="dm-stack">
                     <article class="island step dm-cmd">
                         <h3>Others&#x27; AI on your messages</h3>
                         <p class="dm-cmd-words"><code>/o</code></p>
                         <dl class="commands">
-                            <div><dt><button type="button" class="dm-try" data-how="/o"><code>/o</code></button></dt><dd>Whether others&#x27; /ai and /deep may read your messages. They can, unless you opt out.</dd></div>
-                            <div><dt><button type="button" class="dm-try" data-how="/o out"><code>/o out</code></button></dt><dd>Leave your messages out: the AI sees them as “[withheld by its author]”.</dd></div>
-                            <div><dt><button type="button" class="dm-try" data-how="/o in"><code>/o in</code></button></dt><dd>Let them read your messages again.</dd></div>
+                            <div><dt><button type="button" class="dm-try" data-how="/o"><code>/o</code></button></dt><dd>Switch whether others&#x27; /ai and /deep may read your messages. They can until you switch it: then the AI sees them as “[withheld by its author]”, and /o again lets them in.</dd></div>
                         </dl>
                     </article>
+                    </div>
                     </div>
                 </div>
                 <div class="dm-group">
@@ -382,10 +383,10 @@
                     <div class="dm-docs">
                     <article class="island step dm-cmd">
                         <h3>Your data</h3>
-                        <p class="dm-cmd-words"><code>/x</code> <code>/export</code> <code>/data</code> <code>/copy</code></p>
+                        <p class="dm-cmd-words"><code>/x</code> <code>/export</code></p>
                         <dl class="commands">
                             <div><dt><button type="button" class="dm-try" data-how="/x"><code>/x</code></button></dt><dd>A copy of everything we keep about you.</dd></div>
-                            <div><dt><button type="button" class="dm-try" data-how="/x @alice, .film club, #mi4821"><code>/x @alice, .film club, #mi4821</code></button></dt><dd>Only what&#x27;s about them: contacts, parties and channels, separated by commas.</dd></div>
+                            <div><dt><button type="button" class="dm-try" data-how="/x @alice, .film, #mi4821"><code>/x @alice, .film, #mi4821</code></button></dt><dd>Only what&#x27;s about them: contacts, parties and channels, separated by commas.</dd></div>
                         </dl>
                     </article>
                     <div class="dm-stack">
@@ -487,11 +488,11 @@
         <p class="copyright">&copy; 2026 <a href="/idealistic.company/">Idealistic OÜ</a>, Järvevana tee 9, Tallinn, 11314, Estonia. All rights reserved. <a href="/idealistic.trade/">EU trademark no. 019353308</a>.</p>
     </div>
 </footer>
-<script data-cfasync="false" src="/assets/js/landing.js?v=3e32361f5f" defer></script>
+<script data-cfasync="false" src="/assets/js/landing.js?v=cb2a66a37b" defer></script>
 <script data-cfasync="false" src="/assets/js/island.js?v=dcfbb27e4d" defer></script>
 <script data-cfasync="false" src="/assets/js/dock.js?v=1baff5316a" defer></script>
-<script data-cfasync="false" src="/assets/js/commands.js?v=3dc3e4e609" defer></script>
-<script data-cfasync="false" src="/assets/js/preview.js?v=f38a9c7baf" defer></script>
+<script data-cfasync="false" src="/assets/js/commands.js?v=93461428a6" defer></script>
+<script data-cfasync="false" src="/assets/js/preview.js?v=25f0dd22e5" defer></script>
 <script data-cfasync="false" src="/assets/js/hints.js?v=21d3310fcc" defer></script>
 <script data-cfasync="false" src="/assets/js/doremi.js?v=2276865ee4" defer></script>
 </body>

@@ -606,6 +606,12 @@ html.island-hosting.preview-page #nav .dock {
     pointer-events: none;
 }
 
+/* the island clips what's inside it (for its width animation), which cut the ✕'s and back's shadows off
+   abruptly: with a page open it has no glass of its own, so the shadows may spill over the page */
+html.island-hosting.preview-page #nav.nav {
+    overflow: visible;
+}
+
 /* the ✕ sits on the page now, so it gets its own glass to stay readable over anything */
 html.island-hosting.preview-page #nav .theme-toggle {
     border: 1px solid var(--line);

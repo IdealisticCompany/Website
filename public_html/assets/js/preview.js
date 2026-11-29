@@ -101,7 +101,21 @@
     return lookup(host) || null;
   }
 
-  const EMBEDDED = window.self !== window.top;
+  // inside this site's own panel (prefs.js decides, before the first paint)
+  const EMBEDDED = document.documentElement.classList.contains('embedded');
+
+  // shown by another website in its frame: what can't load in a frame (a checkout) opens in a new tab instead
+  if (document.documentElement.classList.contains('framed')) {
+    document.addEventListener('click', function (event) {
+      const link = event.target.closest ? event.target.closest('a[data-top]') : null;
+
+      if (!link || event.button !== 0) {
+        return;
+      }
+      event.preventDefault();
+      window.open(link.href, '_blank', 'noopener');
+    }, true);
+  }
   let sheet = null;
   let lastFocus = null;
   let historyEntry = false;
