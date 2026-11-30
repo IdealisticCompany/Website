@@ -12,7 +12,9 @@ self.addEventListener('push', function (event) {
     body: note.body || '',
     icon: '/assets/img/icon-180.png',
     data: {url: note.url || 'https://t.me/IdealisticBot'},
-    silent: Boolean(note.silent)
+    silent: Boolean(note.silent),
+    // a photo sent with the message, where the browser shows one
+    image: note.image || undefined
   }));
 });
 

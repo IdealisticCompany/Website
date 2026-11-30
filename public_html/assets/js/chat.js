@@ -355,6 +355,32 @@
     })(doc.body, into);
   }
 
+  function pictures(urls) {
+    const box = document.createElement('span');
+    box.className = 'chat-images';
+    urls.slice(0, 3).forEach(function (url) {
+      if (!/^(https?:|blob:)/.test(url)) {
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = 'Photo';
+      img.loading = 'lazy';
+      img.addEventListener('load', function () {
+        if (nearBottom()) {
+          log.scrollTop = log.scrollHeight;
+        }
+      });
+      a.appendChild(img);
+      box.appendChild(a);
+    });
+    return box;
+  }
+
   function nearBottom() {
     return log.scrollHeight - log.scrollTop - log.clientHeight < 80;
   }
@@ -387,6 +413,10 @@
       li.title = new Date(m.at).toLocaleString();
       safe(m.html, li);
 
+      // photos sent with it (yours, or someone's in a channel or party): each opens in full in a new tab
+      if (m.images && m.images.length) {
+        li.appendChild(pictures(m.images));
+      }
       if (m.file) {
         const save = document.createElement('button');
         save.type = 'button';
@@ -437,9 +467,26 @@
     }
     sending = true;
     const batch = queue.slice(0, BATCH);
-    post('/web/say', {
-      inbox: session.inbox, token: session.token, after: last,
-      texts: batch.map(function (q) { return q.text; }), captcha: answer || undefined
+    // their photos go up first (each its own request, the bytes as they are), then the messages in one batch
+    Promise.all(batch.map(prepare)).then(function () {
+      // a message left with nothing (its only photos refused): it goes, and so does its waiting copy
+      const empty = batch.filter(function (q) { return !q.text && !(q.ids && q.ids.length); });
+      empty.forEach(function (q) {
+        queue.splice(queue.indexOf(q), 1);
+        batch.splice(batch.indexOf(q), 1);
+
+        if (q.el) {
+          q.el.remove();
+        }
+      });
+      if (!batch.length) {
+        return {status: 200, data: {sent: 0}};
+      }
+      return post('/web/say', {
+        inbox: session.inbox, token: session.token, after: last,
+        texts: batch.map(function (q) { return q.ids && q.ids.length ? {text: q.text, images: q.ids} : q.text; }),
+        captcha: answer || undefined
+      });
     }).then(function (r) {
       sending = false;
 
@@ -474,37 +521,279 @@
       }
       roomSay('');
       flush('');
-    }).catch(function () {
+    }).catch(function (error) {
       sending = false;
+
+      if (error && error.out) {
+        signedOut('You were signed out. Sign in again to carry on.');
+        return;
+      }
+      if (error && error.wait) {
+        roomSay('That\'s a lot of photos: the rest go in ' + minutes(error.wait) + '.');
+        setTimeout(function () { flush(''); }, error.wait * 1000);
+        return;
+      }
       roomSay('Not sent yet: trying again…');
       setTimeout(function () { flush(''); }, 3000);
     });
   }
 
+  // a message's photos, uploaded once (a retry doesn't upload them again)
+  function prepare(q) {
+    if (!q.files || q.ids) {
+      return Promise.resolve();
+    }
+    return Promise.all(q.files.map(upload)).then(function (ids) {
+      q.ids = ids.filter(Boolean);
+    });
+  }
+
+  function upload(file) {
+    return fetch(api + '/web/image?inbox=' + encodeURIComponent(session.inbox), {
+      method: 'POST',
+      headers: {'content-type': file.type || 'image/jpeg', 'x-doremi-token': session.token},
+      body: file
+    }).then(function (res) {
+      if (res.status === 401) {
+        throw Object.assign(new Error('out'), {out: true});
+      }
+      if (res.status === 429) {
+        return res.json().catch(function () { return {}; }).then(function (d) {
+          throw Object.assign(new Error('wait'), {wait: d.wait || 60});
+        });
+      }
+      if (res.status === 413) {
+        roomSay('A photo was too big to send.');
+        return null;
+      }
+      if (res.status === 415) {
+        roomSay('Only photos can be sent: JPEG, PNG or WebP.');
+        return null;
+      }
+      if (!res.ok) {
+        throw new Error('upload');
+      }
+      return res.json().then(function (d) { return d.id || null; });
+    });
+  }
+
   write.addEventListener('submit', function (event) {
     event.preventDefault();
-    const text = field.value.trim();
 
-    if (!text || !session) {
+    if (listening) {
+      listening.stop();
+    }
+    const text = field.value.trim();
+    const files = attached.map(function (a) { return a.file; });
+
+    if ((!text && !files.length) || !session) {
       return;
     }
+    const urls = attached.map(function (a) { return a.url; });
+    attached = [];
+    showAttached();
     field.value = '';
     grow();
     suggest();
     const li = bubble(true);
     li.classList.add('is-pending');
     li.textContent = text;
+
+    if (urls.length) {
+      li.appendChild(pictures(urls));
+    }
     log.appendChild(li);
     log.scrollTop = log.scrollHeight;
-    queue.push({text: text.slice(0, 4096)});
+    queue.push({text: text.slice(0, 4096), files: files.length ? files : null, el: li});
+    buttons();
     flush('');
   });
 
-  // enter sends, shift + enter is a new line
+  // ---------- photos: up to 3 with a message (the paperclip, pasting, or dropping them on the chat) ----------
+
+  const attach = write.querySelector('.chat-attach');
+  const picker = write.querySelector('.chat-files');
+  const mic = write.querySelector('.chat-mic');
+  const send = write.querySelector('.chat-send');
+  const MAX_PHOTOS = 3;
+  let attached = []; // {file, url}
+  const strip = document.createElement('div');
+  strip.className = 'chat-attached';
+  strip.hidden = true;
+  write.parentNode.insertBefore(strip, write);
+
+  function showAttached() {
+    strip.textContent = '';
+    attached.forEach(function (a, i) {
+      const item = document.createElement('span');
+      item.className = 'chat-thumb';
+      const img = document.createElement('img');
+      img.src = a.url;
+      img.alt = 'Photo ' + (i + 1);
+      const drop = document.createElement('button');
+      drop.type = 'button';
+      drop.className = 'chat-thumb-x';
+      drop.setAttribute('aria-label', 'Remove photo ' + (i + 1));
+      drop.textContent = '×';
+      drop.addEventListener('click', function () {
+        URL.revokeObjectURL(a.url);
+        attached.splice(attached.indexOf(a), 1);
+        showAttached();
+        buttons();
+      });
+      item.appendChild(img);
+      item.appendChild(drop);
+      strip.appendChild(item);
+    });
+    strip.hidden = attached.length === 0;
+    attach.disabled = attached.length >= MAX_PHOTOS;
+  }
+
+  // smaller before it goes: at most 1600px on its longest side, a JPEG (a small one goes as it is)
+  function shrink(file) {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
+      return Promise.resolve(null);
+    }
+    return createImageBitmap(file).then(function (bmp) {
+      const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+
+      if (scale === 1 && file.size <= 1500000) {
+        return file;
+      }
+      const c = document.createElement('canvas');
+      c.width = Math.round(bmp.width * scale);
+      c.height = Math.round(bmp.height * scale);
+      const g = c.getContext('2d');
+      g.fillStyle = '#fff';
+      g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(bmp, 0, 0, c.width, c.height);
+      return new Promise(function (resolve) {
+        c.toBlob(function (b) { resolve(b); }, 'image/jpeg', 0.82);
+      });
+    }).catch(function () {
+      return null;
+    });
+  }
+
+  function addPhotos(list) {
+    const files = Array.from(list || []).filter(function (f) { return /^image\//.test(f.type); });
+
+    if (!files.length) {
+      return;
+    }
+    const room = MAX_PHOTOS - attached.length;
+
+    if (files.length > room) {
+      roomSay('Up to 3 photos in a message.');
+    }
+    Promise.all(files.slice(0, Math.max(0, room)).map(shrink)).then(function (done) {
+      done.forEach(function (f) {
+        if (f && attached.length < MAX_PHOTOS) {
+          attached.push({file: f, url: URL.createObjectURL(f)});
+        } else if (!f) {
+          roomSay('Only photos can be sent: JPEG, PNG or WebP.');
+        }
+      });
+      showAttached();
+      buttons();
+      field.focus({preventScroll: true});
+    });
+  }
+
+  attach.addEventListener('click', function () {
+    picker.click();
+  });
+
+  picker.addEventListener('change', function () {
+    addPhotos(picker.files);
+    picker.value = '';
+  });
+
+  field.addEventListener('paste', function (event) {
+    const files = Array.from((event.clipboardData && event.clipboardData.files) || []);
+
+    if (files.some(function (f) { return /^image\//.test(f.type); })) {
+      event.preventDefault();
+      addPhotos(files);
+    }
+  });
+
+  roomView.addEventListener('dragover', function (event) {
+    if (event.dataTransfer && Array.from(event.dataTransfer.types || []).indexOf('Files') !== -1) {
+      event.preventDefault();
+    }
+  });
+
+  roomView.addEventListener('drop', function (event) {
+    if (event.dataTransfer && event.dataTransfer.files.length) {
+      event.preventDefault();
+      addPhotos(event.dataTransfer.files);
+    }
+  });
+
+  // ---------- dictation: the browser turns speech into text in the field, to read over before sending ----------
+  // the microphone shows while there's nothing to send, and goes as soon as there is (send takes its place)
+
+  const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let listening = null;
+
+  function buttons() {
+    const nothing = !field.value.trim() && attached.length === 0;
+    mic.hidden = !Speech || (!nothing && !listening);
+    send.hidden = Boolean(Speech) && (nothing || Boolean(listening));
+  }
+
+  mic.addEventListener('click', function () {
+    if (listening) {
+      listening.stop();
+      return;
+    }
+    const rec = new Speech();
+    rec.lang = navigator.language || 'en-US';
+    rec.interimResults = true;
+    rec.continuous = true;
+    const before = field.value.trim() ? field.value.trim() + ' ' : '';
+    rec.onresult = function (event) {
+      field.value = before + Array.from(event.results).map(function (r) { return r[0].transcript; }).join('').trim();
+      grow();
+    };
+    rec.onerror = function (event) {
+      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+        roomSay('The microphone is blocked here. Allow it in the browser\'s settings and try again.');
+      } else if (event.error === 'no-speech') {
+        roomSay('Nothing heard. Tap the microphone and speak.');
+      }
+    };
+    rec.onend = function () {
+      listening = null;
+      mic.classList.remove('is-on');
+      mic.setAttribute('aria-label', 'Dictate');
+      buttons();
+      field.focus({preventScroll: true});
+    };
+    try {
+      rec.start();
+    } catch (error) {
+      return;
+    }
+    listening = rec;
+    roomSay('');
+    mic.classList.add('is-on');
+    mic.setAttribute('aria-label', 'Stop dictating');
+    buttons();
+  });
+
+  field.addEventListener('input', buttons);
+  buttons();
+
+  // enter sends (or takes the suggestion picked with the arrows), shift + enter is a new line
   field.addEventListener('keydown', function (event) {
     if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
       event.preventDefault();
-      write.requestSubmit();
+
+      if (!takePicked()) {
+        write.requestSubmit();
+      }
     }
   });
 
@@ -535,6 +824,8 @@
   ];
   let hints = {channels: [], parties: [], contacts: [], requests: [], discovery: false};
   let quiet = false; // escape: none until the next keystroke
+  let shownList = []; // the suggestions in the row now
+  let picked = -1; // the one the arrows are on
   const tray = document.createElement('div');
   tray.className = 'chat-hints';
   tray.hidden = true;
@@ -612,6 +903,8 @@
     }
   }
 
+  const ALSO = {deny: 'd', decline: 'd', notify: 'n'};
+
   function commandOf(word) {
     const w = word.toLowerCase();
 
@@ -620,7 +913,7 @@
         return c[0];
       }
     }
-    return '';
+    return ALSO[w] || '';
   }
 
   function matches(list, typed, keep) {
@@ -630,7 +923,43 @@
     });
   }
 
+  // a whole command typed (/d, /delete): what it does in each of its forms, then what it can take
+  const FORMS = {
+    h: [['', 'What doremi.chat is, and every command']],
+    s: [['', 'Save this discovery and start a new one'], ['list', 'Your saved discoveries'], ['2', 'Back to saved discovery 2']],
+    d: [['', 'Back to your discovery']],
+    m: [['re', 'Mute or unmute someone here, by their seat']],
+    b: [['', 'Who you blocked'], ['re', 'Block or unblock someone here, by their seat']],
+    r: [['', 'Who can send you requests now']],
+    n: [['', 'Notifications off, or back on'], ['70', 'Messages reach you from 70% match']],
+    o: [['', 'Switch whether others\' /ai and /deep read your messages']],
+    e: [['you@example.com', 'Change your email'], ['123456', 'Confirm with the code from your email']],
+    x: [['', 'A copy of everything we keep about you']],
+    q: [['', 'Delete your account (you confirm first)']]
+  };
+
+  function formsOf(cmd) {
+    const forms = (FORMS[cmd] || []).map(function (f) {
+      return {text: '/' + cmd + (f[0] ? ' ' + f[0] : ''), about: f[1], whole: true};
+    });
+    const taken = forms.map(function (f) { return f.text; });
+    return forms.concat(argumentsOf(cmd).map(function (a) {
+      return {text: '/' + cmd + ' ' + a.text, about: a.about, whole: true};
+    }).filter(function (f) { return taken.indexOf(f.text) === -1; }));
+  }
+
+  // nothing typed yet: where to start
+  const STARTERS = [
+    {text: '/', about: 'Commands', open: true},
+    {text: '#', about: 'Your channels', open: true},
+    {text: '.', about: 'Your parties', open: true},
+    {text: '@', about: 'Your contacts', open: true}
+  ];
+
   function suggestionsFor(text) {
+    if (text === '') {
+      return STARTERS;
+    }
     // one word, or a command and the start of its second
     const m = /^(\S+)(?: (\S*))?$/.exec(text);
 
@@ -642,37 +971,46 @@
     const lead = first.charAt(0);
 
     if (lead === '/') {
+      const typed = first.slice(1).toLowerCase();
+      const whole = commandOf(typed);
+
       if (second === undefined) {
-        const typed = first.slice(1).toLowerCase();
+        // the command itself typed out: its forms; otherwise the commands it could become
+        if (whole) {
+          return formsOf(whole);
+        }
         return COMMANDS.filter(function (c) {
           return c[0].indexOf(typed) === 0 || c[1].indexOf(typed) === 0;
-        }).filter(function (c) {
-          return typed !== c[0] && typed !== c[1];
         }).map(function (c) {
-          return {text: '/' + c[0], about: c[2], more: argumentsOf(c[0]).length > 0};
+          return {text: '/' + c[0], about: c[2]};
         });
       }
-      return matches(argumentsOf(commandOf(first.slice(1))), second, false);
+      return matches(argumentsOf(whole), second, true);
     }
     if (second !== undefined) {
       // a channel's name and then a message: just a message
       return [];
     }
+    // the bare sign lists them all; a name typed out in full still says what it is
     if (lead === '#') {
-      return matches(channelHints(), first, false);
+      return matches(channelHints(), first, first !== '#');
     }
     if (lead === '.' && !/^\.{2,}/.test(first)) {
-      return matches(partyHints(), first, false);
+      return matches(partyHints(), first, first !== '.');
     }
     if (lead === '@') {
-      return matches(contactHints(), first, false);
+      return matches(contactHints(), first, first !== '@');
     }
     return [];
   }
 
   function suggest() {
-    const list = quiet || !session ? [] : suggestionsFor(field.value).slice(0, 8);
+    // all of them: the row scrolls sideways to the last one
+    const list = quiet || !session ? [] : suggestionsFor(field.value);
+    shownList = list;
+    picked = -1;
     tray.textContent = '';
+    tray.scrollLeft = 0;
     list.forEach(function (h) {
       const b = document.createElement('button');
       b.type = 'button';
@@ -696,9 +1034,18 @@
   }
 
   // a suggestion taken: it replaces the word being typed, with a space after it (a command's options show next)
+  // a starter (/, #, . or @) goes in as it is, its list opens; a whole form replaces what's typed; anything else
+  // replaces the word being typed. a space after them, for what comes next
   function take(h) {
     const m = /^(\S+) (\S*)$/.exec(field.value);
-    field.value = (m && m[1].charAt(0) === '/' ? m[1] + ' ' : '') + h.text + ' ';
+
+    if (h.open) {
+      field.value = h.text;
+    } else if (h.whole) {
+      field.value = h.text + ' ';
+    } else {
+      field.value = (m && m[1].charAt(0) === '/' ? m[1] + ' ' : '') + h.text + ' ';
+    }
     quiet = false;
     grow();
     field.focus({preventScroll: true});
@@ -710,22 +1057,58 @@
     suggest();
   });
 
-  field.addEventListener('keydown', function (event) {
-    if (tray.hidden) {
+  // the arrows walk along the row (left and up back, right and down on), it scrolls to keep the picked one in view
+  function pick(index) {
+    const chips = tray.querySelectorAll('.chat-hint');
+
+    if (!chips.length) {
       return;
     }
-    if (event.key === 'Tab' && !event.shiftKey) {
-      event.preventDefault();
-      const first = suggestionsFor(field.value)[0];
+    picked = (index + chips.length) % chips.length;
+    chips.forEach(function (c, i) {
+      c.classList.toggle('is-picked', i === picked);
+      c.setAttribute('aria-selected', String(i === picked));
+    });
+    chips[picked].scrollIntoView({block: 'nearest', inline: 'nearest'});
+  }
 
-      if (first) {
-        take(first);
+  function takePicked() {
+    if (tray.hidden || picked < 0 || !shownList[picked]) {
+      return false;
+    }
+    take(shownList[picked]);
+    return true;
+  }
+
+  field.addEventListener('keydown', function (event) {
+    if (tray.hidden || event.isComposing) {
+      return;
+    }
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      event.preventDefault();
+      pick(picked + 1);
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      pick(picked < 0 ? -1 : picked - 1);
+    } else if (event.key === 'Tab' && !event.shiftKey) {
+      event.preventDefault();
+
+      if (!takePicked() && shownList[0]) {
+        take(shownList[0]);
       }
     } else if (event.key === 'Escape') {
       quiet = true;
       suggest();
     }
   });
+
+  // a mouse wheel scrolls the row sideways too
+  tray.addEventListener('wheel', function (event) {
+    if (Math.abs(event.deltaY) > Math.abs(event.deltaX) && tray.scrollWidth > tray.clientWidth) {
+      event.preventDefault();
+      tray.scrollLeft += event.deltaY;
+    }
+  }, {passive: false});
 
   // ---------- live: a socket to this account's object, its token sent first (not in the address) ----------
 
@@ -945,6 +1328,13 @@
     last = 0;
     log.innerHTML = EMPTY;
     roomSay('');
+    attached.forEach(function (a) { URL.revokeObjectURL(a.url); });
+    attached = [];
+    showAttached();
+
+    if (listening) {
+      listening.stop();
+    }
     roomView.hidden = true;
     signView.hidden = false;
     root.classList.remove('dm-chatting');

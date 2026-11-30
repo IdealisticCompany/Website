@@ -31,7 +31,7 @@
     <link rel="stylesheet" href="/assets/css/apps.css?v=f8b628d3b1">
     <link rel="stylesheet" href="/assets/css/doremi.css?v=345ef837b8">
     <link rel="stylesheet" href="/assets/css/install.css?v=72b50023fd">
-    <link rel="stylesheet" href="/assets/css/chat.css?v=d79e419d51">
+    <link rel="stylesheet" href="/assets/css/chat.css?v=38a86889df">
     <link rel="stylesheet" href="/assets/css/island.css?v=1fef87e108">
     <link rel="stylesheet" href="/assets/css/dock.css?v=90b08505ce">
     <link rel="stylesheet" href="/assets/css/brand.css?v=c749a903ca">
@@ -95,8 +95,11 @@
                     </header>
                     <ol class="chat-log" aria-live="polite"><li class="chat-empty">Write about what you love to start. /h lists every command.</li></ol>
                     <form class="chat-write">
+                        <button class="chat-tool chat-attach" type="button" aria-label="Add images (up to 3)" title="Add images (up to 3)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m20.5 11.5-8.3 8.3a5 5 0 0 1-7.1-7.1l8.6-8.6a3.4 3.4 0 0 1 4.8 4.8l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l8-8"/></svg></button>
+                        <input class="chat-files" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
                         <label class="visually-hidden" for="chat-text">Message</label>
                         <textarea id="chat-text" rows="1" maxlength="4096" placeholder="Write about what you love…"></textarea>
+                        <button class="chat-tool chat-mic" type="button" aria-label="Dictate" title="Dictate" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
                         <button class="chat-send" type="submit" aria-label="Send" title="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/></svg></button>
                     </form>
                     <p class="chat-status" role="status" aria-live="polite"></p>
@@ -541,7 +544,7 @@
                         <li><span class="dm-mini-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span><span>Before you sign up, only numbers are kept.<button type="button" class="hint" aria-expanded="false"><span class="hint-tip" role="tooltip">What you write before signing up is turned into numbers that describe its topics, with Google Gemini, to prepare your matching. Your messages aren&#x27;t kept, the numbers go 30 days after your last message, /q deletes them, and they join your account when you sign up.</span></button></span></li>
                         <li><span class="dm-mini-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span>Your messages are kept for 30 days.<button type="button" class="hint" aria-expanded="false"><span class="hint-tip" role="tooltip">To match you with people, doremi.chat uses Google Gemini to turn what you send (text, images, voice messages and videos) into numbers that describe its topics. We keep those numbers until you delete your account.</span></button></span></li>
                         <li><span class="dm-mini-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span><span>Notifications are encrypted for your browser.<button type="button" class="hint" aria-expanded="false"><span class="hint-tip" role="tooltip">Only the browser you turned them on in can read them. The services that deliver them can&#x27;t.</span></button></span></li>
-                        <li><span class="dm-mini-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5l1.8 5.2 5.2 1.8-5.2 1.8L12 17.5l-1.8-5.2L5 10.5l5.2-1.8z"/></svg></span><span>AI only reads what you share.<button type="button" class="hint" aria-expanded="false"><span class="hint-tip" role="tooltip">/ai and /deep are answered by OpenAI&#x27;s models. They only read messages you posted in channels and parties you share with the person asking, and you can turn even that off with /o out.</span></button></span></li>
+                        <li><span class="dm-mini-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5l1.8 5.2 5.2 1.8-5.2 1.8L12 17.5l-1.8-5.2L5 10.5l5.2-1.8z"/></svg></span><span>AI only reads what you share.<button type="button" class="hint" aria-expanded="false"><span class="hint-tip" role="tooltip">/ai and /deep are answered by OpenAI&#x27;s models. They only read messages you posted in channels and parties you share with the person asking, and you can turn even that off with /o.</span></button></span></li>
                         <li><span class="dm-mini-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v10M8 10l4 4 4-4"/><path d="M5 19h14"/></svg></span><span>/x for a copy, /q to delete it all.</span></li>
                     </ul>
                 </div>
@@ -595,9 +598,9 @@
 <script data-cfasync="false" src="/assets/js/island.js?v=f11b03d0be" defer></script>
 <script data-cfasync="false" src="/assets/js/dock.js?v=1baff5316a" defer></script>
 <script data-cfasync="false" src="/assets/js/commands.js?v=a451a79733" defer></script>
-<script data-cfasync="false" src="/assets/js/preview.js?v=46e2d43e67" defer></script>
+<script data-cfasync="false" src="/assets/js/preview.js?v=6dee8f1ed2" defer></script>
 <script data-cfasync="false" src="/assets/js/hints.js?v=21d3310fcc" defer></script>
 <script data-cfasync="false" src="/assets/js/doremi.js?v=5b9f3caf0d" defer></script>
-<script data-cfasync="false" src="/assets/js/chat.js?v=3358e611ac" defer></script>
+<script data-cfasync="false" src="/assets/js/chat.js?v=d0e518e3ef" defer></script>
 </body>
 </html>

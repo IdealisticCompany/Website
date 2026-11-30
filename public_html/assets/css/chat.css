@@ -544,3 +544,151 @@ html .chat-room .chat-hint code {
         max-width: 240px;
     }
 }
+
+/* the one the arrow keys are on */
+.chat-hint.is-picked {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--blue) 35%, transparent);
+}
+
+/* ---------- the writing bar: photos (left), the field, and the microphone or send (right) ---------- */
+.chat-tool {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 50% !important;
+    background: var(--glass-strong);
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.chat-tool svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.chat-tool:hover {
+    border-color: var(--blue);
+}
+
+.chat-tool:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.chat-tool[hidden],
+.chat-send[hidden] {
+    display: none !important;
+}
+
+/* listening: red, breathing */
+.chat-mic.is-on {
+    border-color: transparent;
+    background: #e5484d;
+    color: #fff;
+    animation: chat-listening 1.4s ease-in-out infinite;
+}
+
+@keyframes chat-listening {
+    50% {
+        box-shadow: 0 0 0 8px rgba(229, 72, 77, 0.18);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .chat-mic.is-on {
+        animation: none;
+    }
+}
+
+/* the photos about to go, above the field, each with its ✕ */
+.chat-attached {
+    display: flex;
+    gap: 10px;
+    padding: 6px 16px 4px 24px;
+}
+
+.chat-attached[hidden] {
+    display: none !important;
+}
+
+.chat-thumb {
+    position: relative;
+    flex: none;
+    width: 64px;
+    height: 64px;
+}
+
+.chat-thumb img {
+    width: 100%;
+    height: 100%;
+    border: 1px solid var(--line);
+    border-radius: 14px !important;
+    object-fit: cover;
+}
+
+.chat-thumb-x {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 50% !important;
+    background: var(--ink);
+    color: var(--bg, #fff);
+    font: 600 15px/1 system-ui, sans-serif;
+    cursor: pointer;
+}
+
+/* photos in a message */
+.chat-images {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.chat-msg > .chat-images:first-child {
+    margin-top: 0;
+}
+
+.chat-images a {
+    display: block;
+    line-height: 0;
+}
+
+.chat-images img {
+    max-width: min(240px, 100%);
+    max-height: 240px;
+    border-radius: 12px !important;
+    object-fit: cover;
+}
+
+@media (max-width: 640px) {
+    .chat-attached {
+        padding: 6px 10px 4px 12px;
+    }
+
+    .chat-tool {
+        width: 42px;
+        height: 42px;
+    }
+
+    .chat-images img {
+        max-width: min(180px, 100%);
+        max-height: 180px;
+    }
+}

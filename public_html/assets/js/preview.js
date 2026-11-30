@@ -705,6 +705,8 @@
 
     const frame = document.createElement('iframe');
     frame.title = 'Page';
+    // our pages may use the microphone (doremi.chat's dictation) and the clipboard
+    frame.allow = 'microphone; clipboard-write';
     frame.src = url.href;
     const reveal = finishSwitch(leaving, frame);
     // A soft blue heartbeat in the panel until the page has loaded
