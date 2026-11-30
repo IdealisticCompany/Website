@@ -301,14 +301,23 @@ a.dm-app {
 }
 
 /* ---------- notifications ---------- */
+/* notifications: a small box, as wide as what's in it, everything on the left, its button under the words */
 .dm-install {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 18px;
-    max-width: 760px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    width: fit-content;
+    max-width: 100%;
+    min-height: 0;
+    padding: 20px 24px !important;
     text-align: left;
+}
+
+.dm-install .actions {
+    justify-content: flex-start;
+    margin: 0;
+    padding-top: 0;
 }
 
 .dm-install h2 {

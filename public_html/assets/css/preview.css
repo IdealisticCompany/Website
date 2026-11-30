@@ -52,7 +52,8 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.18),
         0 24px 70px rgba(0, 0, 0, 0.5);
     transform: translateX(-50%);
-    transition: height 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+    /* it grows out of the island: wider and taller in one movement */
+    transition: height 0.55s cubic-bezier(0.32, 0.72, 0, 1), width 0.55s cubic-bezier(0.32, 0.72, 0, 1);
     contain: strict;
 }
 
@@ -441,9 +442,10 @@ html.island-widening #nav.nav.is-compact {
     border-top-width: 0;
     border-radius: var(--sheet-top-r) var(--sheet-top-r) var(--sheet-bottom-r) var(--sheet-bottom-r) !important;
     transition:
-        height 0.5s cubic-bezier(0.32, 0.72, 0, 1),
-        border-bottom-left-radius 0.5s cubic-bezier(0.32, 0.72, 0, 1),
-        border-bottom-right-radius 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+        height 0.55s cubic-bezier(0.32, 0.72, 0, 1),
+        width 0.55s cubic-bezier(0.32, 0.72, 0, 1),
+        border-bottom-left-radius 0.55s cubic-bezier(0.32, 0.72, 0, 1),
+        border-bottom-right-radius 0.55s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .preview.is-open .preview-sheet {
@@ -758,4 +760,39 @@ html.embedded .dm-type-field {
 html.embedded .hint > .hint-tip,
 html.embedded .app-logo-tip {
     background: var(--solid-card) !important;
+}
+
+/* a page's own buttons next to back and the ✕ (doremi.chat: notifications, sign out): back's look, always shown */
+html .island-action {
+    display: grid;
+}
+
+html .island-action.is-on,
+html[data-theme] .island-action.is-on {
+    color: var(--blue-soft, #5b9bff);
+}
+
+/* the panel held and slid away (phones and tablets, preview.js): the island lets go of it, so it's a card of its own,
+   round on every corner, and the page in it is clipped to them too (no square edges sliding off) */
+.preview.is-dragging .preview-sheet {
+    --sheet-top-r: var(--sheet-r);
+    --sheet-bottom-r: var(--sheet-r);
+    border-top-width: 1px;
+}
+
+.preview.is-dragging .preview-body,
+html.preview-page .preview.is-dragging .preview-body {
+    overflow: hidden;
+    border-radius: var(--sheet-r);
+    clip-path: inset(0 round var(--sheet-r));
+}
+
+/* hosting an app, the island widens with the shell, on the same curve, so its buttons stay on the shell's edge */
+html.island-hosting #nav.nav {
+    transition:
+        width 0.55s cubic-bezier(0.32, 0.72, 0, 1),
+        padding 0.6s var(--island-ease),
+        background 0.45s ease,
+        border-color 0.45s ease,
+        box-shadow 0.45s ease;
 }

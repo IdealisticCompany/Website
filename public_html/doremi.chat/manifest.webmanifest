@@ -1,0 +1,22 @@
+{
+  "id": "/doremi.chat/",
+  "name": "doremi.chat",
+  "short_name": "doremi.chat",
+  "start_url": "/doremi.chat/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#e4e9f1",
+  "theme_color": "#e4e9f1",
+  "icons": [
+    {
+      "src": "/assets/img/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/img/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

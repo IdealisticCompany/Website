@@ -36,8 +36,8 @@
     'idealistic.club': '/idealistic.club/',
     'doremi.chat': '/doremi.chat/',
     'idealistic.work': '/idealistic.work/',
-    'idealistic.download': '/idealistic.app/',
-    'idealistic.app': '/idealistic.app/',
+    'idealistic.download': '/doremi.chat/',
+    'idealistic.app': '/doremi.chat/',
     'idealistic.ai': '/idealistic.ai/',
     'idealistic.click': '/idealistic.click/',
     'idealistic.gives': '/idealistic.gives/',
@@ -294,6 +294,36 @@
     backButton.addEventListener('click', goBack);
   }
 
+  // a page in the panel can put its own buttons next to back and the ✕, looking the same (doremi.chat: its
+  // notifications and signing out). it sends them as {id, label, svg, on}, a click goes back to it as its id, and
+  // they go when it does (it sends none as it leaves, and closing the panel takes them away)
+  let actionsFrom = null;
+
+  function setActions(list, from) {
+    const nav = document.getElementById('nav');
+
+    if (!nav || !backButton) {
+      return;
+    }
+    nav.querySelectorAll('.island-action').forEach(function (b) { b.remove(); });
+    actionsFrom = list && list.length ? from : null;
+    (list || []).slice(0, 3).forEach(function (a) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'island-back island-action' + (a.on ? ' is-on' : '');
+      b.setAttribute('aria-label', String(a.label || ''));
+      b.title = String(a.label || '');
+      // the page is ours (same origin, checked below): its icon is an svg of its own
+      b.innerHTML = String(a.svg || '');
+      b.addEventListener('click', function () {
+        if (actionsFrom) {
+          actionsFrom.postMessage({type: 'preview-action', id: a.id}, location.origin);
+        }
+      });
+      nav.insertBefore(b, backButton);
+    });
+  }
+
   window.addEventListener('message', function (event) {
     if (event.origin === location.origin && event.data && event.data.type === 'preview-open') {
       remember(event.data.from);
@@ -309,6 +339,8 @@
       close();
     } else if (event.origin === location.origin && event.data && event.data.type === 'preview-url') {
       followAddress(event.data.href);
+    } else if (event.origin === location.origin && event.data && event.data.type === 'preview-actions') {
+      setActions(isOpen ? event.data.actions : [], event.source);
     }
   });
 
@@ -483,42 +515,27 @@
       restoreIsland();
       const root = document.documentElement;
       const nav = document.getElementById('nav');
-      const grow = function () {
+      // the shell starts as the island itself (its size, where it is) and grows out of it at once: wider and down
+      // together, in one movement, no waiting for the island to widen first
+      const from = nav && !root.classList.contains('island-hosting') && !reduceMotion.matches
+        ? nav.getBoundingClientRect().width : 0;
+      clearTimeout(widenTimer);
+      root.classList.remove('island-widening');
+      root.classList.add('island-hosting');
+      sheet.hidden = false;
+      measure();
+
+      if (from) {
+        panel.style.width = from + 'px';
+      }
+      void panel.offsetWidth;
+      requestAnimationFrame(function () {
         if (!isOpen) {
           return;
         }
-        // the island takes the shell's width and lends it its row; the shell appears at the island's size
-        root.classList.add('island-hosting');
-        root.classList.remove('island-widening');
-        sheet.hidden = false;
-        measure();
-        void panel.offsetWidth;
-        requestAnimationFrame(function () {
-          sheet.classList.add('is-open');
-        });
-      };
-
-      // the island first widens to the open width (wider than usual, or from its shortened pill), keeping its
-      // glass, then grows down into the app
-      let narrower = false;
-
-      if (nav && !root.classList.contains('island-hosting')) {
-        const before = nav.offsetWidth;
-        nav.style.transition = 'none';
-        root.classList.add('island-widening');
-        const wide = nav.offsetWidth;
-        root.classList.remove('island-widening');
-        void nav.offsetWidth;
-        nav.style.transition = '';
-        narrower = before < wide - 2;
-      }
-      if (narrower && !reduceMotion.matches) {
-        root.classList.add('island-widening');
-        clearTimeout(widenTimer);
-        widenTimer = setTimeout(grow, 380);
-      } else {
-        grow();
-      }
+        panel.style.width = '';
+        sheet.classList.add('is-open');
+      });
     } else {
       clearTimeout(widenTimer);
       sheet.classList.remove('is-open');
@@ -796,6 +813,7 @@
     isOpen = false;
     trail = [];
     showBack();
+    setActions([], null);
     document.documentElement.classList.remove('preview-page');
     setOpen(false, instant);
     labelToggle();
@@ -857,6 +875,7 @@
       backdrop.style.transition = animated ? 'opacity 0.3s ease' : 'none';
       panel.style.transform = '';
       backdrop.style.opacity = '';
+      sheet.classList.remove('is-dragging');
       // back in place: the island hosts the app again
       if (isOpen) {
         document.documentElement.classList.add('island-hosting');
@@ -893,7 +912,8 @@
         zone.setPointerCapture(event.pointerId);
         panel.style.transition = 'none';
         backdrop.style.transition = 'none';
-        sheet.classList.add('was-dragged');
+        // held: a card of its own, round on every corner (no flat top waiting under the island, no square page)
+        sheet.classList.add('was-dragged', 'is-dragging');
         // the island lets go of the app and keeps its own glass, so it never leaves with it
         document.documentElement.classList.remove('island-hosting');
       }
@@ -953,6 +973,7 @@
             close(false, true);
           }
           // the app is gone; put the (hidden) shell back in place for next time
+          sheet.classList.remove('is-dragging');
           panel.style.transition = 'none';
           panel.style.transform = '';
           panel.style.opacity = '';
@@ -1212,12 +1233,11 @@
   // everyday words people may type for each place, so the search finds it even without its exact name
   // keyed by the page's path, the email address, or the website's host
   const SEARCH_WORDS = {
-    '/doremi.chat/': 'doremi chat chatbot bot assistant ai message messages messaging talk text whatsapp telegram messenger instagram discord coming soon product new interests discover discovery meet people friends channel channels group groups party parties contacts commands command start',
+    '/doremi.chat/': 'doremi chat chatbot bot assistant ai message messages messaging talk text whatsapp telegram messenger instagram discord coming soon product new interests discover discovery meet people friends channel channels group groups party parties contacts commands command start app apps application download install installation notifications notification push alerts iphone ipad ios android phone mobile tablet mac windows linux browser chrome safari firefox edge home screen sign in login log in signin web account',
     '/idealistic.club/': 'plans plan pricing price prices cost membership member premium subscription subscribe buy purchase pay payment upgrade plus pro vip red shop store tiers free limits euro euros once monthly one time ai deep',
     '/idealistic.sale/': 'sale deals deal offer offers promo promotion promotions cheap bargain black friday cyber monday reduced',
     '/idealistic.discount/': 'discount coupon coupons code codes voucher student students teacher school university nonprofit non profit charity open source creator youtuber streamer hardship cheaper reduced price request',
     '/idealistic.gives/': 'giveaway free win winner prize prizes contest competition raffle gift gifts lottery',
-    '/idealistic.app/': 'app apps application download install installation notifications notification push alerts iphone ipad ios android phone mobile tablet mac windows linux browser chrome safari firefox edge home screen',
     '/idealistic.help/': 'help faq questions question answers support how what why info information guide problem problems issue trouble',
     '/idealistic.email/': 'email mail contact message write support ticket help complaint feedback reach us customer service talk human report bug address ticket address domain reply gmail idealistic.enterprises@gmail.com',
     '/idealistic.click/': 'ads ad advertising advertisement advertise promote promotion sponsor sponsored marketing click',
@@ -1789,6 +1809,74 @@
     window.addEventListener('pageshow', function () {
       document.documentElement.classList.remove('page-leaving');
     });
+  }
+
+  // ---------- warming pages up, so they open at once ----------
+  // a page's html and the styles and scripts it needs come into the browser's cache before it's opened: the Dock's
+  // pages once Home has settled, and any page of this site a link is pointed at (hover) or touched. styles and
+  // scripts are versioned and kept for good, the html is checked again on opening (a tiny "not modified")
+  const warmed = new Set();
+
+  function warm(href) {
+    let url;
+
+    try {
+      url = new URL(href, location.href);
+    } catch (error) {
+      return;
+    }
+    if (url.origin !== location.origin || !isPage(url) || isStandalone(url)) {
+      return;
+    }
+    const page = url.pathname;
+
+    if (warmed.has(page) || page === location.pathname) {
+      return;
+    }
+    warmed.add(page);
+    const quiet = {credentials: 'same-origin', priority: 'low'};
+    fetch(page, quiet).then(function (res) {
+      return res.ok ? res.text() : '';
+    }).then(function (html) {
+      const files = html.match(/(?:href|src)="(\/assets\/[^"]+\.(?:css|js)(?:\?[^"]*)?)"/g) || [];
+      files.forEach(function (attr) {
+        const file = attr.slice(attr.indexOf('"') + 1, -1);
+
+        if (!warmed.has(file)) {
+          warmed.add(file);
+          fetch(file, quiet).catch(function () {});
+        }
+      });
+    }).catch(function () {
+      warmed.delete(page);
+    });
+  }
+
+  const saveData = Boolean(navigator.connection && navigator.connection.saveData);
+
+  if (!saveData) {
+    const pointed = function (event) {
+      const link = event.target.closest ? event.target.closest('a[href]') : null;
+
+      if (link) {
+        warm(link.href);
+      }
+    };
+    document.addEventListener('pointerover', pointed, {passive: true});
+    document.addEventListener('touchstart', pointed, {passive: true});
+    document.addEventListener('focusin', pointed);
+
+    // Home, settled: the Dock's pages, one after another
+    if (!EMBEDDED) {
+      window.addEventListener('load', function () {
+        const later = window.requestIdleCallback || function (fn) { return setTimeout(fn, 1200); };
+        later(function () {
+          document.querySelectorAll('.dock a.dock-item[href]').forEach(function (a, i) {
+            setTimeout(function () { warm(a.href); }, i * 250);
+          });
+        });
+      });
+    }
   }
 
   // A page opened directly (prefs.js sent it here as /?page=...): Home with that page open on top

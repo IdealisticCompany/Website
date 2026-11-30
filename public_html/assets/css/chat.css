@@ -169,7 +169,9 @@
     text-align: center;
 }
 
+/* each message as wide as its text, up to a limit: the bot's on the left, yours on the right */
 .chat-msg {
+    align-self: flex-start;
     max-width: min(82%, 560px);
     padding: 10px 14px;
     border: 1px solid var(--line);
@@ -296,4 +298,249 @@
     overflow: hidden;
     clip: rect(0 0 0 0);
     white-space: nowrap;
+}
+
+/* ---------- the sign-in, in doremi.chat's Chat tab ---------- */
+.chat-entry {
+    max-width: 620px;
+}
+
+/* ---------- doremi.chat: two tabs, its guide and the chat ----------
+   no box in the panel's box: the tabs sit top left, in line with the panel's buttons top right (back, ✕, and the
+   chat's own: notifications, sign out), and the conversation fills the page under them, side to side */
+.dm-tabs {
+    position: sticky;
+    top: 8px;
+    z-index: 20;
+    display: flex;
+    gap: 2px;
+    width: max-content;
+    margin: 8px 0 0 16px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 999px !important;
+    background: var(--glass-strong);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+
+.dm-tabs[hidden],
+.dm-chat-view[hidden],
+.dm-room-view[hidden],
+.dm-sign-view[hidden],
+.dm-guide[hidden] {
+    display: none !important;
+}
+
+.dm-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px !important;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.dm-tab svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.dm-tab:hover {
+    color: var(--ink);
+}
+
+.dm-tab[aria-selected="true"] {
+    background: var(--blue);
+    color: #fff;
+}
+
+.dm-tab:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+}
+
+/* the conversation: the page itself, not a card on it */
+.dm-chat-view {
+    padding: 0;
+}
+
+/* no card (it isn't an .island): the conversation sits on the page itself */
+.dm-room-view .chat {
+    display: flex;
+    flex-direction: column;
+    max-width: none;
+    height: calc(100vh - 56px);
+    height: calc(100dvh - 56px);
+    min-height: 360px;
+    margin: 0;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+}
+
+/* in the panel, its buttons are the panel's (preview.js): the header has nothing left to show */
+.dm-room-view .chat-head.is-lent {
+    display: none;
+}
+
+.dm-room-view .chat-room {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.dm-room-view .chat-log {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+    gap: 10px;
+    padding: 22px 24px;
+    /* messages fade out at the top and the bottom as they scroll, instead of being cut off by an edge */
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%);
+}
+
+.dm-room-view .chat-msg {
+    max-width: min(76%, 820px);
+}
+
+/* writing: a line above, then a round field and the send button */
+.dm-room-view .chat-write {
+    align-items: flex-end;
+    gap: 10px;
+    padding: 6px 16px 16px 24px;
+    border-top: 0;
+}
+
+.dm-room-view .chat-write textarea {
+    box-sizing: border-box;
+    min-height: 46px;
+    padding: 12px 18px;
+    border: 1px solid var(--line);
+    border-radius: 23px !important;
+    background: var(--glass-strong);
+}
+
+.dm-room-view .chat-write textarea:focus {
+    border-color: var(--blue);
+}
+
+.dm-room-view .chat-send {
+    width: 46px;
+    height: 46px;
+}
+
+.dm-room-view .chat-room > .chat-status {
+    padding: 0 24px 10px;
+}
+
+.dm-room-view .chat-room > .chat-status:empty {
+    padding: 0;
+}
+
+html.dm-chatting body {
+    padding-bottom: 0 !important;
+}
+
+html.dm-chatting .footer {
+    display: none;
+}
+
+@media (max-width: 640px) {
+    .dm-tabs {
+        margin-left: 12px;
+    }
+
+    .dm-room-view .chat-log {
+        padding: 18px 12px;
+    }
+
+    .dm-room-view .chat-msg {
+        max-width: 88%;
+    }
+
+    .dm-room-view .chat-write {
+        padding: 6px 10px 12px 12px;
+    }
+
+    .dm-room-view .chat-room > .chat-status {
+        padding: 0 12px 8px;
+    }
+}
+
+/* ---------- suggestions while typing (chat.js): one row above the field, sideways when there are many ---------- */
+.chat-hints {
+    display: flex;
+    gap: 8px;
+    padding: 4px 16px 6px 24px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+.chat-hints::-webkit-scrollbar {
+    display: none;
+}
+
+.chat-hints[hidden] {
+    display: none !important;
+}
+
+.chat-hint {
+    display: inline-flex;
+    align-items: baseline;
+    flex: none;
+    gap: 8px;
+    max-width: 320px;
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px !important;
+    background: var(--glass-strong);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.88rem;
+    cursor: pointer;
+}
+
+html .chat-room .chat-hint code {
+    color: var(--blue-soft);
+    font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+    font-weight: 700;
+    background: none !important;
+}
+
+.chat-hint span {
+    overflow: hidden;
+    color: var(--muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chat-hint:hover,
+.chat-hint:focus-visible {
+    border-color: var(--blue);
+}
+
+@media (max-width: 640px) {
+    .chat-hints {
+        padding: 4px 10px 6px 12px;
+    }
+
+    .chat-hint {
+        max-width: 240px;
+    }
 }

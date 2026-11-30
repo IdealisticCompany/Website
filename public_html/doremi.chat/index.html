@@ -11,6 +11,9 @@
     <link rel="icon" type="image/svg+xml" href="/assets/img/icon.svg">
     <link rel="icon" type="image/png" sizes="180x180" href="/assets/img/icon-180.png">
     <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
+    <link rel="manifest" href="/doremi.chat/manifest.webmanifest">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="doremi.chat">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="iDEALISTIC®">
     <meta property="og:locale" content="en_US">
@@ -23,19 +26,21 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-    <link rel="stylesheet" href="/assets/css/landing.css?v=991c65828d">
+    <link rel="stylesheet" href="/assets/css/landing.css?v=9598b68230">
     <link rel="stylesheet" href="/assets/css/footer.css?v=ef3bef1e0f">
     <link rel="stylesheet" href="/assets/css/apps.css?v=f8b628d3b1">
-    <link rel="stylesheet" href="/assets/css/doremi.css?v=9565752a88">
-    <link rel="stylesheet" href="/assets/css/island.css?v=8998cf2f3a">
-    <link rel="stylesheet" href="/assets/css/dock.css?v=69e027dd48">
+    <link rel="stylesheet" href="/assets/css/doremi.css?v=345ef837b8">
+    <link rel="stylesheet" href="/assets/css/install.css?v=72b50023fd">
+    <link rel="stylesheet" href="/assets/css/chat.css?v=d79e419d51">
+    <link rel="stylesheet" href="/assets/css/island.css?v=1fef87e108">
+    <link rel="stylesheet" href="/assets/css/dock.css?v=90b08505ce">
     <link rel="stylesheet" href="/assets/css/brand.css?v=c749a903ca">
-    <link rel="stylesheet" href="/assets/css/layout.css?v=6d440622a6">
-    <link rel="stylesheet" href="/assets/css/preview.css?v=d9b362c682">
+    <link rel="stylesheet" href="/assets/css/layout.css?v=ac3570028e">
+    <link rel="stylesheet" href="/assets/css/preview.css?v=2795bbf34e">
     <link rel="stylesheet" href="/assets/css/performance.css?v=d67ba056b0">
     <link rel="stylesheet" href="/assets/css/theme.css?v=d1de1121e7">
     <link rel="stylesheet" href="/assets/css/corners.css?v=9fd435d5c0">
-    <script data-cfasync="false" src="/assets/js/prefs.js?v=0b1ad9d8f1"></script>
+    <script data-cfasync="false" src="/assets/js/prefs.js?v=3e42a286b5"></script>
     <noscript><style>
         body > :not(noscript) { display: none !important; }
         .js-required { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
@@ -59,7 +64,7 @@
 
 <header class="island nav" id="nav">
     <span class="brand"><span class="brand-word"><a class="brand-i" href="/idealistic.company/" title="Idealistic OÜ">i</a>DEALISTIC<a class="brand-r" href="/idealistic.trade/" title="EU trademark no. 019353308">®</a></span></span>
-    <span class="island-hint" aria-hidden="true"><svg class="island-hint-pointer" viewBox="0 0 24 24"><path d="M6 3.5 18.5 11l-5.6 1.4 3.3 6.4-2.5 1.3-3.3-6.4L6 17.8z"/></svg><svg class="island-hint-finger" viewBox="0 0 24 24"><path d="M6.6 5.3A8.8 8.8 0 0 1 20.6 10"/><path d="M4.4 16c.4-1.2.6-2.6.6-4a7 7 0 0 1 14 0c0 1.6-.1 3.1-.4 4.6"/><path d="M7.8 19c.7-1.9 1.2-4.2 1.2-7a3 3 0 0 1 6 0c0 2.6-.3 5-1 7.2"/><path d="M12 12c0 3.3-.5 6.2-1.7 8.6"/></svg></span>
+    <span class="island-hint" aria-hidden="true"><svg class="island-hint-pointer" viewBox="0 0 24 24"><path d="M4.04 4.69a.5.5 0 0 1 .65-.65l16 6.5a.5.5 0 0 1-.06.95l-6.13 1.58a2 2 0 0 0-1.43 1.43l-1.58 6.13a.5.5 0 0 1-.95.06z"/></svg><svg class="island-hint-finger" viewBox="0 0 24 24"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .13-5.35 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg></span>
     <button class="island-back" type="button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
     <button class="theme-toggle" type="button" aria-label="Change theme"><svg class="theme-icon theme-system" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg><svg class="theme-icon theme-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="theme-icon theme-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="theme-icon theme-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
 </header>
@@ -75,12 +80,136 @@
 </nav>
 
 <main id="main">
+    <div class="dm-tabs" role="tablist" aria-label="doremi.chat">
+        <button class="dm-tab" type="button" role="tab" data-tab="guide" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5A1.5 1.5 0 0 1 6 4h5v15H6a1.5 1.5 0 0 0-1.5 1.5z"/><path d="M19.5 5.5A1.5 1.5 0 0 0 18 4h-5v15h5a1.5 1.5 0 0 1 1.5 1.5z"/></svg>Guide</button>
+        <button class="dm-tab" type="button" role="tab" data-tab="chat" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a7.5 7.5 0 0 1-11 6.6L4.5 20l1.4-4.3A7.5 7.5 0 1 1 20 12z"/></svg>Chat</button>
+    </div>
+    <section class="dm-chat-view" id="chat" role="tabpanel" aria-label="Chat" hidden>
+        <div class="dm-room-view" hidden>
+            <div class="chat" data-api="https://api.doremi.chat">
+                <div class="chat-room">
+                    <header class="chat-head">
+                        <strong>doremi.chat<span class="chat-who"></span></strong>
+                        <button class="chat-icon chat-bell" type="button" aria-label="Notifications on this browser" title="Notifications on this browser"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button>
+                        <button class="chat-icon chat-out" type="button" aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4.5h4a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-4"/><path d="M10 16.5 5.5 12 10 7.5M5.5 12H15"/></svg></button>
+                    </header>
+                    <ol class="chat-log" aria-live="polite"><li class="chat-empty">Write about what you love to start. /h lists every command.</li></ol>
+                    <form class="chat-write">
+                        <label class="visually-hidden" for="chat-text">Message</label>
+                        <textarea id="chat-text" rows="1" maxlength="4096" placeholder="Write about what you love…"></textarea>
+                        <button class="chat-send" type="submit" aria-label="Send" title="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/></svg></button>
+                    </form>
+                    <p class="chat-status" role="status" aria-live="polite"></p>
+                </div>
+                <div class="chat-captcha" hidden>
+                    <p>One quick check, then we carry on.</p>
+                    <div class="chat-turnstile"></div>
+                </div>
+            </div>
+        </div>
+        <div class="dm-sign-view">
+            <section id="sign-in">
+                <div class="wrap">
+            <div class="island chat chat-entry" data-api="https://api.doremi.chat">
+                <form class="chat-sign" novalidate>
+                    <p class="label">Sign in</p>
+                    <h2>Your email, then its code.</h2>
+                    <p class="chat-what">We email you a code: it's your password, once. The first time, it's how you sign up. Then you chat right here.</p>
+                    <div class="chat-row chat-email-row">
+                        <label class="visually-hidden" for="chat-email">Email</label>
+                        <input id="chat-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com">
+                        <button class="button solid large" type="submit">Send code</button>
+                    </div>
+                    <div class="chat-row chat-code-row" hidden>
+                        <label class="visually-hidden" for="chat-code">Code</label>
+                        <input id="chat-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456">
+                        <button class="button solid large" type="submit">Sign in</button>
+                    </div>
+                    <button class="chat-again" type="button" hidden>Use another email, or send a new code</button>
+                    <p class="chat-terms">By signing in, you agree to the <a href="/legal/terms_of_use/">Terms of Use</a> and <a href="/legal/privacy_policy/">Privacy Policy</a>, and that what you write is used to match you, including anything sensitive you choose to share.</p>
+                    <p class="chat-status" role="status" aria-live="polite"></p>
+                </form>
+                <div class="chat-captcha" hidden>
+                    <p>One quick check, then we carry on.</p>
+                    <div class="chat-turnstile"></div>
+                </div>
+            </div>
+                </div>
+            </section>
+
+            <section id="install">
+                <div class="wrap">
+                    <p class="label">Notifications</p>
+                    <h2>Writing in your messaging apps?</h2>
+                    <p class="section-text">Everyone's messages reach you as web notifications. Turn them on in each device and browser you want them on. Chatting here instead? Sign in above, and the bell turns them on.</p>
+                    <div class="island step in-here" aria-live="polite" data-api="https://api.doremi.chat">
+                        <p class="label">This device</p>
+                        <h2 class="in-pair">Your browser</h2>
+                        <p class="in-what">Send /n to doremi.chat in your app for your link, then open it here.</p>
+                        <div class="actions">
+                            <button class="button solid large in-go" type="button" hidden>Turn on notifications</button>
+                        </div>
+                        <p class="in-status" role="status"></p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="devices">
+                <div class="wrap">
+                    <p class="label">Every device</p>
+                    <h2>Once per browser.</h2>
+                    <p class="section-text">Each device and browser turns them on by itself, so you choose where messages reach you. Send /n to see them all, and to switch them off or back on.</p>
+                    <div class="grid halves">
+                <article class="island step in-device" data-device="iphone">
+                    <span class="in-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span>
+                    <h3>iPhone and iPad</h3>
+                    <p class="in-browsers">Safari, Chrome, Firefox, Edge</p>
+                    <ol class="in-steps">
+                        <li>Send /n to doremi.chat in your app, and open the link.</li>
+                        <li>Tap Share, then Add to Home Screen.</li>
+                        <li>Open doremi.chat from your Home Screen and tap Turn on notifications.</li>
+                    </ol>
+                </article>
+                <article class="island step in-device" data-device="android">
+                    <span class="in-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2"/><path d="M6.5 5.5h11M6.5 18h11"/></svg></span>
+                    <h3>Android</h3>
+                    <p class="in-browsers">Chrome, Firefox, Edge, Samsung Internet</p>
+                    <ol class="in-steps">
+                        <li>Send /n to doremi.chat in your app, and open the link.</li>
+                        <li>Tap Turn on notifications and allow them.</li>
+                    </ol>
+                </article>
+                <article class="island step in-device" data-device="mac">
+                    <span class="in-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M1.5 19.5h21"/></svg></span>
+                    <h3>Mac</h3>
+                    <p class="in-browsers">Safari, Chrome, Firefox, Edge</p>
+                    <ol class="in-steps">
+                        <li>Send /n to doremi.chat in your app, and open the link.</li>
+                        <li>Click Turn on notifications and allow them.</li>
+                    </ol>
+                </article>
+                <article class="island step in-device" data-device="windows">
+                    <span class="in-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M9 20.5h6M12 17v3.5"/></svg></span>
+                    <h3>Windows and Linux</h3>
+                    <p class="in-browsers">Chrome, Firefox, Edge</p>
+                    <ol class="in-steps">
+                        <li>Send /n to doremi.chat in your app, and open the link.</li>
+                        <li>Click Turn on notifications and allow them.</li>
+                    </ol>
+                </article>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </section>
+    <div class="dm-guide" role="tabpanel" aria-label="Guide">
     <section class="hero compact">
         <div class="wrap">
             <h1>doremi.chat<br><span>Coming soon.</span></h1>
             <p class="lead">Meet people who love what you love. Write in the apps you already use, and get replies as notifications.</p>
             <div class="actions">
-                <a class="button solid large" href="/idealistic.app/">Install idealistic.app</a>
+                <a class="button solid large" href="#chat">Chat on the web</a>
+                <a class="button large" href="#chats">Use your apps</a>
             </div>
         </div>
     </section>
@@ -109,7 +238,7 @@
                     <div class="dm-pane dm-note-pane">
                         <div class="dm-pane-head">
                             <span class="dm-avatar dm-bell"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span>
-                            <span><strong>Notifications</strong><small>idealistic.app</small></span>
+                            <span><strong>Notifications</strong><small>on your phone</small></span>
                         </div>
                         <div class="dm-pane-body dm-notes-body">
                             <div class="dm-card" data-step="0" data-i="0"><span class="dm-card-icon"><svg viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.6L3.5 21l1.4-4.4A8.5 8.5 0 1 1 20.5 12z"/><path d="M10.5 14.6V8.4l4.5-1v6.1"/><circle cx="9.2" cy="14.7" r="1.4"/><circle cx="13.7" cy="13.6" r="1.4"/></svg></span><span class="dm-card-text"><strong>#mi4821 · 86%</strong><span>do: anyone into film photography?</span></span><small>now</small></div>
@@ -123,21 +252,21 @@
                         <span class="dm-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span>
                         <div>
                             <h3>Get notified</h3>
-                            <p>Messages close to what you love come to you as notifications.<button type="button" class="hint" aria-expanded="false"><span class="hint-tip" role="tooltip">You choose how close: /n 70 means messages reach you from 70% match. Install idealistic.app on each device and browser you want them on.</span></button></p>
+                            <p>Messages close to what you love come to you as notifications.<button type="button" class="hint" aria-expanded="false"><span class="hint-tip" role="tooltip">You choose how close: /n 70 means messages reach you from 70% match. Turn them on in each device and browser you want them on.</span></button></p>
                         </div>
                     </li>
                     <li class="dm-step" data-step="1" data-kind="join" tabindex="0">
                         <span class="dm-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 4 7 20M17 4l-2 16M4.5 9h16M3.5 15h16"/></svg></span>
                         <div>
                             <h3>Join by name</h3>
-                            <p>Write a channel's name, like #mi4821, in your app or on idealistic.app.<button type="button" class="hint" aria-expanded="false"><span class="hint-tip" role="tooltip">Up to 7 people: do, re, mi, fa and sol for everyone, la with vip, si with red. A full channel tells you so. While you&#x27;re in a channel, your discovery waits.</span></button></p>
+                            <p>Write a channel's name, like #mi4821, in your app or in the chat on the web.<button type="button" class="hint" aria-expanded="false"><span class="hint-tip" role="tooltip">Up to 7 people: do, re, mi, fa and sol for everyone, la with vip, si with red. A full channel tells you so. While you&#x27;re in a channel, your discovery waits.</span></button></p>
                         </div>
                     </li>
                     <li class="dm-step" data-step="2" data-kind="talk" tabindex="0">
                         <span class="dm-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.6L3.5 21l1.4-4.4A8.5 8.5 0 1 1 20.5 12z"/></svg></span>
                         <div>
                             <h3>Talk</h3>
-                            <p>Replies come as notifications, and you answer in your app or on idealistic.app.<button type="button" class="hint" aria-expanded="false"><span class="hint-tip" role="tooltip">Tapping a notification opens doremi.chat in the app you last wrote from. /d takes you back to your own discovery.</span></button></p>
+                            <p>Replies come as notifications, and you answer in your app or in the chat on the web.<button type="button" class="hint" aria-expanded="false"><span class="hint-tip" role="tooltip">Tapping a notification opens doremi.chat in the app you last wrote from. /d takes you back to your own discovery.</span></button></p>
                         </div>
                     </li>
                     <li class="dm-step" data-step="3" data-kind="own" tabindex="0">
@@ -162,7 +291,7 @@
                 <div class="dm-app"><span class="app-logo" style="--tile: linear-gradient(180deg, #33b6ff, #a033ff)" tabindex="0" aria-label="Messenger, coming soon"><span class="app-logo-glyph" style="--logo: url(/assets/img/brands/messenger.svg)"></span><span class="app-logo-tip" role="tooltip"><strong>Messenger: coming soon</strong><span>Messenger is a trademark of Meta Platforms, Inc. Shown only to say where doremi.chat will be available.</span></span></span><span class="dm-app-name">Messenger</span></div>
                 <div class="dm-app"><span class="app-logo" style="--tile: linear-gradient(45deg, #f9a43a, #e1306c 50%, #8a3ab9)" tabindex="0" aria-label="Instagram, coming soon"><span class="app-logo-glyph" style="--logo: url(/assets/img/brands/instagram.svg)"></span><span class="app-logo-tip" role="tooltip"><strong>Instagram: coming soon</strong><span>Instagram is a trademark of Meta Platforms, Inc. Shown only to say where doremi.chat will be available.</span></span></span><span class="dm-app-name">Instagram</span></div>
                 <div class="dm-app"><span class="app-logo" style="--tile: linear-gradient(180deg, #7b84ff, #4752e0)" tabindex="0" aria-label="Discord, coming soon"><span class="app-logo-glyph" style="--logo: url(/assets/img/brands/discord.svg)"></span><span class="app-logo-tip" role="tooltip"><strong>Discord: coming soon</strong><span>Discord is a trademark of Discord Inc. Shown only to say where doremi.chat will be available.</span></span></span><span class="dm-app-name">Discord</span></div>
-                <a class="dm-app" href="/idealistic.app/"><span class="app-logo" style="--tile: linear-gradient(180deg, #7cc8ff, #2f7cf6)"><span class="app-logo-svg"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.5 3.6 5.4 3.6 8.5s-1.2 6-3.6 8.5c-2.4-2.5-3.6-5.4-3.6-8.5s1.2-6 3.6-8.5z"/></svg></span></span><span class="dm-app-name">Web</span></a>
+                <a class="dm-app" href="#chat"><span class="app-logo" style="--tile: linear-gradient(180deg, #7cc8ff, #2f7cf6)"><span class="app-logo-svg"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.5 3.6 5.4 3.6 8.5s-1.2 6-3.6 8.5c-2.4-2.5-3.6-5.4-3.6-8.5s1.2-6 3.6-8.5z"/></svg></span></span><span class="dm-app-name">Web</span></a>
             </div>
         </div>
     </section>
@@ -173,10 +302,10 @@
                 <div>
                     <p class="label">Notifications</p>
                     <h2>On every device you use.</h2>
-                    <p>Install idealistic.app once on each device and browser. No app store needed.</p>
+                    <p>Writing in your messaging apps? Their messages come as web notifications: turn them on once in each device and browser. On the web, the bell in the chat does it.</p>
                 </div>
                 <div class="actions">
-                <a class="button solid large" href="/idealistic.app/">Install idealistic.app</a>
+                <a class="button solid large" href="#install">Turn on notifications</a>
                 </div>
             </div>
         </div>
@@ -207,7 +336,7 @@
                     <article class="island step dm-cmd">
                         <div class="dm-cmd-head"><h3>Notifications</h3><p class="dm-cmd-words"><code>/n</code> <code>/notifications</code> <code>/notify</code></p></div>
                         <dl class="commands">
-                            <div><dt><button type="button" class="dm-try" data-how="/n"><code>/n</code></button></dt><dd>Switch them off everywhere, or back on. Your devices stay installed, and each answer has your link to install them on another device and browser.</dd></div>
+                            <div><dt><button type="button" class="dm-try" data-how="/n"><code>/n</code></button></dt><dd>Switch them off everywhere, or back on. Your devices keep them, and each answer has your link to turn them on in another device and browser.</dd></div>
                             <div><dt><button type="button" class="dm-try" data-how="/n 70"><code>/n 70</code></button></dt><dd>How close messages must be to reach you: 70% match.</dd></div>
                             <div><dt><button type="button" class="dm-try" data-how="/n 70%"><code>/n 70%</code></button></dt><dd>The same, as a percentage.</dd></div>
                             <div><dt><button type="button" class="dm-try" data-how="/n 0.7"><code>/n 0.7</code></button></dt><dd>The same, as a ratio.</dd></div>
@@ -411,7 +540,7 @@
                     <ul class="dm-privacy">
                         <li><span class="dm-mini-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span><span>Before you sign up, only numbers are kept.<button type="button" class="hint" aria-expanded="false"><span class="hint-tip" role="tooltip">What you write before signing up is turned into numbers that describe its topics, with Google Gemini, to prepare your matching. Your messages aren&#x27;t kept, the numbers go 30 days after your last message, /q deletes them, and they join your account when you sign up.</span></button></span></li>
                         <li><span class="dm-mini-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span>Your messages are kept for 30 days.<button type="button" class="hint" aria-expanded="false"><span class="hint-tip" role="tooltip">To match you with people, doremi.chat uses Google Gemini to turn what you send (text, images, voice messages and videos) into numbers that describe its topics. We keep those numbers until you delete your account.</span></button></span></li>
-                        <li><span class="dm-mini-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span><span>Notifications are encrypted for your browser.<button type="button" class="hint" aria-expanded="false"><span class="hint-tip" role="tooltip">Only the browser you installed idealistic.app on can read them. The services that deliver them can&#x27;t.</span></button></span></li>
+                        <li><span class="dm-mini-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span><span>Notifications are encrypted for your browser.<button type="button" class="hint" aria-expanded="false"><span class="hint-tip" role="tooltip">Only the browser you turned them on in can read them. The services that deliver them can&#x27;t.</span></button></span></li>
                         <li><span class="dm-mini-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5l1.8 5.2 5.2 1.8-5.2 1.8L12 17.5l-1.8-5.2L5 10.5l5.2-1.8z"/></svg></span><span>AI only reads what you share.<button type="button" class="hint" aria-expanded="false"><span class="hint-tip" role="tooltip">/ai and /deep are answered by OpenAI&#x27;s models. They only read messages you posted in channels and parties you share with the person asking, and you can turn even that off with /o out.</span></button></span></li>
                         <li><span class="dm-mini-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v10M8 10l4 4 4-4"/><path d="M5 19h14"/></svg></span><span>/x for a copy, /q to delete it all.</span></li>
                     </ul>
@@ -419,6 +548,7 @@
             </div>
         </div>
     </section>
+    </div>
 </main>
 
 <footer class="footer">
@@ -436,7 +566,6 @@
                 <a class="footer-link" href="/idealistic.sale/"><span class="footer-icon" style="--tile: linear-gradient(180deg, #ff9a8b 0%, #e5262f 100%)" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 12.6V5a1.5 1.5 0 0 1 1.5-1.5h7.6a1.5 1.5 0 0 1 1.1.4l6.9 6.9a1.5 1.5 0 0 1 0 2.1l-7.6 7.6a1.5 1.5 0 0 1-2.1 0l-6.9-6.9a1.5 1.5 0 0 1-.5-1z"/><circle cx="8" cy="8" r="1.6"/></svg></span><span>Sales</span></a>
                 <a class="footer-link" href="/idealistic.discount/"><span class="footer-icon" style="--tile: linear-gradient(180deg, #c8f07a 0%, #4f9a12 100%)" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></span><span>Discounts</span></a>
                 <a class="footer-link" href="/idealistic.gives/"><span class="footer-icon" style="--tile: linear-gradient(180deg, #f5a3ff 0%, #b5179e 100%)" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/><path d="M12 8.5v12"/><path d="M12 8.5C10.5 5 7 4.2 6.6 6.4 6.2 8.5 9.5 8.5 12 8.5zM12 8.5c1.5-3.5 5-4.3 5.4-2.1.4 2.1-2.9 2.1-5.4 2.1z"/></svg></span><span>Giveaways</span></a>
-                <a class="footer-link" href="/idealistic.app/"><span class="footer-icon" style="--tile: linear-gradient(180deg, #d58cff 0%, #7b3cf2 100%)" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg></span><span>Apps</span></a>
                 <a class="footer-link" href="https://spartan.report" rel="noopener"><span class="footer-icon" style="--tile: linear-gradient(180deg, #ff8a6b, #d9381e)" aria-hidden="true">S</span><span>Spartan AntiCheat</span></a>
             </div>
             <div>
@@ -463,11 +592,12 @@
     </div>
 </footer>
 <script data-cfasync="false" src="/assets/js/landing.js?v=cb2a66a37b" defer></script>
-<script data-cfasync="false" src="/assets/js/island.js?v=dcfbb27e4d" defer></script>
+<script data-cfasync="false" src="/assets/js/island.js?v=f11b03d0be" defer></script>
 <script data-cfasync="false" src="/assets/js/dock.js?v=1baff5316a" defer></script>
-<script data-cfasync="false" src="/assets/js/commands.js?v=b13759bbab" defer></script>
-<script data-cfasync="false" src="/assets/js/preview.js?v=d7feb85903" defer></script>
+<script data-cfasync="false" src="/assets/js/commands.js?v=a451a79733" defer></script>
+<script data-cfasync="false" src="/assets/js/preview.js?v=46e2d43e67" defer></script>
 <script data-cfasync="false" src="/assets/js/hints.js?v=21d3310fcc" defer></script>
 <script data-cfasync="false" src="/assets/js/doremi.js?v=5b9f3caf0d" defer></script>
+<script data-cfasync="false" src="/assets/js/chat.js?v=3358e611ac" defer></script>
 </body>
 </html>

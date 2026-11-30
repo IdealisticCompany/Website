@@ -1,5 +1,5 @@
-// idealistic.app: shows doremi.chat's notifications, and tapping one opens doremi.chat where you last wrote: the
-// web app (this page, brought to the front if it's open) or your messaging app
+// doremi.chat, installed: shows its notifications, and tapping one opens doremi.chat where you last wrote: its
+// Chat tab (brought to the front if it's open) or your messaging app
 self.addEventListener('push', function (event) {
   let note = {};
 
@@ -21,10 +21,20 @@ self.addEventListener('notificationclick', function (event) {
   const url = event.notification.data.url;
 
   event.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(function (windows) {
-    // the web app already open: that window, not a new one
-    if (url.indexOf(self.registration.scope) === 0) {
+    // the chat (doremi.chat) already open on this site: that window, not a new one
+    let target = null;
+
+    try {
+      target = new URL(url);
+    } catch (error) {
+      target = null;
+    }
+    if (target && target.origin === self.location.origin) {
       for (const w of windows) {
-        if (w.url.indexOf(self.registration.scope) === 0 && 'focus' in w) {
+        const open = new URL(w.url);
+
+        if (open.origin === target.origin && 'focus' in w
+          && (open.pathname === target.pathname || open.searchParams.get('page') === target.pathname)) {
           return w.focus();
         }
       }

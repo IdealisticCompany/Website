@@ -1,7 +1,7 @@
 # idealistic.enterprises (static site on Hetzner, behind Cloudflare)
 
 DirectoryIndex index.html
-# idealistic.app's manifest (installing it on phones)
+# doremi.chat's manifest (installing it on phones)
 AddType application/manifest+json .webmanifest
 Options -Indexes
 
@@ -57,7 +57,10 @@ ErrorDocument 500 /500/index.html
     RewriteRule ^doremi/party(/.*)?$ /idealistic.party/ [R=301,L]
     RewriteRule ^doremi(/(.*))?$ /doremi.chat/$2 [R=301,L]
     RewriteRule ^club(/(.*))?$ /idealistic.club/$2 [R=301,L]
-    RewriteRule ^apps(/(.*))?$ /idealistic.app/$2 [R=301,L]
+    # idealistic.app was the install and sign-in page: it's doremi.chat's Chat tab now (its links' ?u=&t= and
+    # #email=&code= come along)
+    RewriteRule ^idealistic\.app(/.*)?$ /doremi.chat/ [R=301,L]
+    RewriteRule ^apps(/(.*))?$ /doremi.chat/ [R=301,L]
     RewriteRule ^work(/(.*))?$ /idealistic.work/$2 [R=301,L]
     RewriteRule ^ai(/(.*))?$ /idealistic.ai/$2 [R=301,L]
     RewriteRule ^ads(/(.*))?$ /idealistic.click/$2 [R=301,L]
@@ -71,10 +74,10 @@ ErrorDocument 500 /500/index.html
     RewriteRule ^faq(/(.*))?$ /idealistic.help/$2 [R=301,L]
 
     # cloudflare can send each domain to /<its name> or straight to /<the domain>/: the short names lead on too
-    #   idealistic.download and idealistic.app arrive as /downloadable; .click, .gives, .discount, .sale, .help,
+    #   idealistic.download and idealistic.app arrive as /downloadable (doremi.chat now); .click, .gives, .discount, .sale, .help,
     #   .contact (.email is /email), .shop, .business (.company is /company), .trade, .party, and /contact
     #   (the email page's old name)
-    RewriteRule ^downloadable/?$ /idealistic.app/ [R=301,L]
+    RewriteRule ^downloadable/?$ /doremi.chat/ [R=301,L]
     RewriteRule ^click/?$ /idealistic.click/ [R=301,L]
     RewriteRule ^gives/?$ /idealistic.gives/ [R=301,L]
     RewriteRule ^discount/?$ /idealistic.discount/ [R=301,L]
@@ -86,7 +89,7 @@ ErrorDocument 500 /500/index.html
     RewriteRule ^trade/?$ /idealistic.trade/ [R=301,L]
     RewriteRule ^party/?$ /idealistic.party/ [R=301,L]
     # the domains that have no page of their own
-    RewriteRule ^idealistic\.(download)/?$ /idealistic.app/ [R=301,L]
+    RewriteRule ^idealistic\.(download)/?$ /doremi.chat/ [R=301,L]
     RewriteRule ^idealistic\.contact/?$ /idealistic.email/ [R=301,L]
     RewriteRule ^idealistic\.business/?$ /idealistic.company/ [R=301,L]
     RewriteRule ^idealistic\.shop/?$ /idealistic.club/ [R=301,L]

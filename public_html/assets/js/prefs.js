@@ -25,12 +25,12 @@
   const CRAWLER = /googlebot|google-inspectiontool|adsbot-google|mediapartners-google|bingbot|bingpreview|duckduckbot|yandexbot|baiduspider|applebot|slurp|petalbot|seznambot|qwantbot|ecosia|chrome-lighthouse/i;
   const crawler = CRAWLER.test(navigator.userAgent || '');
 
-  // idealistic.app opened from your install link, or from the home screen: it's a page of its own, since
+  // doremi.chat opened from your install link, or from the home screen: it's a page of its own, since
   // installing needs the whole window (iphones only allow it from the home screen app)
   function installing() {
     const standalone = window.navigator.standalone === true
       || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
-    return location.pathname.indexOf('/idealistic.app/') === 0 && (/[?&]u=/.test(location.search) || standalone);
+    return location.pathname.indexOf('/doremi.chat/') === 0 && (/[?&]u=/.test(location.search) || standalone);
   }
 
   // in a frame of this site's own panel? (another website showing this page in its own frame can't be read from

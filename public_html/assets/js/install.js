@@ -1,8 +1,8 @@
 (function () {
   'use strict';
 
-  // idealistic.app: installs doremi.chat's notifications on this device and browser
-  // the link from /n carries who you are (u) and a code (t), and each device and browser installs once
+  // doremi.chat's Chat tab: turns on its notifications in this device and browser, for people writing in their
+  // messaging apps. the link from /n carries who you are (u) and a code (t), and each device and browser does it once
 
   const here = document.querySelector('.in-here');
 
@@ -74,19 +74,19 @@
   }
 
   if (!user || !code) {
-    what.textContent = 'Send /n to doremi.chat in your app for your install link, then open it here.';
+    what.textContent = 'Send /n to doremi.chat in your app for your link, then open it here.';
     return;
   }
   if (apple && !homeScreen) {
     // iphone and ipad only show notifications from the home screen
-    what.textContent = 'Tap Share, then Add to Home Screen. Open idealistic.app from your Home Screen and tap Install there.';
+    what.textContent = 'Tap Share, then Add to Home Screen. Open doremi.chat from your Home Screen and turn them on there.';
     return;
   }
   if (!canPush) {
     what.textContent = 'This browser can\'t show notifications. Open your link in another one.';
     return;
   }
-  what.textContent = 'Install to get doremi.chat\'s messages here as notifications. You write back in your app.';
+  what.textContent = 'Turn them on to get doremi.chat\'s messages here as notifications. You write back in your app.';
   go.hidden = false;
 
   go.addEventListener('click', async function () {
@@ -94,7 +94,7 @@
     say('');
 
     try {
-      const reg = await navigator.serviceWorker.register('/idealistic.app/sw.js', {scope: '/idealistic.app/'});
+      const reg = await navigator.serviceWorker.register('/doremi.chat/sw.js', {scope: '/doremi.chat/'});
       await navigator.serviceWorker.ready;
 
       if (await Notification.requestPermission() !== 'granted') {
@@ -127,7 +127,7 @@
       if (!saved.ok) {
         throw new Error('save');
       }
-      go.textContent = 'Installed';
+      go.textContent = 'Notifications on';
       say('Done. Messages come here as notifications now, and you can close this page.');
     } catch (error) {
       say('That didn\'t work. Try again in a moment.');

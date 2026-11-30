@@ -38,7 +38,7 @@ window.DOREMI_DOCS = [
   "uses": [
    {
     "how": "/n",
-    "what": "Switch them off everywhere, or back on. Your devices stay installed, and each answer has your link to install them on another device and browser."
+    "what": "Switch them off everywhere, or back on. Your devices keep them, and each answer has your link to turn them on in another device and browser."
    },
    {
     "how": "/n 70",

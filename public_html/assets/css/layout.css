@@ -960,10 +960,9 @@ html[data-theme="light"] .hint > .hint-tip {
     }
 }
 
-/* the broken pieces at rest sway a little, left and right, all together. only the layer moves (its blur is worked
-   out once and slides along), so nothing has to be redrawn under an open page */
 /* at rest, the pieces float a little, all together: it starts from where they stopped (no jump) and drifts in a
-   slow loop around it */
+   slow loop around it. only the layer moves (its blur is worked out once and slides along), so nothing has to be
+   redrawn under an open page */
 .home-shards.is-resting {
     animation: shards-float 16s ease-in-out infinite;
 }
@@ -987,4 +986,16 @@ html[data-theme="light"] .hint > .hint-tip {
     .home-shards.is-resting {
         animation: none;
     }
+}
+
+/* careers: each role's button at the bottom of its card, so cards of different lengths line up and none keeps
+   empty space under its button */
+.role {
+    display: flex;
+    flex-direction: column;
+}
+
+.role > .actions {
+    margin-top: auto;
+    padding-top: 22px;
 }

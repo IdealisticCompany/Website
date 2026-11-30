@@ -436,7 +436,8 @@ html[data-dock="top"] .dock-toggle .dock-icon svg {
    no dots: neither page dots nor the running-app dot */
 @media (max-width: 820px) {
     /* the blurred apps continue right up to the Dock's border and stop there, following its rounded corners */
-    /* all 5 apps fit across (no swipe needed to find one): only a little room at each end */
+    /* every app fits across (no swipe needed to find one): only a little room at each end. as many as there are
+       share the width (4 apps: a quarter each, no empty slot), from 5 on each keeps a fifth and the rest swipe in */
     .dock {
         --peek: 12px;
         padding-bottom: 10px;
@@ -446,7 +447,7 @@ html[data-dock="top"] .dock-toggle .dock-icon svg {
     /* 10px of room above and below (taken back with a negative margin, so nothing moves): the strip scrolls
        sideways, which also clips it at the top and bottom, and the icons' shadows need that room */
     .dock-track {
-        grid-auto-columns: 20%;
+        grid-auto-columns: minmax(20%, 1fr);
         margin: -10px 0;
         padding: 10px var(--peek);
         scroll-padding: 0 var(--peek);

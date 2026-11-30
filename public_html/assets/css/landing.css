@@ -204,6 +204,12 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
         overflow: visible;
         overflow-x: clip;
     }
+
+    /* a closed hint's bubble waits, invisible, centred on its ⓘ: near the right edge it reached past the page and
+       let it scroll sideways (open ones are moved inside the screen, hints.js) */
+    main {
+        overflow-x: clip;
+    }
 }
 
 .hero::before {

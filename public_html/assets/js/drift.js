@@ -196,8 +196,11 @@
     return true;
   }
 
-  // seconds the pieces fly before they rest under a page
+  // seconds the pieces fly before they settle under a page, then they slow down to a stop (SETTLE_EASE: about a
+  // third of their speed goes every that many seconds, so it eases out instead of stopping at once)
   const SETTLE_UNDER_PAGE = 1.2;
+  const SETTLE_EASE = 0.45;
+  const SETTLE_MAX = 3;
 
   function step(now) {
     // moving again: no swaying while the pieces fly
@@ -210,8 +213,21 @@
     const height = window.innerHeight;
     elapsed += dt;
     const energy = Math.exp(-elapsed / ENERGY_TIME);
+    // under a page: past the burst, everything slows down smoothly to a stop
+    const settling = root.classList.contains('preview-page') && elapsed > SETTLE_UNDER_PAGE;
+    const ease = Math.exp(-dt / SETTLE_EASE);
 
     pieces.forEach(function (piece) {
+      if (settling) {
+        piece.vx *= ease;
+        piece.vy *= ease;
+        piece.spin *= ease;
+        piece.x += piece.vx * dt;
+        piece.y += piece.vy * dt;
+        piece.turn += piece.spin * dt;
+        piece.opacity += (0.4 - piece.opacity) * Math.min(1, dt * 1.6);
+        return;
+      }
       // the burst slows down to the piece's own cruising speed, which itself fades as the energy runs out
       const speed = Math.hypot(piece.vx, piece.vy) || 1;
       const cruise = piece.cruise * energy;
@@ -247,8 +263,8 @@
       }
     });
 
-    // two pieces meeting break each other (small ones bounce off instead)
-    let hit = true;
+    // two pieces meeting break each other (small ones bounce off instead), not while they settle
+    let hit = !settling;
     while (hit) {
       hit = false;
       for (let i = 0; i < pieces.length && !hit; i++) {
@@ -303,8 +319,13 @@
     });
 
     // a page open in the panel sits on a blur of these pieces: anything still moving under it makes the browser
-    // redo that blur every frame, and the page flickers. so the burst plays, then everything rests where it is
-    if (still || (root.classList.contains('preview-page') && elapsed > SETTLE_UNDER_PAGE)) {
+    // redo that blur every frame, and the page flickers. so the burst plays, slows down, and everything rests where
+    // it is (then the layer floats as one, layout.css, which costs no blur)
+    const settled = settling && (elapsed > SETTLE_UNDER_PAGE + SETTLE_MAX || pieces.every(function (piece) {
+      return Math.hypot(piece.vx, piece.vy) < 4 && Math.abs(piece.spin) < 0.05;
+    }));
+
+    if (still || settled) {
       snapshot();
       frame = null;
       // at rest they sway a little, all together (layout.css), so it never looks frozen in time

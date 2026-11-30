@@ -366,14 +366,6 @@ html[data-theme="light"] .island-result.is-active {
     }
 }
 
-/* holding the Dock (dock at the top, wide screens): once the page is scrolled the island shrinks as far as its
-   apps allow (--island-fit, from island.js), never wider than usual */
-@media (min-width: 821px) {
-    html[data-dock="top"] #nav.nav.is-compact {
-        width: min(var(--island-fit, var(--island-full)), var(--island-full));
-        padding: 9px 9px 9px 22px;
-    }
-}
 
 /* doremi.chat commands in the search (typed with "/"): the command in a code font, and what it does in full */
 .island-result.is-command .island-result-text strong {
@@ -455,4 +447,12 @@ html.preview-locked .island-hint,
 
 #nav.nav.is-compact .island-hint {
     left: calc(var(--brand-end, 50%) + (100% - var(--brand-end, 0px) - var(--toggle-w, 0px)) / 2);
+}
+
+/* phones keep the whole bar (no shrinking): the fingerprint sits midway between the name and the button there too,
+   like the pointer in the shortened bar */
+@media (max-width: 820px) {
+    #nav.nav .island-hint {
+        left: calc(var(--brand-end, 50%) + (100% - var(--brand-end, 0px) - var(--toggle-w, 0px)) / 2);
+    }
 }
