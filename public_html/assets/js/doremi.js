@@ -7,6 +7,96 @@
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const canWatch = 'IntersectionObserver' in window;
 
+  // ---------- what the bot really says: api.doremi.chat/showcase ----------
+  // demo accounts run the page's examples and its story through the real bot (src/showcase.ts in the backend), so
+  // what's shown is always what it really says. it comes with how long it stays good (the server's one constant):
+  // kept in local storage that long, so each visitor asks at most once in that time
+  const STORE = 'doremi-showcase';
+  // a failed try is never kept: only, for a few seconds, no new try is made, so taps don't flood the server
+  const RETRY_AFTER = 20 * 1000;
+  const apiHolder = document.querySelector('[data-api]');
+  const api = (apiHolder && apiHolder.getAttribute('data-api')) || 'https://api.doremi.chat';
+  let loading = null;
+  let failedAt = 0;
+
+  function showcase() {
+    if (!loading && Date.now() - failedAt < RETRY_AFTER) {
+      return Promise.reject(new Error('showcase: wait'));
+    }
+    if (!loading) {
+      try {
+        const kept = JSON.parse(localStorage.getItem(STORE) || 'null');
+
+        if (kept && kept.until > Date.now() && kept.answers && kept.scene) {
+          loading = Promise.resolve(kept);
+          return loading;
+        }
+      } catch (error) {
+        // nothing kept, or no storage: ask
+      }
+      loading = fetch(api + '/showcase').then(function (res) {
+        if (!res.ok) {
+          throw new Error('showcase');
+        }
+        return res.json();
+      }).then(function (got) {
+        const kept = {until: Date.now() + (got.ttl || 0) * 1000, answers: got.answers || {}, scene: got.scene || []};
+
+        try {
+          localStorage.setItem(STORE, JSON.stringify(kept));
+        } catch (error) {
+          // not kept: the browser's own cache still has it
+        }
+        return kept;
+      }).catch(function (error) {
+        loading = null;
+        failedAt = Date.now();
+        throw error;
+      });
+    }
+    return loading;
+  }
+
+  // the bot writes a little html (bold, italics, links): only those make it onto the page, the rest is text
+  function render(html, into) {
+    const parsed = new DOMParser().parseFromString('<div>' + html + '</div>', 'text/html').body.firstChild;
+
+    function copy(from, to) {
+      from.childNodes.forEach(function (node) {
+        if (node.nodeType === 3) {
+          node.textContent.split('\n').forEach(function (line, i) {
+            if (i) {
+              to.appendChild(document.createElement('br'));
+            }
+            to.appendChild(document.createTextNode(line));
+          });
+          return;
+        }
+        if (node.nodeType !== 1) {
+          return;
+        }
+        const tag = node.tagName.toLowerCase();
+        let el = null;
+
+        if (tag === 'b' || tag === 'strong' || tag === 'i' || tag === 'em') {
+          el = document.createElement(tag);
+        } else if (tag === 'a' && /^https:\/\//.test(node.getAttribute('href') || '')) {
+          el = document.createElement('a');
+          el.href = node.getAttribute('href');
+          el.rel = 'noopener';
+        }
+        if (el) {
+          copy(node, el);
+          to.appendChild(el);
+        } else {
+          copy(node, to);
+        }
+      });
+    }
+    copy(parsed, into);
+  }
+
+
   // ---------- the scene ----------
   // one timeline for both panes, in the order of data-i: it only moves forward, showing one more line each tick.
   // scrolling away or hiding the tab just stops the clock, nothing that's showing goes away. at the end it all
@@ -15,9 +105,14 @@
   const scene = how && how.querySelector('.dm-scene');
 
   if (scene) {
-    const events = Array.from(scene.querySelectorAll('[data-i]')).sort(function (a, b) {
-      return +a.dataset.i - +b.dataset.i;
-    });
+    let events = [];
+
+    function collect() {
+      events = Array.from(scene.querySelectorAll('[data-i]')).sort(function (a, b) {
+        return +a.dataset.i - +b.dataset.i;
+      });
+    }
+    collect();
     const steps = Array.from(how.querySelectorAll('.dm-step'));
     let cursor = 0;
     let timer = null;
@@ -119,6 +214,74 @@
           jump(event);
         }
       });
+    });
+
+    // the story as the bot really plays it (the page's own copy shows until then, or if it can't load): what you
+    // write and what it answers on the left, your notifications on the right, someone typing before each answer
+    const chat = scene.querySelector('.dm-chat-body');
+    const notes = scene.querySelector('.dm-notes-body');
+
+    function line(item, i) {
+      const el = document.createElement('div');
+      el.setAttribute('data-step', item.step);
+      el.setAttribute('data-i', i);
+
+      if (item.kind === 'note') {
+        const icon = notes.querySelector('.dm-card-icon');
+        el.className = 'dm-card';
+        el.innerHTML = (icon ? icon.outerHTML : '') + '<span class="dm-card-text"><strong></strong><span></span></span><small>now</small>';
+        el.querySelector('strong').textContent = item.title;
+        el.querySelector('.dm-card-text span').textContent = item.body;
+      } else if (item.kind === 'bot') {
+        el.className = 'dm-msg dm-bot';
+        render(item.html, el);
+      } else {
+        el.className = 'dm-msg dm-me';
+        el.textContent = item.text;
+      }
+      return el;
+    }
+
+    function rebuild(lines) {
+      if (!lines || !lines.length || !chat || !notes) {
+        return;
+      }
+      const icon = notes.querySelector('.dm-card-icon');
+      const keepIcon = icon ? icon.cloneNode(true) : null;
+      chat.textContent = '';
+      notes.textContent = '';
+
+      if (keepIcon) {
+        // line() copies it from here
+        const holder = document.createElement('div');
+        holder.hidden = true;
+        holder.appendChild(keepIcon);
+        notes.appendChild(holder);
+      }
+      let i = 0;
+      lines.forEach(function (item) {
+        if (item.kind === 'bot') {
+          const typing = document.createElement('div');
+          typing.className = 'dm-typing';
+          typing.setAttribute('data-step', item.step);
+          typing.setAttribute('data-i', i++);
+          typing.innerHTML = '<i></i><i></i><i></i>';
+          chat.appendChild(typing);
+        }
+        (item.kind === 'note' ? notes : chat).appendChild(line(item, i++));
+      });
+      stop();
+      collect();
+      cursor = 0;
+      scene.classList.remove('is-fading');
+      showUpTo(0);
+      go();
+    }
+
+    showcase().then(function (got) {
+      rebuild(got.scene);
+    }).catch(function () {
+      // the page's own copy keeps playing
     });
 
     if (canWatch) {
@@ -224,93 +387,6 @@
     });
     sizeTiles();
 
-    // tapping an example shows what the bot answers, from api.doremi.chat/showcase: written with the bot's own
-    // words, so it's always what the bot really says
-    let answers = null;
-
-    // the answers come with how long they stay good (the server's one constant): kept here in local storage for
-    // that long, so each visitor asks at most once in that time
-    const STORE = 'doremi-showcase';
-    // a failed try is never kept: only, for a few seconds, no new try is made, so taps don't flood the server
-    const RETRY_AFTER = 20 * 1000;
-    let failedAt = 0;
-
-    function loadAnswers() {
-      if (!answers && Date.now() - failedAt < RETRY_AFTER) {
-        return Promise.reject(new Error('showcase: wait'));
-      }
-      if (!answers) {
-        try {
-          const kept = JSON.parse(localStorage.getItem(STORE) || 'null');
-
-          if (kept && kept.until > Date.now() && kept.answers) {
-            answers = Promise.resolve(kept.answers);
-            return answers;
-          }
-        } catch (error) {
-          // nothing kept, or no storage: ask
-        }
-        const api = docs.getAttribute('data-api') || 'https://api.doremi.chat';
-        answers = fetch(api + '/showcase').then(function (res) {
-          if (!res.ok) {
-            throw new Error('showcase');
-          }
-          return res.json();
-        }).then(function (got) {
-          try {
-            localStorage.setItem(STORE, JSON.stringify({until: Date.now() + (got.ttl || 0) * 1000, answers: got.answers}));
-          } catch (error) {
-            // not kept: the browser's own cache still has it
-          }
-          return got.answers;
-        }).catch(function (error) {
-          answers = null;
-          failedAt = Date.now();
-          throw error;
-        });
-      }
-      return answers;
-    }
-
-    // the bot writes a little html (bold, italics, links): only those make it onto the page, the rest is text
-    function render(html, into) {
-      const parsed = new DOMParser().parseFromString('<div>' + html + '</div>', 'text/html').body.firstChild;
-
-      function copy(from, to) {
-        from.childNodes.forEach(function (node) {
-          if (node.nodeType === 3) {
-            node.textContent.split('\n').forEach(function (line, i) {
-              if (i) {
-                to.appendChild(document.createElement('br'));
-              }
-              to.appendChild(document.createTextNode(line));
-            });
-            return;
-          }
-          if (node.nodeType !== 1) {
-            return;
-          }
-          const tag = node.tagName.toLowerCase();
-          let el = null;
-
-          if (tag === 'b' || tag === 'strong' || tag === 'i' || tag === 'em') {
-            el = document.createElement(tag);
-          } else if (tag === 'a' && /^https:\/\//.test(node.getAttribute('href') || '')) {
-            el = document.createElement('a');
-            el.href = node.getAttribute('href');
-            el.rel = 'noopener';
-          }
-          if (el) {
-            copy(node, el);
-            to.appendChild(el);
-          } else {
-            copy(node, to);
-          }
-        });
-      }
-      copy(parsed, into);
-    }
-
     // the answer scrolls into view: inside its tile (which scrolls) and on the page
     function reveal(reply) {
       if (reply.isConnected) {
@@ -347,8 +423,8 @@
       reply.textContent = '…';
       row.appendChild(reply);
       button.setAttribute('aria-expanded', 'true');
-      loadAnswers().then(function (all) {
-        const html = all[button.getAttribute('data-how')];
+      showcase().then(function (got) {
+        const html = got.answers[button.getAttribute('data-how')];
         reply.textContent = '';
         const who = document.createElement('span');
         who.className = 'dm-reply-who';
