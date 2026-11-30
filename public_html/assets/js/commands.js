@@ -23,7 +23,7 @@ window.DOREMI_DOCS = [
    },
    {
     "how": "/e new@example.com",
-    "what": "Change it, confirmed the same way. The same email in another app connects that app to your account."
+    "what": "Change it: first confirm it on your current email, then on the new one. Until both are confirmed, your email stays as it is. The same email in another app connects that app to your account."
    }
   ]
  },
@@ -38,7 +38,7 @@ window.DOREMI_DOCS = [
   "uses": [
    {
     "how": "/n",
-    "what": "Your link to install them on a device and browser, and where they're on."
+    "what": "Switch them off everywhere, or back on. Your devices stay installed, and each answer has your link to install them on another device and browser."
    },
    {
     "how": "/n 70",
@@ -59,14 +59,6 @@ window.DOREMI_DOCS = [
    {
     "how": "/n 70/100",
     "what": "The same, out of 100."
-   },
-   {
-    "how": "/n off",
-    "what": "Pause them everywhere. Your devices stay installed."
-   },
-   {
-    "how": "/n on",
-    "what": "Turn them back on."
    }
   ]
  },
@@ -245,7 +237,7 @@ window.DOREMI_DOCS = [
   "uses": [
    {
     "how": "/s",
-    "what": "Save this discovery and start a new one."
+    "what": "Save this discovery and start a new one, once you've written something in it."
    },
    {
     "how": "/s list",
@@ -327,7 +319,7 @@ window.DOREMI_DOCS = [
  },
  {
   "group": "Keeping others away",
-  "title": "Back, remove, decline",
+  "title": "Decline",
   "words": [
    "/d",
    "/delete",
@@ -338,6 +330,10 @@ window.DOREMI_DOCS = [
    {
     "how": "/d",
     "what": "Leave the channel or party you're in, and shape your own discovery again."
+   },
+   {
+    "how": "/d #sol5904",
+    "what": "Leave that channel by its name: with idealistic.vip or idealistic.red you're in more than one at once."
    },
    {
     "how": "/d re",
@@ -414,7 +410,7 @@ window.DOREMI_DOCS = [
   "uses": [
    {
     "how": "/x",
-    "what": "A copy of everything we keep about you."
+    "what": "A copy of everything we keep about you. One export an hour."
    },
    {
     "how": "/x @alice, .film, #mi4821",
@@ -438,20 +434,6 @@ window.DOREMI_DOCS = [
  },
  {
   "group": "Your account",
-  "title": "Who can reach you",
-  "words": [
-   "/r",
-   "/requests"
-  ],
-  "uses": [
-   {
-    "how": "/r",
-    "what": "Who can send you contact requests. Soon."
-   }
-  ]
- },
- {
-  "group": "Your account",
   "title": "Disconnect an app",
   "words": [
    "/u",
@@ -461,6 +443,32 @@ window.DOREMI_DOCS = [
    {
     "how": "/u",
     "what": "Disconnect a messaging app from your account. Soon."
+   }
+  ]
+ },
+ {
+  "group": "Your account",
+  "title": "Who can reach you",
+  "words": [
+   "/r",
+   "/requests"
+  ],
+  "uses": [
+   {
+    "how": "/r",
+    "what": "Who can send you contact requests and party invites now."
+   },
+   {
+    "how": "/r all",
+    "what": "Anyone: strangers in your channels can ask to be your contact, and anyone who runs a party can invite you. That's how it starts."
+   },
+   {
+    "how": "/r contacts",
+    "what": "Only your contacts: they can invite you to parties, and strangers can't ask."
+   },
+   {
+    "how": "/r nobody",
+    "what": "No contact requests and no party invites."
    }
   ]
  }

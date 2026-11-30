@@ -21,9 +21,10 @@
     discord: {name: 'Discord', host: 'discord.com', text: 'Use doremi.chat in Discord.', logo: 'discord', tile: 'linear-gradient(180deg, #8b93ff, #5865f2)', glyph: 'D'},
     x: {name: 'X', host: 'x.com', text: 'Use doremi.chat on X.', logo: 'x', tile: 'linear-gradient(180deg, #4b5563, #111318)', glyph: 'X'},
     twitter: 'x',
-    // the community is the creator's Discord server at vagdedes.com (idealistic.community leads there too)
-    'vagdedes.com': {name: 'Community', host: 'vagdedes.com', text: 'The creator\'s Discord server, where the iDEALISTIC® community meets.', logo: 'discord', tile: 'linear-gradient(180deg, #8b93ff, #5865f2)', glyph: 'D'},
-    'idealistic.community': 'vagdedes.com',
+    // the community is the creator's Discord server, by its invite (idealistic.community and vagdedes.com lead there too)
+    community: {name: 'Community', host: 'discord.com', text: 'The creator\'s Discord server, where the iDEALISTIC® community meets.', logo: 'discord', tile: 'linear-gradient(180deg, #8b93ff, #5865f2)', glyph: 'D'},
+    'vagdedes.com': 'community',
+    'idealistic.community': 'community',
     github: {name: 'GitHub', host: 'github.com', text: 'IdealisticEnterprises on GitHub.', logo: 'github', tile: 'linear-gradient(180deg, #4b5563, #111318)', glyph: 'G'},
     'spartan.report': {name: 'Spartan AntiCheat', host: 'spartan.report', text: 'Another product by Idealistic OÜ.', tile: 'linear-gradient(180deg, #ff8a6b, #d9381e)', glyph: 'S'},
     'ariregister.rik.ee': {name: 'Estonian Business Register', host: 'ariregister.rik.ee', text: 'The official company record of Idealistic OÜ.', tile: 'linear-gradient(180deg, #6cc6ff, #0b5cad)', glyph: 'E'},
@@ -91,8 +92,15 @@
     return typeof entry === 'string' ? SERVICES[entry] : entry;
   }
 
+  // the community's discord invite
+  const COMMUNITY = 'https://discord.com/invite/XCc9XWJDRu';
+
   function serviceFor(url) {
     const host = url.hostname.replace(/^www\./, '');
+
+    if (url.href.replace(/\/+$/, '') === COMMUNITY) {
+      return lookup('community');
+    }
     const slug = url.pathname.replace(/\/+$/, '').split('/').pop().toLowerCase();
 
     if (SHORT_LINK_HOSTS.indexOf(host) !== -1 && lookup(slug)) {
@@ -562,7 +570,7 @@
 
 
   // the Dock's dot follows the page that is open in the panel (none while Home is showing). pathname is a page
-  // of this site (/idealistic.club/), or the full address of an app that lives elsewhere (Community: https://vagdedes.com/)
+  // of this site (/idealistic.club/), or the full address of an app that lives elsewhere (Community: its discord invite)
   // A page inside an app belongs to it: a story (/idealistic.news/<story>/) keeps News the open app
   function markDock(pathname) {
     document.querySelectorAll('.dock .dock-item[href]').forEach(function (item) {
@@ -1220,7 +1228,7 @@
     '/legal/privacy_policy/': 'privacy policy data personal data gdpr cookies tracking legal',
     '/legal/user_data_deletion/': 'delete deletion remove erase data account gdpr forget me right to be forgotten privacy legal',
     'spartan.report': 'spartan anticheat anti cheat cheat cheating hack hacks hacker minecraft plugin server protection',
-    'vagdedes.com': 'community discord server people members forum join social chat creator friends',
+    'https://discord.com/invite/XCc9XWJDRu': 'community discord server people members forum join social chat creator friends',
     '/idealistic.news/': 'news announcements announcement updates update blog stories story articles article press latest new whats new changelog',
     '/idealistic.company/': 'company business register registry estonia estonian legal entity registration idealistic ou owner owns owned behind who official',
     '/idealistic.trade/': 'trademark brand registered euipo eu europe legal'

@@ -13,9 +13,18 @@
 }
 
 .in-status {
-    min-height: 1.5em;
-    margin-top: 14px;
+    margin: 14px 0 0;
     font-weight: 500;
+}
+
+/* no install button here (no link yet): no empty row for it */
+.in-here .actions:has(> .in-go[hidden]) {
+    display: none;
+}
+
+/* nothing to say yet: no empty space under the button */
+.in-status:empty {
+    display: none;
 }
 
 .in-device {

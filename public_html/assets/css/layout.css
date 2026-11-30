@@ -47,6 +47,12 @@ h2 {
     margin-top: 24px;
 }
 
+/* a box right after a section's text gets the same room as a grid of boxes does */
+.section-text + .island,
+.section-text + form {
+    margin-top: 24px;
+}
+
 .step {
     padding: 24px 22px;
 }
@@ -956,16 +962,24 @@ html[data-theme="light"] .hint > .hint-tip {
 
 /* the broken pieces at rest sway a little, left and right, all together. only the layer moves (its blur is worked
    out once and slides along), so nothing has to be redrawn under an open page */
+/* at rest, the pieces float a little, all together: it starts from where they stopped (no jump) and drifts in a
+   slow loop around it */
 .home-shards.is-resting {
-    animation: shards-sway 7s ease-in-out infinite alternate;
+    animation: shards-float 16s ease-in-out infinite;
 }
 
-@keyframes shards-sway {
-    from {
-        transform: translate3d(-7px, 0, 0);
+@keyframes shards-float {
+    0%, 100% {
+        transform: translate3d(0, 0, 0);
     }
-    to {
-        transform: translate3d(7px, 0, 0);
+    25% {
+        transform: translate3d(6px, -4px, 0);
+    }
+    50% {
+        transform: translate3d(0, -7px, 0);
+    }
+    75% {
+        transform: translate3d(-6px, -3px, 0);
     }
 }
 

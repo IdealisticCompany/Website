@@ -26,7 +26,7 @@
     <link rel="stylesheet" href="/assets/css/landing.css?v=991c65828d">
     <link rel="stylesheet" href="/assets/css/footer.css?v=ef3bef1e0f">
     <link rel="stylesheet" href="/assets/css/apps.css?v=f8b628d3b1">
-    <link rel="stylesheet" href="/assets/css/doremi.css?v=4e7a1df29d">
+    <link rel="stylesheet" href="/assets/css/doremi.css?v=9565752a88">
     <link rel="stylesheet" href="/assets/css/island.css?v=8998cf2f3a">
     <link rel="stylesheet" href="/assets/css/dock.css?v=69e027dd48">
     <link rel="stylesheet" href="/assets/css/brand.css?v=c749a903ca">
@@ -162,7 +162,7 @@
                 <div class="dm-app"><span class="app-logo" style="--tile: linear-gradient(180deg, #33b6ff, #a033ff)" tabindex="0" aria-label="Messenger, coming soon"><span class="app-logo-glyph" style="--logo: url(/assets/img/brands/messenger.svg)"></span><span class="app-logo-tip" role="tooltip"><strong>Messenger: coming soon</strong><span>Messenger is a trademark of Meta Platforms, Inc. Shown only to say where doremi.chat will be available.</span></span></span><span class="dm-app-name">Messenger</span></div>
                 <div class="dm-app"><span class="app-logo" style="--tile: linear-gradient(45deg, #f9a43a, #e1306c 50%, #8a3ab9)" tabindex="0" aria-label="Instagram, coming soon"><span class="app-logo-glyph" style="--logo: url(/assets/img/brands/instagram.svg)"></span><span class="app-logo-tip" role="tooltip"><strong>Instagram: coming soon</strong><span>Instagram is a trademark of Meta Platforms, Inc. Shown only to say where doremi.chat will be available.</span></span></span><span class="dm-app-name">Instagram</span></div>
                 <div class="dm-app"><span class="app-logo" style="--tile: linear-gradient(180deg, #7b84ff, #4752e0)" tabindex="0" aria-label="Discord, coming soon"><span class="app-logo-glyph" style="--logo: url(/assets/img/brands/discord.svg)"></span><span class="app-logo-tip" role="tooltip"><strong>Discord: coming soon</strong><span>Discord is a trademark of Discord Inc. Shown only to say where doremi.chat will be available.</span></span></span><span class="dm-app-name">Discord</span></div>
-                <div class="dm-app"><span class="app-logo" style="--tile: linear-gradient(180deg, #7cc8ff, #2f7cf6)" tabindex="0" aria-label="Email, coming soon"><span class="app-logo-svg"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7.5 8 5.5 8-5.5"/></svg></span><span class="app-logo-tip" role="tooltip"><strong>Email: coming soon</strong></span></span><span class="dm-app-name">Email</span></div>
+                <a class="dm-app" href="/idealistic.app/"><span class="app-logo" style="--tile: linear-gradient(180deg, #7cc8ff, #2f7cf6)"><span class="app-logo-svg"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.5 3.6 5.4 3.6 8.5s-1.2 6-3.6 8.5c-2.4-2.5-3.6-5.4-3.6-8.5s1.2-6 3.6-8.5z"/></svg></span></span><span class="dm-app-name">Web</span></a>
             </div>
         </div>
     </section>
@@ -186,15 +186,9 @@
         <div class="wrap">
             <p class="label">Commands</p>
             <h2>Everything, by message.</h2>
-            <div class="dm-symbols">
-                <div class="dm-symbol"><span class="dm-symbol-mark" aria-hidden="true">#</span><div><h3>Channels</h3><p>#mi4821 joins a channel, # alone lists yours.</p></div></div>
-                <div class="dm-symbol"><span class="dm-symbol-mark" aria-hidden="true">.</span><div><h3>Parties</h3><p>.film joins a party or starts it, . alone lists yours.</p></div></div>
-                <div class="dm-symbol"><span class="dm-symbol-mark" aria-hidden="true">@</span><div><h3>Contacts</h3><p>@re asks a stranger, @ alone lists yours.</p></div></div>
             <div class="dm-type" aria-hidden="true" data-commands="[[&quot;#mi4821&quot;, &quot;Join channel mi4821.&quot;], [&quot;/n 70&quot;, &quot;How close messages must be to reach you.&quot;], [&quot;/d&quot;, &quot;Back to your own discovery.&quot;], [&quot;.film&quot;, &quot;Join the film party, or start it.&quot;], [&quot;@re&quot;, &quot;Ask re to be your contact.&quot;], [&quot;/s&quot;, &quot;Save this discovery and start a new one.&quot;], [&quot;/x&quot;, &quot;Get a copy of everything we keep.&quot;]]">
                 <div class="dm-type-field"><span class="dm-type-text">#mi4821</span><span class="dm-caret"></span></div>
                 <p class="dm-type-what">Join channel mi4821.</p>
-            </div>
-                <div class="dm-symbol"><span class="dm-symbol-mark" aria-hidden="true">/</span><div><h3>Commands</h3><p>/e, /d, /n and the rest.</p></div></div>
             </div>
             <div class="dm-commands" data-api="https://api.doremi.chat">
                 <p class="section-text">Send one as a message. Most have a short and a long form that do the same. Tap an example to see the answer.</p>
@@ -202,40 +196,34 @@
                     <h3 class="dm-group-title">Getting started</h3>
                     <div class="dm-docs">
                     <article class="island step dm-cmd">
-                        <h3>Your email</h3>
-                        <p class="dm-cmd-words"><code>/e</code> <code>/email</code></p>
+                        <div class="dm-cmd-head"><h3>Your email</h3><p class="dm-cmd-words"><code>/e</code> <code>/email</code></p></div>
                         <dl class="commands">
                             <div><dt><button type="button" class="dm-try" data-how="/e"><code>/e</code></button></dt><dd>Your email.</dd></div>
                             <div><dt><button type="button" class="dm-try" data-how="/e you@example.com"><code>/e you@example.com</code></button></dt><dd>Sign up: we email you a link and a code. Confirming means you agree to the Terms and Privacy Policy.</dd></div>
                             <div><dt><button type="button" class="dm-try" data-how="/e 123456"><code>/e 123456</code></button></dt><dd>Confirm with the code instead of the link.</dd></div>
-                            <div><dt><button type="button" class="dm-try" data-how="/e new@example.com"><code>/e new@example.com</code></button></dt><dd>Change it, confirmed the same way. The same email in another app connects that app to your account.</dd></div>
+                            <div><dt><button type="button" class="dm-try" data-how="/e new@example.com"><code>/e new@example.com</code></button></dt><dd>Change it: first confirm it on your current email, then on the new one. Until both are confirmed, your email stays as it is. The same email in another app connects that app to your account.</dd></div>
                         </dl>
                     </article>
                     <article class="island step dm-cmd">
-                        <h3>Notifications</h3>
-                        <p class="dm-cmd-words"><code>/n</code> <code>/notifications</code> <code>/notify</code></p>
+                        <div class="dm-cmd-head"><h3>Notifications</h3><p class="dm-cmd-words"><code>/n</code> <code>/notifications</code> <code>/notify</code></p></div>
                         <dl class="commands">
-                            <div><dt><button type="button" class="dm-try" data-how="/n"><code>/n</code></button></dt><dd>Your link to install them on a device and browser, and where they&#x27;re on.</dd></div>
+                            <div><dt><button type="button" class="dm-try" data-how="/n"><code>/n</code></button></dt><dd>Switch them off everywhere, or back on. Your devices stay installed, and each answer has your link to install them on another device and browser.</dd></div>
                             <div><dt><button type="button" class="dm-try" data-how="/n 70"><code>/n 70</code></button></dt><dd>How close messages must be to reach you: 70% match.</dd></div>
                             <div><dt><button type="button" class="dm-try" data-how="/n 70%"><code>/n 70%</code></button></dt><dd>The same, as a percentage.</dd></div>
                             <div><dt><button type="button" class="dm-try" data-how="/n 0.7"><code>/n 0.7</code></button></dt><dd>The same, as a ratio.</dd></div>
                             <div><dt><button type="button" class="dm-try" data-how="/n 7/10"><code>/n 7/10</code></button></dt><dd>The same, as a fraction.</dd></div>
                             <div><dt><button type="button" class="dm-try" data-how="/n 70/100"><code>/n 70/100</code></button></dt><dd>The same, out of 100.</dd></div>
-                            <div><dt><button type="button" class="dm-try" data-how="/n off"><code>/n off</code></button></dt><dd>Pause them everywhere. Your devices stay installed.</dd></div>
-                            <div><dt><button type="button" class="dm-try" data-how="/n on"><code>/n on</code></button></dt><dd>Turn them back on.</dd></div>
                         </dl>
                     </article>
                     <div class="dm-stack">
                     <article class="island step dm-cmd">
-                        <h3>Help</h3>
-                        <p class="dm-cmd-words"><code>/h</code> <code>/help</code></p>
+                        <div class="dm-cmd-head"><h3>Help</h3><p class="dm-cmd-words"><code>/h</code> <code>/help</code></p></div>
                         <dl class="commands">
                             <div><dt><button type="button" class="dm-try" data-how="/h"><code>/h</code></button></dt><dd>What doremi.chat is, useful links and every command.</dd></div>
                         </dl>
                     </article>
                     <article class="island step dm-cmd">
-                        <h3>Keep the chat open</h3>
-                        <p class="dm-cmd-words"><code>/</code></p>
+                        <div class="dm-cmd-head"><h3>Keep the chat open</h3></div>
                         <dl class="commands">
                             <div><dt><button type="button" class="dm-try" data-how="/"><code>/</code></button></dt><dd>Keeps your chat open for 24 more hours on WhatsApp, Messenger and Instagram.</dd></div>
                         </dl>
@@ -247,8 +235,7 @@
                     <h3 class="dm-group-title">Meeting others</h3>
                     <div class="dm-docs">
                     <article class="island step dm-cmd">
-                        <h3>Seats</h3>
-                        <p class="dm-cmd-words"><code>do</code> <code>re</code> <code>mi</code> <code>fa</code> <code>sol</code> <code>la</code> <code>si</code></p>
+                        <div class="dm-cmd-head"><h3>Seats</h3><p class="dm-cmd-words"><code>do</code> <code>re</code> <code>mi</code> <code>fa</code> <code>sol</code> <code>la</code> <code>si</code></p></div>
                         <dl class="commands">
                             <div><dt><code>do</code></dt><dd>Whoever&#x27;s message opened the channel.</dd></div>
                             <div><dt><code>re</code></dt><dd>The first to join.</dd></div>
@@ -260,8 +247,7 @@
                         </dl>
                     </article>
                     <article class="island step dm-cmd">
-                        <h3>Channels</h3>
-                        <p class="dm-cmd-words"><code>#</code></p>
+                        <div class="dm-cmd-head"><h3>Channels</h3><p class="dm-cmd-words"><code>#</code></p></div>
                         <dl class="commands">
                             <div><dt><button type="button" class="dm-try" data-how="#mi4821"><code>#mi4821</code></button></dt><dd>Join that channel, or go back to it. You&#x27;re in one at a time, 2 with <a href="/idealistic.vip/">idealistic.vip</a>, 3 with <a href="/idealistic.red/">idealistic.red</a>: joining one more leaves the one you&#x27;ve been quiet in the longest.</dd></div>
                             <div><dt><button type="button" class="dm-try" data-how="#fa2736"><code>#fa2736</code></button></dt><dd>Every channel has one name, the same for everyone: a seat and a number. Remember it, and you can come back.</dd></div>
@@ -271,8 +257,7 @@
                         </dl>
                     </article>
                     <article class="island step dm-cmd">
-                        <h3>Parties</h3>
-                        <p class="dm-cmd-words"><code>.</code></p>
+                        <div class="dm-cmd-head"><h3>Parties</h3><p class="dm-cmd-words"><code>.</code></p></div>
                         <dl class="commands">
                             <div><dt><button type="button" class="dm-try" data-how=".film"><code>.film</code></button></dt><dd>Go to the film party, or start it if there&#x27;s none. Names are first come.</dd></div>
                             <div><dt><button type="button" class="dm-try" data-how=".@alice"><code>.@alice</code></button></dt><dd>@alice&#x27;s parties: join hers, or see them all if she runs several.</dd></div>
@@ -283,8 +268,7 @@
                         </dl>
                     </article>
                     <article class="island step dm-cmd">
-                        <h3>Contacts</h3>
-                        <p class="dm-cmd-words"><code>@</code></p>
+                        <div class="dm-cmd-head"><h3>Contacts</h3><p class="dm-cmd-words"><code>@</code></p></div>
                         <dl class="commands">
                             <div><dt><button type="button" class="dm-try" data-how="@re"><code>@re</code></button></dt><dd>Ask re, a stranger in your channel, to be your contact, or say yes if they asked you.</dd></div>
                             <div><dt><button type="button" class="dm-try" data-how="@sol"><code>@sol</code></button></dt><dd>The same with sol: any seat works, do, re, mi, fa, sol, la or si.</dd></div>
@@ -295,10 +279,9 @@
                         </dl>
                     </article>
                     <article class="island step dm-cmd">
-                        <h3>Discoveries</h3>
-                        <p class="dm-cmd-words"><code>/s</code> <code>/save</code></p>
+                        <div class="dm-cmd-head"><h3>Discoveries</h3><p class="dm-cmd-words"><code>/s</code> <code>/save</code></p></div>
                         <dl class="commands">
-                            <div><dt><button type="button" class="dm-try" data-how="/s"><code>/s</code></button></dt><dd>Save this discovery and start a new one.</dd></div>
+                            <div><dt><button type="button" class="dm-try" data-how="/s"><code>/s</code></button></dt><dd>Save this discovery and start a new one, once you&#x27;ve written something in it.</dd></div>
                             <div><dt><button type="button" class="dm-try" data-how="/s list"><code>/s list</code></button></dt><dd>Your discoveries, by number.</dd></div>
                             <div><dt><button type="button" class="dm-try" data-how="/s 2"><code>/s 2</code></button></dt><dd>Go back to discovery 2.</dd></div>
                             <div><dt><button type="button" class="dm-try" data-how="/s 2 jazz nights"><code>/s 2 jazz nights</code></button></dt><dd>Name discovery 2.</dd></div>
@@ -310,8 +293,7 @@
                     <h3 class="dm-group-title">Keeping others away</h3>
                     <div class="dm-docs">
                     <article class="island step dm-cmd">
-                        <h3>Mute</h3>
-                        <p class="dm-cmd-words"><code>/m</code> <code>/mute</code></p>
+                        <div class="dm-cmd-head"><h3>Mute</h3><p class="dm-cmd-words"><code>/m</code> <code>/mute</code></p></div>
                         <dl class="commands">
                             <div><dt><button type="button" class="dm-try" data-how="/m"><code>/m</code></button></dt><dd>Everyone you muted.</dd></div>
                             <div><dt><button type="button" class="dm-try" data-how="/m re"><code>/m re</code></button></dt><dd>Mute a stranger in this channel. They won&#x27;t know. A stranger muted by most of a channel is removed from it. /m re again unmutes them.</dd></div>
@@ -321,8 +303,7 @@
                         </dl>
                     </article>
                     <article class="island step dm-cmd">
-                        <h3>Block</h3>
-                        <p class="dm-cmd-words"><code>/b</code> <code>/block</code></p>
+                        <div class="dm-cmd-head"><h3>Block</h3><p class="dm-cmd-words"><code>/b</code> <code>/block</code></p></div>
                         <dl class="commands">
                             <div><dt><button type="button" class="dm-try" data-how="/b"><code>/b</code></button></dt><dd>Everyone you blocked, each with their number.</dd></div>
                             <div><dt><button type="button" class="dm-try" data-how="@12345678"><code>@12345678</code></button></dt><dd>Who that number is: someone you blocked.</dd></div>
@@ -333,10 +314,10 @@
                         </dl>
                     </article>
                     <article class="island step dm-cmd">
-                        <h3>Back, remove, decline</h3>
-                        <p class="dm-cmd-words"><code>/d</code> <code>/delete</code> <code>/deny</code> <code>/decline</code></p>
+                        <div class="dm-cmd-head"><h3>Decline</h3><p class="dm-cmd-words"><code>/d</code> <code>/delete</code> <code>/deny</code> <code>/decline</code></p></div>
                         <dl class="commands">
                             <div><dt><button type="button" class="dm-try" data-how="/d"><code>/d</code></button></dt><dd>Leave the channel or party you&#x27;re in, and shape your own discovery again.</dd></div>
+                            <div><dt><button type="button" class="dm-try" data-how="/d #sol5904"><code>/d #sol5904</code></button></dt><dd>Leave that channel by its name: with <a href="/idealistic.vip/">idealistic.vip</a> or <a href="/idealistic.red/">idealistic.red</a> you&#x27;re in more than one at once.</dd></div>
                             <div><dt><button type="button" class="dm-try" data-how="/d re"><code>/d re</code></button></dt><dd>Remove a contact, or decline their request.</dd></div>
                             <div><dt><button type="button" class="dm-try" data-how="/d mi"><code>/d mi</code></button></dt><dd>The same for mi, in the channel you&#x27;re in.</dd></div>
                             <div><dt><button type="button" class="dm-try" data-how="/d @alice"><code>/d @alice</code></button></dt><dd>The same, by their username.</dd></div>
@@ -352,15 +333,13 @@
                     <div class="dm-docs">
                     <div class="dm-stack">
                     <article class="island step dm-cmd">
-                        <h3>Ask AI</h3>
-                        <p class="dm-cmd-words"><code>/ai</code></p>
+                        <div class="dm-cmd-head"><h3>Ask AI</h3></div>
                         <dl class="commands">
                             <div><dt><button type="button" class="dm-try" data-how="/ai"><code>/ai</code></button></dt><dd>Ask about your discoveries, channels and contacts. With vip or red. Soon.</dd></div>
                         </dl>
                     </article>
                     <article class="island step dm-cmd">
-                        <h3>Deep analysis</h3>
-                        <p class="dm-cmd-words"><code>/deep</code></p>
+                        <div class="dm-cmd-head"><h3>Deep analysis</h3></div>
                         <dl class="commands">
                             <div><dt><button type="button" class="dm-try" data-how="/deep"><code>/deep</code></button></dt><dd>A slower, deeper analysis of your discoveries, channels and contacts. With red. Soon.</dd></div>
                         </dl>
@@ -368,8 +347,7 @@
                     </div>
                     <div class="dm-stack">
                     <article class="island step dm-cmd">
-                        <h3>Others&#x27; AI on your messages</h3>
-                        <p class="dm-cmd-words"><code>/o</code></p>
+                        <div class="dm-cmd-head"><h3>Others&#x27; AI on your messages</h3></div>
                         <dl class="commands">
                             <div><dt><button type="button" class="dm-try" data-how="/o"><code>/o</code></button></dt><dd>Switch whether others&#x27; /ai and /deep may read your messages. They can until you switch it: then the AI sees them as “[withheld by its author]”, and /o again lets them in.</dd></div>
                         </dl>
@@ -381,38 +359,35 @@
                     <h3 class="dm-group-title">Your account</h3>
                     <div class="dm-docs">
                     <article class="island step dm-cmd">
-                        <h3>Your data</h3>
-                        <p class="dm-cmd-words"><code>/x</code> <code>/export</code></p>
+                        <div class="dm-cmd-head"><h3>Your data</h3><p class="dm-cmd-words"><code>/x</code> <code>/export</code></p></div>
                         <dl class="commands">
-                            <div><dt><button type="button" class="dm-try" data-how="/x"><code>/x</code></button></dt><dd>A copy of everything we keep about you.</dd></div>
+                            <div><dt><button type="button" class="dm-try" data-how="/x"><code>/x</code></button></dt><dd>A copy of everything we keep about you. One export an hour.</dd></div>
                             <div><dt><button type="button" class="dm-try" data-how="/x @alice, .film, #mi4821"><code>/x @alice, .film, #mi4821</code></button></dt><dd>Only what&#x27;s about them: contacts, parties and channels, separated by commas.</dd></div>
                         </dl>
                     </article>
                     <div class="dm-stack">
                     <article class="island step dm-cmd">
-                        <h3>Delete your account</h3>
-                        <p class="dm-cmd-words"><code>/q</code> <code>/quit</code></p>
+                        <div class="dm-cmd-head"><h3>Delete your account</h3><p class="dm-cmd-words"><code>/q</code> <code>/quit</code></p></div>
                         <dl class="commands">
                             <div><dt><button type="button" class="dm-try" data-how="/q"><code>/q</code></button></dt><dd>Delete your account and everything in it. You confirm first.</dd></div>
                         </dl>
                     </article>
                     <article class="island step dm-cmd">
-                        <h3>Who can reach you</h3>
-                        <p class="dm-cmd-words"><code>/r</code> <code>/requests</code></p>
-                        <dl class="commands">
-                            <div><dt><button type="button" class="dm-try" data-how="/r"><code>/r</code></button></dt><dd>Who can send you contact requests. Soon.</dd></div>
-                        </dl>
-                    </article>
-                    </div>
-                    <div class="dm-stack">
-                    <article class="island step dm-cmd">
-                        <h3>Disconnect an app</h3>
-                        <p class="dm-cmd-words"><code>/u</code> <code>/unlink</code></p>
+                        <div class="dm-cmd-head"><h3>Disconnect an app</h3><p class="dm-cmd-words"><code>/u</code> <code>/unlink</code></p></div>
                         <dl class="commands">
                             <div><dt><button type="button" class="dm-try" data-how="/u"><code>/u</code></button></dt><dd>Disconnect a messaging app from your account. Soon.</dd></div>
                         </dl>
                     </article>
                     </div>
+                    <article class="island step dm-cmd">
+                        <div class="dm-cmd-head"><h3>Who can reach you</h3><p class="dm-cmd-words"><code>/r</code> <code>/requests</code></p></div>
+                        <dl class="commands">
+                            <div><dt><button type="button" class="dm-try" data-how="/r"><code>/r</code></button></dt><dd>Who can send you contact requests and party invites now.</dd></div>
+                            <div><dt><button type="button" class="dm-try" data-how="/r all"><code>/r all</code></button></dt><dd>Anyone: strangers in your channels can ask to be your contact, and anyone who runs a party can invite you. That&#x27;s how it starts.</dd></div>
+                            <div><dt><button type="button" class="dm-try" data-how="/r contacts"><code>/r contacts</code></button></dt><dd>Only your contacts: they can invite you to parties, and strangers can&#x27;t ask.</dd></div>
+                            <div><dt><button type="button" class="dm-try" data-how="/r nobody"><code>/r nobody</code></button></dt><dd>No contact requests and no party invites.</dd></div>
+                        </dl>
+                    </article>
                     </div>
                 </div>
             </div>
@@ -467,7 +442,7 @@
             <div>
                 <h4>Company</h4>
                 <a class="footer-link" href="/idealistic.news/"><span class="footer-icon" style="--tile: linear-gradient(180deg, #9aa2ff 0%, #4338ca 100%)" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4.5h11.5a1 1 0 0 1 1 1V18a1.5 1.5 0 0 0 3 0V8.5h-3"/><path d="M5 4.5a1 1 0 0 0-1 1V18a1.5 1.5 0 0 0 1.5 1.5h15"/><path d="M7.5 8h6.5M7.5 11.5h6.5M7.5 15h4"/></svg></span><span>News</span></a>
-                <a class="footer-link" href="https://vagdedes.com" rel="noopener"><span class="footer-icon" style="--tile: linear-gradient(180deg, #ff8aa5 0%, #ff2d55 100%)" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c0-3.2 2.5-5.6 5.5-5.6s5.5 2.4 5.5 5.6"/><circle cx="17" cy="9.5" r="2.5"/><path d="M15.8 14.3c2.6.3 4.7 2.4 4.7 5.2"/></svg></span><span>Community</span></a>
+                <a class="footer-link" href="https://discord.com/invite/XCc9XWJDRu" rel="noopener"><span class="footer-icon" style="--tile: linear-gradient(180deg, #ff8aa5 0%, #ff2d55 100%)" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c0-3.2 2.5-5.6 5.5-5.6s5.5 2.4 5.5 5.6"/><circle cx="17" cy="9.5" r="2.5"/><path d="M15.8 14.3c2.6.3 4.7 2.4 4.7 5.2"/></svg></span><span>Community</span></a>
                 <a class="footer-link" href="/idealistic.click/"><span class="footer-icon" style="--tile: linear-gradient(180deg, #6ee7d8 0%, #0d8f84 100%)" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 9l11 4-4.8 1.6L13.6 19.5z"/><path d="M5.5 3.5l1.2 2.4M3 8l2.6.6M11.5 3.2l-.9 2.6"/></svg></span><span>Advertisements</span></a>
                 <a class="footer-link" href="/idealistic.help/"><span class="footer-icon" style="--tile: linear-gradient(180deg, #5eead4 0%, #0f9488 100%)" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.4"/><path d="M12 16.6v.1"/></svg></span><span>FAQ</span></a>
                 <a class="footer-link" href="/idealistic.email/"><span class="footer-icon" style="--tile: linear-gradient(180deg, #7cc8ff 0%, #2f7cf6 100%)" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7.5 8 5.5 8-5.5"/></svg></span><span>Contact</span></a>
@@ -490,9 +465,9 @@
 <script data-cfasync="false" src="/assets/js/landing.js?v=cb2a66a37b" defer></script>
 <script data-cfasync="false" src="/assets/js/island.js?v=dcfbb27e4d" defer></script>
 <script data-cfasync="false" src="/assets/js/dock.js?v=1baff5316a" defer></script>
-<script data-cfasync="false" src="/assets/js/commands.js?v=eec0b47b8a" defer></script>
-<script data-cfasync="false" src="/assets/js/preview.js?v=25f0dd22e5" defer></script>
+<script data-cfasync="false" src="/assets/js/commands.js?v=b13759bbab" defer></script>
+<script data-cfasync="false" src="/assets/js/preview.js?v=d7feb85903" defer></script>
 <script data-cfasync="false" src="/assets/js/hints.js?v=21d3310fcc" defer></script>
-<script data-cfasync="false" src="/assets/js/doremi.js?v=2276865ee4" defer></script>
+<script data-cfasync="false" src="/assets/js/doremi.js?v=5b9f3caf0d" defer></script>
 </body>
 </html>
