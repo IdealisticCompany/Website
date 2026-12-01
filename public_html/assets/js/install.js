@@ -1,20 +1,20 @@
 (function () {
   'use strict';
 
-  // doremi.chat's Chat tab: turns on its notifications in this device and browser, for people writing in their
-  // messaging apps. the link from /n carries who you are (u) and a code (t), and each device and browser does it once
+  // doremi.chat's notifications box: turns on its notifications in this device and browser, for people writing in their
+  // messaging apps. the link from % carries who you are (u) and a code (t), and each device and browser does it once
 
-  const here = document.querySelector('.in-here');
+  const here = document.getElementById('in-here');
 
   if (!here) {
     return;
   }
   // the doremi.chat backend (api.doremi.chat): it takes the install
   const api = here.getAttribute('data-api') || 'https://api.doremi.chat';
-  const pair = here.querySelector('.in-pair');
-  const what = here.querySelector('.in-what');
-  const go = here.querySelector('.in-go');
-  const status = here.querySelector('.in-status');
+  const pair = document.getElementById('in-pair');
+  const what = document.getElementById('in-what');
+  const go = document.getElementById('in-go');
+  const status = document.getElementById('in-status');
   const params = new URLSearchParams(location.search);
   const user = params.get('u');
   const code = params.get('t');
@@ -35,12 +35,16 @@
 
   pair.textContent = label;
 
-  // its own steps stand out in the list of every device
+  // its own steps are marked in the list of every device
   const mine = apple ? 'iphone' : device === 'Android' ? 'android' : device === 'Mac' ? 'mac' : 'windows';
-  const card = document.querySelector('.in-device[data-device="' + mine + '"]');
+  const card = document.querySelector('[data-device="' + mine + '"]');
 
   if (card) {
-    card.classList.add('is-mine');
+    const mark = document.createElement('span');
+    mark.className = 'badge on bg-brand';
+    mark.textContent = 'This device';
+    card.appendChild(document.createTextNode(' '));
+    card.appendChild(mark);
   }
 
   function say(text) {
@@ -74,7 +78,7 @@
   }
 
   if (!user || !code) {
-    what.textContent = 'Send /n to doremi.chat in your app for your link, then open it here.';
+    what.textContent = 'Send % to doremi.chat in your app for your link, then open it here.';
     return;
   }
   if (apple && !homeScreen) {
@@ -120,14 +124,14 @@
       });
 
       if (saved.status === 403) {
-        say('This link has run out. Send /n in your app for a new one.');
+        say('This link has run out. Send % in your app for a new one.');
         go.disabled = false;
         return;
       }
       if (!saved.ok) {
         throw new Error('save');
       }
-      go.textContent = 'Notifications on';
+      go.hidden = true;
       say('Done. Messages come here as notifications now, and you can close this page.');
     } catch (error) {
       say('That didn\'t work. Try again in a moment.');

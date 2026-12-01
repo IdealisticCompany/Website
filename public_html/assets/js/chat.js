@@ -2,26 +2,23 @@
   'use strict';
 
   // doremi.chat on the web, ours, next to the messaging apps (same account, same commands)
-  // the page has two tabs: Guide (what it is, the commands) and Chat. signed out, the Chat tab signs you in: your
-  // email gets a code (a one-time password), or a link with it after # (no server ever sees that part), and it's
-  // where people writing in their messaging apps turn on notifications (install.js). signed in, it's the chat:
-  // messages travel in batches (what you type while one request is out goes together in the next, and each answer
-  // brings everything new since your last message), replies and channels arrive live over a socket
+  // one page, the chat, with the guide inside it as boxes from the bot. signed out, the message box signs you in:
+  // your email gets a code (a one-time password, &123456), or a link with it after # (no server ever sees that part). signed
+  // in, it's the chat: messages travel in batches (what you type while one request is out goes together in the next),
+  // replies and channels arrive live over a socket
+  // the look is the stylesheet's (site.css): each message a rounded bubble, yours on the right
 
-  const view = document.querySelector('.dm-chat-view');
-  const tabs = document.querySelector('.dm-tabs');
-  const guide = document.querySelector('.dm-guide');
+  const view = document.getElementById('chat');
+  const guide = document.getElementById('guide');
 
-  if (!view || !tabs || !guide) {
+  if (!view) {
     return;
   }
-  const root = document.documentElement;
-  const roomView = view.querySelector('.dm-room-view');
-  const signView = view.querySelector('.dm-sign-view');
-  const api = (view.querySelector('[data-api]') || view).getAttribute('data-api') || 'https://api.doremi.chat';
+  const footer = document.getElementById('footer');
+  const api = view.getAttribute('data-api') || 'https://api.doremi.chat';
   const STORE = 'doremi-web';
-  const TAB = 'doremi-tab';
   const BATCH = 20; // the most messages in one request (WEB_BATCH_MAX in the backend)
+
   let session = load();
 
   // ---------- small helpers ----------
@@ -64,7 +61,20 @@
     return seconds >= 120 ? Math.ceil(seconds / 60) + ' minutes' : seconds + ' seconds';
   }
 
-  // which device and browser this is ("Safari on iPhone"), for /n's list
+  // an element with its classes and its words
+  function make(tag, cls, text) {
+    const el = document.createElement(tag);
+
+    if (cls) {
+      el.className = cls;
+    }
+    if (text) {
+      el.textContent = text;
+    }
+    return el;
+  }
+
+  // which device and browser this is ("Safari on iPhone"), for %'s list
   function label() {
     const ua = navigator.userAgent;
     const ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
@@ -77,6 +87,15 @@
     return browser + ' on ' + device;
   }
 
+  // the page itself scrolls: the newest message is at its end
+  function nearBottom() {
+    return window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 160;
+  }
+
+  function toBottom() {
+    window.scrollTo(0, document.documentElement.scrollHeight);
+  }
+
   // ---------- the captcha: only when the backend asks (too many codes, too fast) ----------
 
   let turnstileLoading = null;
@@ -85,9 +104,8 @@
     if (!siteKey) {
       return Promise.resolve('');
     }
-    // the one in what's showing: the sign-in or the chat
-    const where = (session ? roomView : signView).querySelector('.chat-captcha');
-    const holder = where.querySelector('.chat-turnstile');
+    const where = view.querySelector('[data-captcha]');
+    const holder = where.querySelector('[data-turnstile]');
 
     if (!turnstileLoading) {
       turnstileLoading = new Promise(function (resolve) {
@@ -104,7 +122,7 @@
         holder.textContent = '';
         window.turnstile.render(holder, {
           sitekey: siteKey,
-          theme: root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light',
+          theme: window.idealistic && window.idealistic.theme() === 'black' ? 'dark' : 'light',
           callback: function (answer) {
             where.hidden = true;
             resolve(answer);
@@ -118,82 +136,108 @@
     });
   }
 
-  // ---------- the tabs: Guide (first, and where you start signed out) and Chat ----------
+  // ---------- signed in or out: what shows ----------
 
-  let tab = 'guide';
-
-  function select(next, focus) {
-    tab = next === 'chat' ? 'chat' : 'guide';
-    const chat = tab === 'chat';
-    // the conversation takes the whole page; signing in scrolls like any page
-    root.classList.toggle('dm-chatting', chat && Boolean(session));
-    view.hidden = !chat;
-    guide.hidden = chat;
-    tabs.querySelectorAll('.dm-tab').forEach(function (b) {
-      b.setAttribute('aria-selected', String(b.getAttribute('data-tab') === tab));
-    });
-    try {
-      sessionStorage.setItem(TAB, tab);
-    } catch (error) {
-      // where it starts next time is the default then
+  function signedView(on) {
+    view.querySelectorAll('[data-signed-in]').forEach(function (el) { el.hidden = !on; });
+    view.querySelectorAll('[data-signed-out]').forEach(function (el) { el.hidden = on; });
+    // signed in, the conversation is the page: the footer goes, so its end is where you write
+    if (footer) {
+      footer.hidden = on;
     }
-    window.scrollTo(0, 0);
-
-    if (chat && session) {
-      log.scrollTop = log.scrollHeight;
-
-      // the keyboard only opens by itself where there's a real one
-      if (focus && window.matchMedia('(pointer: fine)').matches) {
-        field.focus({preventScroll: true});
-      }
-    }
-    window.dispatchEvent(new Event('resize'));
   }
 
-  tabs.addEventListener('click', function (event) {
-    const b = event.target.closest('.dm-tab');
-
-    if (b) {
-      select(b.getAttribute('data-tab'), true);
+  // to the newest message, the keyboard ready where there's a real one
+  function select(_, focus) {
+    if (session) {
+      toBottom();
     }
-  });
+    if (focus && window.matchMedia('(pointer: fine)').matches) {
+      (session ? field : emailInput).focus({preventScroll: true});
+    }
+  }
 
-  // the guide's ways in ("Chat on the web", the Web app, "Turn on notifications") open the Chat tab, at their part
+  // the guide's boxes: all open while signed out, folded to their titles once the conversation is the page
+  function fold(on) {
+    guide.classList.toggle('folded', on);
+    guide.querySelectorAll('details.doc').forEach(function (box) { box.open = !on; });
+  }
+
+  // a way in: #chat (write, or sign in), or one of the guide's boxes (#commands, #install...): opened, in view
   function openPart(hash) {
-    select('chat', hash === '#chat');
+    const id = decodeURIComponent(hash.slice(1));
 
-    if (hash === '#install' && !session) {
-      const install = document.getElementById('install');
-
-      if (install) {
-        install.scrollIntoView();
-      }
+    if (id === 'chat' || id === 'sign-in') {
+      toBottom();
+      (session ? field : emailInput).focus({preventScroll: true});
+      return true;
     }
+    const part = id && document.getElementById(id);
+
+    if (!part || !guide.contains(part)) {
+      return false;
+    }
+    const box = part.tagName === 'DETAILS' ? part : part.closest('details');
+
+    if (box) {
+      box.open = true;
+    }
+    part.scrollIntoView();
+    return true;
   }
 
   document.addEventListener('click', function (event) {
     const link = event.target.closest ? event.target.closest('a[href]') : null;
     const href = link ? link.getAttribute('href') || '' : '';
+    const m = /^(?:\/|\/doremi\.chat\/)?(#[\w-]+)$/.exec(href);
 
-    if (/^(\/doremi\.chat\/)?#(chat|sign-in|install)$/.test(href)) {
+    if (m && openPart(m[1])) {
       event.preventDefault();
-      event.stopImmediatePropagation();
-      openPart(href.slice(href.indexOf('#')));
     }
   }, true);
 
-  // ---------- signing in (the Chat tab, signed out) ----------
+  // ---------- signing in (signed out): a conversation in the chat. your email, then its code, in the message box ----
 
-  const sign = signView.querySelector('.chat-sign');
-  const emailRow = sign.querySelector('.chat-email-row');
-  const codeRow = sign.querySelector('.chat-code-row');
-  const emailInput = sign.querySelector('input[name="email"]');
-  const codeInput = sign.querySelector('input[name="code"]');
-  const again = sign.querySelector('.chat-again');
-  const signStatus = sign.querySelector('.chat-status');
+  const sign = document.getElementById('chat-sign');
+  const emailRow = document.getElementById('chat-email');
+  const codeRow = document.getElementById('chat-code');
+  const emailInput = document.getElementById('chat-email');
+  const codeInput = document.getElementById('chat-code');
+  const again = document.getElementById('chat-again');
+  const thread = document.getElementById('sign-thread');
+  let waitingBubble = null; // "sending…", "checking…": the answer takes its place
+  let checking = false;
 
+  // a message in the sign-in conversation: yours on the right, the bot's on the left
+  function say(mine, text) {
+    const m = make('div', 'msg' + (mine ? ' mine' : ''));
+    m.appendChild(make('span', 'meta', mine ? 'you' : 'doremi.chat'));
+    const b = make('div', 'bubble', text);
+    m.appendChild(b);
+    thread.appendChild(m);
+    m.scrollIntoView({block: 'nearest'});
+    return b;
+  }
+
+  // the bot answers (an empty answer just takes the waiting one away)
   function signSay(text) {
-    signStatus.textContent = text;
+    if (waitingBubble) {
+      if (text) {
+        waitingBubble.textContent = text;
+      } else {
+        waitingBubble.parentNode.remove();
+      }
+      waitingBubble = null;
+      return;
+    }
+    if (text) {
+      say(false, text);
+    }
+  }
+
+  function signWait(text) {
+    signSay('');
+    waitingBubble = say(false, text);
   }
 
   function askCode(answer) {
@@ -203,7 +247,10 @@
       emailInput.focus();
       return;
     }
-    signSay('Sending…');
+    if (!answer) {
+      say(true, email);
+    }
+    signWait('Sending you a code…');
     post('/web/code', {email: email, captcha: answer || undefined}).then(function (r) {
       if (r.status === 200) {
         emailRow.hidden = true;
@@ -211,7 +258,7 @@
         again.hidden = false;
         codeInput.value = '';
         codeInput.focus();
-        signSay('We sent a code to ' + email + '. Type it here, or open the link in the email on this browser.');
+        signSay('I emailed a code to ' + email + '. Type the code from your email below (it starts with &), or open the link in the email on this browser.');
       } else if (r.status === 429 && r.data.captcha) {
         signSay('One quick check first.');
         captcha(r.data.captcha).then(function (a) {
@@ -224,11 +271,11 @@
       } else if (r.status === 429 && r.data.wait) {
         signSay('Too many tries from here. Try again in ' + minutes(r.data.wait) + '.');
       } else if (r.status === 429) {
-        signSay('We\'ve sent a few emails already. Try again in an hour.');
+        signSay('I\'ve sent a few emails already. Try again in an hour.');
       } else if (r.data.error === 'email') {
-        signSay('That doesn\'t look like an email.');
+        signSay('That doesn\'t look like an email. Try again.');
       } else {
-        signSay('We couldn\'t send the email just now. Try again in a minute.');
+        signSay('I couldn\'t send the email just now. Try again in a minute.');
       }
     }).catch(function () {
       signSay('That didn\'t work. Check your connection and try again.');
@@ -236,11 +283,24 @@
   }
 
   function useCode(email, code, answer) {
-    signSay('Signing in…');
+    if (checking) {
+      return;
+    }
+    checking = true;
+
+    if (!answer) {
+      // a password: shown as dots, never in the page
+      say(true, '••••••');
+    }
+    signWait('Checking your code…');
+    codeInput.value = '';
     post('/web/session', {email: email, code: code, label: label(), captcha: answer || undefined}).then(function (r) {
+      checking = false;
+
       if (r.status === 200) {
         keep({inbox: r.data.inbox, token: r.data.token, email: email});
         signSay('');
+        thread.textContent = '';
         enter();
         select('chat', true);
       } else if (r.status === 429 && r.data.captcha) {
@@ -254,11 +314,17 @@
         signSay('Too many wrong codes from here. Try again in ' + minutes(r.data.wait || 600) + '.');
       } else {
         signSay('That code doesn\'t match, or it ran out. Check the latest email, or send a new code.');
-        codeInput.select();
+        codeInput.focus();
       }
     }).catch(function () {
+      checking = false;
       signSay('That didn\'t work. Check your connection and try again.');
     });
+  }
+
+  // the code as it's written in the email (&123456) or without its &: just the 6 digits
+  function codeOf(typed) {
+    return typed.trim().replace(/^&\s*/, '').replace(/\D/g, '').slice(0, 6);
   }
 
   sign.addEventListener('submit', function (event) {
@@ -267,7 +333,7 @@
     if (codeRow.hidden) {
       askCode('');
     } else {
-      const code = codeInput.value.replace(/\D/g, '');
+      const code = codeOf(codeInput.value);
 
       if (code.length === 6) {
         useCode(emailInput.value.trim().toLowerCase(), code, '');
@@ -277,10 +343,10 @@
     }
   });
 
-  // the code is 6 digits: signing in starts by itself once they're there (pasted or typed)
+  // the code is & and 6 digits: signing in starts by itself once they're there (pasted or typed, & or not)
   codeInput.addEventListener('input', function () {
-    const code = codeInput.value.replace(/\D/g, '').slice(0, 6);
-    codeInput.value = code;
+    const code = codeOf(codeInput.value);
+    codeInput.value = (/^\s*&/.test(codeInput.value) ? '&' : '') + code;
 
     if (code.length === 6) {
       useCode(emailInput.value.trim().toLowerCase(), code, '');
@@ -295,20 +361,23 @@
   }
 
   again.addEventListener('click', function () {
-    showForm('');
+    showForm('Which email, then? Write it below.');
+    emailInput.value = '';
     emailInput.focus();
   });
 
-  // ---------- the conversation (the Chat tab, signed in) ----------
+  // ---------- the conversation (signed in) ----------
 
-  const room = roomView.querySelector('.chat-room');
-  const who = room.querySelector('.chat-who');
-  const log = room.querySelector('.chat-log');
-  const write = room.querySelector('.chat-write');
-  const field = write.querySelector('textarea');
-  const roomStatus = room.querySelector('.chat-status');
-  const bell = room.querySelector('.chat-bell');
-  const out = room.querySelector('.chat-out');
+  const who = document.getElementById('chat-who');
+  const welcomeLine = who.textContent;
+  const log = document.getElementById('chat-log');
+  const write = document.getElementById('chat-write');
+  const field = document.getElementById('chat-text');
+  const roomStatus = document.getElementById('chat-status');
+  const bell = document.getElementById('chat-bell');
+  const out = document.getElementById('chat-out');
+  const outConfirm = document.getElementById('out-confirm');
+  const sendingBar = document.getElementById('chat-sending');
   const EMPTY = log.innerHTML;
   let socket = null;
   let retry = 0;
@@ -325,7 +394,12 @@
     (function copy(from, to) {
       from.childNodes.forEach(function (node) {
         if (node.nodeType === 3) {
-          to.appendChild(document.createTextNode(node.textContent));
+          node.textContent.split('\n').forEach(function (line, i) {
+            if (i) {
+              to.appendChild(document.createElement('br'));
+            }
+            to.appendChild(document.createTextNode(line));
+          });
           return;
         }
         if (node.nodeType !== 1) {
@@ -334,8 +408,8 @@
         const tag = node.tagName.toLowerCase();
         let el = null;
 
-        if (tag === 'b' || tag === 'strong' || tag === 'i' || tag === 'em') {
-          el = document.createElement(tag);
+        if (tag === 'b' || tag === 'strong' || tag === 'i' || tag === 'em' || tag === 'code') {
+          el = document.createElement(tag === 'code' ? 'tt' : tag);
         } else if (tag === 'a' && /^https?:\/\//i.test(node.getAttribute('href') || '')) {
           el = document.createElement('a');
           el.href = node.getAttribute('href');
@@ -355,9 +429,9 @@
     })(doc.body, into);
   }
 
+  // photos with a message: small, side by side, each opens in full in a new tab
   function pictures(urls) {
-    const box = document.createElement('span');
-    box.className = 'chat-images';
+    const box = document.createElement('div');
     urls.slice(0, 3).forEach(function (url) {
       if (!/^(https?:|blob:)/.test(url)) {
         return;
@@ -370,9 +444,13 @@
       img.src = url;
       img.alt = 'Photo';
       img.loading = 'lazy';
+      img.width = 180;
+      img.border = 0;
+      img.hspace = 2;
+      img.vspace = 4;
       img.addEventListener('load', function () {
         if (nearBottom()) {
-          log.scrollTop = log.scrollHeight;
+          toBottom();
         }
       });
       a.appendChild(img);
@@ -381,19 +459,24 @@
     return box;
   }
 
-  function nearBottom() {
-    return log.scrollHeight - log.scrollTop - log.clientHeight < 80;
-  }
-
-  function bubble(mine) {
-    const empty = log.querySelector('.chat-empty');
+  // one message: a bubble, yours on the right in blue, the bot's on the left, who and when above it
+  function line(mine, at) {
+    const empty = log.querySelector('[data-empty]');
 
     if (empty) {
       empty.remove();
     }
-    const li = document.createElement('li');
-    li.className = 'chat-msg' + (mine ? ' is-mine' : '');
-    return li;
+    const wrap = make('div', 'msg ' + (mine ? 'mine' : 'theirs'));
+    const when = at ? new Date(at).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}) : 'sending…';
+    wrap.appendChild(make('span', 'meta', (mine ? '' : 'doremi.chat · ') + when));
+    const text = make('div', 'bubble');
+    text.setAttribute('data-text', '');
+    wrap.appendChild(text);
+
+    if (at) {
+      wrap.title = new Date(at).toLocaleString();
+    }
+    return {tr: wrap, text: text};
   }
 
   // messages from the backend, in order; each is shown once (an answer and the socket can both bring it)
@@ -409,19 +492,15 @@
       }
       shown.add(m.n);
       last = Math.max(last, m.n);
-      const li = bubble(m.mine);
-      li.title = new Date(m.at).toLocaleString();
-      safe(m.html, li);
+      const row = line(m.mine, m.at);
+      safe(m.html, row.text);
 
-      // photos sent with it (yours, or someone's in a channel or party): each opens in full in a new tab
       if (m.images && m.images.length) {
-        li.appendChild(pictures(m.images));
+        row.text.appendChild(pictures(m.images));
       }
       if (m.file) {
-        const save = document.createElement('button');
+        const save = make('button', 'chip', '⬇ Save ' + m.file.name);
         save.type = 'button';
-        save.className = 'chat-file';
-        save.textContent = 'Save ' + m.file.name;
         save.addEventListener('click', function () {
           const url = URL.createObjectURL(new Blob([m.file.content], {type: 'application/json'}));
           const a = document.createElement('a');
@@ -430,29 +509,29 @@
           a.click();
           setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
         });
-        li.appendChild(document.createElement('br'));
-        li.appendChild(save);
+        row.text.appendChild(document.createElement('br'));
+        row.text.appendChild(save);
       }
       // your own message arrived: its waiting copy goes (one written in another browser has none here)
-      const waiting = m.mine ? log.querySelector('.chat-msg.is-pending') : null;
+      const waiting = m.mine ? log.querySelector('[data-pending]') : null;
 
-      if (waiting && waiting.textContent === li.textContent) {
+      if (waiting && waiting.querySelector('[data-text]').textContent === row.text.textContent) {
         waiting.remove();
       }
       // in order of their numbers, whichever way they came (the socket can bring yours before the answer does)
-      li.setAttribute('data-n', m.n);
+      row.tr.setAttribute('data-n', m.n);
       let before = null;
 
-      for (const el of log.querySelectorAll('.chat-msg[data-n]')) {
+      for (const el of log.querySelectorAll('[data-n]')) {
         if (Number(el.getAttribute('data-n')) > m.n) {
           before = el;
           break;
         }
       }
-      log.insertBefore(li, before || log.querySelector('.chat-msg.is-pending'));
+      log.insertBefore(row.tr, before || log.querySelector('[data-pending]'));
     });
     if (stick) {
-      log.scrollTop = log.scrollHeight;
+      toBottom();
     }
   }
 
@@ -466,6 +545,7 @@
       return;
     }
     sending = true;
+    sendingBar.hidden = false;
     const batch = queue.slice(0, BATCH);
     // their photos go up first (each its own request, the bytes as they are), then the messages in one batch
     Promise.all(batch.map(prepare)).then(function () {
@@ -489,6 +569,7 @@
       });
     }).then(function (r) {
       sending = false;
+      sendingBar.hidden = true;
 
       if (r.status === 401) {
         signedOut('You were signed out. Sign in again to carry on.');
@@ -523,6 +604,7 @@
       flush('');
     }).catch(function (error) {
       sending = false;
+      sendingBar.hidden = true;
 
       if (error && error.out) {
         signedOut('You were signed out. Sign in again to carry on.');
@@ -595,58 +677,72 @@
     field.value = '';
     grow();
     suggest();
-    const li = bubble(true);
-    li.classList.add('is-pending');
-    li.textContent = text;
+    const row = line(true, 0);
+    row.tr.setAttribute('data-pending', '');
+    row.tr.className += ' pending';
+    row.text.textContent = text;
 
     if (urls.length) {
-      li.appendChild(pictures(urls));
+      row.text.appendChild(pictures(urls));
     }
-    log.appendChild(li);
-    log.scrollTop = log.scrollHeight;
-    queue.push({text: text.slice(0, 4096), files: files.length ? files : null, el: li});
+    log.appendChild(row.tr);
+    toBottom();
+    queue.push({text: text.slice(0, 4096), files: files.length ? files : null, el: row.tr});
     buttons();
     flush('');
   });
 
   // ---------- photos: up to 3 with a message (the paperclip, pasting, or dropping them on the chat) ----------
 
-  const attach = write.querySelector('.chat-attach');
-  const picker = write.querySelector('.chat-files');
-  const mic = write.querySelector('.chat-mic');
-  const send = write.querySelector('.chat-send');
+  const attach = document.getElementById('chat-attach');
+  const picker = document.getElementById('chat-files');
+  const mic = document.getElementById('chat-mic');
+  const send = document.getElementById('chat-send');
+  const strip = document.getElementById('chat-attached');
   const MAX_PHOTOS = 3;
   let attached = []; // {file, url}
-  const strip = document.createElement('div');
-  strip.className = 'chat-attached';
-  strip.hidden = true;
-  write.parentNode.insertBefore(strip, write);
 
   function showAttached() {
     strip.textContent = '';
     attached.forEach(function (a, i) {
-      const item = document.createElement('span');
-      item.className = 'chat-thumb';
       const img = document.createElement('img');
       img.src = a.url;
       img.alt = 'Photo ' + (i + 1);
-      const drop = document.createElement('button');
+      const drop = make('button', 'chip', '✕');
       drop.type = 'button';
-      drop.className = 'chat-thumb-x';
       drop.setAttribute('aria-label', 'Remove photo ' + (i + 1));
-      drop.textContent = '×';
       drop.addEventListener('click', function () {
         URL.revokeObjectURL(a.url);
         attached.splice(attached.indexOf(a), 1);
         showAttached();
         buttons();
       });
-      item.appendChild(img);
-      item.appendChild(drop);
-      strip.appendChild(item);
+      strip.appendChild(img);
+      strip.appendChild(drop);
+      strip.appendChild(document.createTextNode(' '));
     });
     strip.hidden = attached.length === 0;
-    attach.disabled = attached.length >= MAX_PHOTOS;
+    attach.hidden = attached.length >= MAX_PHOTOS;
+  }
+
+  // a photo's pixels: createImageBitmap where there is one, an image element everywhere else
+  function decode(file) {
+    if (window.createImageBitmap) {
+      return createImageBitmap(file);
+    }
+    return new Promise(function (resolve, reject) {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        resolve(img);
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error('photo'));
+      };
+      img.src = url;
+    });
   }
 
   // smaller before it goes: at most 1600px on its longest side, a JPEG (a small one goes as it is)
@@ -654,7 +750,7 @@
     if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
       return Promise.resolve(null);
     }
-    return createImageBitmap(file).then(function (bmp) {
+    return decode(file).then(function (bmp) {
       const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
 
       if (scale === 1 && file.size <= 1500000) {
@@ -710,21 +806,23 @@
   });
 
   field.addEventListener('paste', function (event) {
-    const files = Array.from((event.clipboardData && event.clipboardData.files) || []);
+    const data = event.clipboardData;
+    const files = Array.from((data && data.files) || []);
 
     if (files.some(function (f) { return /^image\//.test(f.type); })) {
       event.preventDefault();
       addPhotos(files);
+      return;
     }
   });
 
-  roomView.addEventListener('dragover', function (event) {
+  view.addEventListener('dragover', function (event) {
     if (event.dataTransfer && Array.from(event.dataTransfer.types || []).indexOf('Files') !== -1) {
       event.preventDefault();
     }
   });
 
-  roomView.addEventListener('drop', function (event) {
+  view.addEventListener('drop', function (event) {
     if (event.dataTransfer && event.dataTransfer.files.length) {
       event.preventDefault();
       addPhotos(event.dataTransfer.files);
@@ -766,7 +864,7 @@
     };
     rec.onend = function () {
       listening = null;
-      mic.classList.remove('is-on');
+      mic.querySelector('use').setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', '#i-mic');
       mic.setAttribute('aria-label', 'Dictate');
       buttons();
       field.focus({preventScroll: true});
@@ -778,7 +876,7 @@
     }
     listening = rec;
     roomSay('');
-    mic.classList.add('is-on');
+    mic.querySelector('use').setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', '#i-stop');
     mic.setAttribute('aria-label', 'Stop dictating');
     buttons();
   });
@@ -792,46 +890,36 @@
       event.preventDefault();
 
       if (!takePicked()) {
-        write.requestSubmit();
+        window.idealistic.submit(write);
       }
     }
   });
 
+  // the box grows with what's written, up to 200 pixels, then scrolls
   function grow() {
     field.style.height = 'auto';
-    field.style.height = Math.min(field.scrollHeight, 160) + 'px';
+    field.style.height = Math.min(field.scrollHeight, 200) + 'px';
   }
 
   field.addEventListener('input', grow);
 
   // ---------- suggestions while typing: commands, and your channels, parties and contacts ----------
   // only while what's typed is one: a command (/), a channel (#), a party (.) or a contact (@), and the word after a
-  // command. a regular message (to your discovery, or after a channel's name) gets none. the channels, parties and
-  // contacts come with the backend's answers (hints), so they cost no request of their own
+  // command. a regular message gets none. the channels, parties and contacts come with the backend's answers (hints)
 
   const COMMANDS = [
     ['h', 'help', 'What doremi.chat is, and every command'],
     ['s', 'save', 'Save this discovery and start a new one'],
     ['d', 'delete', 'Back to your discovery, or leave, remove, decline'],
-    ['m', 'mute', 'Mute or unmute someone'],
-    ['b', 'block', 'Block or unblock someone, or see who you blocked'],
-    ['r', 'requests', 'Who can send you requests'],
-    ['n', 'notifications', 'Notifications: off or on, and how close'],
     ['o', 'opt', 'Whether others\' /ai and /deep read your messages'],
-    ['e', 'email', 'Your email'],
     ['x', 'export', 'A copy of everything we keep about you'],
     ['q', 'quit', 'Delete your account']
   ];
   let hints = {channels: [], parties: [], contacts: [], requests: [], discovery: false};
   let quiet = false; // escape: none until the next keystroke
-  let shownList = []; // the suggestions in the row now
+  let shownList = []; // the suggestions showing now
   let picked = -1; // the one the arrows are on
-  const tray = document.createElement('div');
-  tray.className = 'chat-hints';
-  tray.hidden = true;
-  tray.setAttribute('role', 'listbox');
-  tray.setAttribute('aria-label', 'Suggestions');
-  write.parentNode.insertBefore(tray, write);
+  const tray = document.getElementById('chat-hints');
 
   function useHints(h) {
     if (h && typeof h === 'object') {
@@ -865,9 +953,13 @@
       (c.current ? ' · here now' : '');
   }
 
-  const channelHints = function (prefix) {
+  // in a channel now: # leaves it, @ lists who's in it
+  const inChannel = function () {
+    return hints.channels.some(function (c) { return c.current; });
+  };
+  const channelHints = function () {
     return hints.channels.map(function (c) { return {text: '#' + c.name, about: people(c)}; })
-      .concat([{text: '#', about: 'Your channels'}]);
+      .concat([{text: '#', about: inChannel() ? 'Leave this channel' : 'The channels you discovered'}]);
   };
   const partyHints = function () {
     return hints.parties.map(function (p) { return {text: '.' + p.name, about: p.owner ? 'your party' : 'a party you\'re in'}; })
@@ -875,11 +967,37 @@
   };
   const contactHints = function () {
     return hints.contacts.map(function (c) { return {text: '@' + c.handle, about: 'a contact'}; })
-      .concat([{text: '@', about: 'Your contacts'}]);
+      .concat([{text: '@', about: inChannel() ? 'Who\'s in this channel' : 'Your contacts and requests'}]);
+  };
+  // a request's seat, with its channel when it isn't the one you're in
+  const requestSeat = function (q) {
+    const here = hints.channels.some(function (c) { return c.current && c.name === q.channel; });
+    return q.seat + (q.channel && !here ? ' #' + q.channel : '');
   };
   const requestHints = function () {
     return hints.requests.map(function (q) { return {text: q.seat, about: 'asked to be your contact' + (q.channel ? ' in #' + q.channel : '')}; });
   };
+  // @re accepts a request, like asking back
+  const acceptHints = function () {
+    return hints.requests.map(function (q) { return {text: '@' + requestSeat(q), about: 'asked to be your contact: accept', whole: true}; });
+  };
+  // ! mutes and $ blocks, a contact by username: the same again undoes it
+  const markHints = function (mark, what, all) {
+    return hints.contacts.map(function (c) { return {text: mark + c.handle, about: what}; })
+      .concat([{text: mark, about: all}]);
+  };
+  // outside a channel, * says who can send you contact requests and party invites, and changes it
+  const REQUESTS = [
+    {text: '*', about: 'Who can send you requests now'},
+    {text: '*all', about: 'anyone'},
+    {text: '*contacts', about: 'only your contacts'},
+    {text: '*nobody', about: 'no one'}
+  ];
+  const PERCENT = [
+    {text: '%', about: 'Your percentage and devices'},
+    {text: '70%', about: 'Messages reach you from a 70% match'},
+    {text: '0%', about: 'Pause notifications'}
+  ];
 
   // what can follow a command
   function argumentsOf(cmd) {
@@ -887,15 +1005,8 @@
       case 'd':
         return channelHints().filter(function (h) { return h.text !== '#'; })
           .concat(partyHints().filter(function (h) { return h.text !== '.'; }), requestHints());
-      case 'm':
-      case 'b':
-        return contactHints().filter(function (h) { return h.text !== '@'; });
-      case 'r':
-        return [{text: 'all', about: 'anyone'}, {text: 'contacts', about: 'only your contacts'}, {text: 'nobody', about: 'no one'}];
       case 's':
         return [{text: 'list', about: 'your saved discoveries'}];
-      case 'n':
-        return [{text: '70', about: 'reach you from 70% match'}];
       case 'x':
         return contactHints().concat(partyHints(), channelHints()).filter(function (h) { return h.text.length > 1; });
       default:
@@ -903,7 +1014,7 @@
     }
   }
 
-  const ALSO = {deny: 'd', decline: 'd', notify: 'n'};
+  const ALSO = {deny: 'd', decline: 'd'};
 
   function commandOf(word) {
     const w = word.toLowerCase();
@@ -916,10 +1027,10 @@
     return ALSO[w] || '';
   }
 
-  function matches(list, typed, keep) {
+  function matches(list, typed, keepSame) {
     const t = typed.toLowerCase();
     return list.filter(function (h) {
-      return h.text.toLowerCase().indexOf(t) === 0 && (keep || h.text.toLowerCase() !== t);
+      return h.text.toLowerCase().indexOf(t) === 0 && (keepSame || h.text.toLowerCase() !== t);
     });
   }
 
@@ -928,12 +1039,7 @@
     h: [['', 'What doremi.chat is, and every command']],
     s: [['', 'Save this discovery and start a new one'], ['list', 'Your saved discoveries'], ['2', 'Back to saved discovery 2']],
     d: [['', 'Back to your discovery']],
-    m: [['re', 'Mute or unmute someone here, by their seat']],
-    b: [['', 'Who you blocked'], ['re', 'Block or unblock someone here, by their seat']],
-    r: [['', 'Who can send you requests now']],
-    n: [['', 'Notifications off, or back on'], ['70', 'Messages reach you from 70% match']],
     o: [['', 'Switch whether others\' /ai and /deep read your messages']],
-    e: [['you@example.com', 'Change your email'], ['123456', 'Confirm with the code from your email']],
     x: [['', 'A copy of everything we keep about you']],
     q: [['', 'Delete your account (you confirm first)']]
   };
@@ -953,7 +1059,11 @@
     {text: '/', about: 'Commands', open: true},
     {text: '#', about: 'Your channels', open: true},
     {text: '.', about: 'Your parties', open: true},
-    {text: '@', about: 'Your contacts', open: true}
+    {text: '@', about: 'Your contacts', open: true},
+    {text: '*', about: 'Who can reach you', open: true},
+    {text: '%', about: 'Notifications', open: true},
+    {text: '!', about: 'Mute', open: true},
+    {text: '$', about: 'Block', open: true}
   ];
 
   function suggestionsFor(text) {
@@ -975,7 +1085,6 @@
       const whole = commandOf(typed);
 
       if (second === undefined) {
-        // the command itself typed out: its forms; otherwise the commands it could become
         if (whole) {
           return formsOf(whole);
         }
@@ -991,7 +1100,6 @@
       // a channel's name and then a message: just a message
       return [];
     }
-    // the bare sign lists them all; a name typed out in full still says what it is
     if (lead === '#') {
       return matches(channelHints(), first, first !== '#');
     }
@@ -999,43 +1107,57 @@
       return matches(partyHints(), first, first !== '.');
     }
     if (lead === '@') {
-      return matches(contactHints(), first, first !== '@');
+      return matches(acceptHints().concat(contactHints()), first, first !== '@');
+    }
+    if (lead === '!') {
+      return matches(markHints('!', 'mute or unmute, everywhere', 'Who you muted'), first, first !== '!');
+    }
+    if (lead === '$') {
+      return matches(markHints('$', 'block or unblock', 'Who you blocked'), first, first !== '$');
+    }
+    if (first === '%') {
+      return PERCENT;
+    }
+    if (lead === '*') {
+      return matches(REQUESTS, first, first !== '*');
     }
     return [];
   }
 
-  function suggest() {
-    // all of them: the row scrolls sideways to the last one
-    const list = quiet || !session ? [] : suggestionsFor(field.value);
-    shownList = list;
-    picked = -1;
-    tray.textContent = '';
-    tray.scrollLeft = 0;
-    list.forEach(function (h) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'chat-hint';
-      b.setAttribute('role', 'option');
-      const code = document.createElement('code');
-      code.textContent = h.text;
-      const about = document.createElement('span');
-      about.textContent = h.about;
-      b.appendChild(code);
-      b.appendChild(about);
-      b.addEventListener('mousedown', function (event) {
-        event.preventDefault(); // the field keeps its focus (and the keyboard stays up)
-      });
-      b.addEventListener('click', function () {
-        take(h);
-      });
-      tray.appendChild(b);
+  // each suggestion a pill: what it writes, then what it does, in grey. the one the arrows are on is filled
+  function chip(h, on) {
+    const b = make('button', 'chip' + (on ? ' on' : ''));
+    b.type = 'button';
+    b.setAttribute('role', 'option');
+    b.setAttribute('aria-selected', String(on));
+    b.appendChild(make('code', '', h.text));
+    b.appendChild(make('span', 'about', h.about));
+    b.addEventListener('mousedown', function (event) {
+      event.preventDefault(); // the field keeps its focus (and the keyboard stays up)
     });
-    tray.hidden = list.length === 0;
+    b.addEventListener('click', function () {
+      take(h);
+    });
+    return b;
   }
 
-  // a suggestion taken: it replaces the word being typed, with a space after it (a command's options show next)
-  // a starter (/, #, . or @) goes in as it is, its list opens; a whole form replaces what's typed; anything else
-  // replaces the word being typed. a space after them, for what comes next
+  function drawTray() {
+    tray.textContent = '';
+    shownList.forEach(function (h, i) {
+      tray.appendChild(chip(h, i === picked));
+      tray.appendChild(document.createTextNode(' '));
+    });
+    tray.hidden = shownList.length === 0;
+  }
+
+  function suggest() {
+    shownList = quiet || !session ? [] : suggestionsFor(field.value);
+    picked = -1;
+    drawTray();
+  }
+
+  // a suggestion taken: a starter (/, #, . or @) goes in as it is and its list opens; a whole form replaces what's
+  // typed; anything else replaces the word being typed. a space after them, for what comes next
   function take(h) {
     const m = /^(\S+) (\S*)$/.exec(field.value);
 
@@ -1050,6 +1172,7 @@
     grow();
     field.focus({preventScroll: true});
     suggest();
+    buttons();
   }
 
   field.addEventListener('input', function () {
@@ -1057,19 +1180,12 @@
     suggest();
   });
 
-  // the arrows walk along the row (left and up back, right and down on), it scrolls to keep the picked one in view
   function pick(index) {
-    const chips = tray.querySelectorAll('.chat-hint');
-
-    if (!chips.length) {
+    if (!shownList.length) {
       return;
     }
-    picked = (index + chips.length) % chips.length;
-    chips.forEach(function (c, i) {
-      c.classList.toggle('is-picked', i === picked);
-      c.setAttribute('aria-selected', String(i === picked));
-    });
-    chips[picked].scrollIntoView({block: 'nearest', inline: 'nearest'});
+    picked = (index + shownList.length) % shownList.length;
+    drawTray();
   }
 
   function takePicked() {
@@ -1101,14 +1217,6 @@
       suggest();
     }
   });
-
-  // a mouse wheel scrolls the row sideways too
-  tray.addEventListener('wheel', function (event) {
-    if (Math.abs(event.deltaY) > Math.abs(event.deltaX) && tray.scrollWidth > tray.clientWidth) {
-      event.preventDefault();
-      tray.scrollLeft += event.deltaY;
-    }
-  }, {passive: false});
 
   // ---------- live: a socket to this account's object, its token sent first (not in the address) ----------
 
@@ -1189,7 +1297,7 @@
       try {
         localStorage.setItem('idealistic-device', id);
       } catch (error) {
-        // a new id next time: it only adds another browser to /n's list
+        // a new id next time: it only adds another browser to %'s list
       }
     }
     return id;
@@ -1200,50 +1308,18 @@
     return Uint8Array.from(s, function (c) { return c.charCodeAt(0); });
   }
 
-  // in the panel, notifications and signing out sit with its back and ✕ buttons, looking like them (preview.js
-  // draws them, and a click comes back here)
-  const inPanel = root.classList.contains('embedded');
-
-  function lendButtons() {
-    if (!inPanel) {
-      return;
-    }
-    room.querySelector('.chat-head').classList.add('is-lent');
-    window.parent.postMessage({type: 'preview-actions', actions: session ? [
-      {id: 'bell', label: bell.getAttribute('aria-label'), svg: bell.innerHTML, on: bell.classList.contains('is-on')},
-      {id: 'out', label: 'Sign out' + (session.email ? ' (' + session.email + ')' : ''), svg: out.innerHTML}
-    ] : []}, location.origin);
-  }
-
-  if (inPanel) {
-    window.addEventListener('message', function (event) {
-      if (event.source !== window.parent || event.origin !== location.origin || !event.data
-        || event.data.type !== 'preview-action') {
-        return;
-      }
-      if (event.data.id === 'bell') {
-        bell.click();
-      } else if (event.data.id === 'out') {
-        out.click();
-      }
-    });
-    // leaving (another page): they go too
-    window.addEventListener('pagehide', function () {
-      window.parent.postMessage({type: 'preview-actions', actions: []}, location.origin);
-    });
-  }
-
   function bellState() {
-    bell.classList.toggle('is-on', canPush && Notification.permission === 'granted' && Boolean(session && session.push));
-    lendButtons();
+    const on = canPush && Notification.permission === 'granted' && Boolean(session && session.push);
+    bell.classList.toggle('on', on);
+    const words = on ? 'Notifications are on in this browser' : 'Turn on notifications on this browser';
+    bell.setAttribute('aria-label', words);
+    bell.setAttribute('title', words);
   }
 
   bell.addEventListener('click', async function () {
     if (!session) {
       return;
     }
-    select('chat', false);
-
     if (apple && !homeScreen) {
       roomSay('On iPhone and iPad, notifications come from the Home Screen: tap Share, then Add to Home Screen, and open doremi.chat from there.');
       return;
@@ -1291,12 +1367,12 @@
 
   // ---------- in and out ----------
 
-  // signed in: the Chat tab is the conversation
+  // signed in: the page is the conversation
   function enter() {
-    signView.hidden = true;
-    roomView.hidden = false;
-    who.textContent = session.email || '';
-    root.classList.toggle('dm-chatting', tab === 'chat');
+    signedView(true);
+    // the guide folds away: the conversation comes first now
+    fold(true);
+    who.textContent = session.email ? 'signed in as ' + session.email : '';
     bellState();
     connect();
     // the conversation so far, in one request (the socket brings the rest)
@@ -1307,13 +1383,14 @@
       }
       show(r.data.said);
       useHints(r.data.hints);
-      log.scrollTop = log.scrollHeight;
+
+      toBottom();
     }).catch(function () {
       // the socket catches up when it connects
     });
   }
 
-  // signed out (here, or the session ran out): the Chat tab signs in again, saying why
+  // signed out (here, or the session ran out): the message box signs in again, saying why
   function signedOut(text) {
     keep(null);
 
@@ -1335,14 +1412,31 @@
     if (listening) {
       listening.stop();
     }
-    roomView.hidden = true;
-    signView.hidden = false;
-    root.classList.remove('dm-chatting');
-    lendButtons();
+    signedView(false);
+    fold(false);
+    who.textContent = welcomeLine;
+    shownList = [];
+    drawTray();
     showForm(text);
   }
 
+  // signing out asks first, right under its button
   out.addEventListener('click', function () {
+    outConfirm.hidden = !outConfirm.hidden;
+  });
+
+  outConfirm.addEventListener('click', function (event) {
+    const yes = event.target.closest('[data-out-yes]');
+    const no = event.target.closest('[data-out-no]');
+
+    if (!yes && !no) {
+      return;
+    }
+    outConfirm.hidden = true;
+
+    if (!yes) {
+      return;
+    }
     if (session) {
       post('/web/out', {inbox: session.inbox, token: session.token}).catch(function () {});
     }
@@ -1360,7 +1454,6 @@
       return false;
     }
     history.replaceState(null, '', location.pathname + location.search);
-    window.dispatchEvent(new Event('urlchange'));
     select('chat', false);
 
     if (session && session.email === email) {
@@ -1379,7 +1472,7 @@
 
   // pasted into a page that's already open (the installed app)
   window.addEventListener('hashchange', function () {
-    if (!fromLink() && /^#(chat|sign-in|install)$/.test(location.hash)) {
+    if (!fromLink() && /^#(chat|sign-in|install|guide)$/.test(location.hash)) {
       openPart(location.hash);
     }
   });
@@ -1389,29 +1482,14 @@
   if (session) {
     enter();
   } else {
-    signView.hidden = false;
-    roomView.hidden = true;
+    signedView(false);
   }
   if (!fromLink()) {
-    let first = session ? 'chat' : 'guide';
-
-    try {
-      first = sessionStorage.getItem(TAB) || first;
-    } catch (error) {
-      // the default
-    }
-    const hash = location.hash;
-    const part = hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
-
-    if (/^#(chat|sign-in|install)$/.test(hash) || /[?&]u=/.test(location.search)) {
-      // a way in asked for (an install link from /n, Sign in, Turn on notifications)
-      openPart(/[?&]u=/.test(location.search) ? '#install' : hash);
-    } else if (part && guide.contains(part)) {
-      // a part of the guide (doremi.chat#commands)
-      select('guide', false);
-      part.scrollIntoView();
-    } else {
-      select(first, true);
+    if (/[?&]u=/.test(location.search)) {
+      // an install link from %: its box, open
+      openPart('#install');
+    } else if (!(location.hash.length > 1 && openPart(location.hash))) {
+      select('chat', Boolean(session));
     }
   }
 })();

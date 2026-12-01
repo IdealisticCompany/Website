@@ -1,0 +1,2120 @@
+#!/usr/bin/env python3
+"""idealistic.enterprises with css that internet explorer 11 understands too. usage: build_plain_site.py <output folder>"""
+import re
+import sys
+from html import escape
+from pathlib import Path
+from urllib.parse import quote
+
+ROOT = Path(sys.argv[1])
+
+SITE = "https://idealistic.enterprises"
+BRAND = "iDEALISTIC®"
+COMPANY = "Idealistic OÜ"
+COMPANY_DETAILS = "https://ariregister.rik.ee/eng/company/17320016/Idealistic-OÜ"
+ADDRESS = "Järvevana tee 9, Tallinn, 11314, Estonia"
+REGISTRY_CODE = COMPANY_DETAILS.split("/company/")[1].split("/")[0]
+TRADEMARK_URL = "https://euipo.europa.eu/eSearch/#details/trademarks/019353308"
+TRADEMARK_NUMBER = "019353308"
+# we always answer from this address
+REPLY_EMAIL = "idealistic.enterprises@gmail.com"
+# it only sends replies: everyone writes to SEND_EMAIL
+REPLY_HINT = "Replies only. Emails sent to this address are ignored: write to send@idealistic.email instead."
+# where everyone writes to us, from their own email (the Email page opens it in gmail, outlook and others)
+SEND_EMAIL = "send@idealistic.email"
+# the plans, in order (each also has its own domain, idealistic.<plan>)
+PLANS = ["plus", "pro", "vip", "red"]
+WORK_EMAIL = "apply@idealistic.work"
+# applying is an email to us: the Email page starts it with this subject
+APPLY_LINK = "/idealistic.contact/?subject=" + quote(f"Work at {BRAND}")
+# where the doremi.chat backend answers (the install page calls it)
+API = "https://api.doremi.chat"
+CURRENT = ' aria-current="page"'
+NOOPENER = ' rel="noopener"'
+NL = "\n"
+SUPPORT_NOTE = "Support is answered by humans, so delays may apply."
+YEAR = "2026"
+
+NAV = [
+    ("doremi", "doremi.chat", "/"),
+    ("sheer", "sheer.wtf", "/sheer.wtf/"),
+    ("argument", "argument.win", "/argument.win/"),
+    ("club", "Club", "/idealistic.club/"),
+    ("shop", "Shop", "/idealistic.shop/"),
+    ("news", "News", "/idealistic.news/"),
+    ("faq", "Help", "/idealistic.help/"),
+    ("work", "Work", "/idealistic.work/"),
+    ("legal", "Legal", "/idealistic.legal/"),
+    ("email", "Contact", "/idealistic.contact/"),
+]
+LEGAL_NAV = [
+    ("terms_of_use", "Terms of Use", "/legal/terms_of_use/"),
+    ("privacy_policy", "Privacy Policy", "/legal/privacy_policy/"),
+    ("user_data_deletion", "Data deletion", "/legal/user_data_deletion/"),
+    ("company", "Company", "/idealistic.company/"),
+    ("trademark", "Trademark", "/idealistic.trade/"),
+]
+# ---------- what's ours: the help page's faq lists it all ----------
+# products that aren't out yet: their pages say coming soon
+COMING_SOON = ["sheer.wtf", "argument.win"]
+# our products first, then the rest by name
+PRODUCTS = ["doremi.chat"] + COMING_SOON
+# domains we own and rent out (Shop): while rented, what's on them is the renter's
+RENTALS = ["dms.exposed", "needs.mom", "cringe.rip"]
+# doremi.chat's backend: the chat, the examples and notifications
+API_HOST = "api.doremi.chat"
+# doremi.chat's sign-in and confirmation emails come from here (the backend's wrangler.jsonc, EMAIL_FROM)
+SIGNIN_EMAIL = "noreply@idealistic.enterprises"
+# the domains we own that aren't in the navigation (idealistic.navy is our colour). add new ones here
+OTHER_DOMAINS = {"idealistic.enterprises", "idealistic.email", "idealistic.ai", "idealistic.app", "idealistic.download",
+                 "idealistic.navy"}
+# every domain we own: the navigation's (/<domain>/), doremi.chat, one per plan and the others. every address on
+# them reaches us (cloudflare email routing)
+OWNED_DOMAINS = sorted({path.strip("/") for _, _, path in NAV + LEGAL_NAV if re.fullmatch(r"/[a-z]+\.[a-z]+/", path)}
+                       | {"doremi.chat"} | {f"idealistic.{plan}" for plan in PLANS} | OTHER_DOMAINS,
+                       key=lambda d: (PRODUCTS.index(d) if d in PRODUCTS else len(PRODUCTS), d))
+
+
+def owned_line(domain):
+    note = " (coming soon)" if domain in COMING_SOON else ""
+    return domain + note + (f", and {API_HOST}, its backend" if domain == "doremi.chat" else "")
+
+# every command: the one-letter shortcut, the full word (both work) and what it does, in groups
+# the commands, as the website shows them (must match the bot, cloudflare_workers commands.ts).
+# anything with several uses gets its own box with every way to use it; the words in the title all do the same
+DOREMI_GUIDE = [
+    # (every word that does it, what it's for, [(how you write it, what it does)])
+    # how you write it is also the example's key in the showcase; "# in a channel" shows as # with a note
+    (["#"], "Channels", [
+        ("#4821", "Join that channel, or go back to it. A channel's name is its number, 4 to 6 digits, the same for "
+                  "everyone. You're in one at a time, 2 with {vip}, 3 with {red}: joining one more leaves the one "
+                  "you've been quiet in the longest."),
+        ("#2736", "Another channel. Remember its number, and you can come back."),
+        ("#4821 hello", "Join it and say hello there."),
+        ("#5904 hi all", "The same, in another channel."),
+        ("#", "Outside a channel: every channel of the discovery you're in, each under the message that found it, "
+              "with how many people are in it out of your seats: 3/5, or out of 6 with {vip} (seat la) and 7 with "
+              "{red} (seat si)."),
+        ("# in a channel", "Leave the channel you're in, back to your discovery."),
+        ("any jazz fans around?", "Outside a channel, anything else you write is part of your discovery: it opens a "
+                                  "channel that reaches people into it, and the bot answers with it and the channels "
+                                  "close to it, listed like #."),
+    ]),
+    (["."], "Parties", [
+        (".film", "Go to the film party, or start it if there's none. Names are first come."),
+        (".film private", "Only people you invite can join."),
+        (".film public", "Anyone can join again."),
+        (".film @bob", "Invite @bob to the party you run."),
+        (".@alice", "@alice's parties: join hers, or see them all if she runs several."),
+        (".", "Your parties, and the ones you're invited to."),
+    ]),
+    (["@"], "Contacts", [
+        ("@re", "Ask re, a stranger in the channel you're in, to be your contact, or accept if they asked you first."),
+        ("@sol", "The same with sol: any seat works."),
+        ("@re #4821", "The same, in another of your channels."),
+        ("@fa #2736", "fa, in channel #2736."),
+        ("@alice", "The same by username."),
+        ("@12345678", "The same by someone's 8-digit number."),
+        ("@", "Your contacts and requests."),
+        ("@ in a channel", "Who's in the channel, by seat."),
+    ]),
+    # who can reach you, its own box among meeting others: * outside a channel (it was /r)
+    (["*"], "Who can reach you", [
+        ("*", "Outside a channel: who can send you contact requests and party invites now."),
+        ("*all", "Anyone: strangers in your channels can ask to be your contact, and anyone who runs a party can "
+                 "invite you. That's how it starts."),
+        ("*contacts", "Only your contacts: they can invite you to parties, and strangers can't ask."),
+        ("*nobody", "No contact requests and no party invites."),
+    ]),
+    # no command: outside a channel, an email on its own signs you up (or this app in), and codes start with &
+    (["you@example.com", "&123456"], "Your email", [
+        ("you@example.com", "Outside a channel, send your email to sign up (agreeing to the Terms and Privacy "
+                            "Policy): we email you a link and a code. In another app, it signs that app into your "
+                            "account. Once you're in, it shows your email."),
+        ("&123456", "Confirm with the code instead of the link. Codes always start with &, and work anywhere."),
+        ("you@example.com new@example.com", "Change it: outside a channel, your current email, a space and the new "
+                                            "one. Confirm on your current email first (its & code), then on the new "
+                                            "one. Until both are confirmed, your email stays as it is."),
+    ]),
+    (["/d", "/delete", "/deny", "/decline"], "Decline", [
+        ("/d", "Leave the channel or party you're in."),
+        ("/d #5904", "Leave that channel by its number, when you're in more than one."),
+        ("/d re", "Remove a contact, or decline their request."),
+        ("/d mi", "The same for mi, in the channel you're in."),
+        ("/d @alice", "The same, by their username."),
+        ("/d .film", "Delete a party you run. Everyone in it is told, and the name is free again."),
+        ("/d .@bob", "Remove @bob from all the parties you run. They can't join again unless you invite them."),
+        ("/d .@bob .film", "Only from the film party."),
+    ]),
+    (["!"], "Mute", [
+        ("!re", "Mute a stranger in this channel. They won't know. A stranger muted by most of a channel is "
+                "removed from it. !re again unmutes them."),
+        ("!re #4821", "The same, in another of your channels."),
+        ("!fa #2736", "fa, in channel #2736."),
+        ("!alice", "Mute someone everywhere, silently, by username (or by number, like !12345678): their messages and "
+                   "channels stop reaching you, a contact stays your contact, and they never know. Again to unmute."),
+        ("!", "Everyone you muted."),
+    ]),
+    (["$"], "Block", [
+        ("$re", "Block someone, contacts too: they're removed as a contact, can't add you again, and are muted in "
+                "every channel you share, now and later. $re again unblocks them."),
+        ("$re #4821", "The same, in another of your channels."),
+        ("$sol", "sol, the 5th seat, in this channel."),
+        ("$12345678", "Block or unblock someone by their number (or username, like $alice), from anywhere, even after "
+                      "the channel closed."),
+        ("$", "Everyone you blocked, each with their number."),
+    ]),
+    (["/s", "/save"], "Discoveries", [
+        ("/s", "Save this discovery and start a new one, once you've written something in it."),
+        ("/s list", "Your discoveries, by number."),
+        ("/s 2", "Go back to discovery 2."),
+        ("/s 2 jazz nights", "Name discovery 2."),
+    ]),
+    (["%"], "Notifications", [
+        ("%", "Your percentage, your devices, and your link to turn notifications on in another device and browser."),
+        ("70%", "How close a message must be to reach you: a whole number from 50% to 95%, with the % sign. It "
+                "starts at 70%."),
+        ("0%", "Pause notifications everywhere. Send a percentage again to turn them back on."),
+    ]),
+    (["/o"], "Others' AI on your messages", [
+        ("/o", "Switch whether others' /ai and /deep may read your messages. They can until you switch it: then "
+                "the AI sees them as \u201c[withheld by its author]\u201d, and /o again lets them in."),
+    ]),
+    (["/x", "/export"], "Your data", [
+        ("/x", "A copy of everything we keep about you. One export an hour."),
+        ("/x @alice, .film, #4821", "Only what's about them: contacts, parties and channels, separated by commas."),
+    ]),
+]
+# one use each: together in one box (soon: not ready yet)
+DOREMI_MORE = [
+    (["/h", "/help"], "What doremi.chat is, useful links and every command."),
+    (["/q", "/quit"], "Delete your account and everything in it. You confirm first."),
+    (["/"], "Keeps your chat open for 24 more hours on WhatsApp, Messenger and Instagram."),
+    (["/ai"], "Ask about your discoveries, channels and contacts. With vip or red. Soon."),
+    (["/deep"], "A slower, deeper analysis of your discoveries, channels and contacts. With red. Soon."),
+    (["/u", "/unlink"], "Disconnect a messaging app from your account. Soon."),
+]
+# the island search shows these once "/" is typed (preview.js): written as a script, versioned like the others
+import json as _json
+# each command's uses, simplest first: fewer parts first, and otherwise in the order they're written here (so the
+# ways of writing the same thing stay together)
+def simplest_first(uses):
+    return sorted(uses, key=lambda use: len(shown_how(use[0]).split()))
+
+
+# what an example shows: "# in a channel" is just # (said inside a channel)
+def shown_how(how):
+    return how[:-len(" in a channel")] if how.endswith(" in a channel") else how
+
+
+# the website's command documentation, one list: the commands on the doremi.chat page and the island search both
+# read it (the search gets it as assets/js/commands.js)
+# single-use commands get a title of their own, so every command is a tile
+SINGLE_TITLES = {"/h": "Help", "/q": "Delete your account", "/": "Keep the chat open", "/ai": "Ask AI",
+                 "/deep": "Deep analysis", "/u": "Disconnect an app"}
+DOREMI_ALL = DOREMI_GUIDE + [(words, SINGLE_TITLES[words[0]], [(words[0], text)]) for words, text in DOREMI_MORE]
+# the categories the documentation is split into, in order, by each command's first word
+DOREMI_GROUPS = [
+    ("Getting started", ["you@example.com", "%", "/h", "/"]),
+    ("Meeting others", ["#", ".", "@", "*", "/s"]),
+    ("Keeping others away", ["!", "$", "/d"]),
+    ("Asking AI", ["/ai", "/deep", "/o"]),
+    ("Your account", ["/x", "/q", "/u"]),
+]
+_by_first = {entry[0][0]: entry for entry in DOREMI_ALL}
+assert sorted(_by_first) == sorted(w for _, firsts in DOREMI_GROUPS for w in firsts), "every command in one group"
+GROUPED_DOCS = [(group, [_by_first[w] for w in firsts]) for group, firsts in DOREMI_GROUPS]
+def e(value: str) -> str:
+    return escape(value, quote=True)
+
+
+def mailto(address: str, subject: str = "") -> str:
+    return "mailto:" + address + ("?subject=" + quote(subject) if subject else "")
+
+
+# ---------- News: (slug, "YYYY-MM-DD", title, one-line summary, [paragraphs]) ----------
+class Raw(str):
+    """A story paragraph written as HTML (for links); every other paragraph is plain text."""
+
+
+NEWS = [
+    ("doremi-chat-launching-soon", "2026-11-26", "doremi.chat is launching soon",
+     "Meet people who share your interests, right in the messaging apps you already use. The launch date comes soon.",
+     ["doremi.chat is our next product, and it is almost ready. It helps you meet people who share your interests, "
+      "without a new app to install: it works in WhatsApp, Telegram, Messenger, Instagram and Discord, and on the web at doremi.chat.",
+      "You just chat about what you love. doremi.chat finds people and channels who share it: small groups with 5 "
+      "seats for everyone, each with its own name, from do to sol (la and si come with idealistic.vip and idealistic.red). You can also create parties, your own groups for the people "
+      "you choose, and add the people you click with as contacts.",
+      "doremi.chat is free to use. The idealistic.club plans give you more room, seats in full channels and AI that "
+      "answers questions about your discoveries, channels and contacts.",
+      "Your messages are deleted after 30 days, no one at Idealistic reads your conversations, and you can get a "
+      "copy of everything we keep or delete it all with a single message.",
+      "We will announce the launch date here soon."]),
+    ("spartan-anticheat-rewrite", "2026-11-26", "Spartan AntiCheat is being rewritten with machine learning",
+     "We are rebuilding Spartan AntiCheat from the ground up, with machine learning at its core.",
+     ["Spartan AntiCheat, our anti-cheat for Minecraft servers, is being completely rewritten. The work started on "
+      "11 November 2026.",
+      "The new version is built around machine learning. Instead of relying only on fixed rules, it learns how real "
+      "players move and play, so it can tell them apart from cheaters more reliably.",
+      Raw('Spartan stays 100% open source, with no DRM, no obfuscation and lifetime access. You can follow the '
+          'rewrite on GitHub in <a href="https://github.com/Vagdedes/Spartan-AntiCheat-Rewritten">Spartan AntiCheat '
+          'Rewritten</a>, and the version before it stays available as '
+          '<a href="https://github.com/Vagdedes/Spartan-AntiCheat-Legacy">Spartan AntiCheat Legacy</a>.'),
+      "We will share more about the new version, and when it is ready, here and on spartan.report."]),
+]
+import os as _os
+if _os.environ.get("NEWS_SAMPLE"):  # only for local testing: never set when building the real site
+    NEWS = [("sample-story", "2026-11-21", "A sample story", "This is how a story looks in the list.",
+             ["The first paragraph of the story.", "A second paragraph, to show the spacing."])]
+NEWS = sorted(NEWS, key=lambda story: story[1], reverse=True)
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+          "November", "December"]
+
+
+def news_date(iso: str) -> str:
+    year, month, day = iso.split("-")
+    return f"{int(day)} {MONTHS[int(month) - 1]} {year}"
+# brand icons (Simple Icons, CC0) stored in /assets/img/brands; the logos are their owners' trademarks
+APP_BRANDS = {
+    "WhatsApp": ("whatsapp", "linear-gradient(180deg, #5ef08c, #1fae4b)", "WhatsApp is a trademark of Meta Platforms, Inc."),
+    "Telegram": ("telegram", "linear-gradient(180deg, #5fc6ff, #1f8fd1)", "Telegram is a trademark of its respective owner."),
+    "Messenger": ("messenger", "linear-gradient(180deg, #33b6ff, #a033ff)", "Messenger is a trademark of Meta Platforms, Inc."),
+    "Instagram": ("instagram", "linear-gradient(45deg, #f9a43a, #e1306c 50%, #8a3ab9)", "Instagram is a trademark of Meta Platforms, Inc."),
+    "Discord": ("discord", "linear-gradient(180deg, #7b84ff, #4752e0)", "Discord is a trademark of Discord Inc."),
+    "X": ("x", "linear-gradient(180deg, #3a3f47, #0b0d10)", "X is a trademark of X Corp."),
+}
+MAIL_GLYPH = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7.5 8 5.5 8-5.5"/></svg>'
+
+# Home: where doremi.chat is coming, one platform after another (landing.js), each with its app icon
+HOME_PLATFORMS = ["Instagram", "WhatsApp", "Telegram", "Messenger", "Discord", "Email"]
+
+# ---------- Club ----------
+# Club: the four plans, in strict order, one-time purchases first (plus, pro), then subscriptions (vip, red)
+PLAN_GROUPS = [
+    ("one-time", "One-time purchases", "More room, for good.", "Pay once for higher limits. No subscription.", ["plus", "pro"], "One-time purchase"),
+    ("subscriptions", "Subscriptions", "Seats and AI, monthly.", "Get into full channels and ask AI. Cancel any time.", ["vip", "red"], "Subscription"),
+]
+# what each plan costs (euros, VAT included) and gives on doremi.chat, items in the first list are shown in bold
+# ("everything in ..."), free accounts: FREE_LIMITS. Owning several plans gives the highest of each limit
+FREE_LIMITS = "5 saved discoveries, 10 contacts and 1 party"
+PLAN_DETAILS = {
+    "plus": ("4.99", "once", [], ["20 saved discoveries", "40 contacts", "4 parties"]),
+    "pro": ("9.99", "once", [], ["50 saved discoveries", "100 contacts", "10 parties"]),
+    "vip": ("4.99", "a month", [], ["A 6th seat (la) in full channels", "2 channels at once", "1,000 AI answers a month (/ai)",
+                                    "And the limits of plus"]),
+    "red": ("9.99", "a month", [], ["A 6th and 7th seat (la, si) in full channels", "3 channels at once", "2,500 AI answers a month (/ai)",
+                                    "100 deep analyses a month (/deep)", "And the limits of pro"]),
+}
+# Stripe Payment Links (Stripe Managed Payments is the merchant of record), they load in the whole window (data-top),
+# never in the panel: Stripe's checkout refuses to load in a frame
+CHECKOUT = {
+    "plus": "https://buy.stripe.com/cNi00i0NldC0gUh3jfgfu04",
+    "pro": "https://buy.stripe.com/9B64gy2VtbtSfQdf1Xgfu05",
+    "vip": "https://buy.stripe.com/28EbJ02VtapOdI5bPLgfu06",
+    "red": "https://buy.stripe.com/8x26oG53B41qeM9g61gfu07",
+}
+HINTS = {
+    "20 saved discoveries": "A discovery is one search for people who share your interests, and the channel it found. "
+                            "Save it with /s to keep it and start a new one. Free accounts save 5.",
+    "40 contacts": "People you add with @, like @re in a channel. You can write to contacts directly, outside channels, and you both see "
+                   "each other's username. Free accounts get 10.",
+    "4 parties": "Groups you start yourself with a dot and a name (.film), open to anyone or private. Free accounts get 1.",
+    "A 6th seat (la) in full channels": "A channel holds 5 people, named do, re, mi, fa and sol. When all 5 seats are "
+                                        "taken, vip still gets you in, as la, the 6th seat.",
+    "A 6th and 7th seat (la, si) in full channels": "A channel holds 5 people, named do, re, mi, fa and sol. When all 5 "
+                                                    "are taken, red still gets you in, as la or si, the 6th and 7th "
+                                                    "seats. No channel holds more than 7.",
+    "2 channels at once": "Free accounts are in one channel at a time: joining another leaves the one you've been "
+                          "quiet in the longest. vip keeps you in 2, each its own conversation. Channels you opened "
+                          "count once someone joins them.",
+    "3 channels at once": "Free accounts are in one channel at a time, vip in 2. red keeps you in 3, each its own "
+                          "conversation. Channels you opened count once someone joins them.",
+    "1,000 AI answers a month (/ai)": "Type /ai and a question about your discoveries, channels or contacts, such as "
+                                      "\u201cwhich of my channels talks most about jazz?\u201d. The count starts again "
+                                      "every month.",
+    "100 deep analyses a month (/deep)": "/deep takes longer and looks at everything at once, for questions such as "
+                                         "\u201cwhich of my channels fits me best, and why?\u201d. Counted apart from /ai.",
+    "And the limits of plus": "20 saved discoveries, 40 contacts and 4 parties, for as long as you subscribe.",
+    "And the limits of pro": "50 saved discoveries, 100 contacts and 10 parties, for as long as you subscribe.",
+}
+HINTS["50 saved discoveries"] = HINTS["20 saved discoveries"]
+HINTS["100 contacts"] = HINTS["40 contacts"]
+HINTS["10 parties"] = HINTS["4 parties"]
+HINTS["2,500 AI answers a month (/ai)"] = HINTS["1,000 AI answers a month (/ai)"]
+TIER_HINTS = {
+    "One-time purchase": "Pay once and keep it for good. No subscription, nothing renews.",
+    "Subscription": "Renews every month until you cancel, and stops at the end of the month you cancel in. It starts "
+                    "as soon as you buy it, so a month that has started is not refunded.",
+}
+VAT_HINT = ("Prices are without VAT. The VAT of your country is added at checkout; if you buy for a business, enter "
+            "your VAT number there to remove it.")
+# every plan has its own address (idealistic.enterprises/idealistic.pro/): the club page with that plan picked
+# notifications for people writing in their messaging apps: web notifications (no app stores, they take far too big
+# a cut), turned on in doremi.chat's Chat tab once per device and browser: install.js works out which pair you're on
+INSTALL_DEVICES = [
+    ("iphone", "iPhone and iPad", "Safari, Chrome, Firefox, Edge",
+     ["Tap Share, then Add to Home Screen.",
+      "Open doremi.chat from your Home Screen and tap Turn on notifications."]),
+    ("android", "Android", "Chrome, Firefox, Edge, Samsung Internet",
+     ["Tap Turn on notifications and allow them."]),
+    ("mac", "Mac", "Safari, Chrome, Firefox, Edge",
+     ["Click Turn on notifications and allow them."]),
+    ("windows", "Windows and Linux", "Chrome, Firefox, Edge",
+     ["Click Turn on notifications and allow them."]),
+]
+
+
+
+# ---------- the look: one stylesheet, written only with what internet explorer 11 already understood ----------
+# (border-radius, box-shadow, gradients, flexbox, multi-column, media queries, transitions, keyframes). no css
+# variables, no grid, no clamp, no sticky, no backdrop-filter: the build refuses them (CSS_BANNED)
+
+MUTED = "#6e6e73"
+NAVY = "#000080"
+GREEN = "#1a7f37"
+
+
+# a word's explanation, written into the text as a mark: write() turns it into an ⓘ that shows it underneath
+def hint(text: str) -> str:
+    return "\x00" + text + "\x01"
+
+
+# ---------- icons (24 by 24, drawn with a line) ----------
+NAV_ICONS = {
+    "home": '<path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V9"/>',
+    "doremi": '<path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.6L3.5 21l1.4-4.4A8.5 8.5 0 1 1 20.5 12z"/><path d="M10.5 14.6V8.4l4.5-1v6.1"/><circle cx="9.2" cy="14.7" r="1.4"/><circle cx="13.7" cy="13.6" r="1.4"/>',
+    "club": '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
+    "apps": '<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>',
+    "community": '<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c0-3.2 2.5-5.6 5.5-5.6s5.5 2.4 5.5 5.6"/><circle cx="17" cy="9.5" r="2.5"/><path d="M15.8 14.3c2.6.3 4.7 2.4 4.7 5.2"/>',
+    "news": '<path d="M5 4.5h11.5a1 1 0 0 1 1 1V18a1.5 1.5 0 0 0 3 0V8.5h-3"/><path d="M5 4.5a1 1 0 0 0-1 1V18a1.5 1.5 0 0 0 1.5 1.5h15"/><path d="M7.5 8h6.5M7.5 11.5h6.5M7.5 15h4"/>',
+    "faq": '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.4"/><path d="M12 16.6v.1"/>',
+    "email": '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7.5 8 5.5 8-5.5"/>',
+    "sales": '<path d="M3.5 12.6V5a1.5 1.5 0 0 1 1.5-1.5h7.6a1.5 1.5 0 0 1 1.1.4l6.9 6.9a1.5 1.5 0 0 1 0 2.1l-7.6 7.6a1.5 1.5 0 0 1-2.1 0l-6.9-6.9a1.5 1.5 0 0 1-.5-1z"/><circle cx="8" cy="8" r="1.6"/>',
+    "discounts": '<path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
+    "giveaways": '<rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/><path d="M12 8.5v12"/><path d="M12 8.5C10.5 5 7 4.2 6.6 6.4 6.2 8.5 9.5 8.5 12 8.5zM12 8.5c1.5-3.5 5-4.3 5.4-2.1.4 2.1-2.9 2.1-5.4 2.1z"/>',
+    "ads": '<path d="M9 9l11 4-4.8 1.6L13.6 19.5z"/><path d="M5.5 3.5l1.2 2.4M3 8l2.6.6M11.5 3.2l-.9 2.6"/>',
+    "work": '<rect x="3.5" y="7.5" width="17" height="12.5" rx="2.5"/><path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5"/><path d="M3.5 12.5h17"/>',
+    "terms_of_use": '<path d="M7 3.5h7l4.5 4.5v11.5a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z"/><path d="M14 3.5V8h4.5"/><path d="M9 12.5h6M9 16h6"/>',
+    "privacy_policy": '<path d="M12 3.5 5.5 6v5c0 4.3 2.8 7.9 6.5 9.5 3.7-1.6 6.5-5.2 6.5-9.5V6z"/><path d="m9.3 12 1.9 1.9 3.6-3.6"/>',
+    "user_data_deletion": '<path d="M4.5 7h15"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l.9 12.6a1 1 0 0 0 1 .9h7.2a1 1 0 0 0 1-.9L17.5 7"/><path d="M10.2 11v6M13.8 11v6"/>',
+}
+FOOTER_SVGS = {
+    "community": '<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c0-3.2 2.5-5.6 5.5-5.6s5.5 2.4 5.5 5.6"/><circle cx="17" cy="9.5" r="2.5"/><path d="M15.8 14.3c2.6.3 4.7 2.4 4.7 5.2"/>',
+    "ads": '<path d="M9 9l11 4-4.8 1.6L13.6 19.5z"/><path d="M5.5 3.5l1.2 2.4M3 8l2.6.6M11.5 3.2l-.9 2.6"/>',
+    "work": '<rect x="3.5" y="7.5" width="17" height="12.5" rx="2.5"/><path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5"/><path d="M3.5 12.5h17"/>',
+    "ai": '<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+    "doc": '<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4"/><path d="M9.5 12h6M9.5 15.5h6"/>',
+    "news": '<path d="M5 4.5h11.5a1 1 0 0 1 1 1V18a1.5 1.5 0 0 0 3 0V8.5h-3"/><path d="M5 4.5a1 1 0 0 0-1 1V18a1.5 1.5 0 0 0 1.5 1.5h15"/><path d="M7.5 8h6.5M7.5 11.5h6.5M7.5 15h4"/>',
+    "trademark": '<circle cx="12" cy="12" r="8.5"/><path d="M10 16.5v-9h3a2.5 2.5 0 0 1 0 5h-3M13 12.5l2.5 4"/>',
+    "company": '<path d="M4.5 20.5V6.5l7-3 7 3v14"/><path d="M3 20.5h18"/><path d="M9 9.5h1.5M13.5 9.5H15M9 13h1.5M13.5 13H15M10.5 20.5v-3.5h3v3.5"/>',
+}
+INSTALL_ICONS = {
+    "iphone": '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+    "android": '<rect x="6.5" y="2.5" width="11" height="19" rx="2"/><path d="M6.5 5.5h11M6.5 18h11"/>',
+    "mac": '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M1.5 19.5h21"/>',
+    "windows": '<rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M9 20.5h6M12 17v3.5"/>',
+}
+CLIP_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m20.5 11.5-8.3 8.3a5 5 0 0 1-7.1-7.1l8.6-8.6a3.4 3.4 0 0 1 4.8 4.8l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l8-8"/></svg>'
+MIC_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>'
+SEND_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/></svg>'
+BELL_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>'
+OUT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4.5h4a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-4"/><path d="M10 16.5 5.5 12 10 7.5M5.5 12H15"/></svg>'
+DOREMI_STEP_ICONS = {
+    "notify": '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+    "join": '<path d="M9 4 7 20M17 4l-2 16M4.5 9h16M3.5 15h16"/>',
+    "talk": '<path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.6L3.5 21l1.4-4.4A8.5 8.5 0 1 1 20.5 12z"/>',
+    "own": '<path d="M12 5v14M5 12h14"/>',
+}
+WEB_GLYPH = ('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/>'
+             '<path d="M12 3.5c2.4 2.5 3.6 5.4 3.6 8.5s-1.2 6-3.6 8.5c-2.4-2.5-3.6-5.4-3.6-8.5s1.2-6 3.6-8.5z"/></svg>')
+# ---------- doremi.chat ----------
+# doremi.chat: coming soon. you write in the messaging app you already use, and everyone's messages come to you as
+# notifications (web notifications). the page shows that instead of explaining it: your app on one side, your
+# notifications on the other, playing step by step while the steps next to them light up
+# no fading sections and nothing floating: the page sits inside the blurred panel, and moving blur flickers
+DOREMI_STEPS = [
+    ("notify", "Get notified", "Messages close to what you love come to you as notifications.", ""),
+    ("join", "Join by number", "Write a channel's number, like #4821. # on its own leaves it, or lists your channels.", ""),
+    ("talk", "Talk", "Answer in your app, or right here.",
+     hint("Tapping a notification opens doremi.chat in the app you last wrote from.")),
+    ("own", "Start your own", "Anything else you write opens a new channel.",
+     hint("You're do in it, and it reaches people who are into it. What you write outside a channel is your "
+          "discovery: other people's messages are compared with it. After each message the bot lists that channel "
+          "and the ones close to it.")),
+]
+# what plays in the example isn't written here: demo accounts play it for real (api.doremi.chat/showcase, scene)
+# and doremi.js shows what came back
+# commands: one at a time, typed like a message (the boxes underneath explain each, with the bot's own answers)
+DOREMI_TYPED = [
+    ("#4821", "Join channel #4821."),
+    ("70%", "How close messages must be to reach you."),
+    ("#", "Leave the channel you're in."),
+    (".film", "Join the film party, or start it."),
+    ("@re", "Ask re to be your contact."),
+    ("!re", "Mute re in this channel."),
+    ("/s", "Save this discovery and start a new one."),
+    ("/x", "Get a copy of everything we keep."),
+]
+# plans named in a description, {vip} or {red}, become links to them (people should be able to click straight there)
+PLAN_LINKS = {f"{{{plan}}}": f'<a href="/idealistic.{plan}/">idealistic.{plan}</a>' for plan in PLANS}
+
+
+def with_plans(text):
+    out = e(text)
+    for key, link in PLAN_LINKS.items():
+        out = out.replace(key, link)
+    return out
+# who turns messages into numbers: workers ai, cloudflare's (the backend's src/embed.ts, EMBED_MODEL)
+EMBEDDER = "Google’s open EmbeddingGemma model, run by Cloudflare"
+# on the page: short lines, the full story in the hints and the Privacy Policy
+DOREMI_PRIVACY_LINES = [
+    ('<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+     "Before you sign up, only numbers are kept.",
+     hint("They prepare your matching, go 30 days after your last message, and join your account when you sign "
+          "up.")),
+    ('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+     "Your messages are kept for 30 days.",
+     hint(f"To match you, what you send is turned into numbers that describe its topics, with {EMBEDDER}, "
+          "where doremi.chat runs. We keep those numbers until you delete your account.")),
+    ('<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+     "Notifications are encrypted for your browser.",
+     hint("Only the browser you turned them on in can read them. The services that deliver them can't.")),
+    ('<path d="M12 3.5l1.8 5.2 5.2 1.8-5.2 1.8L12 17.5l-1.8-5.2L5 10.5l5.2-1.8z"/>',
+     "AI only reads what you share.",
+     hint("/ai and /deep only read messages you posted in channels and parties you share with the person asking, "
+          "and you can turn even that off with /o.")),
+    ('<path d="M12 4v10M8 10l4 4 4-4"/><path d="M5 19h14"/>',
+     "/x for a copy, /q to delete it all.", ""),
+]
+
+# ---------- FAQ ----------
+# FAQ (idealistic.help and /help lead here): short answers, one open at a time
+FAQ = [
+    (f"What is {BRAND}?",
+     f"{BRAND} is {COMPANY}, a company in Estonia. We make doremi.chat and Spartan AntiCheat."),
+    ("What is doremi.chat?",
+     'A way to meet people who share your interests, coming soon. You use it in the messaging apps you already use: '
+     'WhatsApp, Telegram, Messenger, Instagram and Discord, or on the web. You just chat, and it finds people and groups '
+     'who match. <a href="/">More about doremi.chat</a>.'),
+    ("How do I use doremi.chat?",
+     'Send it your email address, then the code it emails you (it starts with &), or sign in with your email at the bottom of <a href="/#chat">the chat on doremi.chat</a>. After that, write about what you love, and /h lists every command. '
+     '<a href="/#commands">See all commands</a>.'),
+    ("What are the plans?",
+     f'doremi.chat is free, with {FREE_LIMITS}. Club\'s plans give you more: <a href="/idealistic.club/">see '
+     f'the plans</a>.'),
+    ("Does doremi.chat use AI?",
+     'Yes: to match people by interest, and for /ai and /deep with vip or red. <a href="/idealistic.ai/">AI in '
+     'our products</a> explains both.'),
+    ("What happens to my messages?",
+     'They are kept for 30 days, in Cloudflare, where doremi.chat runs. <a href="/#privacy">How '
+     'doremi.chat treats them</a>, and the <a href="/legal/privacy_policy/">Privacy Policy</a> in full.'),
+    ("How do I get help?",
+     f'Email us at <a href="/idealistic.contact/">{SEND_EMAIL}</a>, from your own email: the Email page opens it in '
+     f'Gmail, Outlook, Yahoo or your mail app. We always reply from '
+     f'<tt>{REPLY_EMAIL}</tt>. {SUPPORT_NOTE}'),
+    ("Which websites and email addresses are really ours?",
+     f'<p>Only these domains belong to {BRAND}. Websites and email addresses on them are ours, and you can trust '
+     f'them:</p>'
+     f'<ul>{"".join(f"<li>{owned_line(d)}</li>" for d in OWNED_DOMAINS)}</ul>'
+     f'<p>We also own {", ".join(RENTALS[:-1])} and {RENTALS[-1]}, and rent them out through '
+     f'<a href="/idealistic.shop/">Shop</a>: while someone rents one, what is on it is theirs, not ours.</p>'
+     f'<p>You write to us at <tt>{SEND_EMAIL}</tt>. doremi.chat\'s sign-in codes and email confirmations come from '
+     f'<tt>{SIGNIN_EMAIL}</tt>, and our replies from <tt>{REPLY_EMAIL}</tt>, the one address that is not on our '
+     f'domains. '
+     f'Do not trust any other domain or address that says it is us, even one that looks almost the same '
+     f'(like idealistic-help.com or idea1istic.app): it is not ours. Never enter a password or payment details there, '
+     f'and let us know about it at <a href="/idealistic.contact/">{SEND_EMAIL}</a>.</p>'),
+    ("How do I delete my data?",
+     'Follow the steps in <a href="/legal/user_data_deletion/">Data deletion</a>.'),
+]
+
+# ---------- Email and Discount request ----------
+# contact: an email form (Cloudflare Turnstile + the contact Worker in /workers/contact)
+# Cloudflare's always-passing TEST key: replace with the site's real Turnstile site key before going live
+TURNSTILE_SITE_KEY = "1x00000000000000000000AA"
+# work
+# (role, what it is, how the application in the Email app starts)
+# (title, what it is, the button, how the email starts): the button opens the Email app with it written
+roles = [
+    ("Engineers", "Build our products end to end: the websites, the backend and the apps.",
+     "Apply as an engineer", "I'd like to apply as an engineer."),
+    ("Email support", "Answer the people who write to us. Support is handled by humans, so clear, kind and careful writing in English matters most.",
+     "Apply for email support", "I'd like to apply for email support."),
+]
+# ai (idealistic.ai): the AI in our products, what it does and what it reads. doremi.chat's /ai and /deep for now;
+# future products add their own section here
+AI_PRODUCTS = [
+    ("doremi-chat", "doremi.chat", "Ask about your own world.", [
+        ("/ai", "Questions about your discoveries, channels and contacts",
+         "Type /ai and a question, such as “which of my channels talks most about jazz?”. Answers come in your "
+         "messaging app. 1,000 a month with vip, 2,500 with red.",
+         ("vip", "/idealistic.vip/")),
+        ("/deep", "A slower, deeper look at everything at once",
+         "For bigger questions, such as “which of my channels fits me best, and why?”. It takes longer and "
+         "looks at all of it together. 100 a month with red, counted apart from /ai.",
+         ("red", "/idealistic.red/")),
+    ], [
+        "Both answer only about doremi.chat: your discoveries, channels and contacts.",
+        "They read at most the last 50 messages of each channel and party you share with the person asking. Anyone "
+        "can leave theirs out with /o: they show as \u201c[withheld by its author]\u201d.",
+        f"Matching people by interest uses {EMBEDDER}, for everyone, with or without a plan. It happens in "
+        "Cloudflare, where doremi.chat runs.",
+    ]),
+]
+APP_HEAD = ('    <link rel="manifest" href="/doremi.chat/manifest.webmanifest">\n'
+            '    <meta name="apple-mobile-web-app-capable" content="yes">\n'
+            '    <meta name="apple-mobile-web-app-title" content="doremi.chat">\n')
+
+
+def _inner(svg: str) -> str:
+    return re.sub(r"^<svg[^>]*>|</svg>$", "", svg)
+
+
+# icons, drawn with a line (24 by 24): one sprite on every page, each used as #i-<name>
+ICONS = {**NAV_ICONS, **FOOTER_SVGS, **INSTALL_ICONS, **DOREMI_STEP_ICONS}
+ICONS.update({
+    "clip": _inner(CLIP_SVG), "mic": _inner(MIC_SVG), "send": _inner(SEND_SVG), "bell": _inner(BELL_SVG),
+    "out": _inner(OUT_SVG), "globe": _inner(WEB_GLYPH), "mail": _inner(MAIL_GLYPH),
+    "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/>',
+    "moon": '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+    "check": '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    "lock": '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    "arrow": '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    "search": '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+    "x": '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+    "stop": '<rect x="7" y="7" width="10" height="10" rx="2"/>',
+})
+ICONS["legal"] = ICONS["terms_of_use"]
+ICONS["sheer"] = '<path d="M12 3.5 4.5 7.5l7.5 4 7.5-4z"/><path d="m4.5 12 7.5 4 7.5-4"/><path d="m4.5 16.5 7.5 4 7.5-4"/>'
+ICONS["argument"] = ('<path d="M3.5 6.5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-3.5 3v-3a2 2 0 0 1-2-2z"/>'
+                     '<path d="M15.5 8.5h3a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2v3l-3.5-3h-3a2 2 0 0 1-2-2v-1"/>')
+ICONS["shop"] = '<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>'
+for _i, (_icon, _, _) in enumerate(DOREMI_PRIVACY_LINES):
+    ICONS[f"privacy{_i}"] = _icon
+# the apps' own logos (simple icons, cc0), filled: #b-<name>
+BRAND_ICONS = {}
+for _slug in ["whatsapp", "telegram", "messenger", "instagram", "discord", "x", "github"]:
+    _src = (ROOT / "assets/img/brands" / f"{_slug}.svg").read_text()
+    BRAND_ICONS[_slug] = "".join(f'<path d="{d}"/>' for d in re.findall(r' d="([^"]+)"', _src))
+
+# gradients: the brand's (navy, indigo, violet), each app's tile, each plan. css classes bg-<name>
+GRADS = {
+    "brand": ["#000080", "#4f46e5", "#9333ea"], "doremi": ["#6ef08a", "#1fb84b"],
+    "club": ["#ffd66b", "#ff9500"], "sales": ["#ff9a8b", "#e5262f"], "discounts": ["#c8f07a", "#4f9a12"],
+    "giveaways": ["#f5a3ff", "#b5179e"], "faq": ["#5eead4", "#0f9488"], "email": ["#7cc8ff", "#2f7cf6"],
+    "ads": ["#6ee7d8", "#0d8f84"], "work": ["#a3aab5", "#4b5260"], "company": ["#6cc6ff", "#0b5cad"],
+    "trademark": ["#6c8cff", "#1a3a9e"], "news": ["#9aa2ff", "#4338ca"], "ai": ["#c4b5fd", "#6d28d9"],
+    "community": ["#ff8aa5", "#ff2d55"], "github": ["#4b5563", "#111318"], "spartan": ["#ff8a6b", "#d9381e"],
+    "doc": ["#b8bec8", "#5b6270"], "whatsapp": ["#5ef08c", "#1fae4b"], "telegram": ["#5fc6ff", "#1f8fd1"],
+    "messenger": ["#33b6ff", "#a033ff"], "instagram": ["#f9a43a", "#e1306c", "#8a3ab9"],
+    "discord": ["#7b84ff", "#4752e0"], "x": ["#3a3f47", "#0b0d10"], "free": ["#b8bec8", "#6e6e73"],
+    "plus": ["#5cc0ff", "#1f8fd1"], "pro": ["#4f46e5", "#000080"], "vip": ["#f6c453", "#b7791f"],
+    "red": ["#ff6b6b", "#c81e1e"], "home": ["#7cc8ff", "#2f7cf6"], "mine": ["#2b6cf0", "#0a50d8"],
+    "sheer": ["#f9a8d4", "#db2777"], "argument": ["#fdba74", "#ea580c"], "shop": ["#fde047", "#ca8a04"],
+}
+# words in a plan's colour, light and dark
+INKS = {"plus": ("#1f8fd1", "#5cb8ff"), "pro": ("#000080", "#8ea2ff"), "vip": ("#b7791f", "#f0b44c"),
+        "red": ("#c81e1e", "#ff6b6b"), "free": ("#6e6e73", "#a1a1a6"), "la": ("#b7791f", "#f0b44c"),
+        "si": ("#c81e1e", "#ff6b6b"), "seat": ("#000080", "#8ea2ff"), "green": ("#1a7f37", "#4ade80")}
+
+FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
+MONO_FONT = '"SF Mono", Menlo, Consolas, "Liberation Mono", monospace'
+
+
+def gradient(stops, way="180deg"):
+    return f"background: {stops[-1]}; background: linear-gradient({way}, {', '.join(stops)});"
+
+
+CSS = f"""/* idealistic.enterprises: everything here works in internet explorer 11 too. no variables, no grid, no clamp */
+html, body {{ margin: 0; padding: 0; }}
+article, aside, details, footer, header, hgroup, main, nav, section, summary {{ display: block; }}
+[hidden] {{ display: none !important; }}
+body {{ background: #ffffff; color: #1d1d1f; font-family: {FONT}; font-size: 16px; line-height: 1.5; }}
+a {{ color: #2b3bd9; }}
+img {{ border: 0; max-width: 100%; }}
+h1, h2, h3, h4, p, ul, ol, dl {{ margin: 0 0 12px; }}
+code, tt, kbd, .mono {{ font-family: {MONO_FONT}; }}
+button, input, select, textarea {{ font-family: inherit; }}
+.dark body {{ background: #000000; color: #f5f5f7; }}
+.dark a {{ color: #8ea2ff; }}
+
+/* the page: all of the screen, more air on bigger ones */
+.page {{ padding: 0 16px 32px; }}
+@media (min-width: 700px) {{ .page {{ padding: 0 28px 40px; }} }}
+@media (min-width: 1100px) {{ .page {{ padding: 0 48px 48px; }} }}
+.sprite {{ position: absolute; width: 0; height: 0; overflow: hidden; }}
+.calm * {{ animation: none !important; transition: none !important; }}
+
+/* the top: the name, the theme, the places */
+.top {{ display: flex; align-items: center; justify-content: space-between; padding: 16px 0 8px; }}
+.top .brand, .top .round {{ flex: none; }}
+.brand {{ font-size: 22px; font-weight: 800; letter-spacing: -0.5px; color: #000080; text-decoration: none; }}
+.dark .brand {{ color: #8ea2ff; }}
+.nav {{ flex: 1 1 auto; padding: 0 8px; text-align: center; }}
+/* narrower than one row of words: the places get a row of their own, each an icon with its name under it (ten
+   across, five on phones), so no name is ever dropped */
+@media (max-width: 1319px) {{
+  .top {{ flex-wrap: wrap; }}
+  .nav {{ order: 3; display: flex; flex-wrap: wrap; flex: 1 1 100%; padding: 12px 0 0; }}
+  .top .nav .btn {{ display: block; box-sizing: border-box; width: 9%; margin: 0 0.5% 6px; padding: 8px 2px 7px; border-radius: 16px; box-shadow: none; white-space: normal; text-align: center; }}
+  .top .nav .btn .i {{ display: block; margin: 0 auto 4px; }}
+  .nav .nav-word {{ display: block; font-size: 12px; line-height: 14px; font-weight: 600; word-wrap: break-word; }}
+}}
+@media (max-width: 699px) {{
+  .brand {{ font-size: 18px; }}
+  .top .nav .btn {{ width: 19%; }}
+  .top .round {{ width: 36px; height: 36px; }}
+  .top .round svg {{ margin: 8px auto; }}
+}}
+@media (max-width: 359px) {{
+  .top .nav .btn {{ padding: 7px 1px 6px; border-radius: 12px; }}
+  .nav .nav-word {{ font-size: 11px; line-height: 13px; }}
+}}
+
+/* icons */
+.i {{ width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -4px; }}
+.b {{ fill: currentColor; stroke: none; }}
+
+/* buttons: pills */
+.btn {{ display: inline-block; border: 0; border-radius: 999px; padding: 12px 22px; margin: 3px 2px; font-size: 16px; font-weight: 600; line-height: 20px; text-decoration: none; white-space: nowrap; vertical-align: middle; cursor: pointer; color: #ffffff; {gradient(GRADS["brand"], "135deg")} box-shadow: 0 6px 18px rgba(79, 70, 229, 0.28); transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease; }}
+.btn:hover {{ transform: translateY(-1px); box-shadow: 0 10px 24px rgba(79, 70, 229, 0.32); }}
+.btn .i {{ margin: 0 8px 0 -2px; }}
+.btn.s {{ padding: 7px 14px; font-size: 14px; }}
+.btn.l {{ padding: 15px 28px; font-size: 18px; }}
+a.btn, a.btn:visited {{ color: #ffffff; }}
+.btn.soft, a.btn.soft {{ background: #e8e8ed; color: #1d1d1f; box-shadow: none; }}
+.btn.soft:hover {{ background: #dcdce3; transform: none; }}
+.btn.plain, a.btn.plain {{ background: #ffffff; color: #1d1d1f; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }}
+.dark .btn.soft, .dark a.btn.soft {{ background: #2c2c2e; color: #f5f5f7; }}
+.dark .btn.soft:hover {{ background: #3a3a3c; }}
+.dark .btn.plain, .dark a.btn.plain {{ background: #000000; color: #f5f5f7; box-shadow: 0 0 0 1px #38383a; }}
+.round {{ display: inline-block; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; vertical-align: middle; cursor: pointer; background: #e8e8ed; color: #1d1d1f; transition: background-color 0.15s ease; }}
+.round svg {{ display: block; width: 20px; height: 20px; margin: 10px auto; }}
+.round.plain {{ background: #ffffff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }}
+.round.solid, .round.on {{ color: #ffffff; {gradient(GRADS["brand"], "135deg")} }}
+.dark .round {{ background: #2c2c2e; color: #f5f5f7; }}
+.dark .round.plain {{ background: #000000; box-shadow: 0 0 0 1px #38383a; }}
+.dark .round.solid, .dark .round.on {{ color: #ffffff; {gradient(GRADS["brand"], "135deg")} }}
+.chip {{ display: inline-block; border: 0; border-radius: 999px; padding: 7px 13px; margin: 3px 2px; font-size: 14px; line-height: 20px; white-space: nowrap; text-decoration: none; cursor: pointer; background: #e8e8ed; color: #1d1d1f; }}
+.chip code {{ font-weight: 700; }}
+.chip .about {{ color: #6e6e73; margin-left: 6px; }}
+.chip.on {{ color: #ffffff; {gradient(GRADS["brand"], "135deg")} }}
+.chip.on .about {{ color: #e0e0ff; }}
+.dark .chip {{ background: #2c2c2e; color: #f5f5f7; }}
+.dark .chip .about {{ color: #a1a1a6; }}
+.dark .chip.on {{ color: #ffffff; {gradient(GRADS["brand"], "135deg")} }}
+.more {{ display: inline-block; width: 18px; height: 18px; padding: 0; margin: 0 0 0 4px; border: 0; border-radius: 50%; background: #e8e8ed; color: #6e6e73; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; vertical-align: 1px; cursor: pointer; }}
+.more-text {{ display: block; margin-top: 4px; font-size: 13px; color: #6e6e73; }}
+.dark .more {{ background: #2c2c2e; color: #a1a1a6; }}
+.dark .more-text {{ color: #a1a1a6; }}
+
+/* app tiles */
+.tile {{ display: inline-block; vertical-align: middle; border-radius: 23%; color: #ffffff; text-align: center; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); }}
+.tile svg {{ display: block; width: 60%; height: 60%; margin: 20%; }}
+.tile .letter {{ display: block; font-weight: 800; }}
+""" + "".join(f".tile-{n} {{ width: {n}px; height: {n}px; }} .tile-{n} .letter {{ font-size: {round(n * 0.5)}px; line-height: {n}px; }}\n"
+              for n in (22, 28, 34, 40, 48, 52, 56, 64, 88)) + """.tile-22 { border-radius: 6px; box-shadow: none; }
+.tile-28 { border-radius: 8px; box-shadow: none; }
+""" + "".join(f".bg-{k} {{ {gradient(v, '45deg' if k in ('instagram', 'messenger') else '135deg' if k == 'brand' else '180deg')} }}\n" for k, v in GRADS.items()) \
+    + "".join(f".ink-{k} {{ color: {a}; }} .dark .ink-{k} {{ color: {b}; }}\n" for k, (a, b) in INKS.items()) + f"""
+/* words */
+.label {{ display: block; margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #000080; }}
+.label.muted {{ color: #6e6e73; }}
+.dark .label {{ color: #8ea2ff; }}
+.dark .label.muted {{ color: #a1a1a6; }}
+.muted {{ color: #6e6e73; }}
+.dark .muted {{ color: #a1a1a6; }}
+.small {{ font-size: 13px; }}
+.tiny {{ font-size: 11px; }}
+.big {{ font-size: 18px; }}
+.title {{ display: block; margin: 0 0 8px; font-size: 21px; font-weight: 700; line-height: 1.25; letter-spacing: -0.3px; }}
+.title a {{ text-decoration: none; }}
+.lead {{ max-width: 720px; margin: 0 0 12px; font-size: 19px; line-height: 1.45; color: #6e6e73; }}
+.dark .lead {{ color: #a1a1a6; }}
+@media (min-width: 1100px) {{ .lead {{ font-size: 22px; }} }}
+.display {{ margin: 8px 0 14px; font-size: 44px; line-height: 1.04; letter-spacing: -1.5px; font-weight: 800; }}
+.display .accent {{ color: #4f46e5; }}
+.dark .display .accent {{ color: #a5b4fc; }}
+@media (min-width: 700px) {{ .display {{ font-size: 64px; letter-spacing: -2.5px; }} }}
+@media (min-width: 1100px) {{ .display {{ font-size: 88px; letter-spacing: -3.5px; }} }}
+@media (min-width: 1500px) {{ .display {{ font-size: 104px; }} }}
+.hero {{ padding: 40px 0 8px; }}
+.center {{ text-align: center; }}
+.center .lead {{ margin-left: auto; margin-right: auto; }}
+.section {{ padding-top: 56px; }}
+.section h2 {{ margin: 0 0 18px; font-size: 28px; line-height: 1.15; letter-spacing: -0.6px; font-weight: 800; }}
+@media (min-width: 1100px) {{ .section h2 {{ font-size: 36px; }} }}
+.section .intro {{ max-width: 760px; margin: -6px 0 22px; font-size: 18px; color: #6e6e73; }}
+.dark .section .intro {{ color: #a1a1a6; }}
+.group {{ margin: 28px 0 12px; font-size: 20px; color: #6e6e73; }}
+.prose {{ max-width: 760px; }}
+.prose.wide {{ max-width: 900px; }}
+.prose.middle {{ margin: 0 auto; }}
+.story p {{ font-size: 18px; line-height: 1.6; }}
+kbd {{ display: inline-block; padding: 0 6px; border-radius: 6px; background: #e8e8ed; font-size: 11px; line-height: 18px; }}
+.dark kbd {{ background: #2c2c2e; }}
+tt {{ font-size: 0.95em; }}
+""" + "".join(f".sp-{n} {{ height: {n}px; }}\n" for n in (6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 48, 56, 72)) + f"""
+/* surfaces */
+.card {{ box-sizing: border-box; background: #f5f5f7; border-radius: 24px; padding: 24px; }}
+@media (min-width: 1100px) {{ .card {{ padding: 28px; }} }}
+.card.raised {{ background: #e8e8ed; border-radius: 18px; padding: 16px 18px; }}
+.card.plain {{ background: #ffffff; border-radius: 16px; padding: 12px 16px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }}
+.card.terminal {{ background: #111113; color: #f5f5f7; }}
+.dark .card {{ background: #1c1c1e; }}
+.dark .card.raised {{ background: #2c2c2e; }}
+.dark .card.plain {{ background: #000000; box-shadow: 0 0 0 1px #2c2c2e; }}
+.dark .card.terminal {{ background: #111113; box-shadow: 0 0 0 1px #2c2c2e; }}
+
+/* columns: as many as the screen holds. in rows (each card as tall as its neighbours), or like a newspaper */
+.grid {{ display: flex; flex-wrap: wrap; margin: -10px; }}
+.grid > .cell {{ box-sizing: border-box; width: 100%; padding: 10px; display: flex; }}
+.grid > .cell > * {{ flex: 1 1 auto; max-width: 100%; }}
+.g6 > .cell {{ width: 33.333%; }}
+@media (min-width: 700px) {{ .g2 > .cell, .g3 > .cell, .g4 > .cell {{ width: 50%; }} }}
+@media (min-width: 1100px) {{ .g3 > .cell {{ width: 33.333%; }} .g6 > .cell {{ width: 16.666%; }} }}
+@media (min-width: 1300px) {{ .g4 > .cell {{ width: 25%; }} }}
+.columns {{ column-width: 330px; column-gap: 20px; }}
+.columns.narrow {{ column-width: 240px; }}
+.columns > * {{ display: block; width: 100%; box-sizing: border-box; margin: 0 0 20px; break-inside: avoid; page-break-inside: avoid; }}
+.columns.narrow > * {{ margin: 0 0 6px; }}
+
+/* home */
+.wordmark {{ max-width: 1000px; margin: 0 auto; }}
+.wordmark .ratio {{ display: block; position: relative; height: 0; padding-bottom: 17%; }}
+.wordmark svg {{ position: absolute; top: 0; left: 0; width: 100%; height: 100%; }}
+.tagline {{ font-size: 24px; margin: 18px 0 6px; }}
+@media (min-width: 1100px) {{ .tagline {{ font-size: 30px; }} }}
+.dock {{ max-width: 560px; margin: 24px auto 0; }}
+.dock .cell, .apps .cell {{ text-align: center; }}
+
+/* the footer: plain, small, serious, in its grey box */
+.foot {{ margin-top: 72px; font-size: 13px; line-height: 1.6; color: #6e6e73; }}
+.foot p {{ margin: 0 0 4px; max-width: 900px; }}
+.foot a {{ color: #1d1d1f; text-decoration: none; }}
+.foot a:hover {{ text-decoration: underline; }}
+.foot-links {{ margin: 0 0 10px; font-weight: 600; }}
+.foot-links a {{ white-space: nowrap; }}
+.foot .sep {{ margin: 0 6px; color: #b0b0b5; }}
+.dark .foot {{ color: #a1a1a6; }}
+.dark .foot a {{ color: #f5f5f7; }}
+.dark .foot .sep {{ color: #48484a; }}
+
+/* forms */
+.row {{ margin: 0 0 18px; }}
+.field {{ display: block; width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1px solid #d2d2d7; border-radius: 12px; background: #ffffff; color: #1d1d1f; font-size: 16px; line-height: 1.4; transition: border-color 0.15s ease, box-shadow 0.15s ease; }}
+.field:focus {{ outline: 0; border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.18); }}
+textarea.field {{ min-height: 200px; resize: vertical; }}
+.dark .field {{ background: #000000; color: #f5f5f7; border-color: #38383a; }}
+.fixed {{ font-weight: 600; }}
+.fixed .i {{ color: #6e6e73; margin-left: 4px; }}
+.ok {{ color: #1a7f37; font-weight: 600; }}
+.error {{ color: #d70015; font-weight: 600; }}
+.dark .ok {{ color: #4ade80; }}
+.dark .error {{ color: #ff6961; }}
+
+/* lists with ticks */
+.ticks {{ list-style: none; padding: 0; margin: 16px 0; }}
+.ticks li {{ position: relative; padding: 0 0 10px 32px; }}
+.ticks .tick {{ position: absolute; left: 0; top: 1px; width: 20px; height: 20px; border-radius: 50%; color: #ffffff; }}
+.ticks .tick svg {{ display: block; width: 12px; height: 12px; margin: 4px; stroke-width: 3; }}
+.ticks .tile {{ position: absolute; left: 0; top: 0; }}
+.ticks.tiles li {{ padding-left: 40px; min-height: 28px; }}
+
+/* club */
+.price {{ font-size: 46px; font-weight: 800; letter-spacing: -1.5px; line-height: 1.1; }}
+.plan-name {{ display: block; margin: 12px 0 4px; font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }}
+.badge {{ display: inline-block; padding: 3px 10px; border-radius: 999px; background: #e8e8ed; color: #1d1d1f; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; line-height: 18px; text-transform: uppercase; vertical-align: middle; }}
+.badge.on {{ color: #ffffff; }}
+.dark .badge {{ background: #2c2c2e; color: #f5f5f7; }}
+.dark .badge.on {{ color: #ffffff; }}
+.bars {{ width: 100%; border-collapse: collapse; }}
+.bars td {{ padding: 4px 0; font-size: 13px; font-weight: 700; }}
+.bars .name {{ width: 44px; }}
+.bars .value {{ width: 56px; text-align: right; }}
+.bar {{ height: 10px; border-radius: 5px; background: #e8e8ed; overflow: hidden; }}
+.bar span {{ display: block; height: 10px; border-radius: 5px; }}
+.dark .bar {{ background: #2c2c2e; }}
+
+/* faq and legal */
+details summary {{ cursor: pointer; font-size: 18px; font-weight: 700; outline: 0; }}
+details[open] summary {{ margin-bottom: 10px; }}
+.facts td {{ padding: 0 24px 14px 0; vertical-align: top; }}
+
+/* doremi.chat: the story, the commands */
+.tabs {{ text-align: center; padding: 14px 0 0; }}
+.pane-head {{ display: flex; align-items: center; margin: 0 0 16px; }}
+.pane-head .tile {{ margin-right: 12px; }}
+.note {{ display: flex; align-items: flex-start; margin: 0 0 8px; }}
+.note .tile {{ margin-right: 10px; flex: none; }}
+.step {{ display: flex; align-items: flex-start; margin: 0 0 18px; }}
+.step .tile {{ flex: none; margin-right: 14px; background: #e8e8ed; color: #1d1d1f; box-shadow: none; transition: background-color 0.3s ease; }}
+.step.on .tile {{ color: #ffffff; {gradient(GRADS["brand"], "135deg")} }}
+.dark .step .tile {{ background: #2c2c2e; color: #f5f5f7; }}
+.dark .step.on .tile {{ color: #ffffff; {gradient(GRADS["brand"], "135deg")} }}
+.typer {{ font-family: {MONO_FONT}; font-size: 28px; font-weight: 700; color: #4ade80; }}
+@media (min-width: 1100px) {{ .typer {{ font-size: 44px; }} }}
+.typer-what {{ font-size: 18px; color: #a1a1a6; }}
+.caret {{ animation: caret 1.06s steps(1) infinite; }}
+@keyframes caret {{ 0% {{ opacity: 1; }} 50% {{ opacity: 0; }} 100% {{ opacity: 1; }} }}
+.dots span {{ display: inline-block; width: 8px; height: 8px; margin: 0 2px; border-radius: 50%; background: #6e6e73; animation: blink 1.2s infinite; }}
+.dots span + span {{ animation-delay: 0.2s; }}
+.dots span + span + span {{ animation-delay: 0.4s; }}
+@keyframes blink {{ 0% {{ opacity: 0.25; }} 50% {{ opacity: 1; }} 100% {{ opacity: 0.25; }} }}
+.cmd dt {{ margin: 0; }}
+/* a long example (an email and the new one) wraps on narrow screens instead of running off */
+.cmd dt .btn {{ max-width: 100%; white-space: normal; word-wrap: break-word; text-align: left; }}
+.cmd dd {{ margin: 2px 0 12px; }}
+.seats b {{ margin-right: 4px; }}
+
+/* chat: bubbles, yours on the right */
+.msg {{ margin: 0 0 14px; text-align: left; }}
+.msg.mine {{ text-align: right; }}
+.msg .meta {{ display: block; margin: 0 8px 3px; font-size: 12px; color: #6e6e73; }}
+.bubble {{ display: inline-block; max-width: 80%; box-sizing: border-box; padding: 10px 15px; border-radius: 20px 20px 20px 6px; background: #f5f5f7; text-align: left; line-height: 1.45; word-wrap: break-word; }}
+.msg.mine .bubble {{ border-radius: 20px 20px 6px 20px; color: #ffffff; {gradient(GRADS["mine"])} }}
+.msg.pending .bubble {{ opacity: 0.7; }}
+.bubble img {{ display: inline-block; max-width: 180px; margin: 6px 4px 0 0; border-radius: 12px; vertical-align: top; }}
+.card .bubble {{ background: #ffffff; }}
+.dark .bubble, .dark .card .bubble {{ background: #1c1c1e; }}
+.dark .card .bubble {{ background: #000000; }}
+.dark .msg.mine .bubble {{ color: #ffffff; {gradient(GRADS["mine"])} }}
+.dark .msg .meta {{ color: #a1a1a6; }}
+.room-head {{ display: flex; align-items: center; }}
+.room-head .who {{ flex: 1 1 auto; padding: 0 12px; }}
+.empty {{ text-align: center; padding: 40px 0; }}
+.composer {{ display: flex; align-items: flex-end; padding: 8px; border-radius: 28px; background: #f5f5f7; }}
+.composer textarea {{ flex: 1 1 auto; display: block; height: 24px; max-height: 200px; padding: 8px 12px; margin: 0; border: 0; background: transparent; color: inherit; font-size: 16px; line-height: 24px; resize: none; outline: 0; overflow-y: auto; }}
+.dark .composer {{ background: #1c1c1e; }}
+.attached img {{ height: 72px; margin: 0 4px 0 0; border-radius: 12px; vertical-align: middle; }}
+.hints {{ margin: 0 0 8px; }}
+.divider {{ margin: 22px 0 16px; text-align: center; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #6e6e73; }}
+.dark .divider {{ color: #a1a1a6; }}
+.msg .note {{ display: inline-flex; max-width: 80%; text-align: left; }}
+/* what you type: each a little blue bubble, what it does beside it */
+.say:hover {{ background: #0a50d8; }}
+/* the closeness slider: the one bar, across its box */
+#n-range {{ display: block; width: 100%; max-width: 480px; margin: 4px 0 8px; }}
+/* the chat itself: a framed panel of its own, tinted, so it never reads as one of the guide's boxes. inside it the
+   bot's bubbles and notifications are white (black when dark), yours stay blue */
+.room {{ margin: 16px 0 0; padding: 16px 14px 14px; border: 1px solid #c7d2fe; border-radius: 28px; background: #eef2ff; }}
+@media (min-width: 700px) {{ .room {{ padding: 22px 22px 18px; }} }}
+.room .bubble {{ background: #ffffff; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }}
+.room .msg.mine .bubble {{ box-shadow: none; }}
+.room .card.plain.note {{ border: 1px solid #a5b4fc; border-left: 4px solid #4f46e5; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }}
+.room .composer {{ background: #ffffff; border: 1px solid #c7d2fe; }}
+.room .divider, .room .msg .meta {{ color: #4b5170; }}
+.dark .room {{ border-color: #2e3358; background: #0c0e1d; }}
+.dark .room .bubble {{ background: #1c1c1e; box-shadow: 0 0 0 1px #2c2c3e; }}
+.dark .room .msg.mine .bubble {{ box-shadow: none; }}
+.dark .room .card.plain.note {{ background: #15182e; border-color: #3b4380; border-left-color: #818cf8; box-shadow: none; }}
+.dark .room .composer {{ background: #1c1c1e; border-color: #2e3358; }}
+.dark .room .divider, .dark .room .msg .meta {{ color: #a9aecb; }}
+.composer .compose-input {{ flex: 1 1 auto; display: block; min-width: 0; padding: 8px 12px; margin: 0; border: 0; background: transparent; color: inherit; font-size: 16px; line-height: 24px; outline: 0; }}
+
+/* doremi.chat: the guide, as boxes from the bot at the top of the chat */
+.doc {{ margin: 0 0 12px; padding: 16px 20px; border-radius: 22px 22px 22px 6px; background: #f5f5f7; }}
+.doc summary {{ font-size: 20px; letter-spacing: -0.3px; }}
+.doc summary .meta {{ display: block; margin: 0 0 2px; font-size: 12px; font-weight: 400; letter-spacing: 0; color: #6e6e73; }}
+.doc[open] summary {{ margin-bottom: 14px; }}
+.doc .card {{ background: #ffffff; }}
+.doc .card .bubble, .doc .card .card.plain {{ background: #f5f5f7; box-shadow: none; }}
+.doc .card.terminal {{ background: #111113; }}
+.dark .doc {{ background: #1c1c1e; }}
+.dark .doc summary .meta {{ color: #a1a1a6; }}
+.dark .doc .card {{ background: #000000; }}
+.dark .doc .card .bubble, .dark .doc .card .card.plain {{ background: #1c1c1e; }}
+.dark .doc .card.terminal {{ background: #111113; }}
+
+/* the guide's boxes: side by side on wider screens. from 1100px how it works takes two thirds of the row, its steps
+   and signs in two columns, and the privacy and plans boxes sit side by side under it. notifications and the
+   commands go across the whole width */
+.parts {{ display: flex; flex-wrap: wrap; margin: -6px; }}
+.part, .sub {{ box-sizing: border-box; width: 100%; padding: 6px; display: flex; }}
+.part > .doc, .sub > .doc {{ flex: 1 1 auto; max-width: 100%; margin: 0; }}
+.part > .side {{ flex: 1 1 auto; display: flex; flex-wrap: wrap; margin: -6px; }}
+#guide .dock > .cell {{ width: 33.333%; }}
+.how-cols {{ margin: 0 -14px; }}
+.how-col {{ box-sizing: border-box; padding: 0 14px; }}
+@media (min-width: 700px) {{
+  .sub {{ width: 50%; }}
+  #guide .dock > .cell {{ width: 16.666%; }}
+  .how-cols {{ display: flex; }}
+  .how-col {{ width: 50%; }}
+  .part-how .seatpic {{ max-width: 640px; margin-left: auto; margin-right: auto; }}
+  .part-how .seats-wide {{ display: block; }}
+  .part-how .seats-narrow {{ display: none; }}
+}}
+@media (min-width: 1100px) {{
+  .part-welcome {{ width: 33.333%; }}
+  .part-how {{ width: 66.667%; }}
+  #guide .dock > .cell {{ width: 33.333%; }}
+}}
+
+/* the seats: people in a row, a wave over one and under the next (a picture, scaled to its box) */
+.seatpic {{ max-width: 600px; margin: 6px 0 8px; }}
+.seatpic .ratio {{ display: block; position: relative; height: 0; }}
+.seatpic svg {{ position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; }}
+.seatpic text {{ font-family: {MONO_FONT}; }}
+.seats-narrow {{ max-width: 360px; }}
+.seats-wide {{ display: none; }}
+@media (min-width: 520px) and (max-width: 699px) {{
+  .seats-wide {{ display: block; }}
+  .seats-narrow {{ display: none; }}
+}}
+
+/* the email page */
+.address {{ margin: 4px 0 12px; font-size: 26px; font-weight: 800; letter-spacing: -0.5px; word-wrap: break-word; }}
+.address a {{ text-decoration: none; }}
+@media (min-width: 1100px) {{ .address {{ font-size: 34px; }} }}
+.mailer {{ display: flex; align-items: center; padding: 12px; margin: 0 0 8px; border-radius: 18px; background: #ffffff; color: #1d1d1f; text-decoration: none; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); transition: transform 0.15s ease, box-shadow 0.15s ease; }}
+a.mailer, a.mailer:visited {{ color: #1d1d1f; }}
+.mailer:hover {{ transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08); }}
+.mailer .tile {{ flex: none; margin-right: 14px; }}
+.mailer .title {{ margin: 0; font-size: 17px; }}
+.dark .mailer, .dark a.mailer, .dark a.mailer:visited {{ background: #000000; color: #f5f5f7; box-shadow: 0 0 0 1px #2c2c2e; }}
+"""
+CSS_BANNED = ["var(", "--", "grid-", "display: grid", "clamp(", "min(", "max(", "sticky", "object-fit", ":focus-visible",
+              ":is(", ":where(", ":has(", "backdrop-filter", "filter:", "aspect-ratio", "inset:", "prefers-", " gap:",
+              "row-gap", "@supports", "fit-content", "env(", "@layer", "@container", "place-", "scroll-behavior",
+              "background-clip", "outline-offset", "text-decoration-color", "appearance", "-webkit-", "rem;", "vw", "vh"]
+for _banned in CSS_BANNED:
+    assert _banned not in CSS, f"css that internet explorer 11 doesn't understand: {_banned}"
+
+
+def sprite() -> str:
+    symbols = [f'<symbol id="i-{k}" viewBox="0 0 24 24">{v}</symbol>' for k, v in ICONS.items()]
+    symbols += [f'<symbol id="b-{k}" viewBox="0 0 24 24">{v}</symbol>' for k, v in BRAND_ICONS.items()]
+    return f'<svg class="sprite" aria-hidden="true" focusable="false"><defs>{"".join(symbols)}</defs></svg>'
+
+
+def icon(name: str, cls="i") -> str:
+    """an icon (a line) or an app's logo (b-..., filled), in the colour of the words around it"""
+    if name.startswith("b-"):
+        return f'<svg class="i b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#{name}"/></svg>'
+    return f'<svg class="{cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-{name}"/></svg>'
+
+
+def tile(name: str, grad: str, size=48) -> str:
+    """an app's icon: a rounded square in its colours, its sign in white"""
+    grad = grad.replace("g-", "")
+    inner = f'<span class="letter">{e(name[2:])}</span>' if name.startswith("t-") else icon(name)
+    return f'<span class="tile tile-{size} bg-{grad}" aria-hidden="true">{inner}</span>'
+
+
+def pill(text, href, kind="solid", size="m", icon_name=None, attrs="", grad="g-brand", label=None, mono=False) -> str:
+    """a button that leads somewhere"""
+    cls = ["btn", {"l": "l", "m": "", "s": "s"}[size]]
+    cls.append({"solid": "" if grad == "g-brand" else f"bg-{grad[2:]}", "soft": "soft", "page": "plain", "tint": "soft"}[kind])
+    words = f'<code>{e(text)}</code>' if mono else e(text)
+    aria = f' aria-label="{e(label)}"' if label else ""
+    return (f'<a class="{" ".join(c for c in cls if c)}" href="{e(href)}"{aria}{attrs}>'
+            f'{icon(icon_name) if icon_name else ""}{words}</a>')
+
+
+def action(text, kind="solid", size="m", icon_name=None, attrs="", grad="g-brand", label=None, mono=False) -> str:
+    """the same, for something the page does: a real button (a form's submit when it sends one)"""
+    kind_attr = "submit" if " data-submit" in attrs else "button"
+    attrs = attrs.replace(" data-submit", "")
+    html = pill(text, "#", kind, size, icon_name, attrs, grad, label, mono)
+    return html.replace("<a ", f'<button type="{kind_attr}" ', 1).replace(' href="#"', "", 1)[:-4] + "</button>"
+
+
+def round_button(name, label, attrs="", kind="soft", size=40) -> str:
+    cls = {"soft": "round", "solid": "round solid", "page": "round plain", "tint": "round"}[kind]
+    submit = "submit" if " data-submit" in attrs else "button"
+    attrs = attrs.replace(" data-submit", "")
+    return f'<button type="{submit}" class="{cls}" aria-label="{e(label)}" title="{e(label)}"{attrs}>{icon(name)}</button>'
+
+
+def badge(text, on=None) -> str:
+    cls = f"badge on bg-{on}" if on else "badge"
+    return f'<span class="{cls}">{e(text)}</span>'
+
+
+def card(content, kind="", attrs="") -> str:
+    return f'<div class="card{" " + kind if kind else ""}"{attrs}>\n{content}\n</div>'
+
+
+def gap(h) -> str:
+    sizes = (6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 48, 56, 72)
+    return f'<div class="sp-{min(sizes, key=lambda s: abs(s - h))}"></div>'
+
+
+def grid(items, least=300, cls=""):
+    """as many columns as fit: 300 and over make up to 4 across, 400 and over up to 3, 460 and over 2, under 160 six"""
+    g = "g6" if least < 160 else "g2" if least >= 420 else "g3" if least >= 340 else "g4"
+    extra = f" {cls}" if cls else ""
+    # a card fills its cell (as tall as its neighbours); anything else is kept together in one block
+    cells = (i if i.startswith('<div class="card') else f"<div>{i}</div>" for i in items)
+    return f'<div class="grid {g}{extra}">\n' + "\n".join(f'<div class="cell">{c}</div>' for c in cells) + "\n</div>"
+
+
+def cards(items, least=300, kind=""):
+    return grid([card(i, kind) for i in items], least)
+
+
+def columns(items, least=330):
+    return f'<div class="columns{" narrow" if least < 300 else ""}">\n' + "\n".join(items) + "\n</div>"
+
+
+def label(text, muted_=False) -> str:
+    return f'<span class="label{" muted" if muted_ else ""}">{text if "<" in text else e(text)}</span>'
+
+
+def muted(html, small=False) -> str:
+    return f'<span class="muted{" small" if small else ""}">{html}</span>'
+
+
+def hero(eyebrow, h1: str, lead: str, actions: str = "", center=False) -> str:
+    h1 = h1.replace("<br><span>", '<br><span class="accent">')
+    top = label(eyebrow) + "\n" if eyebrow else ""
+    more = f'\n<div class="sp-8"></div>\n{actions}' if actions else ""
+    return f"""<div class="hero{" center" if center else ""}">
+{top}<hgroup>
+<h1 class="display">{h1}</h1>
+<p class="lead">{lead}</p>
+</hgroup>{more}
+</div>"""
+
+
+def section(sid, lab, title, body, lead=None):
+    intro = f'\n<p class="intro">{lead}</p>' if lead else ""
+    return f"""
+<section class="section" id="{sid}">
+{label(lab)}
+<h2>{title}</h2>{intro}
+{body}
+</section>
+"""
+
+
+def head(title: str, description: str, path: str, *, index=True, extra="") -> str:
+    url = SITE + path
+    robots = "index, follow" if index else "noindex, nofollow"
+    canonical = f'    <link rel="canonical" href="{e(url)}">\n' if index else ""
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{BRAND}</title>
+    <meta name="description" content="{e(description)}">
+    <meta name="robots" content="{robots}">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="color-scheme" content="light">
+{canonical}    <link rel="icon" type="image/svg+xml" href="/assets/img/icon.svg">
+    <link rel="icon" type="image/png" sizes="180x180" href="/assets/img/icon-180.png">
+    <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
+{extra}    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{BRAND}">
+    <meta property="og:url" content="{e(url)}">
+    <meta property="og:title" content="{e(title)}">
+    <meta property="og:description" content="{e(description)}">
+    <meta name="twitter:card" content="summary">
+    <link rel="stylesheet" href="/assets/css/site.css">
+    <script src="/assets/js/site.js"></script>
+</head>
+<body>
+{sprite()}
+<div class="page">
+"""
+
+
+# a domain's name may break before its dot when there's little room (doremi<wbr>.chat)
+def wrappable(text):
+    return e(text).replace(".", "<wbr>.")
+
+
+def nav(current: str = "") -> str:
+    """one row: the name, the places, the theme (narrower, the places get their own row: icons named underneath)"""
+    links = "".join(f'<a class="btn s{"" if key == current else " soft"}" href="{e(href)}"{CURRENT if key == current else ""}>'
+                     f'{icon(key)}<span class="nav-word">{wrappable(text)}</span></a>' for key, text, href in NAV)
+    return f"""<header class="top">
+<a class="brand" href="/">{BRAND}</a>
+<nav class="nav" aria-label="Main">{links}</nav>
+{round_button("moon", "Switch to black", ' id="theme"')}
+</header>
+"""
+
+
+# each legal page's icon and colour
+LEGAL_ICONS = {"terms_of_use": ("doc", "doc"), "privacy_policy": ("doc", "doc"), "user_data_deletion": ("doc", "doc"),
+               "company": ("company", "company"), "trademark": ("trademark", "trademark")}
+# the footer: only what the law and the record ask for, plainly. the legal pages, the company, its trademark, and
+# spartan anticheat, kept in tribute to our creator
+def footer(scripts=()) -> str:
+    legal_links = ' <span class="sep" aria-hidden="true">&middot;</span> '.join(
+        f'<a href="{e(href)}">{e(text)}</a>' for _, text, href in LEGAL_NAV)
+    tags = "".join(f'<script src="/assets/js/{name}.js" defer></script>\n' for name in scripts)
+    return f"""
+<footer class="foot" id="footer">
+<div class="card">
+<nav class="foot-links" aria-label="Legal">{legal_links}</nav>
+<p>&copy; {YEAR} {e(COMPANY)}, a private limited company registered in Estonia under registry code {REGISTRY_CODE}, {e(ADDRESS)}. All rights reserved.</p>
+<p>{BRAND} is a trademark of {e(COMPANY)}, registered with the European Union Intellectual Property Office under no. {TRADEMARK_NUMBER}.</p>
+<p>In tribute to our creator: <a href="https://spartan.report"{NOOPENER}>Spartan AntiCheat</a>.</p>
+</div>
+</footer>
+</div>
+{tags}</body>
+</html>
+"""
+
+
+_reveals = [0]
+
+
+def _reveal(m) -> str:
+    _reveals[0] += 1
+    rid = f"more{_reveals[0]}"
+    return (f'<button type="button" class="more" data-reveal="{rid}" aria-expanded="false" aria-controls="{rid}" '
+            f'aria-label="What does this mean?" title="What does this mean?">i</button>'
+            f'<span class="more-text" id="{rid}" hidden>{e(m.group(1))}</span>')
+
+
+def version_assets(html: str) -> str:
+    import hashlib
+
+    def tag(match):
+        asset = ROOT / match.group(1).lstrip("/")
+        if not asset.is_file():
+            return match.group(0)
+        return f'"{match.group(1)}?v={hashlib.sha256(asset.read_bytes()).hexdigest()[:10]}"'
+    html = re.sub(r'"(/assets/(?:css|js)/[^"?]+\.(?:css|js))"', tag, html)
+    return html.replace('<script src="/assets/js/', '<script data-cfasync="false" src="/assets/js/')
+
+
+def write(path: str, html: str) -> None:
+    html = re.sub("\x00(.*?)\x01", _reveal, html, flags=re.S)
+    assert "\x00" not in html and "<font" not in html, path
+    html = version_assets(html)
+    target = ROOT / path.strip("/") / "index.html" if path != "/" else ROOT / "index.html"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(html, encoding="utf-8")
+    print("wrote", target.relative_to(ROOT))
+
+
+(ROOT / "assets/css").mkdir(parents=True, exist_ok=True)
+(ROOT / "assets/css/site.css").write_text(CSS, encoding="utf-8")
+
+
+SITEMAP = []
+
+
+def page(path, title, description, current, body, *, index=True, extra="", scripts=(), also=()):
+    html = (head(title, description, path, index=index, extra=extra) + nav(current)
+            + '<main id="main">\n' + body + "\n</main>\n" + footer(scripts))
+    write(path, html)
+    # the same page at another address too (doremi.chat is / and /doremi.chat/), its canonical address says which
+    for other in also:
+        write(other, html)
+    if index:
+        SITEMAP.append(path)
+
+
+# ---------- news on a card ----------
+def story(slug, date, title, summary, _=None):
+    return f"""<article>
+<span class="muted small"><time datetime="{e(date)}">{e(news_date(date))}</time></span>
+<span class="title"><a href="/idealistic.news/{e(slug)}/">{e(title)}</a></span>
+<p class="muted">{e(summary)}</p>
+{pill("Read the story", f"/idealistic.news/{slug}/", "page", "s", "arrow")}
+</article>"""
+
+
+# ---------- News ----------
+page("/idealistic.news/", f"News | {BRAND}", f"News and announcements from {BRAND}.", "news",
+     hero(None, "News<br><span>Straight from us.</span>", f"Announcements and stories from {BRAND}, newest first.")
+     + section("stories", "Stories", "Newest first.",
+               cards([story(*s) for s in NEWS], 340) if NEWS else muted("No news yet. The first story will appear here.")))
+
+for slug, date, title, summary, paragraphs in NEWS:
+    body = "\n".join(f"<p>{text if isinstance(text, Raw) else e(text)}</p>" for text in paragraphs)
+    page(f"/idealistic.news/{slug}/", f"{title} | {BRAND}", summary, "news",
+         hero(news_date(date), e(title), e(summary)) + gap(16)
+         + '<div class="prose wide">' + card(f'<div class="story">{body}</div>' + pill("All news", "/idealistic.news/", "page", "s", "news")) + "</div>")
+
+for code, h1, lead in [
+    ("401", "Sign-in<br><span>required.</span>", "You need to be signed in to read this story."),
+    ("403", "Access<br><span>denied.</span>", "You do not have permission to read this story."),
+    ("404", "Story not<br><span>found.</span>", "This story does not exist or has moved. All our news is in one place."),
+    ("500", "Something<br><span>went wrong.</span>", "An error happened on our side while opening this story. Please try again in a moment."),
+]:
+    page(f"/idealistic.news/{code}/", f"Error {code} | News | {BRAND}", lead, "",
+         hero(f"News · Error {code}", h1, e(lead), pill("All news", "/idealistic.news/"), center=True), index=False)
+(ROOT / "idealistic.news" / ".htaccess").write_text("""# idealistic.news: its own error pages
+ErrorDocument 401 /idealistic.news/401/index.html
+ErrorDocument 403 /idealistic.news/403/index.html
+ErrorDocument 404 /idealistic.news/404/index.html
+ErrorDocument 500 /idealistic.news/500/index.html
+""", encoding="utf-8")
+
+# ---------- sheer.wtf and argument.win: coming soon, next to doremi.chat ----------
+for key, name, _ in [item for item in NAV if item[1] in COMING_SOON]:
+    page(f"/{name}/", f"{name} | {BRAND}", f"{name}, a new product by {COMPANY}. Coming soon.", key,
+         f'<div class="center">{gap(32)}{tile(key, key, 88)}</div>'
+         + hero(None, f"{name}<br><span>Coming soon.</span>",
+                f"A new product by {BRAND}, on its way. You will find it here when it is ready.", center=True))
+
+# ---------- the shop: domains of ours, to rent ----------
+rentals = cards([f"""{badge("For rent")}
+<span class="plan-name">{e(domain)}</span>
+<p class="muted">Rent this domain for your own project. Tell us what you have in mind, and we will reply with the details.</p>
+{pill("Ask about renting", "/idealistic.contact/?subject=" + quote(f"Renting {domain}") + "&body=" + quote(f"I would like to rent {domain} for:"), icon_name="email")}""" for domain in RENTALS], 340)
+page("/idealistic.shop/", f"Shop | {BRAND}", f"Rent a domain from {COMPANY}: {', '.join(RENTALS)}.", "shop",
+     hero(None, "Shop<br><span>Domains to rent.</span>",
+          "Some of our domains are available for your project. Ask about renting one by email, and a human replies.")
+     + section("domains", "Domains", "Available to rent.", rentals))
+
+# ---------- FAQ: one question open at a time (site.js closes the others) ----------
+faq_items = cards([f"""<details data-group="faq">
+<summary>{e(q)}</summary>
+{a if a.startswith("<p>") else f"<p>{a}</p>"}
+</details>""" for q, a in FAQ], 380)
+page("/idealistic.help/", f"Frequently Asked Questions (FAQ) | {BRAND}",
+     f"Answers to common questions about {BRAND}, doremi.chat and our plans.", "faq",
+     hero(None, "Questions<br><span>and answers.</span>",
+          f"Quick answers about {BRAND}, doremi.chat and our plans. Something missing? Email us from the Contact page.",
+          pill("Contact us", "/idealistic.contact/", "soft", icon_name="email"))
+     + gap(32) + faq_items)
+
+# ---------- Work ----------
+page("/idealistic.work/", f"Work at {BRAND}",
+     f"Join the humans at {BRAND}. We mostly look for engineers and email support. Apply by email.", "work",
+     hero(None, "Work with<br><span>us.</span>",
+          "We are a small team of humans, and we mostly look for engineers and people for email support. If that sounds like you, write to us.")
+     + section("roles", "Who we look for", "Engineers and email support.", cards([f"""{tile(name, grad, 52)}
+<div class="sp-12"></div>
+<span class="title">{e(title)}</span>
+<p class="muted">{e(text)}</p>
+{pill(act, APPLY_LINK + "&body=" + quote(start), "solid", "s")}""" for (title, text, act, start), (name, grad) in zip(roles, [("work", "work"), ("email", "email")])], 420))
+     + section("apply", "How to apply", "Write to us.", card(f"""<p class="big">Tell us which role you are interested in, a little about yourself, and share links to your CV and to what you have built or done, such as GitHub or a portfolio. There is no application form and no account to create.</p>
+{pill("Apply by email", APPLY_LINK, icon_name="email")}""")))
+
+
+# ---------- AI ----------
+def ai_section(slug, product, title, tools, notes):
+    tool_cards = cards([f"""<span class="typer ink-seat">{e(cmd)}</span>
+<span class="title">{e(what)}</span>
+<p class="muted">{e(text)}</p>
+{pill(f"idealistic.{plan}", href, "solid", "s", grad=f"g-{plan}")}""" for cmd, what, text, (plan, href) in tools], 420)
+    lines = "\n".join(f'<li>{tile("check", "ai", 28)}{e(n)}</li>' for n in notes)
+    return section(slug, product, e(title), tool_cards + gap(20) + card(f"""<span class="title">What it reads, and where it runs.</span>
+<ul class="ticks tiles">
+{lines}
+</ul>
+<a href="/#privacy">More about your messages</a>"""))
+
+
+page("/idealistic.ai/", f"AI | {BRAND}", "The AI in our products: /ai and /deep in doremi.chat, what they answer and what they read.", "",
+     hero(None, "AI<br><span>In our products.</span>",
+          "What our AI does, what it reads and who answers, product by product. doremi.chat first, more as we release them.")
+     + "".join(ai_section(*p) for p in AI_PRODUCTS))
+
+
+# ---------- legal: five pages under one set of tabs (terms, privacy, data deletion, the company, the trademark) ----
+def legal_tabs(key):
+    # the hub (idealistic.legal) is where they start: no tab of its own
+    return " ".join(pill(text, href, "solid" if k == key else "soft", "s", LEGAL_ICONS[k][0], CURRENT if k == key else "")
+                    for k, text, href in LEGAL_NAV)
+
+
+def legal_page(key, path, h1, lead, body, description):
+    write(path, head(BRAND, description, path) + nav("legal") + f"""<main id="main">
+<div class="tabs">{legal_tabs(key)}</div>
+{hero("Legal", h1, lead)}
+{body}
+</main>
+""" + footer())
+    SITEMAP.append(path)
+
+
+# the company and the trademark: their official records
+def record_page(path, title, h1, lead, lab, heading, facts, action_text, href, description):
+    rows = "\n".join(f'<tr><td class="muted">{e(name)}</td><td class="big"><b>{value}</b></td></tr>' for name, value in facts)
+    key = "company" if "company" in path else "trademark"
+    inner = card(f"""{tile(LEGAL_ICONS[key][0], LEGAL_ICONS[key][1], 52)}
+<div class="sp-16"></div>
+{label(lab)}
+<span class="title">{heading}</span>
+<table class="facts">
+{rows}
+</table>
+{pill(action_text, href, icon_name="arrow")}""")
+    legal_page(key, path, h1, lead, f'<div class="sp-16"></div><div class="prose">{inner}</div>', description)
+
+
+# terms, privacy and data deletion: need no javascript
+def legal(key: str, path: str, title: str, meta: list, intro: list, sections: list, description: str) -> None:
+    meta_html = " ".join(badge(f"{k}: {re.sub('<[^>]+>', '', v)}") for k, v in meta)
+    intro_html = "\n".join(f'<p class="big">{p}</p>' for p in intro)
+    contents = columns([f'<a href="#{sid}">{i + 1}. {e(heading)}</a>' for i, (sid, heading, _) in enumerate(sections)], 240)
+    body = cards([f"""<h2 class="title" id="{sid}">{e(heading)}</h2>
+{NL.join(p if p.startswith(("<ul", "<h3")) else f"<p>{p}</p>" for p in paragraphs)}""" for sid, heading, paragraphs in sections], 460)
+    legal_page(key, path, e(title), meta_html, f"""<div class="prose wide">{intro_html}</div>
+{gap(16)}
+{card(f'<details open><summary>Contents</summary>{contents}</details>')}
+{gap(20)}
+{body}""", description)
+
+
+
+# idealistic.legal: where the legal pages start, each of them a card (the pages keep their own addresses)
+LEGAL_ABOUT = {
+    "terms_of_use": "The rules for using our websites, doremi.chat and the idealistic.club plans, in plain language.",
+    "privacy_policy": "What personal data we collect, why, how long we keep it, and what you can do about it.",
+    "user_data_deletion": "How to delete your account and everything linked to it.",
+    "company": f"{COMPANY}, registered in Estonia: the official record.",
+    "trademark": f"{BRAND}, an EU trademark: the official record.",
+}
+
+
+def legal_hub():
+    items = [f"""{tile(LEGAL_ICONS[k][0], LEGAL_ICONS[k][1], 48)}
+<div class="sp-12"></div>
+<span class="title"><a href="{href}">{e(text)}</a></span>
+<p class="muted">{e(LEGAL_ABOUT[k])}</p>
+{pill("Read", href, "page", "s", "arrow", label=f"Read the {text}")}""" for k, text, href in LEGAL_NAV]
+    legal_page("legal", "/idealistic.legal/", "Legal<br><span>In one place.</span>",
+               f"The terms, our privacy policy, deleting your data, and the official records of {COMPANY} and its trademark.",
+               gap(16) + cards(items, 340), f"The legal information of {COMPANY}: terms, privacy, data deletion, company and trademark.")
+
+
+legal_hub()
+
+# ---------- legal texts ----------
+support_link = f'<a href="/idealistic.contact/">{SEND_EMAIL}</a> (we always reply from <tt>{REPLY_EMAIL}</tt>)'
+support_contact = f'Email: <a href="/idealistic.contact/">{SEND_EMAIL}</a><br>We always reply from <tt>{REPLY_EMAIL}</tt>'
+contact_section = ("contact-us", "Contact us", [
+    "If you have questions, you can contact us at:",
+    f"{e(COMPANY)}<br>{support_contact}<br>{e(ADDRESS)}",
+])
+
+def ul(*items):
+    return "<ul>" + "".join(f"<li>{i}</li>" for i in items) + "</ul>"
+
+
+EFFECTIVE = "30th of November 2026"
+tickets = f'<a href="/idealistic.contact/">{SEND_EMAIL}</a>'
+privacy_link = '<a href="/legal/privacy_policy/">Privacy Policy</a>'
+
+# Terms of Use (also the Terms of Service), plain language; written from the doremi.chat spec (commands, plans,
+# seats do-si, AI scope, minimum age 16, Stripe Managed Payments as merchant of record, no 14-day withdrawal)
+legal("terms_of_use", "/legal/terms_of_use/", "Terms of Use",
+      [("Effective Date", EFFECTIVE), ("Company", e(COMPANY))],
+      ["These Terms of Use are also our Terms of Service: both names refer to the same terms.",
+       f"They apply when you use our websites, doremi.chat and the idealistic.club plans. By confirming your email "
+       f"with doremi.chat or buying a plan, you agree to them. Please also read our {privacy_link}.",
+       "We wrote them in plain language. Nothing in them takes away rights you have by law as a consumer."],
+      [("who-we-are", "Who we are", [
+          f"Our services are provided by {e(COMPANY)}, a company registered in Estonia (registry code {REGISTRY_CODE}), "
+          f"{e(ADDRESS)}. In these terms, “we” and “us” mean {e(COMPANY)}, and “you” means the person using our services.",
+      ]),
+       ("who-can-use", "Who can use doremi.chat", [
+          "You must be at least 16 years old. If we learn that someone younger uses doremi.chat, we close their account "
+          "and delete its data.",
+          "One account per person. You can connect several messaging apps to it, but do not make accounts for other "
+          "people or pretend to be someone else.",
+          "Keep your email address up to date: it is how doremi.chat recognises you across messaging apps, and how we "
+          "help you if you lose access.",
+      ]),
+       ("how-it-works", "How doremi.chat works", [
+          "doremi.chat works inside messaging apps you already use: WhatsApp, Telegram, Messenger, Instagram and Discord, "
+          "and on the web at doremi.chat. You talk to it by message, and it answers in the same chat.",
+          "As you chat, doremi.chat looks for people who share your interests. That search is your discovery. It can "
+          "lead you to channels: groups around a shared interest, made by doremi.chat. A channel has 5 seats, and each "
+          "person in it gets a free name: do, re, mi, fa or sol. That name is how the others in the channel see you. "
+          "With vip you can also take a 6th seat (la) in a full channel, and with red a 6th or 7th seat (la or si). "
+          "You are in one channel at a time, 2 with vip and 3 with red: joining one more leaves the one you have been "
+          "quiet in the longest.",
+          'You can also create parties (your own groups), add contacts and use the other commands listed on the '
+          '<a href="/#commands">doremi.chat page</a>.',
+          "WhatsApp, Messenger and Instagram only let us message you for 24 hours after your last message. Send / to "
+          "keep the chat open.",
+      ]),
+       ("rules", "How to behave", [
+          "When you use doremi.chat, you must not:",
+          ul("Harass, threaten, bully or attack anyone for who they are, or encourage violence or self-harm.",
+             "Share sexual content involving anyone under 18, or approach anyone under 18 in a sexual way. We report "
+             "this to the authorities.",
+             "Send sexual or violent content to people who did not ask for it.",
+             "Share other people’s private information, or try to find out who someone in a channel really is when "
+             "they have not told you.",
+             "Pretend to be someone else, including us.",
+             "Spam, advertise, sell, or run scams or phishing.",
+             "Use bots, scripts or several accounts, or collect other people’s messages or data.",
+             "Break the law, or the rules of the messaging app you use doremi.chat in.",
+             "Try to break, overload or get around the limits of our services."),
+          "If you break these rules, we may remove what you shared, limit your account or close it, depending on how "
+          "serious it is. We tell you what we did and why, unless the law or someone’s safety stops us.",
+      ]),
+       ("what-you-share", "What you share", [
+          "What you send stays yours. You let us store, process and pass it on only as needed to run doremi.chat: for "
+          "example, to show your messages to the people in your channel or party, and to match you with others. This "
+          "ends when your messages are deleted.",
+          f"doremi.chat runs on Cloudflare, which stores and processes what you send for us, including matching you "
+          f"by interest. Our {privacy_link} lists everyone else who receives anything.",
+          "When you and someone add each other as contacts, you both see each other’s username, or phone number on "
+          "WhatsApp. Add only people you trust.",
+          "The people in a channel or party can read what you post there. Think before you share something personal: "
+          "once others have read it, we cannot make them forget it.",
+          "In the chat on the web you can add up to 3 photos to a message. They go to the people in your channel or "
+          "party, in whichever app they use, and are deleted after 30 days. Photos sent outside a channel or party go "
+          "nowhere.",
+          "You are responsible for what you share, and you must have the right to share it.",
+      ]),
+       ("safety", "Safety, reports and appeals", [
+          "Everyone in a channel is a stranger until you both agree to be contacts. You can mute anyone (!): a stranger "
+          "in one channel, and a stranger muted by most of a channel is removed from it; a contact, or anyone by "
+          "username or number, everywhere, without them knowing. You can block anyone ($), contacts included, and "
+          "choose who can send you requests (* outside a channel).",
+          f"To report a person, a message or anything illegal, email us at {tickets}. Tell us what "
+          "happened and, if you can, the channel or party and the person’s name in it. People read every report.",
+          "No one at Idealistic reads your conversations, except messages reported to us or when the law requires it.",
+          "If we act on your content or account and you disagree, reply to our message or email us, and "
+          "a person will look at it again.",
+      ]),
+       ("ai", "AI features", [
+          "With vip or red you can ask /ai, and with red also /deep, about your discoveries, channels and contacts. "
+          "The answers are made by AI, so they can be wrong: do not rely on them for important "
+          "decisions about a person.",
+          "They only use messages posted in channels and parties you share with that person, never those of people "
+          "who turned this off with /o. They answer only questions about doremi.chat.",
+          'How many answers each plan gives per month is listed on <a href="/idealistic.club/">idealistic.club</a>. Unused '
+          "answers do not carry over to the next month.",
+      ]),
+       ("plans", "Plans and payments", [
+          'doremi.chat is free to use within its basic limits. The idealistic.club plans raise them: plus and pro are '
+          'paid once, vip and red are monthly subscriptions. What each plan costs and includes is listed on '
+          '<a href="/idealistic.club/">idealistic.club</a>.',
+          "Payments are handled by Stripe, which sells the plans to you as merchant of record: Stripe takes your "
+          "payment, charges VAT and sends your receipt, and its own terms also apply to the purchase. Prices are "
+          "shown without VAT: Stripe adds the VAT of your country at checkout, and removes it, where the law allows, "
+          "if you buy for a business and give a valid VAT number.",
+          "plus and pro last for as long as doremi.chat exists and your account is open. They belong to your account "
+          "and cannot be passed on.",
+          "vip and red renew every month until you cancel. You can cancel at any time, and your plan then runs until "
+          "the end of the month you paid for. AI answers start again with each billing month.",
+          "If you have several plans, you get the highest of each limit. If a plan ends, nothing is deleted, but you "
+          "cannot add more until you are back under your limits.",
+          "Your plan starts as soon as you buy it. At checkout, you ask for it to start straight away and agree that "
+          "you then lose your 14-day right of withdrawal. This does not affect your rights if a plan does not work "
+          f"as described: for that, email us at {tickets}.",
+          "We may change prices for the future. A new subscription price applies from your next billing month after "
+          "we tell you, and you can cancel before it does.",
+      ]),
+       ("messaging-apps", "Messaging apps", [
+          "WhatsApp, Telegram, Messenger, Instagram and Discord are run by other companies, and their own terms apply "
+          "when you use them. We are not affiliated with them. If one of them limits or ends our access, doremi.chat "
+          "may stop working there, and you can connect another app by sending it your email address.",
+      ]),
+       ("changes", "Changes and availability", [
+          "doremi.chat is new, and we keep improving it, so features may be added, changed or removed. If a change "
+          "takes away something you paid for, we tell you in advance and, where fair, refund the part you have not used.",
+          "We may update these terms. If a change matters, we tell you at least 30 days before it applies. If you do "
+          "not agree, you can stop using doremi.chat and delete your account with /q.",
+          "We work to keep our services running, but cannot promise they will always be available or free of errors.",
+      ]),
+       ("ending", "Ending your account", [
+          "You can delete your account at any time with /q. This also ends your plans, without a refund unless the "
+          "law says otherwise.",
+          "We may close your account if you seriously or repeatedly break these terms, or if the law requires it, "
+          "and we tell you why.",
+      ]),
+       ("liability", "Liability", [
+          "We are responsible for harm we cause on purpose or through gross negligence, and for anything the law does "
+          "not let us exclude. Beyond that, we are not responsible for what other people say or do, including what "
+          "they share with you through doremi.chat, nor for indirect losses. Nothing here limits your rights as a consumer.",
+      ]),
+       ("law", "Law and disputes", [
+          "These terms are governed by the law of Estonia. If you are a consumer in the EU, you also keep the "
+          "protection of the law of your own country, and you can go to its courts.",
+          f"If something goes wrong, please tell us first at {tickets}: most problems are solved fastest that way. "
+          "You can also turn to the Estonian Consumer Disputes Committee (Tarbijavaidluste komisjon).",
+      ]),
+       contact_section],
+      f"The Terms of Use (and Terms of Service) of {COMPANY} for our websites, doremi.chat and the idealistic.club plans.")
+
+# Privacy Policy: written from the doremi.chat spec and the backend (30-day message text, embeddings until /quit,
+# embeddinggemma on cloudflare workers ai, request logs and purchases in our postgresql at hetzner, AI reach
+# with the /o opt-out, consent by confirming your email) and what the website really does (no analytics; theme and Dock in the
+# browser; Cloudflare and Turnstile; emails to us reach Gmail)
+legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
+      [("Effective Date", "1st of December 2026"), ("Company", e(COMPANY))],
+      [f"This Privacy Policy explains what personal data {e(COMPANY)} collects when you use our websites, doremi.chat "
+       "and the idealistic.club plans, why, and what you can do about it.",
+       "In short: doremi.chat runs on Cloudflare, and your account, your messages and the numbers that describe "
+       "them are stored and processed there. Before you sign up, only numbers that describe what you write are kept, for 30 days. Your messages are deleted after 30 days, and "
+       "so is our log of the requests our servers receive, kept in our own database at Hetzner, in the EU. No one at "
+       "Idealistic reads your conversations unless they are reported. We do not sell your data or show ads. Send /x "
+       "for a copy of everything we keep, and /q to delete it all."],
+      [("controller", "Who is responsible", [
+          f"{e(COMPANY)} (registry code {REGISTRY_CODE}), {e(ADDRESS)}, is responsible for your data (the controller). "
+          f"For anything about it, email us at {support_link}.",
+      ]),
+       ("what-we-collect", "What we collect", [
+          ul("<strong>Before you have an account:</strong> if you write to doremi.chat before signing up, what you write "
+             "is turned into numbers that describe its topics (with Google’s open EmbeddingGemma model, run by Cloudflare), to prepare your matching. Only "
+             "those numbers are kept, linked to the ID your messaging app gives us, not your messages. They are "
+             "deleted 30 days after your last message, or when you send /q, and join your account when you sign up.",
+             "<strong>Your account:</strong> the ID a messaging app gives us (your phone number on WhatsApp; your user "
+             "ID and username elsewhere), your email address and the apps you connected.",
+             "<strong>Your messages:</strong> what you send to doremi.chat and post in channels and parties: text, "
+             "images, voice messages and videos. In the chat on the web, that includes up to 3 photos per message.",
+             "<strong>Interest data:</strong> numbers that describe the topics of your messages (embeddings), and "
+             "your discoveries.",
+             "<strong>Your connections and settings:</strong> contacts and requests, blocks and mutes, channels and "
+             "parties, your request and notification settings, and whether you let AI use your messages.",
+             "<strong>Plans:</strong> which plans you have, and when they start and end. Stripe tells us about your "
+             "payment, but we never see your card details.",
+             "<strong>Support:</strong> what you email us, and the email address you write from.",
+             "<strong>Request logs:</strong> a record of every request our servers receive, from the chat on the web "
+             "or a messaging app: when it came, your IP address, country and network, your browser, which account it "
+             "was for, and what it carried, including your messages. Never passwords, sign-in codes, keys or the "
+             "photos themselves.",
+             "<strong>Our websites:</strong> technical data needed to deliver them safely, like your IP address and "
+             "browser, handled by Cloudflare. We use no analytics or tracking."),
+          "If you use the microphone in the chat on the web, your browser turns your speech into text before anything "
+          "is sent. Depending on your browser, its maker may process your voice to do that (Google in Chrome, Apple in "
+          "Safari, under their own privacy policies). We only receive the text, and only if you send it.",
+          "We never ask for your real name. Please do not share sensitive things about yourself, like your health, "
+          "beliefs or sexuality, unless you are happy for others to see them. If you do, they are part of what "
+          "doremi.chat uses to match you: by confirming your email, you explicitly agree to that.",
+      ]),
+       ("why", "Why we use it", [
+          ul("<strong>To run doremi.chat for you</strong> (your account, messages, matching, channels, parties, "
+             "contacts and plans): this is needed to provide the service you asked for.",
+             "<strong>To match you by what you send</strong>, including anything sensitive you choose to share: your "
+             "explicit consent, given by confirming your email.",
+             "<strong>To let people you share a channel or party with ask AI about your messages there</strong>: our "
+             "legitimate interest in offering this feature, which you can turn off with /o at any time.",
+             "<strong>To keep doremi.chat and our websites safe</strong>, stop abuse and handle reports: our legitimate "
+             "interest, and our duties under the EU Digital Services Act.",
+             "<strong>To find and fix what goes wrong</strong>, and to look back at what happened when something did: "
+             "the request logs, our legitimate interest in a service that works and is safe.",
+             "<strong>To answer your emails</strong>: our legitimate interest in helping you, or our agreement "
+             "with you when it is about your account or plan.",
+             "<strong>To keep the records the law requires</strong>, such as about purchases: a legal obligation."),
+          "We do not sell your data, use it for advertising, or show ads.",
+      ]),
+       ("ai", "Matching and AI", [
+          "To match you, what you send us is turned into embeddings: lists of numbers that describe what it is about. "
+          "This happens in Cloudflare (Workers AI), with EmbeddingGemma, an open model made by Google and run by "
+          "Cloudflare: Google does not receive your messages. We use the embeddings to find people and channels with "
+          "similar interests, keep them in Cloudflare, and never show them to anyone. Cloudflare’s terms for "
+          "Workers AI say that it does not use what we send it to train AI models.",
+          "When someone uses /ai or /deep, the AI that answers only gets the messages that person may use: messages "
+          "posted in channels and parties they share with you, at most the last 50 of each, and never those of "
+          "people who turned this off with /o: theirs show as \u201c[withheld by its author]\u201d.",
+          "AI never makes decisions about you that have legal or similarly significant effects.",
+      ]),
+       ("who-sees-it", "Who can see your data", [
+          "<strong>Other people:</strong> the people in a channel or party see what you post there, but not your phone "
+          "number, username or email address. Once you and someone add each other as contacts, you both see each "
+          "other’s username, or phone number on WhatsApp, so add only people you trust. We never show your email "
+          "address to anyone.",
+          "<strong>Service providers</strong> who process data for us, under contracts that protect it. doremi.chat "
+          "runs on Cloudflare, and your account, messages, embeddings and photos are stored and processed there. "
+          "Apart from Cloudflare, only these receive anything:",
+          ul("Cloudflare: the doremi.chat backend and its storage (your account, messages, embeddings, and photos "
+             "sent in the chat on the web), turning messages into embeddings (Workers AI), the emails with your "
+             "sign-in codes and links, spam protection (Turnstile) and the delivery of our websites.",
+             "Hetzner: the servers our website and our own database run on, in the EU. The database keeps the "
+             "request logs (for 30 days) and the records of your plans.",
+             "Stripe: payments, as merchant of record. Stripe is also responsible for the payment data it collects, "
+             "and tells our database which plans you bought.",
+             "Google: Gmail, where emails to us arrive and our replies are sent from."),
+          "<strong>Messaging apps:</strong> the app you use doremi.chat in carries your messages to us and back, "
+          "under its own privacy policy: Telegram now, and WhatsApp, Messenger and Instagram (Meta) and Discord "
+          "when doremi.chat comes to them.",
+          "<strong>Push services:</strong> notifications reach your device through your browser’s push service "
+          "(Google for Chrome, Mozilla for Firefox, Apple for Safari, Microsoft for Edge). They are encrypted for "
+          "your browser, so the push service cannot read them.",
+          "<strong>Authorities:</strong> only when the law requires it, or to protect someone from serious harm.",
+      ]),
+       ("transfers", "Data outside the EU", [
+          "Cloudflare, Stripe, Google, the messaging apps and the push services may process data outside the EU, mainly in the United States. We rely on the "
+          "EU-US Data Privacy Framework where the provider is certified, and on the European Commission’s standard "
+          "contractual clauses otherwise.",
+      ]),
+       ("how-long", "How long we keep it", [
+          ul("<strong>Messages</strong> (text, images, voice messages and videos): 30 days, then deleted.",
+             "<strong>Embeddings, discoveries, contacts, parties and settings:</strong> until you delete your account. "
+             "Pausing notifications (0%) keeps them as they are.",
+             "<strong>Plan records:</strong> as long as accounting law requires (7 years in Estonia), even after you "
+             "delete your account. Stripe keeps its own payment records.",
+             "<strong>Support emails:</strong> as long as needed to help you, and no longer than 2 years after the "
+             "last message.",
+             "<strong>Reports and actions on accounts:</strong> as long as needed for safety and to answer appeals.",
+             "<strong>Request logs:</strong> 30 days, then deleted, sooner if they grow too large. They expire on their "
+             "own, also after /q. For yours, email us.",
+             "<strong>Website technical data:</strong> briefly, by Cloudflare, for security."),
+          "When you send /q, we delete your account and everything linked to it within 30 days, including the "
+          "messages you posted in channels and parties, except what the law requires us to keep.",
+      ]),
+       ("your-rights", "Your rights", [
+          ul("<strong>Get a copy</strong> of your data: send /x.",
+             '<strong>Delete</strong> it: send /q, or see <a href="/legal/user_data_deletion/">Data deletion</a>.',
+             "<strong>Correct</strong> it: change your email by sending your current one, a space and the new "
+             "one, or ask us.",
+             "<strong>Object:</strong> turn off AI use of your messages with /o, or object to anything we do based on "
+             "our legitimate interest.",
+             "<strong>Withdraw your consent:</strong> delete your account with /q. This does not affect what we did "
+             "before.",
+             "<strong>Restrict</strong> how we use your data, or <strong>move</strong> it elsewhere: email us."),
+          f"We answer within one month. You can also complain to the Estonian Data Protection Inspectorate "
+          f'(Andmekaitse Inspektsioon, <a href="https://www.aki.ee/en">aki.ee</a>) or the authority in your country.',
+      ]),
+       ("age", "Age", [
+          "doremi.chat is for people aged 16 and over. If we learn that someone younger has an account, we delete it. "
+          f"If you think a child uses doremi.chat, tell us in {tickets}.",
+      ]),
+       ("security", "Security", [
+          "Data is encrypted on its way to us and kept with providers that protect it. Only the people who need it to "
+          "run doremi.chat can reach it. If a breach puts your data at risk, we tell the authority and, where "
+          "required, you.",
+      ]),
+       ("cookies", "Cookies and your browser", [
+          "Our websites remember your theme and where you put the Dock in your browser’s storage. That stays on your "
+          "device. When you sign in to the chat on the web, your browser also keeps your sign-in there (a random key, "
+          "never your email’s code) until you sign out, or for 30 days without use. We use no tracking or advertising cookies. Cloudflare may set cookies needed for security, and the "
+          "spam check on our forms (Cloudflare Turnstile) looks at your browser to tell people from bots.",
+      ]),
+       ("changes", "Changes", [
+          "If we change this policy in a way that matters, we tell you in doremi.chat before it applies. The date at "
+          "the top shows when it last changed.",
+      ]),
+       contact_section],
+      f"How {COMPANY} handles personal data on our websites, doremi.chat and the idealistic.club plans.")
+
+legal("user_data_deletion", "/legal/user_data_deletion/", "User Data Deletion",
+      [("Effective Date", "6th of September 2025"), ("Contact", '<a href="/idealistic.contact/">idealistic.email</a>')],
+      [],
+      [("doremi-chat", "In doremi.chat", [
+          "Send /q to doremi.chat. It asks you to confirm, then deletes your account and everything linked to it within "
+          "30 days, except what the law requires us to keep. Send /x first if you want a copy.",
+      ]),
+       ("where-it-is", "Where your data is", [
+          "doremi.chat runs on Cloudflare: your account, your messages, the numbers that describe them (embeddings) "
+          "and the photos you send are stored and processed there, and /q deletes them there.",
+          "Our log of the requests our servers receive is kept in our own database, at Hetzner in the EU, and "
+          "deletes itself after 30 days. The records of your plans stay there as long as accounting law requires. "
+          'The <a href="/legal/privacy_policy/#who-sees-it">Privacy Policy</a> lists everyone else who receives '
+          "anything.",
+      ]),
+       ("how-to-request", "How to request deletion", [
+          f"Please email us at {support_link} and include any relevant details, such as the email addresses, usernames and full names you have used with our services.",
+          "We may ask for additional information or additional processes to be completed to verify that it is you making this request.",
+          "We will find any correlated information and process your request as soon as possible, confirming to you once the deletion has been completed.",
+      ]), contact_section],
+      f"How to ask {COMPANY} to delete your data.")
+record_page("/idealistic.company/", "Company",
+            f"{e(COMPANY)}<br><span>Registered in Estonia.</span>",
+            f"{BRAND} is made by {e(COMPANY)}, a company registered in the Estonian Business Register.",
+            "Company", "The official record.",
+            [("Name", e(COMPANY)), ("Registry code", e(REGISTRY_CODE)), ("Address", e(ADDRESS))],
+            "View in the Estonian Business Register", COMPANY_DETAILS,
+            f"{COMPANY}, registry code {REGISTRY_CODE}, registered in Estonia.")
+record_page("/idealistic.trade/", "Trademark",
+            f"{BRAND}<br><span>A registered trademark.</span>",
+            f"{BRAND} is an EU trademark, registered with the European Union Intellectual Property Office (EUIPO).",
+            "Trademark", "The official record.",
+            [("Trademark", BRAND), ("Number", e(TRADEMARK_NUMBER)), ("Office", "EUIPO, European Union"), ("Owner", e(COMPANY))],
+            "View on EUIPO", TRADEMARK_URL,
+            f"{BRAND} is EU trademark no. {TRADEMARK_NUMBER}, owned by {COMPANY}.")
+
+
+# error pages
+for code, h1, lead in [
+    ("401", "Sign-in<br><span>required.</span>", "You need to be signed in to see this page."),
+    ("403", "Access<br><span>denied.</span>", "You do not have permission to see this page."),
+    ("404", "Page not<br><span>found.</span>", "The page you are looking for does not exist or has moved."),
+    ("500", "Something<br><span>went wrong.</span>", "An error happened on our side. Please try again in a moment."),
+]:
+    page(f"/{code}/", f"Error {code} | {BRAND}", lead, "",
+         hero(f"Error {code}", h1, e(lead), pill("doremi.chat", "/", icon_name="doremi"), center=True), index=False)
+
+
+# ---------- Club: the four plans, a page for each (idealistic.pro is Club with pro picked) ----------
+# every limit side by side: (what, free, plus, pro, vip, red)
+LIMITS = [
+    ("Saved discoveries", 5, 20, 50, 20, 50),
+    ("Contacts", 10, 40, 100, 40, 100),
+    ("Parties", 1, 4, 10, 4, 10),
+    ("Channels at once", 1, 1, 1, 2, 3),
+    ("Seats in a full channel", 0, 0, 0, 1, 2),
+    ("AI answers a month (/ai)", 0, 0, 0, 1000, 2500),
+    ("Deep analyses a month (/deep)", 0, 0, 0, 0, 100),
+]
+
+
+def plan_card(slug, kind, picked):
+    price, per, _, items = PLAN_DETAILS[slug]
+    rows = "\n".join(f'<li><span class="tick bg-{slug}">{icon("check")}</span>{e(x)}{hint(HINTS[x]) if x in HINTS else ""}</li>'
+                     for x in items)
+    mark = " " + badge("Picked", slug) if slug == picked else ""
+    return f"""<span id="{slug}"></span>{badge(kind)}{mark}
+<span class="plan-name ink-{slug}">idealistic.{slug}</span>
+<span class="price">&euro;{price}</span> <span class="muted">{per} + VAT</span>{hint(VAT_HINT)}
+<p class="muted small">{e(TIER_HINTS[kind])}</p>
+<ul class="ticks">
+{rows}
+</ul>
+{pill("Buy" if per == "once" else "Subscribe", CHECKOUT[slug], grad=f"g-{slug}", icon_name="arrow")}"""
+
+
+def glance():
+    out = []
+    for what, *values in LIMITS:
+        most = max(values)
+        rows = "\n".join(
+            f'<tr><td class="name ink-{name}">{name}</td><td><div class="bar">'
+            + (f'<span class="bg-{name}" style="width: {max(3, 100 * v / most):.1f}%"></span>' if v else "")
+            + f'</div></td><td class="value">{f"{v:,}" if v else "&mdash;"}</td></tr>'
+            for name, v in zip(["free", *PLANS], values))
+        out.append(f"""<span class="title">{e(what)}</span>
+<table class="bars">
+{rows}
+</table>""")
+    return cards(out, 300)
+
+
+def club_page(path, picked=None):
+    picker = " ".join(pill(f"idealistic.{s}", f"/idealistic.{s}/", "solid" if s == picked else "soft", "s",
+                           grad=f"g-{s}") for s in PLANS)
+    intro = "<br>".join(f"<b>{e(lab)}:</b> {e(title)} {e(text)}" for _, lab, title, text, _, _ in PLAN_GROUPS)
+    page(path, f"Club | {BRAND}",
+         "idealistic.club: plus (€4.99) and pro (€9.99) once for higher limits, vip (€4.99) and red (€9.99) a month for seats in full channels and AI. Prices without VAT.",
+         "club",
+         hero(None, "Four plans.<br><span>One club.</span>",
+              "plus and pro give you more room on doremi.chat, paid once. vip and red get you into full channels and add AI, monthly.",
+              picker)
+         + section("plans", "Plans", "Pick your plan.",
+                   cards([plan_card(s, kind, picked) for _, _, _, _, slugs, kind in PLAN_GROUPS for s in slugs], 300),
+                   intro)
+         + section("glance", "At a glance", "Every limit, side by side.", glance())
+         + section("free", "Without a plan", "doremi.chat is free.", card(f"""<p class="big">Everyone gets {FREE_LIMITS}. A plan raises those limits for good or for as long as you subscribe.</p>
+<p class="muted">Prices are in euros, without VAT. The VAT of your country is added at checkout, and if you buy for a business, you can enter your VAT number there to remove it. Subscriptions renew every month until you cancel, and their AI answers start again each month. Own more than one plan? You get the highest of each limit. If a plan ends, nothing is deleted: you just cannot add more until you are back under your limits.</p>
+{pill("What doremi.chat does", "/", "soft", icon_name="doremi")}""")))
+
+
+club_page("/idealistic.club/")
+for slug in PLANS:
+    club_page(f"/idealistic.{slug}/", slug)
+
+
+# ---------- Email: everyone writes to send@idealistic.email from their own email ----------
+# a subject and a message can be started here (work's apply buttons start them), then one tap opens it, written,
+# in gmail, outlook, yahoo or the mail app on this device (email.js keeps the links up to date as you type)
+MAILERS = [
+    ("Gmail", "gmail", "https://mail.google.com/mail/?view=cm&fs=1&to={to}&su={subject}&body={body}"),
+    ("Outlook", "outlook", "https://outlook.live.com/mail/0/deeplink/compose?to={to}&subject={subject}&body={body}"),
+    ("Outlook for work or school", "office", "https://outlook.office.com/mail/deeplink/compose?to={to}&subject={subject}&body={body}"),
+    ("Yahoo Mail", "yahoo", "https://compose.mail.yahoo.com/?to={to}&subject={subject}&body={body}"),
+    ("Your mail app", "app", "mailto:{to}?subject={subject}&body={body}"),
+]
+MAILER_TILES = {"gmail": "sales", "outlook": "email", "office": "company", "yahoo": "ai", "app": "brand"}
+
+
+def mailer(name, key, link):
+    href = link.format(to=SEND_EMAIL, subject="", body="")
+    away = "" if key == "app" else ' target="_blank" rel="noopener"'
+    return (f'<a class="mailer" href="{e(href)}" data-mailer="{e(link)}"{away}>{tile("mail", MAILER_TILES[key], 48)}'
+            f'<span><span class="title">{e(name)}</span><span class="muted small">Opens it written, ready to send</span></span></a>')
+
+
+email_main = f"""{label("Write to")}
+<p class="address"><a href="mailto:{SEND_EMAIL}">{SEND_EMAIL}</a></p>
+<button type="button" class="btn soft s" id="copy-address">{icon("doc")}Copy the address</button> <span class="muted small" id="copy-status" role="status"></span>
+<div class="sp-24"></div>
+<form id="email-start" onsubmit="return false">
+<div class="row">{label('<label for="email-subject">Subject (optional)</label>', True)}
+<input class="field" id="email-subject" maxlength="200" placeholder="What it's about"></div>
+<div class="row">{label('<label for="email-body">Message (optional)</label>', True)}
+<textarea class="field" id="email-body" rows="6" maxlength="1800" placeholder="Start here, finish in your email…"></textarea></div>
+</form>"""
+
+email_side = f"""{label("Then open your email")}
+<div class="mailers">
+{NL.join(mailer(*m) for m in MAILERS)}
+</div>
+<div class="sp-16"></div>
+{label("Replies", True)}
+<p class="fixed">We always reply from {REPLY_EMAIL} {icon("lock")}</p>
+<p class="muted small">{e(REPLY_HINT)} {e(SUPPORT_NOTE)}</p>"""
+
+page("/idealistic.contact/", f"Contact | {BRAND}", f"Write to {COMPANY} at {SEND_EMAIL} from your own email. Humans read every message.", "email",
+     hero(None, "Contact<br><span>us.</span>", f"Write to {SEND_EMAIL} from your own email: Gmail, Outlook, Yahoo or the mail app on this device. Humans read every message.")
+     + gap(24) + grid([card(email_main), card(email_side)], 420),
+     scripts=("email",))
+
+
+# ---------- doremi.chat: the first page. one chat, with the guide inside it as boxes from the bot ----------
+# signed out, the message box signs you in (your email, then its code); signed in, it's the chat. the boxes above the
+# conversation explain it all: what it is, how it works, every command, notifications, plans and your messages.
+# chat.js runs the chat, install.js the notifications, doremi.js the story, the typing and the examples
+CAPTCHA = '<div data-captcha hidden><p>One quick check, then we carry on.</p><div data-turnstile></div></div>'
+
+
+def doc(did, title, body, cls="part"):
+    """a box from the bot, open: its title folds it (chat.js folds them all once you're signed in)"""
+    return f"""<div class="{cls} part-{did}"><details class="doc" id="{did}" open>
+<summary><span class="meta">doremi.chat · guide</span>{title}</summary>
+{body}
+</details></div>"""
+
+
+# the seats, as a picture: little people in a row, a wave between them, over one and under the next, each with its
+# seat's name. la and si come with plans, so their waves are dashed. two rows on narrow boxes, one row on wide ones
+SEAT_NAMES = [("do", "seat"), ("re", "seat"), ("mi", "seat"), ("fa", "seat"), ("sol", "seat"), ("la", "la"), ("si", "si")]
+
+
+def seats_svg(first, last, slots):
+    step = 96
+    out = []
+    for i in range(first, last):
+        x = step / 2 + (i - first + (slots - (last - first)) / 2) * step
+        name, ink = SEAT_NAMES[i]
+        if i + 1 < last:
+            x2 = x + step
+            if i % 2 == 0:
+                d = f"M{x + 15:g} 66C{x + 24:g} 20 {x2 - 24:g} 20 {x2 - 15:g} 66"
+            else:
+                d = f"M{x + 15:g} 94C{x + 24:g} 136 {x2 - 24:g} 136 {x2 - 15:g} 94"
+            nxt = SEAT_NAMES[i + 1][1]
+            dash = ' stroke-dasharray="7 6"' if nxt != "seat" else ""
+            out.append(f'<path class="ink-{nxt}" d="{d}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"{dash}/>')
+        out.append(f'<g class="ink-{ink}" fill="currentColor"><circle cx="{x:g}" cy="58" r="11"/>'
+                   f'<path d="M{x - 18:g} 94a18 18 0 0 1 36 0z"/>'
+                   f'<text x="{x:g}" y="146" text-anchor="middle" font-size="22" font-weight="700">{name}</text></g>')
+    width = slots * step
+    ratio = 100 * 134 / width
+    return (f'<span class="ratio" style="padding-bottom: {ratio:.3f}%"><svg viewBox="0 20 {width:g} 134" aria-hidden="true" '
+            f'focusable="false">{"".join(out)}</svg></span>')
+
+
+seats_picture = f"""<div class="seatpic" role="img" aria-label="A channel's seats: do, re, mi, fa and sol for everyone, la with vip, si with red">
+<div class="seats-wide">{seats_svg(0, 7, 7)}</div>
+<div class="seats-narrow">{seats_svg(0, 4, 4)}{seats_svg(4, 7, 4)}</div>
+</div>
+<p class="muted small">A channel has 5 seats for everyone: do, re, mi, fa and sol. A 6th, la, comes with {PLAN_LINKS["{vip}"]}, a 7th, si, with {PLAN_LINKS["{red}"]}. Your seat is your name in the channel, and a full channel tells you so.</p>"""
+
+
+# the example: nothing written here. demo accounts play it for real (api.doremi.chat/showcase, its scene) and
+# doremi.js builds it from what came back: you, the bot (typing first), and notifications from these templates.
+# until it's there, the bot is typing
+DOTS = '<span class="bubble dots"><span></span><span></span><span></span></span>'
+demo_chat = f"""<div class="msg" data-demo-wait><span class="meta">doremi.chat</span>{DOTS}</div>
+<template id="demo-kinds" hidden>
+<div class="msg mine" data-kind="me"><span class="meta">you, in your app</span><span class="bubble" data-text></span></div>
+<div class="msg" data-kind="typing"><span class="meta">doremi.chat</span>{DOTS}</div>
+<div class="msg" data-kind="bot"><span class="meta">doremi.chat</span><span class="bubble" data-text></span></div>
+<div class="msg" data-kind="note"><span class="meta">a notification, on your phone</span><div class="card plain note">{tile("doremi", "doremi", 28)}<div><b class="small" data-title></b> <span class="muted small">now</span><br><span data-text></span></div></div></div>
+</template>"""
+
+
+def pane(name, grad, title, sub, lines):
+    return f"""<div class="pane-head">{tile(name, grad, 34)}<div><b>{title}</b><br><span class="muted small">{sub}</span></div></div>
+{lines}"""
+
+
+demo_steps = "\n".join(
+    f'<div class="step" data-step-row="{i}">{tile(kind, "doc", 40)}<div><b class="big">{e(title)}</b><br>'
+    f'<span class="muted">{text}</span>{tip}</div></div>'
+    for i, (kind, title, text, tip) in enumerate(DOREMI_STEPS))
+
+
+def guide_row(how, what):
+    # the example's key is how it's written ("# in a channel"), what it shows is only what you'd send (#)
+    said = shown_how(how)
+    where = ' <span class="muted small">in a channel</span>' if said != how else ""
+    shown = action(said, "page", "s", None, f' data-how="{e(how)}"', mono=True, label=f"What {how} answers")
+    return f"<dt>{shown}{where}</dt>\n<dd>{with_plans(what)}</dd>"
+
+
+def guide_box(words, title, uses):
+    names = " ".join(f'<code class="ink-seat"><b>{e(w)}</b></code>' for w in words)
+    find = e((title + " " + " ".join(words) + " " + " ".join(h for h, _ in uses) + " " + " ".join(w for _, w in uses)).lower())
+    rows = NL.join(guide_row(how, what) for how, what in simplest_first(uses))
+    return card(f"""<span class="title">{e(title)}</span>{names}
+<div class="sp-12"></div>
+<dl class="cmd">
+{rows}
+</dl>""", attrs=f' data-find="{find}"')
+
+
+doremi_commands = "\n".join(f"""<div data-group-box>
+<h3 class="group">{e(group)}</h3>
+{columns([guide_box(*entry) for entry in entries], 330)}
+</div>""" for group, entries in GROUPED_DOCS)
+
+APP_LIST = [("WhatsApp", "b-whatsapp", "whatsapp"), ("Telegram", "b-telegram", "telegram"),
+            ("Messenger", "b-messenger", "messenger"), ("Instagram", "b-instagram", "instagram"),
+            ("Discord", "b-discord", "discord")]
+apps = grid([f'{tile(name_icon, grad, 64)}<br><b>{name}</b><br><span class="muted small">Soon</span>' for name, name_icon, grad in APP_LIST]
+            + [f'<a href="#chat" aria-label="Chat on the web">{tile("globe", "brand", 64)}</a><br><b><a href="#chat">Web</a></b><br><b class="small ink-green">Live now</b>'], 110, "dock")
+notices = " ".join(notice for _, (_, _, notice) in APP_BRANDS.items() if "X Corp" not in notice)
+
+closeness = f"""<form id="closeness">
+<span class="title"><label for="n-range">How close must a message be to reach you?</label></span>
+<div class="sp-8"></div>
+<input type="range" id="n-range" min="50" max="95" step="5" value="70" aria-describedby="n-what">
+<div class="sp-12"></div>
+<span class="typer ink-seat"><output id="n-command" for="n-range">70%</output></span><br>
+<span class="muted"><output id="n-what" for="n-range">Messages reach you from a 70% match.</output></span>
+<p class="muted small">Send it to doremi.chat as a message.</p>
+</form>"""
+
+install_here = f"""{tile("bell", "brand", 56)}
+<div class="sp-12"></div>
+{label("Notifications")}
+<span class="title">Writing in your messaging apps?</span>
+<p class="muted">Everyone's messages reach you as web notifications. Chatting here? The bell turns them on.</p>
+<div data-api="{API}" id="in-here">{label("This device", True)}
+<span class="title" id="in-pair">Your browser</span>
+<span id="in-what">Send % to doremi.chat in your app for your link, then open it here.</span></div>
+<div class="sp-12"></div>
+<div id="in-go" hidden>{action("Turn on notifications", icon_name="bell")}</div>
+<p><b id="in-status" role="status"></b></p>"""
+
+DEVICE_TILES = {"iphone": "x", "android": "whatsapp", "mac": "company", "windows": "telegram"}
+
+device_cards = cards([f"""<span data-device="{key}">{tile(key, DEVICE_TILES[key], 48)}</span>
+<div class="sp-12"></div>
+<span class="title">{e(name)}</span>
+<p class="muted small">{e(browsers)}</p>
+<ol>
+{NL.join(f"<li>{e(step)}</li>" for step in steps)}
+</ol>""" for key, name, browsers, steps in INSTALL_DEVICES], 300)
+
+welcome = f"""<p class="big">Write in the apps you already use, or right here.</p>
+{apps}
+<p class="muted tiny">{e(notices)} Shown only to say where doremi.chat will be available.</p>"""
+
+# the signs you type, in the same rows as the steps above: the sign is the tile. the command cards below go
+# into detail
+SIGNS = [
+    ("@", "Meet people", "<code>@re</code> asks re to be your contact, or says yes if they asked first. <code>@</code> on its own shows who's in the channel, or your contacts."),
+    ("!", "Mute or block", "<code>!re</code> mutes someone, and they won't know. <code>$re</code> blocks them everywhere. <code>!</code> and <code>$</code> on their own list who."),
+    ("%", "How close", "<code>70%</code> sets how close a message must be to reach you. <code>0%</code> pauses notifications."),
+    ("&", "Your code", "Send your email, then the code we email you. It starts with &amp;, like <code>&amp;123456</code>."),
+]
+symbols = "\n".join(
+    f'<div class="step">{tile("t-" + sign, "doc", 40)}<div><b class="big">{title}</b><br><span class="muted">{text}</span></div></div>'
+    for sign, title, text in SIGNS)
+
+# the four steps: the example plays them in the chat below the guide. then what you type, and the seats as a picture
+how = f"""<div class="how-cols">
+<div class="prose wide how-col">{demo_steps}</div>
+<div class="prose wide how-col">{symbols}</div>
+</div>
+<div class="sp-16"></div>
+{seats_picture}
+<p class="muted">An example plays in the chat, under these boxes.</p>"""
+
+commands = card(f"""<div aria-hidden="true" data-commands="{e(_json.dumps(DOREMI_TYPED))}"><span class="typer">&gt; <span id="typer-text">#4821</span><span class="caret">&#9612;</span></span><br>
+<span class="typer-what" id="typer-what">Join channel #4821.</span></div>""", "terminal") + f"""
+<div class="sp-16"></div>
+<p class="muted" data-api="{API}" id="commands-docs">Send one as a message. Some have a short and a long form that do the same. Tap an example to see what the bot answers.</p>
+<form id="find-command" role="search" onsubmit="return false">
+<div class="row">{label('<label for="find">Find a command</label>', True)}
+<input class="field" type="search" id="find" list="find-list" enterkeyhint="search" placeholder="#, mute, party, %…"> <output id="find-count" for="find" class="muted small"></output>
+<datalist id="find-list">
+{NL.join(f'<option value="{e(w)}">{e(title)}</option>' for words, title, _ in DOREMI_ALL for w in words[:2])}
+</datalist></div>
+</form>
+{doremi_commands}"""
+
+notifications = grid([card(install_here, attrs=' id="in-card"'), card(closeness)], 420) + f"""
+<div class="sp-20"></div>
+{label("Every device", True)}
+<p class="muted">Each device and browser turns them on by itself, so you choose where messages reach you. On each one, open your link (send %), then:</p>
+{device_cards}"""
+
+plans = f"""{tile("club", "club", 52)}<div class="sp-12"></div><p class="big">doremi.chat is free: everyone gets {FREE_LIMITS}. plus and pro give you more room, vip and red also seats in full channels and AI.</p>
+{pill("See the plans", "/idealistic.club/", grad="g-club", icon_name="club")}"""
+
+privacy = ('<ul class="ticks tiles">'
+           + "".join(f'<li>{tile(f"privacy{i}", "brand", 28)}{e(text)}{tip}</li>' for i, (_, text, tip) in enumerate(DOREMI_PRIVACY_LINES))
+           + f'</ul>{pill("Privacy Policy", "/legal/privacy_policy/", "soft", "s", "doc")}')
+
+# side by side on wider screens (site.css: .part): the welcome, and how it works taking the rest of the row; under
+# them the two short ones side by side; then notifications and the commands, each across the whole width
+docs = "\n".join([
+    doc("welcome", "Hi, this is doremi.chat.", welcome),
+    doc("how", "How it works: write, get notified, join.", how),
+    '<div class="part part-side"><div class="side">',
+    doc("privacy", "Your messages are yours to delete.", privacy, "sub"),
+    doc("plans", "Free to start. More with Club.", plans, "sub"),
+    "</div></div>",
+    doc("install", "Notifications, on every device you use.", notifications),
+    doc("commands", "Everything, by message: the commands.", commands),
+])
+
+chat = f"""<div id="chat" data-api="{API}">
+<div class="room-head">
+{tile("doremi", "doremi", 40)}
+<div class="who"><b class="big">doremi.chat</b><br><span class="muted small" id="chat-who">Meet people who love what you love.</span></div>
+<span data-signed-in hidden>{round_button("bell", "Turn on notifications on this browser", ' id="chat-bell"')}
+{action("Sign out", "soft", "s", "out", ' id="chat-out"')}</span>
+</div>
+<div id="out-confirm" hidden>
+<div class="sp-10"></div>
+{card(f'<b>Sign out of this browser?</b><br><span class="muted small">It forgets you until you sign in again with your email. Your chat stays as it is.</span><div class="sp-10"></div>{action("Sign out", "solid", "s", "out", " data-out-yes")} {action("Stay", "page", "s", None, " data-out-no")}', "raised")}
+</div>
+<div class="sp-16"></div>
+<div id="guide" class="parts">
+{docs}
+</div>
+<div class="room" id="room">
+<div id="intro" data-signed-out>
+<p class="divider"><span>An example: a conversation, and its notifications</span></p>
+<div id="demo" data-api="{API}">
+{demo_chat}
+</div>
+<p class="divider"><span>Your turn</span></p>
+<div class="msg" id="sign-prompt"><span class="meta">doremi.chat</span><div class="bubble">Write your email below to sign in, or to sign up the first time. I'll email you a code that starts with &amp;: it's your password, once.</div></div>
+<div id="sign-thread" aria-live="polite"></div>
+</div>
+<div id="chat-log" aria-live="polite" data-signed-in hidden><div class="empty" data-empty>{tile("talk", "doremi", 56)}<div class="sp-12"></div><span class="title">Say what you love.</span><span class="muted">Each message reaches people into it. <b>/h</b> lists every command.</span></div></div>
+<div data-signed-in hidden>
+<div id="chat-attached" class="attached" hidden></div>
+<div id="chat-hints" class="hints" role="listbox" aria-label="Suggestions" hidden></div>
+<form id="chat-write">
+<div class="composer">
+{round_button("clip", "Add photos (up to 3)", ' id="chat-attach"', "page")}
+<label for="chat-text" hidden>Message</label>
+<textarea id="chat-text" rows="1" maxlength="4096" enterkeyhint="send" placeholder="Write about what you love…"></textarea>
+{round_button("mic", "Dictate", ' id="chat-mic" hidden', "page")}
+{round_button("send", "Send", ' id="chat-send" data-submit', "solid")}
+</div>
+<input type="file" id="chat-files" accept="image/jpeg,image/png,image/webp" multiple hidden>
+</form>
+<p class="muted small"><progress id="chat-sending" hidden>Sending…</progress> <span id="chat-status" role="status" aria-live="polite"></span><br>
+<kbd>Enter</kbd> sends, <kbd>Shift</kbd> + <kbd>Enter</kbd> starts a new line, <kbd>&uarr;</kbd> <kbd>&darr;</kbd> and <kbd>Tab</kbd> pick a suggestion.</p>
+</div>
+<form id="chat-sign" data-signed-out novalidate>
+<div class="composer" id="sign-in">
+<label for="chat-email" hidden>Email</label>
+<input class="compose-input" id="chat-email" name="email" type="email" autocomplete="email" inputmode="email" enterkeyhint="send" maxlength="254" placeholder="Your email…">
+<label for="chat-code" hidden>Code</label>
+<input class="compose-input" id="chat-code" name="code" inputmode="numeric" autocomplete="one-time-code" enterkeyhint="go" pattern="&?[0-9]{{6}}" maxlength="8" placeholder="The code from your email (&123456)…" hidden>
+{round_button("send", "Send", ' data-submit', "solid")}
+</div>
+<div class="sp-8"></div>
+<div id="chat-again" hidden>{action("Use another email, or send a new code", "soft", "s")}</div>
+<p class="muted small">By signing in, you agree to the <a href="/legal/terms_of_use/">Terms of Use</a> and <a href="/legal/privacy_policy/">Privacy Policy</a>, and that what you write is used to match you, including anything sensitive you choose to share.</p>
+</form>
+</div>
+{CAPTCHA}
+</div>"""
+
+page("/", f"doremi.chat | {BRAND}",
+     f"doremi.chat: meet people who share your interests. Write in WhatsApp, Telegram, Messenger, Instagram, Discord or on the web, and get replies as notifications. Made by {COMPANY}.",
+     "doremi", gap(8) + chat, extra=APP_HEAD, scripts=("doremi", "chat", "install"), also=("/doremi.chat/",))
+
+# the sitemap: every page that should be found
+(ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                  + "".join(f"  <url><loc>{SITE}{p}</loc></url>\n" for p in SITEMAP) + "</urlset>\n", encoding="utf-8")
