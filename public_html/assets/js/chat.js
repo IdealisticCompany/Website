@@ -2,7 +2,7 @@
   'use strict';
 
   // doremi.chat on the web, ours, next to the messaging apps (same account, same commands)
-  // one page, the chat. signed out, it teaches doremi.chat step by step (doremi.js), and the message box signs you in:
+  // one page, the chat. signed out, it says hello and the message box signs you in (signed in, the tutorial's card):
   // your email gets a code (a one-time password, 123456), or a link with it after # (no server ever sees that part). signed
   // in, it's the chat: messages travel in batches (what you type while one request is out goes together in the next),
   // replies and channels arrive live over a socket
@@ -174,7 +174,7 @@
     }
   }
 
-  // a way in: #chat (write, or sign in). a step of the tutorial (#install, #privacy...) is doremi.js's
+  // a way in: #chat (write, or sign in)
   function openPart(hash) {
     const id = decodeURIComponent(hash.slice(1));
 

@@ -412,6 +412,10 @@ body.chat-page { background: #c6ccdf; }
   .tour-step .art { display: none; }
   .tour-step .words { font-size: 14px; }
 }
+/* the release list's form: an email and its button, on one line where there's room */
+.release { display: flex; flex-wrap: wrap; align-items: center; }
+.release .field { flex: 1 1 200px; max-width: 320px; margin: 0 8px 4px 0; padding: 8px 12px; }
+.release .release-said { flex: 1 1 100%; margin: 4px 0 0; }
 /* the emoji beside send: a panel above the box */
 .emojis { margin: 0 0 8px; padding: 6px; border-radius: 16px; background: #dbdbdb; max-height: 176px; overflow-y: auto; }
 .emojis .emoji { width: 42px; height: 42px; margin: 0; padding: 0; border: 0; border-radius: 10px; background: transparent; font-size: 24px; line-height: 42px; cursor: pointer; }

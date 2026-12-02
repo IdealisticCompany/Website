@@ -91,6 +91,16 @@ def e(value: str) -> str:
     return escape(value, quote=True)
 
 
+# the release list: one email when doremi.chat is out in the apps (site.js sends it, the backend emails a link to confirm)
+def release_form(where):
+    return f'''<form class="release" data-release data-api="{API}" novalidate>
+<label for="release-{where}" hidden>Your email</label>
+<input class="field" id="release-{where}" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="you@example.com">
+<button type="submit" class="btn s">Tell me</button>
+<span class="muted small release-said" role="status"></span>
+</form>'''
+
+
 # ---------- News: (slug, "YYYY-MM-DD", title, one-line summary, [paragraphs]) ----------
 class Raw(str):
     """A story paragraph written as HTML (for links); every other paragraph is plain text."""
@@ -108,7 +118,9 @@ NEWS = [
       "answers questions about your discoveries, channels and contacts.",
       "Your messages are deleted after 30 days, no one at Idealistic reads your conversations, and you can get a "
       "copy of everything we keep or delete it all with a single message.",
-      "We will announce the launch date here soon."]),
+      "We will announce the launch date here soon.",
+      Raw("<b>Want one email when it's out in your apps?</b> Leave your email: we send it a link to confirm, and "
+          "every email from the list has a link to leave it.<br>" + release_form("news"))]),
     ("spartan-anticheat-rewrite", "2026-11-26", "Spartan AntiCheat is being rewritten with machine learning",
      "We are rebuilding Spartan AntiCheat from the ground up, with machine learning at its core.",
      ["Spartan AntiCheat, our anti-cheat for Minecraft servers, is being completely rewritten. The work started on "
@@ -187,7 +199,7 @@ HINTS = {
                                     "joined last without a plan gives up their seat for you, and is only told their "
                                     "channel changed.",
     "1,000 /ai a month, with our advanced model": "Ask about your discoveries, channels and contacts, such as \u201cwhich of my "
-                                   "channels fits me best, and why?\u201d. Soon.",
+                                   "channels fits me best, and why?\u201d.",
     "More people reach you": "pink lets messages from as low as 30% close reach you: more people, more surprises.",
     "Messages from as low as 30% close": "How close a message must be comes with your plan: 70% for most. At 30%, more "
                                          "of what reaches you isn't quite you.",
@@ -366,7 +378,7 @@ AI_PRODUCTS = [
     ("doremi-chat", "doremi.chat", "Ask about your own world.", [
         ("/ai", "Questions about your discoveries, channels and contacts",
          "Type /ai and a question, such as “which of my channels talks most about jazz?”. Answers come in your "
-         "messaging app. It comes with pro, the thinker: 1,000 questions a month, answered with our most advanced model, for bigger "
+         "messaging app. It comes with pro, the thinker: 1,000 questions a month, answered by gpt-oss-120b (OpenAI's open model, run by Cloudflare), for bigger "
          "questions too, such as “which of my channels fits me best, and why?”.",
          ("pro", "/idealistic.pro/")),
     ], [
@@ -811,6 +823,10 @@ body.chat-page {{ background: #c6ccdf; }}
   .tour-step .art {{ display: none; }}
   .tour-step .words {{ font-size: 14px; }}
 }}
+/* the release list's form: an email and its button, on one line where there's room */
+.release {{ display: flex; flex-wrap: wrap; align-items: center; }}
+.release .field {{ flex: 1 1 200px; max-width: 320px; margin: 0 8px 4px 0; padding: 8px 12px; }}
+.release .release-said {{ flex: 1 1 100%; margin: 4px 0 0; }}
 /* the emoji beside send: a panel above the box */
 .emojis {{ margin: 0 0 8px; padding: 6px; border-radius: 16px; background: #dbdbdb; max-height: 176px; overflow-y: auto; }}
 .emojis .emoji {{ width: 42px; height: 42px; margin: 0; padding: 0; border: 0; border-radius: 10px; background: transparent; font-size: 24px; line-height: 42px; cursor: pointer; }}
@@ -1545,7 +1561,7 @@ def ul(*items):
     return "<ul>" + "".join(f"<li>{i}</li>" for i in items) + "</ul>"
 
 
-EFFECTIVE = "1st of December 2026"
+EFFECTIVE = "3rd of December 2026"
 tickets = f'<a href="/idealistic.contact/">{SEND_EMAIL}</a>'
 privacy_link = '<a href="/legal/privacy_policy/">Privacy Policy</a>'
 
@@ -1693,7 +1709,7 @@ legal("terms_of_use", "/legal/terms_of_use/", "Terms of Use",
 # with the /o opt-out, consent by confirming your email) and what the website really does (no analytics; the examples and the country in
 # the browser; Cloudflare and Turnstile; emails to us reach Gmail)
 legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
-      [("Effective Date", "1st of December 2026"), ("Company", e(COMPANY))],
+      [("Effective Date", "3rd of December 2026"), ("Company", e(COMPANY))],
       [f"This Privacy Policy explains what personal data {e(COMPANY)} collects when you use our websites, doremi.chat "
        "and the idealistic.club plans, why, and what you can do about it.",
        "In short: doremi.chat runs on Cloudflare, and your account, your messages and the numbers that describe "
@@ -1721,7 +1737,11 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
              "request and notification settings, and whether you let AI use your messages.",
              "<strong>Plans:</strong> which plans you have, and when they start and end. Stripe tells us about your "
              "payment, but we never see your card details.",
-             "<strong>Support:</strong> what you email us, and the email address you write from.",
+             "<strong>Support:</strong> what you email us, or send us from the contact page while signed in, and the "
+             "email address we answer.",
+             "<strong>The release list:</strong> if you ask to hear when doremi.chat is out in your apps, your email "
+             "address, kept only to email you once then. It joins the list only once you click the link we email "
+             "it, and every email from the list has a link to leave it, which deletes the address.",
              "<strong>Request logs:</strong> a record of every request our servers receive, from the chat on the web "
              "or a messaging app: when it came, your IP address, country and network, your browser, which account it "
              "was for, and what it carried, including your messages. Never passwords, sign-in codes, keys or the "
@@ -1757,6 +1777,9 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
           "Cloudflare: Google does not receive your messages. We use the embeddings to find people and channels with "
           "similar interests, keep them in Cloudflare, and never show them to anyone. Cloudflare’s terms for "
           "Workers AI say that it does not use what we send it to train AI models.",
+          "/ai answers with gpt-oss-120b, an open model made by OpenAI and run by Cloudflare (Workers AI): OpenAI "
+          "does not receive your questions or messages. It gets the asker's question, their discoveries, the "
+          "usernames of their contacts and the channels they are in.",
           "When someone uses /ai, the AI that answers only gets the messages that person may use: messages "
           "posted in channels they share with you, at most the last 50 of each, and never those of "
           "people who turned this off with /o: theirs show as \u201c[withheld by its author]\u201d.",
@@ -1771,8 +1794,8 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
           "runs on Cloudflare, and your account, messages, embeddings and photos are stored and processed there. "
           "Apart from Cloudflare, only these receive anything:",
           ul("Cloudflare: the doremi.chat backend and its storage (your account, messages, embeddings, and photos "
-             "sent in the chat on the web, which are stored only in the EU), turning messages into embeddings (Workers AI), the emails with your "
-             "sign-in codes and links, spam protection (Turnstile) and the delivery of our websites.",
+             "sent in the chat on the web, which are stored only in the EU), turning messages into embeddings and answering /ai (Workers AI), the emails with your "
+             "sign-in codes and links and the release list's, spam protection (Turnstile) and the delivery of our websites.",
              "Hetzner: the servers our website and our own database run on, in the EU. The database keeps the "
              "request logs (for 30 days) and the records of your plans.",
              "Stripe: payments, as merchant of record. Stripe is also responsible for the payment data it collects, "
@@ -2270,7 +2293,8 @@ def plain_bubble(html):
     return html.replace(" hidden>", ">", 1)
 
 
-signed_out = (plain_bubble(lesson(0, *LESSONS[0])) + plain_bubble(lesson(0, *LESSONS[-1]))
+release_bubble = (f'''<div class="msg"><span class="meta">doremi.chat</span><div class="bubble lesson-more"><b>In your apps soon.</b> Want one email when it's out there? We send your email a link to confirm, and every email from the list has a link to leave it.<div class="sp-8"></div>{release_form("chat")}</div></div>''')
+signed_out = (plain_bubble(lesson(0, *LESSONS[0])) + release_bubble + plain_bubble(lesson(0, *LESSONS[-1]))
               + f'''<div class="lesson" id="install" hidden><div class="msg"><span class="meta">doremi.chat</span><div class="bubble lesson-more">{this_device}<div class="sp-10"></div><details id="devices"><summary>How, on each device</summary>{device_cards}</details></div></div></div>''')
 
 # ---------- the tutorial, once you've started: every command, practised on your own account ----------
@@ -2297,7 +2321,7 @@ TOUR_CARDS = [
     ("save", False, tile("t-&", "doc", 40), "Send <code>&amp;</code>: what you've written so far is saved as a discovery, and a fresh one starts."),
     ("discoveries", False, tile("t-&", "doc", 40), "Send <code>&amp; list</code>: your discoveries. <code>&amp;1</code> goes back to one."),
     ("ai-off", False, tile("t-/ai", "doc", 40), "Send <code>/o</code>: others' AI can't read your messages."),
-    ("ai-on", False, tile("t-/ai", "doc", 40), "Send <code>/o</code> again: it can, again. Asking AI about your own channels (<code>/ai</code>) is coming soon."),
+    ("ai-on", False, tile("t-/ai", "doc", 40), "Send <code>/o</code> again: it can, again. With pro, <code>/ai</code> and a question asks about your own channels, contacts and discoveries."),
     ("help", False, tile("doremi", "doremi", 40), "Last one: send <code>/h</code>, every command in one place."),
 ]
 tour_card = (f'''<div id="tour-card" class="tour-card" aria-live="polite" hidden>
