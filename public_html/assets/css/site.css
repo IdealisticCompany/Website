@@ -23,20 +23,23 @@ button, input, select, textarea { font-family: inherit; }
 .top { display: flex; align-items: center; justify-content: space-between; padding: 16px 0 8px; }
 .top .round { flex: none; }
 .nav { flex: 1 1 auto; padding: 0 8px 0 0; }
-/* narrower than one row of words: the places become cells, each an icon with its name under it (ten across, five
-   on phones), the theme beside them */
+/* narrower than one row of words: the places become cells, each an icon with its name under it (eleven across from
+   1000px, six under that, four on phones), the theme beside them */
 @media (max-width: 1319px) {
   .top { align-items: flex-start; }
   .nav { display: flex; flex-wrap: wrap; }
-  .top .nav .btn { display: block; box-sizing: border-box; width: 9%; margin: 0 0.5% 6px; padding: 8px 2px 7px; border-radius: 16px; box-shadow: none; white-space: normal; text-align: center; }
+  .top .nav .btn { display: block; box-sizing: border-box; width: 8.09%; margin: 0 0.5% 6px; padding: 8px 2px 7px; border-radius: 16px; box-shadow: none; white-space: normal; text-align: center; }
   .top .nav .btn .i { display: block; margin: 0 auto 4px; }
   .nav .nav-word { display: block; font-size: 12px; line-height: 14px; font-weight: 600; word-wrap: break-word; }
+}
+@media (max-width: 999px) {
+  .top .nav .btn { width: 15.66%; }
 }
 @media (max-width: 699px) {
   .top { flex-wrap: wrap; }
   .top .round { order: -1; margin-left: auto; }
   .nav { flex: 1 1 100%; padding: 8px 0 0; }
-  .top .nav .btn { width: 19%; }
+  .top .nav .btn { width: 24%; }
   .top .round { width: 36px; height: 36px; }
   .top .round svg { margin: 8px auto; }
 }
@@ -123,6 +126,8 @@ a.btn, a.btn:visited { color: #ffffff; }
 .bg-argument { background: #ea580c; background: linear-gradient(180deg, #fdba74, #ea580c); }
 .bg-shop { background: #ca8a04; background: linear-gradient(180deg, #fde047, #ca8a04); }
 .bg-navy { background: #00002e; background: linear-gradient(180deg, #26389c, #000080, #00002e); }
+.bg-pink { background: #e0338a; background: linear-gradient(180deg, #ff9fd0, #e0338a); }
+.bg-blue { background: #0284c7; background: linear-gradient(180deg, #67d8ff, #0284c7); }
 .ink-plus { color: #1f8fd1; } .dark .ink-plus { color: #5cb8ff; }
 .ink-pro { color: #000080; } .dark .ink-pro { color: #8ea2ff; }
 .ink-vip { color: #b7791f; } .dark .ink-vip { color: #f0b44c; }
@@ -133,6 +138,8 @@ a.btn, a.btn:visited { color: #ffffff; }
 .ink-seat { color: #000080; } .dark .ink-seat { color: #8ea2ff; }
 .ink-green { color: #1a7f37; } .dark .ink-green { color: #4ade80; }
 .ink-navy { color: #000080; } .dark .ink-navy { color: #a5b4fc; }
+.ink-pink { color: #c2185b; } .dark .ink-pink { color: #ff9fd0; }
+.ink-blue { color: #0369a1; } .dark .ink-blue { color: #67d8ff; }
 
 /* words */
 .label { display: block; margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #000080; }
@@ -248,6 +255,16 @@ textarea.field { min-height: 200px; resize: vertical; }
 .ticks li { position: relative; padding: 0 0 10px 32px; }
 .ticks .tick { position: absolute; left: 0; top: 1px; width: 20px; height: 20px; border-radius: 50%; color: #ffffff; }
 .ticks .tick svg { display: block; width: 12px; height: 12px; margin: 4px; stroke-width: 3; }
+/* a plan's character: what it's good at in green, what it gives up in red, what stays as free in gray */
+.ticks .tick.pro { background: #1a7f37; }
+.ticks .tick.con { background: #c81e1e; }
+.ticks .tick.same { background: #a1a1a6; }
+.ticks .tick.con, .ticks .tick.same { font-size: 16px; font-weight: 700; line-height: 20px; text-align: center; }
+.ticks li.con-row, .ticks li.same-row { color: #5f5f64; }
+.dark .ticks .tick.pro { background: #2ea043; }
+.dark .ticks .tick.con { background: #e5484d; }
+.dark .ticks .tick.same { background: #636366; }
+.dark .ticks li.con-row, .dark .ticks li.same-row { color: #a1a1a6; }
 .ticks .tile { position: absolute; left: 0; top: 0; }
 .ticks.tiles li { padding-left: 40px; min-height: 28px; }
 
@@ -307,18 +324,29 @@ details[open] summary { margin-bottom: 10px; }
 .lesson-card code, .more-text code { display: inline-block; padding: 0 5px; margin: 1px 0; border: 1px solid #d2d2d7; border-radius: 6px; background: #f4f4f2; color: #1d1d1f; font-size: 0.92em; line-height: 1.45; white-space: nowrap; }
 .dark .lesson-card code, .dark .more-text code { border-color: #3a3a3c; background: #000000; color: #f5f5f7; }
 .badge.on-off { margin-left: 8px; vertical-align: 2px; }
-/* what a step holds besides its words: this device, the slider */
+/* what a step holds besides its words: this device */
 .step-more { margin: 10px 0 0; }
 .step-more #in-go { margin: 6px 0 0; }
-#closeness .typer { font-size: 20px; margin-right: 8px; }
 /* your account: each thing to download a little box to tick, in groups */
 .picks { margin: 0 0 12px; padding: 0; border: 0; }
 .picks .label { display: block; margin: 0 0 6px; padding: 0; }
 .pick { display: inline-block; margin: 0 8px 8px 0; cursor: pointer; }
 .pick code { display: inline-block; padding: 2px 8px; border: 1px solid #d2d2d7; border-radius: 8px; background: #f4f4f2; color: #1d1d1f; font-size: 14px; }
 .dark .pick code { border-color: #3a3a3c; background: #000000; color: #f5f5f7; }
-/* the closeness slider: the one bar */
-#n-range { display: block; width: 100%; max-width: 320px; margin: 4px 0 6px; }
+/* click: water, a gradient with a slow shine across it, and rings that grow and fade where you touch it */
+.pond { position: relative; overflow: hidden; height: 460px; margin: 8px 0 14px; border-radius: 28px; cursor: pointer; outline: none; -ms-touch-action: none; touch-action: none; background: #1e64c8; background: linear-gradient(160deg, #6ec6ff, #1e64c8 55%, #0b2f73); box-shadow: inset 0 0 60px rgba(0, 20, 80, 0.35); }
+.pond:focus { box-shadow: inset 0 0 60px rgba(0, 20, 80, 0.35), 0 0 0 3px #a5b4fc; }
+.pond .shine { position: absolute; top: 0; left: -60%; width: 60%; height: 100%; background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0)); animation: shine 7s ease-in-out infinite; }
+@keyframes shine { 0% { left: -60%; } 100% { left: 110%; } }
+/* the rings, the way old games drew water: dotted, in a few chunky steps rather than smooth, and only a handful
+   at once (click.js lets the oldest go), so the water never stutters */
+.ripple { position: absolute; box-sizing: border-box; border: 4px dotted #dff6ff; border-radius: 50%; transform: scale(0); opacity: 0; pointer-events: none; animation: ripple 1.6s steps(8, end) forwards; }
+.ripple.big { border-style: dashed; border-color: #ffffff; }
+.ripple.still { animation-duration: 0.01s; }
+@keyframes ripple { 0% { transform: scale(0.05); opacity: 1; } 70% { opacity: 0.8; } 100% { transform: scale(1); opacity: 0; } }
+.splash { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; background: #ffffff; pointer-events: none; animation: splash 0.5s steps(4, end) forwards; }
+@keyframes splash { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(3); opacity: 0; } }
+@media (max-width: 699px) { .pond { height: 360px; border-radius: 22px; } }
 .typer { font-family: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; font-size: 28px; font-weight: 700; color: #4ade80; }
 .dots span { display: inline-block; width: 8px; height: 8px; margin: 0 2px; border-radius: 50%; background: #6e6e73; animation: blink 1.2s infinite; }
 .dots span + span { animation-delay: 0.2s; }
@@ -376,6 +404,20 @@ details[open] summary { margin-bottom: 10px; }
 .dark .room .divider, .dark .room .msg .meta { color: #a9aecb; }
 .composer .compose-input { flex: 1 1 auto; display: block; min-width: 0; padding: 8px 12px; margin: 0; border: 0; background: transparent; color: inherit; font-size: 16px; line-height: 24px; outline: 0; }
 
+/* each step weighed: the good in green, the cost in red, what happens in gray, each a little box of its own */
+.weigh { margin: 8px 0 2px; font-size: 13px; line-height: 1.3; }
+.weigh span { display: inline-block; margin: 2px 4px 2px 0; padding: 3px 9px; border-radius: 999px; }
+.weigh .w-good { background: #dcf5e3; color: #1a7f37; }
+.weigh .w-cost { background: #fde2e1; color: #b42318; }
+.weigh .w-then { background: #ececee; color: #5f5f64; }
+.dark .weigh .w-good { background: #0f2e1a; color: #4ade80; }
+.dark .weigh .w-cost { background: #3a1414; color: #ff8a80; }
+.dark .weigh .w-then { background: #2c2c2e; color: #a1a1a6; }
+/* the tour's own clock: a thin line along its foot, filling while a step reads itself, before it moves on */
+.tour { position: relative; }
+.tour-clock { position: absolute; left: 14px; right: 14px; bottom: 3px; height: 3px; border-radius: 2px; background: #e0e0e3; overflow: hidden; }
+.tour-clock span { display: block; width: 0; height: 100%; background: #4f46e5; }
+.dark .tour-clock { background: #2c2c2e; }
 /* the tutorial, compact: on a computer every step fits the chat without scrolling. its examples go in two columns
    there, read down then across */
 #lessons .msg { margin: 0 0 6px; }
@@ -387,12 +429,7 @@ details[open] summary { margin-bottom: 10px; }
 #lessons .card.plain.note { padding: 7px 10px; font-size: 14px; }
 #lessons .lesson + .lesson { margin-top: 0; }
 #devices .card { padding: 12px 14px; font-size: 14px; }
-/* get notified: this device and the slider side by side on a computer */
-@media (min-width: 900px) {
-  .step-pair { display: flex; }
-  .step-pair > * { flex: 1 1 0%; min-width: 0; }
-  .step-pair > * + * { margin-left: 24px; }
-}
+
 #devices ol { margin: 6px 0 0; padding-left: 18px; }
 @media (min-width: 900px) {
   #lessons .examples { column-count: 2; column-gap: 24px; }
@@ -409,7 +446,7 @@ details[open] summary { margin-bottom: 10px; }
 .lesson-art { max-width: 720px; margin: 12px auto 4px; padding: 0 8px; text-align: center; }
 .lesson-art .dock { max-width: none; margin: 0; }
 .lesson-art .dock > .cell { padding: 8px 2px; }
-.lesson-art .seatpic { max-width: 340px; margin: 0 auto 8px; }
+.lesson-art .seatpic { max-width: 300px; margin: 0 auto 6px; }
 .lesson-art p { margin: 0 auto; max-width: 480px; }
 
 .seatpic .ratio { display: block; position: relative; height: 0; }

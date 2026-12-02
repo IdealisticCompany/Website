@@ -6,20 +6,6 @@
 
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  // ---------- how close: the slider says what to send, 50% to 95% ----------
-
-  const range = document.getElementById('n-range');
-
-  if (range) {
-    const command = document.getElementById('n-command');
-    const what = document.getElementById('n-what');
-    range.addEventListener('input', function () {
-      const n = Number(range.value);
-      command.value = n + '%';
-      what.value = 'Messages reach you from a ' + n + '% match.' + (n <= 55 ? ' That\'s a lot of them.' : n >= 90 ? ' Only the closest.' : '');
-    });
-  }
-
   // ---------- the examples: what the bot really says ----------
 
   const STORE = 'doremi-showcase';
@@ -145,23 +131,26 @@
 
   // a step's examples: what you type (as you'd type it: "!re again" is !re) and what the bot really answered,
   // or the story of a conversation ("scene"). the bot types first, unless motion is reduced
+  // a step's examples: what you type (as you'd type it: "!re again" is !re) and what the bot really answered,
+  // or the story of a conversation ("scene"). the bot types first, unless motion is reduced. it says when it's done
+  // (the tour waits for it before reading on)
   function play(lesson) {
     const box = lesson.querySelector('[data-examples]');
 
     if (box.hasAttribute('data-played')) {
-      return;
+      return Promise.resolve();
     }
     box.setAttribute('data-played', '');
     const keys = JSON.parse(box.getAttribute('data-examples') || '[]');
 
     // a step that's only the bot explaining
     if (!keys.length) {
-      return;
+      return Promise.resolve();
     }
     const waiting = line('typing', {});
     box.appendChild(waiting);
     reveal(lesson, box);
-    showcase().then(function (got) {
+    return showcase().then(function (got) {
       const lines = [];
       keys.forEach(function (key) {
         if (key === 'scene') {
@@ -182,34 +171,39 @@
       }
       const moving = !reduce.matches;
       let at = 0;
-      const next = function () {
-        const l = lines[at++];
-
-        if (l.kind === 'bot' && moving) {
-          const typing = line('typing', {});
-          box.appendChild(typing);
-          reveal(lesson, box);
-          setTimeout(function () {
-            typing.remove();
-            box.appendChild(line('bot', l));
-            reveal(lesson, box);
+      return new Promise(function (done) {
+        const next = function () {
+          const l = lines[at++];
+          const after = function (wait) {
             if (at < lines.length) {
-              setTimeout(next, 900);
+              if (moving) {
+                setTimeout(next, wait);
+              } else {
+                next();
+              }
+            } else {
+              done();
             }
-          }, 900);
-          return;
-        }
-        box.appendChild(line(l.kind, l));
-        reveal(lesson, box);
-        if (at < lines.length) {
-          if (moving) {
-            setTimeout(next, 700);
-          } else {
-            next();
+          };
+
+          if (l.kind === 'bot' && moving) {
+            const typing = line('typing', {});
+            box.appendChild(typing);
+            reveal(lesson, box);
+            setTimeout(function () {
+              typing.remove();
+              box.appendChild(line('bot', l));
+              reveal(lesson, box);
+              after(900);
+            }, 900);
+            return;
           }
-        }
-      };
-      next();
+          box.appendChild(line(l.kind, l));
+          reveal(lesson, box);
+          after(700);
+        };
+        next();
+      });
     }).catch(function () {
       // no made-up example instead: just say so (and try again the next time this step comes)
       waiting.remove();
@@ -230,6 +224,17 @@
     const pages = Array.from(tour.querySelectorAll('[data-page]'));
     let step = 0;
     let arrived = false; // they moved through the steps themselves (the email field only takes the cursor then)
+    // on its own: each step reads for its time (data-read, after its examples), then the next, until the first time
+    // it reaches the end. anything they do themselves stops it. not with less motion
+    const clock = tour.querySelector('.tour-clock');
+    const hand = clock.querySelector('span');
+    let auto = !reduce.matches;
+    let timer = null;
+    const stopAuto = function () {
+      auto = false;
+      clearTimeout(timer);
+      clock.hidden = true;
+    };
 
     // one step at a time, from its top: nobody gets lost, nothing to scroll back for
     const go = function (n) {
@@ -251,8 +256,9 @@
         dot.setAttribute('aria-current', i === n ? 'step' : 'false');
       });
       lessons[n].querySelectorAll('[data-demo-none]').forEach(function (el) { el.remove(); });
-      play(lessons[n]);
+      const played = play(lessons[n]);
       intro.scrollTop = 0;
+      readOn(n, played);
 
       if (n === lessons.length - 1 && arrived) {
         const email = document.getElementById('chat-email');
@@ -262,6 +268,44 @@
         }
       }
     };
+    // the clock: when step n has been read (its examples played first), the next comes. the last step ends it
+    const readOn = function (n, played) {
+      if (!auto) {
+        return;
+      }
+      if (n === lessons.length - 1) {
+        stopAuto();
+        return;
+      }
+      hand.style.transition = 'none';
+      hand.style.width = '0';
+      played.then(function () {
+        if (!auto || step !== n) {
+          return;
+        }
+        const seconds = Number(lessons[n].getAttribute('data-read')) || 8;
+        clock.hidden = false;
+        void hand.offsetWidth; // starts again from empty
+        hand.style.transition = 'width ' + seconds + 's linear';
+        hand.style.width = '100%';
+        timer = setTimeout(function () {
+          if (auto && step === n) {
+            go(n + 1);
+          }
+        }, seconds * 1000);
+      });
+    };
+    tour.addEventListener('click', function (event) {
+      if (event.target.closest('button')) {
+        stopAuto();
+      }
+    });
+    document.getElementById('chat-email').addEventListener('focus', function () {
+      if (arrived || !auto) {
+        return;
+      }
+      stopAuto();
+    });
     next.addEventListener('click', function () {
       arrived = true;
       go(step === lessons.length - 1 ? 0 : step + 1);

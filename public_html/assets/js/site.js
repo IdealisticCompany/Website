@@ -129,4 +129,61 @@
   };
 
   document.addEventListener('DOMContentLoaded', apply);
+
+  // ---------- prices: euros in europe, dollars everywhere else, the way Stripe charges ----------
+  // cloudflare, in front of the site, says which country the visitor is in (/cdn-cgi/trace). no answer: euros
+
+  var EUROPE = ('AD AL AT AX BA BE BG BY CH CY CZ DE DK EE ES FI FO FR GB GG GI GL GR HR HU IE IM IS IT JE LI LT LU LV MC ' +
+    'MD ME MK MT NL NO PL PT RO RS SE SI SJ SK SM UA VA XK').split(' ');
+  var COUNTRY = 'idealistic-country';
+
+  function inDollars(country) {
+    var prices = document.querySelectorAll('.money');
+    var taxes = document.querySelectorAll('.tax');
+    var i;
+
+    if (!country || EUROPE.indexOf(country) !== -1) {
+      return;
+    }
+    for (i = 0; i < prices.length; i++) {
+      prices[i].textContent = '$' + prices[i].getAttribute('data-amount');
+    }
+    for (i = 0; i < taxes.length; i++) {
+      taxes[i].textContent = 'tax';
+    }
+  }
+
+  function currency() {
+    var kept = null;
+
+    if (!document.querySelector('.money')) {
+      return;
+    }
+    try {
+      kept = sessionStorage.getItem(COUNTRY);
+    } catch (error) {
+      // no storage: ask
+    }
+    if (kept) {
+      inDollars(kept);
+      return;
+    }
+    var ask = new XMLHttpRequest();
+    ask.open('GET', '/cdn-cgi/trace');
+    ask.onload = function () {
+      var found = /(?:^|\n)loc=([A-Z]{2})/.exec(ask.responseText || '');
+
+      if (ask.status === 200 && found) {
+        try {
+          sessionStorage.setItem(COUNTRY, found[1]);
+        } catch (error) {
+          // not kept: asked again on the next page
+        }
+        inDollars(found[1]);
+      }
+    };
+    ask.send();
+  }
+
+  document.addEventListener('DOMContentLoaded', currency);
 })();

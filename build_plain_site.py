@@ -24,7 +24,7 @@ REPLY_HINT = "Replies only. Emails sent to this address are ignored: write to se
 # where everyone writes to us, from their own email (the Email page opens it in gmail, outlook and others)
 SEND_EMAIL = "send@idealistic.email"
 # the plans, in order (each also has its own domain, idealistic.<plan>)
-PLANS = ["plus", "pro", "vip", "red", "navy"]
+PLANS = ["plus", "vip", "red", "navy", "pro", "pink", "blue"]
 # applying is an email to us: the Email page starts it with this subject
 APPLY_LINK = "/idealistic.contact/?subject=" + quote(f"Work at {BRAND}")
 # where the doremi.chat backend answers (the install page calls it)
@@ -44,6 +44,8 @@ NAV = [
     ("faq", "Help", "/idealistic.help/"),
     ("work", "Work", "/idealistic.work/"),
     ("sales", "Sales", "/idealistic.sale/"),
+    ("discounts", "Discounts", "/idealistic.discount/"),
+    ("click", "Click", "/idealistic.click/"),
     ("email", "Contact", "/idealistic.contact/"),
 ]
 LEGAL_NAV = [
@@ -141,77 +143,59 @@ APP_BRANDS = {
 MAIL_GLYPH = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7.5 8 5.5 8-5.5"/></svg>'
 
 # ---------- Club ----------
-# Club: the five plans, in strict order, one-time purchases first (plus, pro), then subscriptions (vip, red, navy)
-PLAN_GROUPS = [
-    ("one-time", "One-time purchases", "More room, for good.", "Pay once for higher limits. No subscription.", ["plus", "pro"], "One-time purchase"),
-    ("subscriptions", "Subscriptions", "Seats and AI, monthly.", "Get into full channels and ask AI. Cancel any time.", ["vip", "red", "navy"], "Subscription"),
+# five plans, one price: 4.99 a month (euros, or dollars outside europe: site.js picks by country, Stripe charges the
+# same way). each has its own character, a real pro and a real con, so none is perfect: that's why they cost the
+# same. one at a time: pick the one that fits, switch any time. seven, like a channel's seats.
+# (plan, character, pros in green, cons in red, what stays as free in gray)
+PLAN_PRICE = "4.99"
+PLAN_CHARACTERS = [
+    ("plus", "the collector", ["50 saved discoveries", "100 contacts"], ["No seat in a full channel", "1 channel at a time"], []),
+    ("vip", "the guest", ["A seat (la) in full channels", "2 channels at once"], ["Only 10 contacts"], ["5 saved discoveries"]),
+    ("red", "the explorer", ["4 channels at once", "Seats la and si in full channels"],
+     ["Only 5 saved discoveries", "Messages from 60% close"], ["10 contacts"]),
+    ("navy", "the priority", ["A seat in every full channel"], ["1 channel at a time"],
+     ["Messages from 80% close", "5 saved discoveries, 10 contacts"]),
+    ("pro", "the thinker", ["/ai with our advanced model"], ["No seat in a full channel"], ["Free limits otherwise"]),
+    ("pink", "the open heart", ["More people reach you"], ["Messages from as low as 30% close", "1 channel at a time"], ["Free limits otherwise"]),
+    ("blue", "the keeper", ["Quiet channels stay open 4 weeks"], ["No seat in a full channel", "1 channel at a time"], ["Free limits otherwise"]),
 ]
-# what each plan costs (euros, VAT included) and gives on doremi.chat, items in the first list are shown in bold
-# ("everything in ..."), free accounts: FREE_LIMITS. Owning several plans gives the highest of each limit
-FREE_LIMITS = "5 saved discoveries and 10 contacts"
-PLAN_DETAILS = {
-    "plus": ("4.99", "once", [], ["20 saved discoveries", "40 contacts"]),
-    "pro": ("9.99", "once", [], ["50 saved discoveries", "100 contacts"]),
-    "vip": ("4.99", "a month", [], ["A 6th seat (la) in full channels", "2 channels at once", "1,000 AI answers a month (/ai)",
-                                    "And the limits of plus"]),
-    "red": ("9.99", "a month", [], ["A 6th and 7th seat (la, si) in full channels", "3 channels at once", "2,500 AI answers a month (/ai)",
-                                    "The first 100 from our advanced model", "And the limits of pro"]),
-    "navy": ("19.99", "a month", [], ["125 saved discoveries", "250 contacts", "4 channels at once",
-                                      "A seat in every full channel",
-                                      "6,250 AI answers a month (/ai)", "The first 250 from our advanced model"]),
-}
-# Stripe Payment Links (Stripe Managed Payments is the merchant of record), they load in the whole window (data-top),
-# never in the panel: Stripe's checkout refuses to load in a frame
-CHECKOUT = {
-    "plus": "https://buy.stripe.com/cNi00i0NldC0gUh3jfgfu04",
-    "pro": "https://buy.stripe.com/9B64gy2VtbtSfQdf1Xgfu05",
-    "vip": "https://buy.stripe.com/28EbJ02VtapOdI5bPLgfu06",
-    "red": "https://buy.stripe.com/8x26oG53B41qeM9g61gfu07",
-}
+# how close a message must be is the plan's: 70% or less counts against it (red), 90% or more for it (green), in
+# between neither (gray). 70% is everyone's unless said, so it's only said once, on FREE
+CHARACTER = {slug: (who, pros, cons, same) for slug, who, pros, cons, same in PLAN_CHARACTERS}
+FREE_LIMITS = "5 saved discoveries and 10 contacts, and messages reach you from 70% close"
+# Stripe Payment Links (Stripe Managed Payments is the merchant of record), 4.99 a month each, they load in the
+# whole window (data-top), never in the panel: Stripe's checkout refuses to load in a frame. none yet for the plans
+# as they are now: their buttons say soon
+CHECKOUT = {}
 HINTS = {
-    "20 saved discoveries": "A discovery is one search for people who share your interests, and the channel it found. "
-                            "Save it with & to keep it and start a new one. Free accounts save 5.",
-    "40 contacts": "People you add with @, like @re in a channel. You can write to contacts directly, outside channels, and you both see "
-                   "each other's username. Free accounts get 10.",
-    "A 6th seat (la) in full channels": "A channel holds 5 people, named do, re, mi, fa and sol. When all 5 seats are "
-                                        "taken, vip still gets you in, as la, the 6th seat.",
-    "A 6th and 7th seat (la, si) in full channels": "A channel holds 5 people, named do, re, mi, fa and sol. When all 5 "
-                                                    "are taken, red still gets you in, as la or si, the 6th and 7th "
-                                                    "seats. No channel holds more than 7.",
+    "50 saved discoveries": "A discovery is one search for people who share your interests, and the channels it "
+                            "found. Save it with & to keep it and start a new one. Free accounts save 5.",
+    "100 contacts": "People you add with @, like @re in a channel. You can write to contacts from anywhere, and you "
+                    "both see each other's username. Free accounts get 10.",
+    "A seat (la) in full channels": "A channel holds 5 people, named do, re, mi, fa and sol. When all 5 seats are "
+                                    "taken, vip still gets you in, as la, the 6th seat.",
+    "Seats la and si in full channels": "When all 5 seats are taken, red still gets you in, as la or si, the 6th and "
+                                        "7th seats. No channel holds more than 7.",
     "2 channels at once": "Free accounts are in one channel at a time: joining another leaves the one you've been "
-                          "quiet in the longest. vip keeps you in 2, each its own conversation. Channels you opened "
-                          "count once someone joins them.",
-    "3 channels at once": "Free accounts are in one channel at a time, vip in 2. red keeps you in 3, each its own "
-                          "conversation. Channels you opened count once someone joins them.",
-    "1,000 AI answers a month (/ai)": "Type /ai and a question about your discoveries, channels or contacts, such as "
-                                      "\u201cwhich of my channels talks most about jazz?\u201d. The count starts again "
-                                      "every month.",
-    "The first 100 from our advanced model": "Each month, /ai answers with our most advanced model first, for bigger "
-                                             "questions such as \u201cwhich of my channels fits me best, and why?\u201d. "
-                                             "Once those are used, it goes on with the regular one.",
-    "4 channels at once": "Free accounts are in one channel at a time, vip in 2, red in 3. navy keeps you in 4, each its "
-                          "own conversation. Channels you opened count once someone joins them.",
-    "A seat in every full channel": "A channel holds 5 people, named do, re, mi, fa and sol. When they're taken, navy "
-                                    "gets you in as la or si, the 6th and 7th seats. When those are taken too, the "
-                                    "member who joined last without a subscription (no vip, red or navy) gives up their "
-                                    "seat for you, and is only told their channel changed.",
-    "And the limits of plus": "20 saved discoveries and 40 contacts, for as long as you subscribe.",
-    "And the limits of pro": "50 saved discoveries and 100 contacts, for as long as you subscribe.",
+                          "quiet in the longest. vip keeps you in 2, each its own conversation.",
+    "4 channels at once": "red keeps you in 4 channels at once, each its own conversation. Channels you opened count "
+                          "once someone joins them.",
+    "A seat in every full channel": "When a channel is full, even la and si, navy still gets you in: the member who "
+                                    "joined last without a plan gives up their seat for you, and is only told their "
+                                    "channel changed.",
+    "/ai with our advanced model": "Ask about your discoveries, channels and contacts, such as \u201cwhich of my "
+                                   "channels fits me best, and why?\u201d. Soon.",
+    "More people reach you": "pink lets messages from as low as 30% close reach you: more people, more surprises.",
+    "Messages from as low as 30% close": "How close a message must be comes with your plan: 70% for most. At 30%, more "
+                                         "of what reaches you isn't quite you.",
+    "Messages from 60% close": "How close a message must be comes with your plan: 70% for most. At 60%, a few more "
+                               "reach you, a little further from you.",
+    "Messages from 80% close": "navy lets fewer reach you, from 80%: nearer to you.",
+    "Quiet channels stay open 4 weeks": "A channel closes after a week without a message. With blue in it, it stays "
+                                        "open through four, for everyone in it.",
 }
-HINTS["50 saved discoveries"] = HINTS["20 saved discoveries"]
-HINTS["100 contacts"] = HINTS["40 contacts"]
-for _more, _like in [("125 saved discoveries", "20 saved discoveries"), ("250 contacts", "40 contacts"),
-                     ("2,500 AI answers a month (/ai)", "1,000 AI answers a month (/ai)"),
-                     ("6,250 AI answers a month (/ai)", "1,000 AI answers a month (/ai)"),
-                     ("The first 250 from our advanced model", "The first 100 from our advanced model")]:
-    HINTS[_more] = HINTS[_like]
-TIER_HINTS = {
-    "One-time purchase": "Pay once and keep it for good. No subscription, nothing renews.",
-    "Subscription": "Renews every month until you cancel, and stops at the end of the month you cancel in. It starts "
-                    "as soon as you buy it, so a month that has started is not refunded.",
-}
-VAT_HINT = ("Prices are without VAT. The VAT of your country is added at checkout; if you buy for a business, enter "
-            "your VAT number there to remove it.")
+VAT_HINT = ("Prices are without VAT or sales tax. Your country's is added at checkout; if you buy for a business, "
+            "enter your VAT number there to remove it.")
 # every plan has its own address (idealistic.enterprises/idealistic.pro/): the club page with that plan picked
 # notifications for people writing in their messaging apps: web notifications (no app stores, they take far too big
 # a cut), turned on in doremi.chat's Chat tab once per device and browser: install.js works out which pair you're on
@@ -338,7 +322,7 @@ FAQ = [
      f'doremi.chat is free, with {FREE_LIMITS}. Club\'s plans give you more: <a href="/idealistic.club/">see '
      f'the plans</a>.'),
     ("Does doremi.chat use AI?",
-     'Yes: to match people by interest, and for /ai with vip, red or navy. <a href="/idealistic.ai/">AI in '
+     'Yes: to match people by interest, and for /ai with pro. <a href="/idealistic.ai/">AI in '
      'our products</a> explains both.'),
     ("What happens to my messages?",
      'They are kept for 30 days, in Cloudflare, where doremi.chat runs. <a href="/#privacy">How '
@@ -379,10 +363,9 @@ AI_PRODUCTS = [
     ("doremi-chat", "doremi.chat", "Ask about your own world.", [
         ("/ai", "Questions about your discoveries, channels and contacts",
          "Type /ai and a question, such as “which of my channels talks most about jazz?”. Answers come in your "
-         "messaging app. 1,000 a month with vip, 2,500 with red, 6,250 with navy. With red and navy, the first 100 "
-         "(red) or 250 (navy) each month come from our most advanced model, for bigger questions such as “which of "
-         "my channels fits me best, and why?”, then it goes on with the regular one.",
-         ("vip", "/idealistic.vip/")),
+         "messaging app. It comes with pro, the thinker, and answers with our most advanced model, for bigger "
+         "questions too, such as “which of my channels fits me best, and why?”.",
+         ("pro", "/idealistic.pro/")),
     ], [
         "It answers only about doremi.chat: your discoveries, channels and contacts.",
         "It reads at most the last 50 messages of each channel you share with the person asking. Anyone "
@@ -403,10 +386,12 @@ def _inner(svg: str) -> str:
 # icons, drawn with a line (24 by 24): one sprite on every page, each used as #i-<name>
 ICONS = {**NAV_ICONS, **FOOTER_SVGS, **INSTALL_ICONS, **DOREMI_STEP_ICONS}
 # drawn for pages that are gone: kept out of the sprite
-for _gone in ["home", "apps", "community", "discounts", "giveaways", "ads", "terms_of_use", "privacy_policy",
+for _gone in ["home", "apps", "community", "giveaways", "ads", "terms_of_use", "privacy_policy",
               "user_data_deletion", "ai"]:
     del ICONS[_gone]
 ICONS.update({
+    # click: rings on water
+    "click": '<circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="10"/>',
     "clip": _inner(CLIP_SVG), "mic": _inner(MIC_SVG), "send": _inner(SEND_SVG), "bell": _inner(BELL_SVG),
     "out": _inner(OUT_SVG), "globe": _inner(WEB_GLYPH), "mail": _inner(MAIL_GLYPH),
     "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/>',
@@ -440,13 +425,13 @@ GRADS = {
     "plus": ["#5cc0ff", "#1f8fd1"], "pro": ["#4f46e5", "#000080"], "vip": ["#f6c453", "#b7791f"],
     "red": ["#ff6b6b", "#c81e1e"], "mine": ["#2b6cf0", "#0a50d8"],
     "sheer": ["#f9a8d4", "#db2777"], "argument": ["#fdba74", "#ea580c"], "shop": ["#fde047", "#ca8a04"],
-    "navy": ["#26389c", "#000080", "#00002e"],
+    "navy": ["#26389c", "#000080", "#00002e"], "pink": ["#ff9fd0", "#e0338a"], "blue": ["#67d8ff", "#0284c7"],
 }
 # words in a plan's colour, light and dark
 INKS = {"plus": ("#1f8fd1", "#5cb8ff"), "pro": ("#000080", "#8ea2ff"), "vip": ("#b7791f", "#f0b44c"),
         "red": ("#c81e1e", "#ff6b6b"), "free": ("#6e6e73", "#a1a1a6"), "la": ("#b7791f", "#f0b44c"),
         "si": ("#c81e1e", "#ff6b6b"), "seat": ("#000080", "#8ea2ff"), "green": ("#1a7f37", "#4ade80"),
-        "navy": ("#000080", "#a5b4fc")}
+        "navy": ("#000080", "#a5b4fc"), "pink": ("#c2185b", "#ff9fd0"), "blue": ("#0369a1", "#67d8ff")}
 
 # the gaps between things, in pixels: gap() picks the closest
 SPACES = (8, 10, 12, 16, 20, 24, 32)
@@ -483,20 +468,23 @@ button, input, select, textarea {{ font-family: inherit; }}
 .top {{ display: flex; align-items: center; justify-content: space-between; padding: 16px 0 8px; }}
 .top .round {{ flex: none; }}
 .nav {{ flex: 1 1 auto; padding: 0 8px 0 0; }}
-/* narrower than one row of words: the places become cells, each an icon with its name under it (ten across, five
-   on phones), the theme beside them */
+/* narrower than one row of words: the places become cells, each an icon with its name under it (eleven across from
+   1000px, six under that, four on phones), the theme beside them */
 @media (max-width: 1319px) {{
   .top {{ align-items: flex-start; }}
   .nav {{ display: flex; flex-wrap: wrap; }}
-  .top .nav .btn {{ display: block; box-sizing: border-box; width: 9%; margin: 0 0.5% 6px; padding: 8px 2px 7px; border-radius: 16px; box-shadow: none; white-space: normal; text-align: center; }}
+  .top .nav .btn {{ display: block; box-sizing: border-box; width: 8.09%; margin: 0 0.5% 6px; padding: 8px 2px 7px; border-radius: 16px; box-shadow: none; white-space: normal; text-align: center; }}
   .top .nav .btn .i {{ display: block; margin: 0 auto 4px; }}
   .nav .nav-word {{ display: block; font-size: 12px; line-height: 14px; font-weight: 600; word-wrap: break-word; }}
+}}
+@media (max-width: 999px) {{
+  .top .nav .btn {{ width: 15.66%; }}
 }}
 @media (max-width: 699px) {{
   .top {{ flex-wrap: wrap; }}
   .top .round {{ order: -1; margin-left: auto; }}
   .nav {{ flex: 1 1 100%; padding: 8px 0 0; }}
-  .top .nav .btn {{ width: 19%; }}
+  .top .nav .btn {{ width: 24%; }}
   .top .round {{ width: 36px; height: 36px; }}
   .top .round svg {{ margin: 8px auto; }}
 }}
@@ -660,6 +648,16 @@ textarea.field {{ min-height: 200px; resize: vertical; }}
 .ticks li {{ position: relative; padding: 0 0 10px 32px; }}
 .ticks .tick {{ position: absolute; left: 0; top: 1px; width: 20px; height: 20px; border-radius: 50%; color: #ffffff; }}
 .ticks .tick svg {{ display: block; width: 12px; height: 12px; margin: 4px; stroke-width: 3; }}
+/* a plan's character: what it's good at in green, what it gives up in red, what stays as free in gray */
+.ticks .tick.pro {{ background: #1a7f37; }}
+.ticks .tick.con {{ background: #c81e1e; }}
+.ticks .tick.same {{ background: #a1a1a6; }}
+.ticks .tick.con, .ticks .tick.same {{ font-size: 16px; font-weight: 700; line-height: 20px; text-align: center; }}
+.ticks li.con-row, .ticks li.same-row {{ color: #5f5f64; }}
+.dark .ticks .tick.pro {{ background: #2ea043; }}
+.dark .ticks .tick.con {{ background: #e5484d; }}
+.dark .ticks .tick.same {{ background: #636366; }}
+.dark .ticks li.con-row, .dark .ticks li.same-row {{ color: #a1a1a6; }}
 .ticks .tile {{ position: absolute; left: 0; top: 0; }}
 .ticks.tiles li {{ padding-left: 40px; min-height: 28px; }}
 
@@ -719,18 +717,29 @@ details[open] summary {{ margin-bottom: 10px; }}
 .lesson-card code, .more-text code {{ display: inline-block; padding: 0 5px; margin: 1px 0; border: 1px solid #d2d2d7; border-radius: 6px; background: #f4f4f2; color: #1d1d1f; font-size: 0.92em; line-height: 1.45; white-space: nowrap; }}
 .dark .lesson-card code, .dark .more-text code {{ border-color: #3a3a3c; background: #000000; color: #f5f5f7; }}
 .badge.on-off {{ margin-left: 8px; vertical-align: 2px; }}
-/* what a step holds besides its words: this device, the slider */
+/* what a step holds besides its words: this device */
 .step-more {{ margin: 10px 0 0; }}
 .step-more #in-go {{ margin: 6px 0 0; }}
-#closeness .typer {{ font-size: 20px; margin-right: 8px; }}
 /* your account: each thing to download a little box to tick, in groups */
 .picks {{ margin: 0 0 12px; padding: 0; border: 0; }}
 .picks .label {{ display: block; margin: 0 0 6px; padding: 0; }}
 .pick {{ display: inline-block; margin: 0 8px 8px 0; cursor: pointer; }}
 .pick code {{ display: inline-block; padding: 2px 8px; border: 1px solid #d2d2d7; border-radius: 8px; background: #f4f4f2; color: #1d1d1f; font-size: 14px; }}
 .dark .pick code {{ border-color: #3a3a3c; background: #000000; color: #f5f5f7; }}
-/* the closeness slider: the one bar */
-#n-range {{ display: block; width: 100%; max-width: 320px; margin: 4px 0 6px; }}
+/* click: water, a gradient with a slow shine across it, and rings that grow and fade where you touch it */
+.pond {{ position: relative; overflow: hidden; height: 460px; margin: 8px 0 14px; border-radius: 28px; cursor: pointer; outline: none; -ms-touch-action: none; touch-action: none; background: #1e64c8; background: linear-gradient(160deg, #6ec6ff, #1e64c8 55%, #0b2f73); box-shadow: inset 0 0 60px rgba(0, 20, 80, 0.35); }}
+.pond:focus {{ box-shadow: inset 0 0 60px rgba(0, 20, 80, 0.35), 0 0 0 3px #a5b4fc; }}
+.pond .shine {{ position: absolute; top: 0; left: -60%; width: 60%; height: 100%; background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0)); animation: shine 7s ease-in-out infinite; }}
+@keyframes shine {{ 0% {{ left: -60%; }} 100% {{ left: 110%; }} }}
+/* the rings, the way old games drew water: dotted, in a few chunky steps rather than smooth, and only a handful
+   at once (click.js lets the oldest go), so the water never stutters */
+.ripple {{ position: absolute; box-sizing: border-box; border: 4px dotted #dff6ff; border-radius: 50%; transform: scale(0); opacity: 0; pointer-events: none; animation: ripple 1.6s steps(8, end) forwards; }}
+.ripple.big {{ border-style: dashed; border-color: #ffffff; }}
+.ripple.still {{ animation-duration: 0.01s; }}
+@keyframes ripple {{ 0% {{ transform: scale(0.05); opacity: 1; }} 70% {{ opacity: 0.8; }} 100% {{ transform: scale(1); opacity: 0; }} }}
+.splash {{ position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; background: #ffffff; pointer-events: none; animation: splash 0.5s steps(4, end) forwards; }}
+@keyframes splash {{ 0% {{ transform: scale(1); opacity: 1; }} 100% {{ transform: scale(3); opacity: 0; }} }}
+@media (max-width: 699px) {{ .pond {{ height: 360px; border-radius: 22px; }} }}
 .typer {{ font-family: {MONO_FONT}; font-size: 28px; font-weight: 700; color: #4ade80; }}
 .dots span {{ display: inline-block; width: 8px; height: 8px; margin: 0 2px; border-radius: 50%; background: #6e6e73; animation: blink 1.2s infinite; }}
 .dots span + span {{ animation-delay: 0.2s; }}
@@ -788,6 +797,20 @@ details[open] summary {{ margin-bottom: 10px; }}
 .dark .room .divider, .dark .room .msg .meta {{ color: #a9aecb; }}
 .composer .compose-input {{ flex: 1 1 auto; display: block; min-width: 0; padding: 8px 12px; margin: 0; border: 0; background: transparent; color: inherit; font-size: 16px; line-height: 24px; outline: 0; }}
 
+/* each step weighed: the good in green, the cost in red, what happens in gray, each a little box of its own */
+.weigh {{ margin: 8px 0 2px; font-size: 13px; line-height: 1.3; }}
+.weigh span {{ display: inline-block; margin: 2px 4px 2px 0; padding: 3px 9px; border-radius: 999px; }}
+.weigh .w-good {{ background: #dcf5e3; color: #1a7f37; }}
+.weigh .w-cost {{ background: #fde2e1; color: #b42318; }}
+.weigh .w-then {{ background: #ececee; color: #5f5f64; }}
+.dark .weigh .w-good {{ background: #0f2e1a; color: #4ade80; }}
+.dark .weigh .w-cost {{ background: #3a1414; color: #ff8a80; }}
+.dark .weigh .w-then {{ background: #2c2c2e; color: #a1a1a6; }}
+/* the tour's own clock: a thin line along its foot, filling while a step reads itself, before it moves on */
+.tour {{ position: relative; }}
+.tour-clock {{ position: absolute; left: 14px; right: 14px; bottom: 3px; height: 3px; border-radius: 2px; background: #e0e0e3; overflow: hidden; }}
+.tour-clock span {{ display: block; width: 0; height: 100%; background: #4f46e5; }}
+.dark .tour-clock {{ background: #2c2c2e; }}
 /* the tutorial, compact: on a computer every step fits the chat without scrolling. its examples go in two columns
    there, read down then across */
 #lessons .msg {{ margin: 0 0 6px; }}
@@ -799,12 +822,7 @@ details[open] summary {{ margin-bottom: 10px; }}
 #lessons .card.plain.note {{ padding: 7px 10px; font-size: 14px; }}
 #lessons .lesson + .lesson {{ margin-top: 0; }}
 #devices .card {{ padding: 12px 14px; font-size: 14px; }}
-/* get notified: this device and the slider side by side on a computer */
-@media (min-width: 900px) {{
-  .step-pair {{ display: flex; }}
-  .step-pair > * {{ flex: 1 1 0%; min-width: 0; }}
-  .step-pair > * + * {{ margin-left: 24px; }}
-}}
+
 #devices ol {{ margin: 6px 0 0; padding-left: 18px; }}
 @media (min-width: 900px) {{
   #lessons .examples {{ column-count: 2; column-gap: 24px; }}
@@ -821,7 +839,7 @@ details[open] summary {{ margin-bottom: 10px; }}
 .lesson-art {{ max-width: 720px; margin: 12px auto 4px; padding: 0 8px; text-align: center; }}
 .lesson-art .dock {{ max-width: none; margin: 0; }}
 .lesson-art .dock > .cell {{ padding: 8px 2px; }}
-.lesson-art .seatpic {{ max-width: 340px; margin: 0 auto 8px; }}
+.lesson-art .seatpic {{ max-width: 300px; margin: 0 auto 6px; }}
 .lesson-art p {{ margin: 0 auto; max-width: 480px; }}
 
 .seatpic .ratio {{ display: block; position: relative; height: 0; }}
@@ -906,6 +924,11 @@ def tile(name: str, grad: str, size=48) -> str:
     grad = grad.replace("g-", "")
     inner = f'<span class="letter">{e(name[2:])}</span>' if name.startswith("t-") else icon(name)
     return f'<span class="tile tile-{size} bg-{grad}" aria-hidden="true">{inner}</span>'
+
+
+def money(amount):
+    """a plan's price: euros here, site.js shows dollars outside europe (by country), the way Stripe charges"""
+    return f'<span class="money" data-amount="{amount}">&euro;{amount}</span>'
 
 
 def pill(text, href, kind="solid", size="m", icon_name=None, attrs="", grad="g-brand", label=None, mono=False) -> str:
@@ -1131,9 +1154,15 @@ def page(path, title, description, current, body, *, index=True, extra="", scrip
 
 
 # ---------- news on a card ----------
-def story(slug, date, title, summary, _=None):
+# how long a story takes to read: its words at 220 a minute, a minute at least
+def read_time(*parts):
+    words = len(re.sub(r"<[^>]+>", " ", " ".join(str(p) for p in parts)).split())
+    return f"{max(1, round(words / 220))} min read"
+
+
+def story(slug, date, title, summary, paragraphs=()):
     return f"""<article>
-<span class="muted small"><time datetime="{e(date)}">{e(news_date(date))}</time></span>
+<span class="muted small"><time datetime="{e(date)}">{e(news_date(date))}</time> · {read_time(title, summary, *paragraphs)}</span>
 <span class="title"><a href="/idealistic.news/{e(slug)}/">{e(title)}</a></span>
 <p class="muted">{e(summary)}</p>
 {pill("Read the story", f"/idealistic.news/{slug}/", "page", "s", "arrow")}
@@ -1149,7 +1178,7 @@ page("/idealistic.news/", f"News | {BRAND}", f"News and announcements from {BRAN
 for slug, date, title, summary, paragraphs in NEWS:
     body = "\n".join(f"<p>{text if isinstance(text, Raw) else e(text)}</p>" for text in paragraphs)
     page(f"/idealistic.news/{slug}/", f"{title} | {BRAND}", summary, "news",
-         hero(news_date(date), e(title), e(summary)) + gap(16)
+         hero(f"{news_date(date)} · {read_time(title, summary, *paragraphs)}", e(title), e(summary)) + gap(16)
          + '<div class="prose wide">' + card(f'<div class="story">{body}</div>' + pill("All news", "/idealistic.news/", "page", "s", "news")) + "</div>")
 
 for code, h1, lead in [
@@ -1230,27 +1259,76 @@ for _domain in RENTALS:
     rent_page(_domain)
 
 page("/idealistic.shop/", f"Shop | {BRAND}", f"Rent a name on one of our domains: {', '.join(RENTALS)}.", "shop",
-     hero(None, "Shop<br><span>A name of your own.</span>", "Rent a name on one of our domains.")
+     hero(None, "Shop<br><span>A name of your own.</span>",
+          'Rent a name on one of our domains. Everything else we sell is in <a href="/idealistic.sale/">Sales</a>.')
      + section("domains", "Domains", "Pick a domain.", cards([f"""{badge("For rent")}
 <span class="plan-name"><a href="/shop/{e(d)}/">{e(d)}</a></span>
 <p class="muted">{EXAMPLE_NAME}.{e(d)}</p>
 {pill("Rent a name", f"/shop/{d}/", icon_name="arrow", label=f"Rent a name on {d}")}""" for d in RENTALS], 340)))
 
+# ---------- Click: water to make ripples in, for the fun of it ----------
+# it helped our creator with his adhd. a click or a tap drops a stone in, and the rings spread and fade (click.js).
+# plain old css: keyframes, transforms and a gradient, nothing newer than internet explorer 11 understands
+page("/idealistic.click/", f"Click | {BRAND}",
+     "idealistic.click: water you click or tap to make ripples. It helped our creator deal with his ADHD.",
+     "click",
+     hero(None, "Click<br><span>Make ripples.</span>",
+          "This water helped our creator deal with his ADHD. Click or tap anywhere in it, as much as you like, and "
+          "watch the ripples spread and fade.")
+     + f"""<div class="pond" id="pond" tabindex="0" role="button" aria-label="Water: click, tap or press Enter to make ripples">
+<span class="shine" aria-hidden="true"></span>
+</div>
+<p class="muted center"><output id="ripples" aria-live="polite">No ripples yet.</output></p>""",
+     scripts=("click",))
+
+
+# ---------- Discounts: a code for whoever it fits, on every plan ----------
+# we don't check anyone: it would take far too long, and we trust most, if not all, to tell the truth. each code is
+# a Stripe promotion code (made there), entered at checkout. a reason with no code yet says so
+DISCOUNTS = [
+    ("Student", "School or university", "30% off, every month"),
+    ("Teacher or school", "Teaching and classrooms", "30% off, every month"),
+    ("Non-profit organisation", "Charities and causes", "30% off, every month"),
+    ("Open-source project", "Free software you maintain", "30% off, every month"),
+    ("Content creator", "Videos, streams and writing", "Your first month free, then 30% off"),
+    ("Financial hardship", "When the price is too much", "35% off, every month"),
+]
+DISCOUNT_CODES = {}
+discount_cards = cards([f"""<span class="title">{e(who)}</span>
+<p class="muted small">{e(what)}</p>
+<p class="big"><b class="ink-green">{e(off)}</b></p>
+{f'<span class="label">Your code</span><br><code class="promo">{e(DISCOUNT_CODES[who])}</code>' if who in DISCOUNT_CODES else '<span class="badge">Code coming soon</span>'}"""
+                        for who, what, off in DISCOUNTS], 300)
+page("/idealistic.discount/", f"Discounts | {BRAND}",
+     f"Discounts on every idealistic.club plan, for students, teachers, non-profits, open-source projects, content "
+     f"creators and anyone for whom the price is too much. No proof asked.",
+     "discounts",
+     hero(None, "Discounts<br><span>On every plan.</span>",
+          "If one of these is you, take its code and enter it at checkout, on any plan. We don't ask for proof: "
+          "checking would take far too long, and we trust you to tell the truth.",
+          pill("See the plans", "/idealistic.club/", icon_name="club"))
+     + section("codes", "Codes", "Who they're for.", discount_cards)
+     + section("other", "Something else", "Not on the list?",
+               card(f'<p class="big">Tell us why, and we\'ll see what we can do.</p>'
+                    f'{pill("Write to us", "/idealistic.contact/?subject=" + quote("A discount"), "soft", icon_name="email")}')))
+
+
 # ---------- Sales: everything we sell, with its price, each leading to its own page ----------
 sales_plans = "\n".join(
     f'<a class="link-row" href="/idealistic.{slug}/">{tile("club", slug, 40)}<span class="words"><span class="title ink-{slug}">'
-    f'idealistic.{slug}</span><span class="muted small">&euro;{PLAN_DETAILS[slug][0]} {PLAN_DETAILS[slug][1]} + VAT</span>'
-    f'</span></a>' for slug in PLANS)
+    f'idealistic.{slug}</span><span class="muted small">{e(CHARACTER[slug][0])} · {money(PLAN_PRICE)} a month + '
+    f'<span class="tax">VAT</span></span></span></a>' for slug in PLANS)
 sales_names = "\n".join(
     f'<a class="link-row" href="/shop/{e(d)}/">{tile("shop", "shop", 40)}<span class="words"><span class="title">{e(d)}'
     f'</span><span class="muted small">{EXAMPLE_NAME}.{e(d)}</span></span></a>' for d in RENTALS)
 page("/idealistic.sale/", f"Sales | {BRAND}", f"What {BRAND} sells, with prices: the Club plans for doremi.chat and names on our domains.",
      "sales",
      hero(None, "Sales<br><span>What we sell.</span>",
-          "Plans for doremi.chat, and names on our domains. Prices are in euros, without VAT.",
+          "Plans for doremi.chat, and names on our domains. Prices are without VAT or sales tax.",
           pill("Talk to sales", "/idealistic.contact/?subject=" + quote("Sales"), icon_name="email"))
      + gap(16) + grid([card(f"""{label("Club")}
 <span class="title">Plans for doremi.chat.</span>
+<p class="muted small">Seven characters, one price. Discounts work on every plan: <a href="/idealistic.discount/">Discounts</a>.</p>
 {sales_plans}"""), card(f"""{label("Shop")}
 <span class="title">A name on our domains.</span>
 <p class="muted">&euro;{RENT_PRICE} a month + VAT for each name.</p>
@@ -1415,10 +1493,11 @@ legal("terms_of_use", "/legal/terms_of_use/", "Terms of Use",
           "lead you to channels: groups around a shared interest, made by doremi.chat. A channel has 5 seats, and each "
           "person in it gets a free name: do, re, mi, fa or sol. That name is how the others in the channel see you. "
           "With vip you can also take a 6th seat (la) in a full channel, and with red or navy a 6th or 7th seat (la or si). "
-          "When even those are taken, navy still gets you in: the person without a subscription (vip, red or navy) who "
-          "joined last leaves the channel, and we tell them. "
-          "You are in one channel at a time, 2 with vip, 3 with red and 4 with navy: joining one more leaves the one "
-          "you have been quiet in the longest.",
+          "When even those are taken, navy still gets you in: the person without a plan who joined last leaves the "
+          "channel, and we tell them. "
+          "You are in one channel at a time, 2 with vip and 4 with red: joining one more leaves the one you have been "
+          "quiet in the longest. A channel closes after a week without a message: doremi.chat is for meeting people, "
+          "not for staying.",
           'You can also add contacts and use the other commands, explained step by step in the chat on the '
           '<a href="/#chat">doremi.chat page</a>.',
           "WhatsApp, Messenger and Instagram only let us message you for 24 hours after your last message. Send / to "
@@ -1466,28 +1545,27 @@ legal("terms_of_use", "/legal/terms_of_use/", "Terms of Use",
           "a person will look at it again.",
       ]),
        ("ai", "AI features", [
-          "With vip, red or navy you can ask /ai about your discoveries, channels and contacts. With red and navy, "
-          "the first answers each month come from a more advanced model. "
+          "With pro you can ask /ai about your discoveries, channels and contacts. "
           "The answers are made by AI, so they can be wrong: do not rely on them for important "
           "decisions about a person.",
           "They only use messages posted in channels you share with that person, never those of people "
           "who turned this off with /o. They answer only questions about doremi.chat.",
-          'How many answers each plan gives per month is listed on <a href="/idealistic.club/">idealistic.club</a>. Unused '
-          "answers do not carry over to the next month.",
+          'What pro includes is listed on <a href="/idealistic.club/">idealistic.club</a>.',
       ]),
        ("plans", "Plans and payments", [
-          'doremi.chat is free to use within its basic limits. The idealistic.club plans raise them: plus and pro are '
-          'paid once, vip, red and navy are monthly subscriptions. What each plan costs and includes is listed on '
-          '<a href="/idealistic.club/">idealistic.club</a>.',
+          'doremi.chat is free to use within its basic limits. The idealistic.club plans are monthly subscriptions, '
+          'all at the same price, each raising different limits and leaving others as they are. You have one plan at '
+          'a time. What each plan costs and includes is listed on <a href="/idealistic.club/">idealistic.club</a>.',
           "Payments are handled by Stripe, which sells the plans to you as merchant of record: Stripe takes your "
-          "payment, charges VAT and sends your receipt, and its own terms also apply to the purchase. Prices are "
-          "shown without VAT: Stripe adds the VAT of your country at checkout, and removes it, where the law allows, "
-          "if you buy for a business and give a valid VAT number.",
-          "plus and pro last for as long as doremi.chat exists and your account is open. They belong to your account "
-          "and cannot be passed on.",
-          "vip, red and navy renew every month until you cancel. You can cancel at any time, and your plan then runs until "
-          "the end of the month you paid for. AI answers start again with each billing month.",
-          "If you have several plans, you get the highest of each limit. If a plan ends, nothing is deleted, but you "
+          "payment, charges VAT or sales tax and sends your receipt, and its own terms also apply to the purchase. "
+          "Prices are shown without tax, in euros in Europe and in US dollars elsewhere: Stripe adds the tax of your "
+          "country at checkout, and removes VAT, where the law allows, if you buy for a business and give a valid VAT "
+          "number.",
+          'Promotion codes, such as the ones on <a href="/idealistic.discount/">Discounts</a>, work on every plan. '
+          "We do not check whether you are eligible: we trust you.",
+          "Plans renew every month until you cancel. You can cancel at any time, and your plan then runs until the end "
+          "of the month you paid for. Plans belong to your account and cannot be passed on.",
+          "If you subscribe to another plan, it replaces the one you had. If a plan ends, nothing is deleted, but you "
           "cannot add more until you are back under your limits.",
           "Your plan starts as soon as you buy it. At checkout, you ask for it to start straight away and agree that "
           "you then lose your 14-day right of withdrawal. This does not affect your rights if a plan does not work "
@@ -1729,75 +1807,102 @@ for code, h1, lead in [
          hero(f"Error {code}", h1, e(lead), pill("doremi.chat", "/", icon_name="doremi"), center=True), index=False)
 
 
-# ---------- Club: the five plans, a page for each (idealistic.pro is Club with pro picked) ----------
-# every limit side by side: (what, free, plus, pro, vip, red, navy)
+# ---------- Club: five plans, one price, a page for each (idealistic.pro is Club with pro picked) ----------
+# every limit side by side: (what, free, then each plan in PLANS order: plus, vip, red, navy, pro, pink, blue).
+# True: it has it
 LIMITS = [
-    ("Saved discoveries", 5, 20, 50, 20, 50, 125),
-    ("Contacts", 10, 40, 100, 40, 100, 250),
-    ("Channels at once", 1, 1, 1, 2, 3, 4),
-    ("Seats in a full channel", 0, 0, 0, 1, 2, 2),
-    ("AI answers a month (/ai)", 0, 0, 0, 1000, 2500, 6250),
-    ("From the advanced model first (/ai)", 0, 0, 0, 0, 100, 250),
+    ("Saved discoveries", 5, 50, 5, 5, 5, 5, 5, 5),
+    ("Contacts", 10, 100, 10, 10, 10, 10, 10, 10),
+    ("Channels at once", 1, 1, 2, 4, 1, 1, 1, 1),
+    ("Seats in a full channel", 0, 0, 1, 2, 2, 0, 0, 0),
+    ("How close a message must be (%)", 70, 70, 70, 60, 80, 70, 30, 70),
+    ("A seat even when those are taken", False, False, False, False, True, False, False, False),
+    ("/ai with our advanced model", False, False, False, False, False, True, False, False),
+    ("Quiet channels stay open 4 weeks, not 1", False, False, False, False, False, False, False, True),
 ]
-# the plan that goes across the whole row, under the others
-WIDE_PLAN = "navy"
 
 
-def plan_card(slug, kind, picked):
-    price, per, _, items = PLAN_DETAILS[slug]
-    rows = "\n".join(f'<li><span class="tick bg-{slug}">{icon("check")}</span>{e(x)}{hint(HINTS[x]) if x in HINTS else ""}</li>'
-                     for x in items)
+def plan_card(slug, picked):
+    who, pros, cons, same = CHARACTER[slug]
+    # good at in green, gives up in red, as free in gray
+    rows = "\n".join(
+        [f'<li><span class="tick pro" title="Good at">{icon("check")}</span>{e(x)}{hint(HINTS[x]) if x in HINTS else ""}</li>' for x in pros]
+        + [f'<li class="con-row"><span class="tick con" title="Gives up">&minus;</span>{e(x)}{hint(HINTS[x]) if x in HINTS else ""}</li>' for x in cons]
+        + [f'<li class="same-row"><span class="tick same" title="As free">&middot;</span>{e(x)}{hint(HINTS[x]) if x in HINTS else ""}</li>' for x in same])
     mark = " " + badge("Picked", slug) if slug == picked else ""
     # no checkout yet: it says so, instead of a link that goes nowhere
-    buy = (pill("Buy" if per == "once" else "Subscribe", CHECKOUT[slug], grad=f"g-{slug}", icon_name="arrow")
+    buy = (pill("Subscribe", CHECKOUT[slug], grad=f"g-{slug}", icon_name="arrow")
            if slug in CHECKOUT else '<span class="btn soon" aria-disabled="true">Soon</span>')
-    main = f"""<span id="{slug}"></span>{badge(kind)}{mark}
+    return f"""<span id="{slug}"></span>{badge(who)}{mark}
 <span class="plan-name ink-{slug}">idealistic.{slug}</span>
-<span class="price">&euro;{price}</span> <span class="muted">{per} + VAT</span>{hint(VAT_HINT)}
-<p class="muted small">{e(TIER_HINTS[kind])}</p>"""
-    ticks = f"""<ul class="ticks">
+<span class="price">{money(PLAN_PRICE)}</span> <span class="muted">a month + <span class="tax">VAT</span></span>{hint(VAT_HINT)}
+<ul class="ticks">
 {rows}
-</ul>"""
-    if slug == WIDE_PLAN:
-        return f'<div class="plan-main">{main}\n{buy}</div>\n<div class="plan-more">{ticks}</div>'
-    return f"{main}\n{ticks}\n{buy}"
+</ul>
+{buy}"""
 
 
 def glance():
     out = []
     for what, *values in LIMITS:
         assert len(values) == len(PLANS) + 1, what
-        most = max(values)
+        most = max(int(v) for v in values) or 1
         rows = "\n".join(
             f'<tr><td class="name ink-{name}">{name}</td><td><div class="bar">'
-            + (f'<span class="bg-{name}" style="width: {max(3, 100 * v / most):.1f}%"></span>' if v else "")
-            + f'</div></td><td class="value">{f"{v:,}" if v else "&mdash;"}</td></tr>'
+            + (f'<span class="bg-{name}" style="width: {max(3, 100 * int(v) / most):.1f}%"></span>' if v else "")
+            + f'</div></td><td class="value">{"yes" if v is True else f"{v}%" if what.endswith("(%)") else f"{v:,}" if v else "&mdash;"}</td></tr>'
             for name, v in zip(["free", *PLANS], values))
-        out.append(f"""<span class="title">{e(what)}</span>
+        out.append(f"""<span class="title">{e(what.replace(" (%)", ""))}</span>
 <table class="bars">
 {rows}
 </table>""")
     return cards(out, 300)
 
 
+# the eighth character: FREE, no plan at all. it has its pros and cons too, and costs nothing
+FREE_CHARACTER = ("the starter", ["Costs nothing", "Channels, contacts and notifications, all of it"],
+                  ["Only 5 saved discoveries", "Only 10 contacts", "1 channel at a time", "No seat in a full channel",
+                   "Messages from 70% close"], [])
+
+
+def free_card():
+    who, pros, cons, same = FREE_CHARACTER
+    rows = "\n".join(
+        [f'<li><span class="tick pro" title="Good at">{icon("check")}</span>{e(x)}</li>' for x in pros]
+        + [f'<li class="con-row"><span class="tick con" title="Gives up">&minus;</span>{e(x)}</li>' for x in cons]
+        + [f'<li class="same-row"><span class="tick same" title="As free">&middot;</span>{e(x)}</li>' for x in same])
+    return f"""<span id="free"></span>{badge(who)}
+<span class="plan-name ink-free">FREE</span>
+<span class="price">{money("0")}</span> <span class="muted">always</span>
+<ul class="ticks">
+{rows}
+</ul>
+{pill("Start free", "/", "soft", icon_name="doremi")}"""
+
+
+# discounts, told before anyone buys: the codes work on every plan
+DISCOUNT_NOTE = (f'Student, teacher, non-profit, open-source, creator, or the price is too much? Take a code from '
+                 f'<a href="/idealistic.discount/">Discounts</a> and enter it at checkout. It works on every plan, and '
+                 f'we don\'t ask for proof.')
+
+
 def club_page(path, picked=None):
     picker = " ".join(pill(f"idealistic.{s}", f"/idealistic.{s}/", "solid" if s == picked else "soft", "s",
                            grad=f"g-{s}") for s in PLANS)
-    intro = "<br>".join(f"<b>{e(lab)}:</b> {e(title)} {e(text)}" for _, lab, title, text, _, _ in PLAN_GROUPS)
     page(path, f"Club | {BRAND}",
-         "idealistic.club: " + ", ".join(f"{s} (€{PLAN_DETAILS[s][0]} {PLAN_DETAILS[s][1]})" for s in PLANS)
-         + ". Prices without VAT.",
+         "idealistic.club: seven plans for doremi.chat, " + f"€{PLAN_PRICE} a month each, each with its own character: "
+         + ", ".join(f"{s} ({CHARACTER[s][0]})" for s in PLANS) + ". Prices without VAT.",
          "club",
-         hero(None, "Five plans.<br><span>One club.</span>",
-              "plus and pro give you more room on doremi.chat, paid once. vip, red and navy get you into full channels and add AI, monthly.",
+         hero(None, "Eight characters.<br><span>One price, or none.</span>",
+              f"Seven plans at {money(PLAN_PRICE)} a month, and FREE, the eighth, at nothing. Each has its own "
+              "character: what it's great at, and what it gives up. None is perfect, that's why the plans cost the "
+              "same. One at a time: pick the one that fits you now, and switch whenever you like.",
               picker)
-         + section("plans", "Plans", "Pick your plan.",
-                   cards([plan_card(s, kind, picked) for _, _, _, _, slugs, kind in PLAN_GROUPS for s in slugs if s != WIDE_PLAN], 300)
-                   + gap(20) + card(plan_card(WIDE_PLAN, PLAN_GROUPS[-1][5], picked), "plan-wide"),
-                   intro)
+         + section("plans", "Plans", "Pick your character.",
+                   f'<p class="discount-note">{DISCOUNT_NOTE}</p>' + gap(12)
+                   + cards([plan_card(s, picked) for s in PLANS] + [free_card()], 300))
          + section("glance", "At a glance", "Every limit, side by side.", glance())
-         + section("free", "Without a plan", "doremi.chat is free.", card(f"""<p class="big">Everyone gets {FREE_LIMITS}. A plan raises those limits for good or for as long as you subscribe.</p>
-<p class="muted">Prices are in euros, without VAT. The VAT of your country is added at checkout, and if you buy for a business, you can enter your VAT number there to remove it. Subscriptions renew every month until you cancel, and their AI answers start again each month. Own more than one plan? You get the highest of each limit. If a plan ends, nothing is deleted: you just cannot add more until you are back under your limits.</p>
+         + section("paying", "Paying", "How it works.", card(f"""<p class="muted">Prices are without VAT or sales tax: your country's is added at checkout, and if you buy for a business, you can enter your VAT number there to remove it. Plans renew every month until you cancel. One plan at a time: switching ends the one you had. If a plan ends, nothing is deleted: you just cannot add more until you are back under your limits.</p>
 {pill("What doremi.chat does", "/", "soft", icon_name="doremi")}""")))
 
 
@@ -1914,14 +2019,7 @@ apps = grid([f'{tile(name_icon, grad, 64)}<br><b>{name}</b><br><span class="mute
             + [f'<a href="#chat" aria-label="Chat on the web">{tile("globe", "brand", 64)}</a><br><b><a href="#chat">Web</a></b><br><b class="small ink-green">Live now</b>'], 110, "dock")
 notices = " ".join(APP_BRANDS.values())
 
-# what a step can hold besides its words: how close (the slider) and this device (install.js fills it in)
-closeness = f"""<form id="closeness" class="step-more">
-<label class="muted small" for="n-range">Try it:</label>
-<input type="range" id="n-range" min="50" max="95" step="5" value="70" aria-describedby="n-what">
-<span class="typer ink-seat"><output id="n-command" for="n-range">70%</output></span>
-<span class="muted small"><output id="n-what" for="n-range">Messages reach you from a 70% match.</output></span>
-</form>"""
-
+# what a step can hold besides its words: this device (install.js fills it in)
 this_device = f"""<div class="step-more" data-api="{API}" id="in-here">{label("This device", True)}
 <b id="in-pair">Your browser</b><br>
 <span class="muted small" id="in-what">Send <code>%</code> to doremi.chat in your app for your link, then open it here.</span>
@@ -1937,7 +2035,7 @@ device_cards = cards([f"""<div class="beside">{tile(key, DEVICE_TILES[key], 48)}
 {NL.join(f"<li>{e(step)}</li>" for step in steps)}
 </ol>""" for key, name, browsers, steps in INSTALL_DEVICES], 220)
 
-plans = f"""doremi.chat is free: everyone gets {FREE_LIMITS}. plus and pro give you more room, vip and red also seats in full channels and AI, and navy the most of all, with a seat even in a full channel.<br>{pill("See the plans", "/idealistic.club/", "soft", "s", "club")}"""
+plans = f"""doremi.chat is free: everyone gets {FREE_LIMITS}. Seven plans, one price, {money(PLAN_PRICE)} a month, each with its own character: plus collects, vip gets you into full channels, red explores, navy always gets a seat, pro thinks, pink opens up, blue keeps. Each gives something up, none is perfect. Discounts work on every plan.<br>{pill("See the plans", "/idealistic.club/", "soft", "s", "club")}"""
 
 privacy = ('<ul class="ticks tiles">'
            + "".join(f'<li>{tile(f"privacy{i}", "brand", 28)}{e(text)}{tip}</li>' for i, (_, text, tip) in enumerate(DOREMI_PRIVACY_LINES))
@@ -1958,9 +2056,9 @@ LESSONS = [
      "", ["#"], f"{seats_art}{seats_line}"),
     ("conversation", "icon:talk", "A conversation", "Someone's message close to yours reaches you as a notification. Join with its number, answer there, and anything else you write starts your own.",
      "", "", ["scene"]),
-    ("install", "icon:notify", "Get notified" + ON_OFF, "Messages close to what you love come to you as notifications, on each device you turn them on. <code>70%</code> sets how close, <code>0%</code> pauses them, any percentage turns them back on.",
-     "Anywhere from <code>50%</code> to <code>95%</code>: lower lets more reach you, higher only the closest. <code>%</code> shows how they're set, and your link for another device.",
-     f'<div class="step-pair">{this_device}{closeness}</div>', ["70%", "0%"]),
+    ("install", "icon:notify", "Get notified" + ON_OFF, "Messages close to what you love come to you as notifications, on each device you turn them on. <code>0%</code> pauses them, any other percentage turns them back on.",
+     "How close a message must be comes with your plan, nothing to manage: 70% for most, 60% with red, 80% with navy, 30% with pink. <code>%</code> shows how they're set, and your link for another device.",
+     this_device, ["%", "0%"]),
     ("devices", "icon:mac", "Every device", "Each device and browser turns notifications on by itself, so you choose where messages reach you. On each one, open your link (send <code>%</code>), then:",
      "", f'<div class="sp-10"></div>{device_cards}', []),
     ("contacts", "@", "Meet people", "<code>@re</code> asks re to be your contact, or says yes if they asked first. <code>@</code> shows who's in the channel, or your contacts.",
@@ -1979,7 +2077,7 @@ LESSONS = [
      "<code>&amp; list</code> shows your discoveries, <code>&amp;2</code> goes back to one, <code>&amp;2 jazz nights</code> names it.", "",
      ["&", "& list"]),
     ("ai", "/ai", "Ask AI" + ON_OFF, "<code>/ai</code> answers questions about your channels and contacts. Soon. <code>/o</code> keeps others' AI off your messages, <code>/o</code> again lets it back.",
-     "<code>/ai</code> comes with vip, red and navy. red and navy get our most advanced model first each month, then the regular one.",
+     "<code>/ai</code> comes with pro, the thinker, and answers with our most advanced model.",
      "", ["/ai", "/o"]),
     ("privacy", "icon:privacy0", "Your messages are yours to delete.", "What's kept, for how long, and who can read it:", "", privacy, []),
     ("plans", "icon:club", "Free to start. More with Club.", plans, "", "", []),
@@ -1989,20 +2087,54 @@ LESSONS = [
 ]
 
 
+# each step weighed, so people see what they're choosing: the good (green), the cost (red), what happens (gray)
+WEIGH = {
+    "channels": ("Strangers who love the same thing, in seconds", "7 people at most: small on purpose",
+                 "A week without a message, and it closes"),
+    "conversation": ("It reaches you wherever you are", "Only messages close to yours reach you", "Answer, and you're in"),
+    "install": ("No app to keep open", "How close is your plan's, not yours", "0% stops them until you send another percentage"),
+    "devices": ("Each device chooses for itself", "One link per device", "Turn one off, the others keep going"),
+    "contacts": ("Write to each other from anywhere", "They see your username", "Only if you both say yes"),
+    "reach": ("No unwanted requests", "Nobody new can ask, either", "Switch back any time"),
+    "mute": ("They never know", "You miss what they say", "Muted by most of a channel, they're out"),
+    "block": ("Gone everywhere, contacts too", "They can't ask you again", "Their number unblocks them, from anywhere"),
+    "remove": ("A clean break", "They're no longer your contact", "Ask again if you change your mind"),
+    "discoveries": ("Start fresh, lose nothing", "5 saved, 50 with plus", "What you write next builds the new one"),
+    "ai": ("Answers about your own world", "Soon, and only with pro", "/o keeps your words out of others' answers"),
+}
+
+
+# how long a step takes to read, in seconds: its words at 210 a minute, 5 at least (its examples add their own)
+def read_seconds(*parts):
+    words = len(re.sub(r"<[^>]+>", " ", " ".join(parts)).split())
+    return max(5, round(words / 3.5))
+
+
 def lesson(n, lid, sign, title, text, more, extra, examples, art=""):
     # an on/off command says so beside its title
     title, badge = (title[:-len(ON_OFF)], " " + ON_OFF) if title.endswith(ON_OFF) else (title, "")
     mark = tile(sign[5:], "brand" if sign.startswith("icon:privacy") else "doc", 40) if sign.startswith("icon:") else tile("t-" + sign, "doc", 40)
+    # everything it shows counts: the words, the weighing, a list or a picture's caption (not the hints: folded)
+    shown = re.sub(r'<span class="more-text"[^>]*>.*?</span>', " ", extra + art, flags=re.S)
+    seconds = read_seconds(title, text, more, " ".join(WEIGH.get(lid, ())), shown)
     more = f'<span class="muted small">{more}</span>' if more else ""
+    good, cost, then = WEIGH.get(lid, ("", "", ""))
+    weigh = (f'<div class="weigh"><span class="w-good">+ {e(good)}</span> <span class="w-cost">&minus; {e(cost)}</span> '
+             f'<span class="w-then">&rarr; {e(then)}</span></div>') if good else ""
     hide = " hidden" if n else ""
-    return f"""<div class="lesson" id="{lid}" data-lesson="{n}"{hide}>
-<div class="msg"><span class="meta">doremi.chat · step {n + 1} of {len(LESSONS)}</span><div class="bubble lesson-card"><div class="beside top">{mark}<div class="words"><b class="big">{title}</b>{badge}<br>{text}</div></div>{more}{extra}</div></div>
+    return f"""<div class="lesson" id="{lid}" data-lesson="{n}" data-read="{seconds}"{hide}>
+<div class="msg"><span class="meta">doremi.chat · step {n + 1} of {len(LESSONS)} · {seconds} seconds</span><div class="bubble lesson-card"><div class="beside top">{mark}<div class="words"><b class="big">{title}</b>{badge}<br>{text}</div></div>{weigh}{more}{extra}</div></div>
 {f'<div class="lesson-art">{art}</div>' if art else ""}
 <div class="examples" data-examples="{e(_json.dumps(examples))}"></div>
 </div>"""
 
 
 lessons = "\n".join(lesson(i, *row) for i, row in enumerate(LESSONS))
+# the whole tutorial: every step's reading, and about 2 seconds for each example line
+TUTORIAL_MINUTES = max(1, round((sum(int(m) for m in re.findall(r'data-read="(\d+)"', lessons))
+                                 + 2 * sum(len(row[6]) * 2 for row in LESSONS)) / 60))
+lessons = lessons.replace("this chat shows you everything, one step at a time.",
+                          f"this chat shows you everything, one step at a time, in about {TUTORIAL_MINUTES} minutes.", 1)
 
 # your account (signed in): what the download can hold besides each contact and channel (chat.js lists those)
 ACCOUNT_SECTIONS = [('account', 'Your account and plans'), ('apps', 'Connected apps'), ('notifications', 'Notifications and devices'), ('discoveries', 'Discoveries'), ('requests', 'Contact requests'), ('photos', 'Photos you sent here')]
@@ -2073,6 +2205,7 @@ chat = f"""<div id="chat" data-api="{API}">
 <span id="tour-at">Step 1 of {len(LESSONS)}: {LESSONS[0][2]}</span>
 <span class="tour-buttons"><span class="tour-pages" role="group" aria-label="Steps">{"".join(f'<button type="button" class="btn s soft page-num" data-page="{i}" aria-label="Step {i + 1}: {e(re.sub("<[^>]+>", "", row[2]))}">{i + 1}</button>' for i, row in enumerate(LESSONS))}</span>
 {action("Skip", "page", "s", None, ' id="tour-skip"')} {action("Back", "soft", "s", None, ' id="tour-back"')} {action("Next", "solid", "s", None, ' id="tour-next"')}</span>
+<div class="tour-clock" aria-hidden="true" hidden><span></span></div>
 </div>
 <form id="chat-sign" data-signed-out novalidate>
 <div class="composer" id="sign-in">
