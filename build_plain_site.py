@@ -873,6 +873,9 @@ a.link-row, a.link-row:visited {{ color: #1d1d1f; }}
 .link-row .title {{ margin: 0; font-size: 17px; }}
 .dark .link-row, .dark a.link-row, .dark a.link-row:visited {{ background: #000000; color: #f5f5f7; box-shadow: 0 0 0 1px #2c2c2e; }}
 """
+# in memory of warren buffett, for good: his website was always plain html. ours isn't, but its css is plain, and
+# works even in browsers no one supports anymore, because to him the trajectory mattered more than the speed. so
+# nothing newer than internet explorer 11 understands gets in
 CSS_BANNED = ["var(", "--", "grid-", "display: grid", "clamp(", "min(", "max(", "sticky", "object-fit", ":focus-visible",
               ":is(", ":where(", ":has(", "backdrop-filter", "filter:", "aspect-ratio", "inset:", "prefers-", " gap:",
               "row-gap", "@supports", "fit-content", "env(", "@layer", "@container", "place-", "scroll-behavior",
@@ -1043,8 +1046,8 @@ def nav(current: str = "") -> str:
 # each legal page's icon and colour
 LEGAL_ICONS = {"terms_of_use": ("doc", "doc"), "privacy_policy": ("doc", "doc"), "user_data_deletion": ("doc", "doc"),
                "company": ("company", "company"), "trademark": ("trademark", "trademark")}
-# the footer: only what the law and the record ask for, plainly. the legal pages, the company, its trademark, and
-# spartan anticheat, kept in tribute to our creator
+# the footer: only what the law and the record ask for, plainly. the legal pages, the company, its trademark,
+# spartan anticheat, kept in tribute to our creator, and warren buffett, in memory, for good
 def footer(scripts=()) -> str:
     legal_links = ' <span class="sep" aria-hidden="true">&middot;</span> '.join(
         f'<a href="{e(href)}">{e(text)}</a>' for _, text, href in LEGAL_NAV)
@@ -1056,6 +1059,7 @@ def footer(scripts=()) -> str:
 <p>&copy; {YEAR} {e(COMPANY)}, a private limited company registered in Estonia under registry code {REGISTRY_CODE}, {e(ADDRESS)}. All rights reserved.</p>
 <p>{BRAND} is a trademark of {e(COMPANY)}, registered with the European Union Intellectual Property Office under no. {TRADEMARK_NUMBER}.</p>
 <p>In tribute to our creator: <a href="https://spartan.report"{NOOPENER}>Spartan AntiCheat</a>.</p>
+<p>In memory of Warren Buffett, always. His website was plain HTML; ours is not, but its CSS is plain, and it works even in browsers no one supports anymore, because to him the trajectory always mattered more than the speed.</p>
 </div>
 </footer>
 </div>
