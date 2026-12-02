@@ -72,19 +72,34 @@ ErrorDocument 500 /500/index.html
 
     # cloudflare can send each domain to /<its name> or straight to /<the domain>/: the short names lead on too
     #   idealistic.download and idealistic.app arrive as /downloadable (doremi.chat now); .help, .contact (.email
-    #   is /email), .shop, .trade, and /contact (the email page's old name)
+    #   is /email), .trade, .sale (and /sales), and /contact (the email page's old name). .shop is with the shop below
     RewriteRule ^downloadable/?$ /doremi.chat/ [R=301,L]
     RewriteRule ^help/?$ /idealistic.help/ [R=301,L]
     RewriteRule ^contact/?$ /idealistic.contact/ [R=301,L]
-    RewriteRule ^shop/?$ /idealistic.shop/ [R=301,L]
     RewriteRule ^trade/?$ /idealistic.trade/ [R=301,L]
-    # the domains that have no page of their own
-    RewriteRule ^idealistic\.(download)/?$ /doremi.chat/ [R=301,L]
+    RewriteRule ^sales?/?$ /idealistic.sale/ [R=301,L]
+    # the domains that have no page of their own: idealistic.download and idealistic.chat are doremi.chat,
+    # idealistic.business is the company page
+    RewriteRule ^idealistic\.download/?$ /doremi.chat/ [R=301,L]
+    RewriteRule ^idealistic\.chat(/.*)?$ / [R=301,L]
+    RewriteRule ^idealistic\.business(/.*)?$ /idealistic.company/ [R=301,L]
+
+    # the shop. each domain we rent names on has its page (/shop/needs.mom/). any other address under it that isn't
+    # a real file or folder is that page, the address left as it is, so /shop/needs.mom/alice/ offers the name alice
+    # (rent.js reads it). a name that's taken gets its own redirect, above this
+    RewriteRule ^shop/?$ /idealistic.shop/ [R=301,L]
+    # argument.win is a domain we rent names on now, not a product: its old page is its shop page, and a name after
+    # it (/argument.win/alice/) is offered there
+    RewriteRule ^argument\.win/?(.*)$ /shop/argument.win/$1 [R=301,L]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} ^(.*/shop/[^/]+)/
+    RewriteCond %1/index.html -f
+    RewriteRule ^shop/([^/]+)/. /shop/$1/index.html [L]
 
     # all legal information lives in /legal, the old addresses (still registered with app stores and Meta, for
     # example) lead on to the new ones; Terms of Service and Terms of Use are the same terms
     RewriteRule ^legal/?$ /idealistic.legal/ [R=301,L]
-    RewriteRule ^idealistic\.legal$ /idealistic.legal/ [R=301,L]
     RewriteRule ^(terms/)?terms_of_(use|service)/?$ /legal/terms_of_use/ [R=301,L]
     RewriteRule ^legal/terms_of_service/?$ /legal/terms_of_use/ [R=301,L]
     RewriteRule ^terms/?$ /legal/terms_of_use/ [R=301,L]

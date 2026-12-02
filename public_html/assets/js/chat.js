@@ -2,14 +2,13 @@
   'use strict';
 
   // doremi.chat on the web, ours, next to the messaging apps (same account, same commands)
-  // one page, the chat, with the guide inside it as boxes from the bot. signed out, the message box signs you in:
-  // your email gets a code (a one-time password, &123456), or a link with it after # (no server ever sees that part). signed
+  // one page, the chat. signed out, it teaches doremi.chat step by step (doremi.js), and the message box signs you in:
+  // your email gets a code (a one-time password, 123456), or a link with it after # (no server ever sees that part). signed
   // in, it's the chat: messages travel in batches (what you type while one request is out goes together in the next),
   // replies and channels arrive live over a socket
   // the look is the stylesheet's (site.css): each message a rounded bubble, yours on the right
 
   const view = document.getElementById('chat');
-  const guide = document.getElementById('guide');
 
   if (!view) {
     return;
@@ -87,13 +86,19 @@
     return browser + ' on ' + device;
   }
 
-  // the page itself scrolls: the newest message is at its end
+  // the chat has a fixed height and scrolls inside: the conversation once signed in, the example and sign-in before
+  function scroller() {
+    return document.getElementById(session ? 'chat-log' : 'intro');
+  }
+
   function nearBottom() {
-    return window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 160;
+    const s = scroller();
+    return s.scrollTop + s.clientHeight >= s.scrollHeight - 160;
   }
 
   function toBottom() {
-    window.scrollTo(0, document.documentElement.scrollHeight);
+    const s = scroller();
+    s.scrollTop = s.scrollHeight;
   }
 
   // ---------- the captcha: only when the backend asks (too many codes, too fast) ----------
@@ -157,33 +162,17 @@
     }
   }
 
-  // the guide's boxes: all open while signed out, folded to their titles once the conversation is the page
-  function fold(on) {
-    guide.classList.toggle('folded', on);
-    guide.querySelectorAll('details.doc').forEach(function (box) { box.open = !on; });
-  }
-
-  // a way in: #chat (write, or sign in), or one of the guide's boxes (#commands, #install...): opened, in view
+  // a way in: #chat (write, or sign in). a step of the tutorial (#install, #privacy...) is doremi.js's
   function openPart(hash) {
     const id = decodeURIComponent(hash.slice(1));
 
     if (id === 'chat' || id === 'sign-in') {
+      document.getElementById('room').scrollIntoView({block: 'end'});
       toBottom();
       (session ? field : emailInput).focus({preventScroll: true});
       return true;
     }
-    const part = id && document.getElementById(id);
-
-    if (!part || !guide.contains(part)) {
-      return false;
-    }
-    const box = part.tagName === 'DETAILS' ? part : part.closest('details');
-
-    if (box) {
-      box.open = true;
-    }
-    part.scrollIntoView();
-    return true;
+    return false;
   }
 
   document.addEventListener('click', function (event) {
@@ -215,7 +204,7 @@
     const b = make('div', 'bubble', text);
     m.appendChild(b);
     thread.appendChild(m);
-    m.scrollIntoView({block: 'nearest'});
+    toBottom();
     return b;
   }
 
@@ -240,14 +229,15 @@
     waitingBubble = say(false, text);
   }
 
-  function askCode(answer) {
+  // the code goes out (answer: the captcha's, when one was asked for; shown: the email is in the chat already)
+  function askCode(answer, shown) {
     const email = emailInput.value.trim();
 
     if (!email) {
       emailInput.focus();
       return;
     }
-    if (!answer) {
+    if (!answer && !shown) {
       say(true, email);
     }
     signWait('Sending you a code…');
@@ -258,7 +248,7 @@
         again.hidden = false;
         codeInput.value = '';
         codeInput.focus();
-        signSay('I emailed a code to ' + email + '. Type the code from your email below (it starts with &), or open the link in the email on this browser.');
+        signSay('I emailed ' + email + '. Click the link in it, or paste the link or its code below.');
       } else if (r.status === 429 && r.data.captcha) {
         signSay('One quick check first.');
         captcha(r.data.captcha).then(function (a) {
@@ -322,16 +312,55 @@
     });
   }
 
-  // the code as it's written in the email (&123456) or without its &: just the 6 digits
+  // the code: its 6 digits, or the email's link pasted whole (…#email=…&code=123456)
   function codeOf(typed) {
-    return typed.trim().replace(/^&\s*/, '').replace(/\D/g, '').slice(0, 6);
+    const link = /[#&?]code=(\d{6})(?!\d)/.exec(typed);
+    return link ? link[1] : typed.replace(/\D/g, '').slice(0, 6);
+  }
+
+  // their email (or a made-up one): used only once they say yes, and a no forgets it
+  function askFirst() {
+    const email = emailInput.value.trim();
+
+    if (!email) {
+      emailInput.focus();
+      return;
+    }
+    say(true, email);
+    const b = say(false, 'May I use ' + email + ' to sign you up? I\'d email it a link, and nothing else. You can say no.');
+    const yes = make('button', 'btn s', 'Yes, sign me up');
+    const no = make('button', 'btn s soft', 'No');
+    yes.type = 'button';
+    no.type = 'button';
+    yes.setAttribute('data-ask-yes', '');
+    no.setAttribute('data-ask-no', '');
+    const choice = make('div', 'choice');
+    choice.appendChild(yes);
+    choice.appendChild(document.createTextNode(' '));
+    choice.appendChild(no);
+    b.appendChild(choice);
+    toBottom();
+    const answer = function (ok) {
+      choice.remove();
+      say(true, ok ? 'Yes' : 'No');
+
+      if (ok) {
+        emailInput.value = email;
+        askCode('', true);
+      } else {
+        emailInput.value = '';
+        say(false, 'Then I won\'t use it, and it\'s forgotten. Write another one whenever you like.');
+      }
+    };
+    yes.addEventListener('click', function () { answer(true); });
+    no.addEventListener('click', function () { answer(false); });
   }
 
   sign.addEventListener('submit', function (event) {
     event.preventDefault();
 
     if (codeRow.hidden) {
-      askCode('');
+      askFirst();
     } else {
       const code = codeOf(codeInput.value);
 
@@ -343,10 +372,10 @@
     }
   });
 
-  // the code is & and 6 digits: signing in starts by itself once they're there (pasted or typed, & or not)
+  // the code is 6 digits: signing in starts by itself once they're there (typed, or the link pasted)
   codeInput.addEventListener('input', function () {
     const code = codeOf(codeInput.value);
-    codeInput.value = (/^\s*&/.test(codeInput.value) ? '&' : '') + code;
+    codeInput.value = code;
 
     if (code.length === 6) {
       useCode(emailInput.value.trim().toLowerCase(), code, '');
@@ -497,20 +526,6 @@
 
       if (m.images && m.images.length) {
         row.text.appendChild(pictures(m.images));
-      }
-      if (m.file) {
-        const save = make('button', 'chip', '⬇ Save ' + m.file.name);
-        save.type = 'button';
-        save.addEventListener('click', function () {
-          const url = URL.createObjectURL(new Blob([m.file.content], {type: 'application/json'}));
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = m.file.name;
-          a.click();
-          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-        });
-        row.text.appendChild(document.createElement('br'));
-        row.text.appendChild(save);
       }
       // your own message arrived: its waiting copy goes (one written in another browser has none here)
       const waiting = m.mine ? log.querySelector('[data-pending]') : null;
@@ -909,11 +924,7 @@
 
   const COMMANDS = [
     ['h', 'help', 'What doremi.chat is, and every command'],
-    ['s', 'save', 'Save this discovery and start a new one'],
-    ['d', 'delete', 'Back to your discovery, or leave, remove, decline'],
-    ['o', 'opt', 'Whether others\' /ai and /deep read your messages'],
-    ['x', 'export', 'A copy of everything we keep about you'],
-    ['q', 'quit', 'Delete your account']
+    ['o', 'opt', 'Whether others\' /ai reads your messages']
   ];
   let hints = {channels: [], parties: [], contacts: [], requests: [], discovery: false};
   let quiet = false; // escape: none until the next keystroke
@@ -974,9 +985,6 @@
     const here = hints.channels.some(function (c) { return c.current && c.name === q.channel; });
     return q.seat + (q.channel && !here ? ' #' + q.channel : '');
   };
-  const requestHints = function () {
-    return hints.requests.map(function (q) { return {text: q.seat, about: 'asked to be your contact' + (q.channel ? ' in #' + q.channel : '')}; });
-  };
   // @re accepts a request, like asking back
   const acceptHints = function () {
     return hints.requests.map(function (q) { return {text: '@' + requestSeat(q), about: 'asked to be your contact: accept', whole: true}; });
@@ -987,6 +995,10 @@
       .concat([{text: mark, about: all}]);
   };
   // outside a channel, * says who can send you contact requests and party invites, and changes it
+  const DISCOVERIES = [
+    {text: '&', about: 'Save this one, start a new one'},
+    {text: '& list', about: 'your discoveries'}
+  ];
   const REQUESTS = [
     {text: '*', about: 'Who can send you requests now'},
     {text: '*all', about: 'anyone'},
@@ -1002,19 +1014,10 @@
   // what can follow a command
   function argumentsOf(cmd) {
     switch (cmd) {
-      case 'd':
-        return channelHints().filter(function (h) { return h.text !== '#'; })
-          .concat(partyHints().filter(function (h) { return h.text !== '.'; }), requestHints());
-      case 's':
-        return [{text: 'list', about: 'your saved discoveries'}];
-      case 'x':
-        return contactHints().concat(partyHints(), channelHints()).filter(function (h) { return h.text.length > 1; });
       default:
         return [];
     }
   }
-
-  const ALSO = {deny: 'd', decline: 'd'};
 
   function commandOf(word) {
     const w = word.toLowerCase();
@@ -1024,7 +1027,7 @@
         return c[0];
       }
     }
-    return ALSO[w] || '';
+    return '';
   }
 
   function matches(list, typed, keepSame) {
@@ -1034,14 +1037,10 @@
     });
   }
 
-  // a whole command typed (/d, /delete): what it does in each of its forms, then what it can take
+  // a whole command typed (/h, /help): what it does in each of its forms, then what it can take
   const FORMS = {
     h: [['', 'What doremi.chat is, and every command']],
-    s: [['', 'Save this discovery and start a new one'], ['list', 'Your saved discoveries'], ['2', 'Back to saved discovery 2']],
-    d: [['', 'Back to your discovery']],
-    o: [['', 'Switch whether others\' /ai and /deep read your messages']],
-    x: [['', 'A copy of everything we keep about you']],
-    q: [['', 'Delete your account (you confirm first)']]
+    o: [['', 'Switch whether others\' /ai reads your messages']]
   };
 
   function formsOf(cmd) {
@@ -1054,6 +1053,18 @@
     }).filter(function (f) { return taken.indexOf(f.text) === -1; }));
   }
 
+  // "/" and a sign: what it removes, and where its names come from
+  const REMOVES = {
+    '#': ['leave', function () { return channelHints(); }],
+    '.': ['delete, or leave', function () { return partyHints(); }],
+    '@': ['remove, or decline', function () { return contactHints().concat(acceptHints()); }]
+  };
+  const REMOVE_STARTERS = [
+    {text: '/#', about: 'Leave a channel', open: true},
+    {text: '/@', about: 'Remove a contact, or decline', open: true},
+    {text: '/.', about: 'Delete or leave a party', open: true}
+  ];
+
   // nothing typed yet: where to start
   const STARTERS = [
     {text: '/', about: 'Commands', open: true},
@@ -1061,6 +1072,7 @@
     {text: '.', about: 'Your parties', open: true},
     {text: '@', about: 'Your contacts', open: true},
     {text: '*', about: 'Who can reach you', open: true},
+    {text: '&', about: 'Discoveries', open: true},
     {text: '%', about: 'Notifications', open: true},
     {text: '!', about: 'Mute', open: true},
     {text: '$', about: 'Block', open: true}
@@ -1080,6 +1092,13 @@
     const second = m[2];
     const lead = first.charAt(0);
 
+    if (lead === '/' && REMOVES[first.charAt(1)]) {
+      // / and what: removes it. your channels, parties and contacts (and requests), each after its /
+      const r = REMOVES[first.charAt(1)];
+      return matches(r[1]().filter(function (h) { return h.text.length > 1; }).map(function (h) {
+        return {text: '/' + h.text, about: r[0]};
+      }), text.replace(/ $/, ''), true);
+    }
     if (lead === '/') {
       const typed = first.slice(1).toLowerCase();
       const whole = commandOf(typed);
@@ -1088,11 +1107,11 @@
         if (whole) {
           return formsOf(whole);
         }
-        return COMMANDS.filter(function (c) {
+        return (typed ? [] : REMOVE_STARTERS).concat(COMMANDS.filter(function (c) {
           return c[0].indexOf(typed) === 0 || c[1].indexOf(typed) === 0;
         }).map(function (c) {
           return {text: '/' + c[0], about: c[2]};
-        });
+        }));
       }
       return matches(argumentsOf(whole), second, true);
     }
@@ -1120,6 +1139,9 @@
     }
     if (lead === '*') {
       return matches(REQUESTS, first, first !== '*');
+    }
+    if (lead === '&') {
+      return matches(DISCOVERIES, first, first !== '&');
     }
     return [];
   }
@@ -1370,8 +1392,6 @@
   // signed in: the page is the conversation
   function enter() {
     signedView(true);
-    // the guide folds away: the conversation comes first now
-    fold(true);
     who.textContent = session.email ? 'signed in as ' + session.email : '';
     bellState();
     connect();
@@ -1413,7 +1433,7 @@
       listening.stop();
     }
     signedView(false);
-    fold(false);
+    document.getElementById('account').hidden = true;
     who.textContent = welcomeLine;
     shownList = [];
     drawTray();
@@ -1442,6 +1462,137 @@
     }
     signedOut('Signed out.');
     select('chat', false);
+  });
+
+  // ---------- your account: download what you pick, or delete it all (only here, signed in) ----------
+
+  const account = document.getElementById('account');
+  const accountButton = document.getElementById('chat-account');
+  const dataPick = document.getElementById('data-pick');
+  const lists = document.getElementById('data-lists');
+  const dataStatus = document.getElementById('data-status');
+  const quitAsk = document.getElementById('quit-ask');
+  const quitConfirm = document.getElementById('quit-confirm');
+
+  // a box to tick, with its words
+  function tick(name, value, words) {
+    const label = make('label', 'pick');
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.name = name;
+    box.value = value;
+    box.checked = true;
+    label.appendChild(box);
+    label.appendChild(document.createTextNode(' '));
+    label.appendChild(make('code', '', words));
+    return label;
+  }
+
+  // contacts, parties and channels, one box each, from what the account has now
+  function fillLists(index) {
+    lists.textContent = '';
+    [['contacts', 'Contacts', index.contacts.map(function (h) { return [h, h]; })],
+      ['parties', 'Parties', index.parties.map(function (p) { return [p.name, '.' + p.name + (p.role === 'invited' ? ' (invited)' : '')]; })],
+      ['channels', 'Channels', index.channels.map(function (c) { return [c.name, '#' + c.name + (c.kind === 'left' ? ' (left)' : '')]; })]
+    ].forEach(function (group) {
+      if (!group[2].length) {
+        return;
+      }
+      const set = make('fieldset', 'picks');
+      set.appendChild(make('legend', 'label', group[1]));
+      group[2].forEach(function (item) {
+        set.appendChild(tick(group[0], item[0], item[1]));
+        set.appendChild(document.createTextNode(' '));
+      });
+      lists.appendChild(set);
+    });
+    dataStatus.textContent = index.wait ? 'Your next download is ready in ' + index.wait + (index.wait === 1 ? ' minute.' : ' minutes.') : '';
+  }
+
+  function openAccount() {
+    account.hidden = false;
+    quitConfirm.hidden = true;
+    dataStatus.textContent = 'Looking…';
+    post('/web/data', {inbox: session.inbox, token: session.token}).then(function (r) {
+      if (r.status === 401) {
+        signedOut('Signed out. Sign in again to see your account.');
+        return;
+      }
+      fillLists(r.data);
+    }).catch(function () {
+      dataStatus.textContent = 'That didn\'t work. Check your connection and try again.';
+    });
+  }
+
+  accountButton.addEventListener('click', function () {
+    if (account.hidden && session) {
+      openAccount();
+    } else {
+      account.hidden = true;
+    }
+  });
+
+  // the download: what's ticked, as a file
+  dataPick.addEventListener('submit', function (event) {
+    event.preventDefault();
+    const ticked = function (name) {
+      return Array.from(dataPick.querySelectorAll('input[name="' + name + '"]:checked')).map(function (b) { return b.value; });
+    };
+    const body = {
+      inbox: session.inbox, token: session.token,
+      pick: {sections: ticked('sections'), contacts: ticked('contacts'), parties: ticked('parties'), channels: ticked('channels')}
+    };
+    dataStatus.textContent = 'Getting it ready…';
+    fetch(api + '/web/export', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)})
+      .then(function (res) {
+        return res.text().then(function (text) {
+          if (res.status === 429) {
+            const wait = (JSON.parse(text).wait) || 60;
+            dataStatus.textContent = 'One download an hour: your next one is ready in ' + wait + (wait === 1 ? ' minute.' : ' minutes.');
+            return;
+          }
+          if (!res.ok) {
+            dataStatus.textContent = 'That didn\'t work. Try again in a moment.';
+            return;
+          }
+          const url = URL.createObjectURL(new Blob([text], {type: 'application/json'}));
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'doremi-chat-data.json';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          dataStatus.textContent = 'Downloaded: doremi-chat-data.json.';
+        });
+      }).catch(function () {
+        dataStatus.textContent = 'That didn\'t work. Check your connection and try again.';
+      });
+  });
+
+  // everything at once, on or off
+  document.getElementById('data-all').addEventListener('change', function (event) {
+    dataPick.querySelectorAll('input[type=checkbox]').forEach(function (b) { b.checked = event.target.checked; });
+  });
+
+  // deleting asks first, then it's gone: signed out everywhere
+  quitAsk.addEventListener('click', function () {
+    quitConfirm.hidden = false;
+  });
+  document.getElementById('quit-no').addEventListener('click', function () {
+    quitConfirm.hidden = true;
+  });
+  document.getElementById('quit-yes').addEventListener('click', function () {
+    post('/web/quit', {inbox: session.inbox, token: session.token, confirm: 'delete'}).then(function (r) {
+      if (r.status !== 200) {
+        dataStatus.textContent = 'That didn\'t work. Try again in a moment.';
+        return;
+      }
+      account.hidden = true;
+      signedOut('Your account is deleted. Write your email whenever you want to begin again.');
+    }).catch(function () {
+      dataStatus.textContent = 'That didn\'t work. Check your connection and try again.';
+    });
   });
 
   // the email's link: #email=...&code=... signs this browser in, then leaves the address

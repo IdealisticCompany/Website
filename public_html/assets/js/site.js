@@ -1,4 +1,4 @@
-// every page: the theme (white or black), the ⓘ explanations, one faq answer at a time, and home's rotating apps.
+// every page: the theme (white or black), the ⓘ explanations and one faq answer at a time
 // written the old way (var, no arrow functions) so it runs in internet explorer 11 too, like the stylesheet
 (function () {
   'use strict';
@@ -34,7 +34,7 @@
       scheme.setAttribute('content', black ? 'dark' : 'light');
     }
     if (bar) {
-      bar.setAttribute('content', black ? '#000000' : '#ffffff');
+      bar.setAttribute('content', black ? '#000000' : '#f4f4f2');
     }
     var button = document.getElementById('theme');
 
@@ -128,23 +128,5 @@
     submit: submit
   };
 
-  document.addEventListener('DOMContentLoaded', function () {
-    apply();
-
-    // home: where doremi.chat is coming, one app after another, each in its own colour
-    var rotate = document.getElementById('rotate');
-
-    if (rotate) {
-      var words = rotate.getAttribute('data-words').split('|');
-      var i = 0;
-      var show = function () {
-        var word = words[i].split(':');
-        rotate.textContent = word[0];
-        rotate.style.color = word[1];
-        i = (i + 1) % words.length;
-      };
-      show();
-      setInterval(show, 1600);
-    }
-  });
+  document.addEventListener('DOMContentLoaded', apply);
 })();

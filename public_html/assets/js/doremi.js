@@ -1,42 +1,10 @@
 (function () {
   'use strict';
 
-  // doremi.chat's guide: the example plays line by line, the commands type themselves, and each command's example
-  // shows what the bot really answers. both come from api.doremi.chat/showcase: demo accounts play them through the
-  // real bot, so nothing here is made up
+  // doremi.chat's tutorial, in its chat: step by step, the bot explains, then the step's examples play. they come from
+  // api.doremi.chat/showcase: demo accounts play them through the real bot, so nothing here is made up
 
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-  // ---------- commands: typed one at a time, like a message ----------
-
-  const typer = document.querySelector('[data-commands]');
-  const text = document.getElementById('typer-text');
-  const what = document.getElementById('typer-what');
-
-  if (typer && text && !reduce.matches) {
-    const commands = JSON.parse(typer.getAttribute('data-commands') || '[]');
-    let index = 0;
-    const wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
-
-    (async function () {
-      for (;;) {
-        await wait(2200);
-        index = (index + 1) % commands.length;
-        // backspace the old one, type the new one
-        while (text.textContent.length) {
-          text.textContent = text.textContent.slice(0, -1);
-          await wait(45);
-        }
-        what.textContent = ' ';
-
-        for (const ch of commands[index][0]) {
-          text.textContent += ch;
-          await wait(90);
-        }
-        what.textContent = commands[index][1];
-      }
-    })();
-  }
 
   // ---------- how close: the slider says what to send, 50% to 95% ----------
 
@@ -52,35 +20,11 @@
     });
   }
 
-  // ---------- find a command: the boxes that don't match step aside ----------
-
-  const find = document.getElementById('find');
-
-  if (find) {
-    const count = document.getElementById('find-count');
-    // each command's box
-    const boxes = Array.from(document.querySelectorAll('[data-find]'));
-    find.addEventListener('input', function () {
-      const words = find.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
-      let shown = 0;
-      boxes.forEach(function (box) {
-        const about = box.getAttribute('data-find');
-        box.hidden = !words.every(function (w) { return about.indexOf(w) !== -1; });
-        shown += box.hidden ? 0 : 1;
-      });
-      // a category with nothing left goes too
-      document.querySelectorAll('[data-group-box]').forEach(function (group) {
-        group.hidden = !group.querySelector('[data-find]:not([hidden])');
-      });
-      count.value = words.length ? (shown === 1 ? '1 command' : shown + ' commands') : '';
-    });
-  }
-
-  // ---------- examples: what the bot really says ----------
+  // ---------- the examples: what the bot really says ----------
 
   const STORE = 'doremi-showcase';
   const RETRY_AFTER = 20 * 1000;
-  const docs = document.getElementById('commands-docs') || document.getElementById('demo');
+  const docs = document.getElementById('lessons');
   const api = (docs && docs.getAttribute('data-api')) || 'https://api.doremi.chat';
   let loading = null;
   let failedAt = 0;
@@ -93,8 +37,8 @@
       try {
         const kept = JSON.parse(localStorage.getItem(STORE) || 'null');
 
-        // kept from before the example came with it: ask again
-        if (kept && kept.until > Date.now() && kept.answers && kept.scene && kept.scene.length) {
+        // kept from before the examples came with it: ask again
+        if (kept && kept.until > Date.now() && kept.scene && kept.scene.length && kept.answers) {
           loading = Promise.resolve(kept);
           return loading;
         }
@@ -165,156 +109,207 @@
     })(parsed, into);
   }
 
-  // ---------- the example: played for real by demo accounts (the showcase's scene), line by line ----------
+  // ---------- the tutorial, in the chat: one step at a time, the bot explaining, then its examples for real ----------
 
-  const demo = document.getElementById('demo');
+  const lessons = Array.from(document.querySelectorAll('#lessons [data-lesson]'));
   const kinds = document.getElementById('demo-kinds');
-  const steps = Array.from(document.querySelectorAll('#how [data-step-row]'));
+  const intro = document.getElementById('intro');
+  const tour = document.getElementById('tour');
 
-  // the step it's at: its icon filled
-  function step(n) {
-    steps.forEach(function (row, i) {
-      row.classList.toggle('on', i === n);
-    });
-  }
-
-  // one line of the scene, from its template: you, the bot (its own html) or a notification
-  function sceneLine(line, kind) {
+  // one line from its template: you, someone typing, the bot (its own html) or a notification
+  function line(kind, l) {
     const el = kinds.content.querySelector('[data-kind="' + kind + '"]').cloneNode(true);
     el.removeAttribute('data-kind');
-    el.setAttribute('data-step', String(Number(line.step) || 0));
     el.setAttribute('data-scene', kind);
     const text = el.querySelector('[data-text]');
 
     if (kind === 'me') {
-      text.textContent = line.text || '';
+      text.textContent = l.text || '';
     } else if (kind === 'bot') {
-      render(line.html || '', text);
+      render(l.html || '', text);
     } else if (kind === 'note') {
-      el.querySelector('[data-title]').textContent = line.title || '';
-      text.textContent = line.body || '';
+      el.querySelector('[data-title]').textContent = l.title || '';
+      text.textContent = l.body || '';
     }
     return el;
   }
 
-  if (demo && kinds && 'content' in kinds) {
-    const wait = demo.querySelector('[data-demo-wait]');
-    const moving = !reduce.matches && 'IntersectionObserver' in window;
+  // a step's new line in view: the chat scrolls down to it, never back up
+  function reveal(lesson, el) {
+    const below = el.getBoundingClientRect().bottom - intro.getBoundingClientRect().bottom;
 
-    // it loads once it comes into view (straight away with less motion), the bot typing meanwhile
-    const seen = new Promise(function (resolve) {
-      if (!moving) {
-        resolve();
-        return;
-      }
-      const watch = new IntersectionObserver(function (entries) {
-        if (entries[0].isIntersecting) {
-          watch.disconnect();
-          resolve();
-        }
-      }, {threshold: 0.2});
-      watch.observe(demo);
-    });
+    if (below > 0) {
+      intro.scrollTop += below;
+    }
+  }
 
-    seen.then(showcase).then(function (got) {
-      const scene = (got.scene || []).filter(function (l) {
-        return l && (l.kind === 'me' || l.kind === 'bot' || l.kind === 'note');
-      });
+  // a step's examples: what you type (as you'd type it: "!re again" is !re) and what the bot really answered,
+  // or the story of a conversation ("scene"). the bot types first, unless motion is reduced
+  function play(lesson) {
+    const box = lesson.querySelector('[data-examples]');
 
-      if (!scene.length) {
-        throw new Error('showcase: no scene');
-      }
-      // the bot types before each answer
+    if (box.hasAttribute('data-played')) {
+      return;
+    }
+    box.setAttribute('data-played', '');
+    const keys = JSON.parse(box.getAttribute('data-examples') || '[]');
+
+    // a step that's only the bot explaining
+    if (!keys.length) {
+      return;
+    }
+    const waiting = line('typing', {});
+    box.appendChild(waiting);
+    reveal(lesson, box);
+    showcase().then(function (got) {
       const lines = [];
-      scene.forEach(function (l) {
-        if (l.kind === 'bot') {
-          lines.push(sceneLine(l, 'typing'));
+      keys.forEach(function (key) {
+        if (key === 'scene') {
+          (got.scene || []).forEach(function (l) {
+            if (l && (l.kind === 'me' || l.kind === 'bot' || l.kind === 'note')) {
+              lines.push(l);
+            }
+          });
+        } else if (got.answers && got.answers[key]) {
+          lines.push({kind: 'me', text: key.replace(/ again$/, '')});
+          lines.push({kind: 'bot', html: got.answers[key]});
         }
-        lines.push(sceneLine(l, l.kind));
       });
-      lines.forEach(function (el, i) {
-        el.setAttribute('data-i', String(i));
-        // nothing plays with less motion: the typing has nothing to wait for
-        el.hidden = moving || el.getAttribute('data-scene') === 'typing';
-        demo.insertBefore(el, wait);
-      });
-      wait.remove();
+      waiting.remove();
 
-      if (!moving) {
-        step(0);
-        return;
+      if (!lines.length) {
+        throw new Error('showcase: nothing for this step');
       }
+      const moving = !reduce.matches;
       let at = 0;
-      const typing = function (el) { return el.getAttribute('data-scene') === 'typing'; };
-      const play = function () {
-        const l = lines[at];
-        l.hidden = false;
-        step(Number(l.getAttribute('data-step')));
-        const prev = lines[at - 1];
+      const next = function () {
+        const l = lines[at++];
 
-        // someone typing goes once the answer comes
-        if (prev && typing(prev)) {
-          prev.hidden = true;
+        if (l.kind === 'bot' && moving) {
+          const typing = line('typing', {});
+          box.appendChild(typing);
+          reveal(lesson, box);
+          setTimeout(function () {
+            typing.remove();
+            box.appendChild(line('bot', l));
+            reveal(lesson, box);
+            if (at < lines.length) {
+              setTimeout(next, 900);
+            }
+          }, 900);
+          return;
         }
-        at++;
-
+        box.appendChild(line(l.kind, l));
+        reveal(lesson, box);
         if (at < lines.length) {
-          setTimeout(play, typing(l) ? 1100 : 1600);
+          if (moving) {
+            setTimeout(next, 700);
+          } else {
+            next();
+          }
         }
       };
-      play();
+      next();
     }).catch(function () {
-      // no made-up example instead: just say so
+      // no made-up example instead: just say so (and try again the next time this step comes)
+      waiting.remove();
+      box.removeAttribute('data-played');
       const none = document.createElement('p');
       none.className = 'muted small';
       none.setAttribute('data-demo-none', '');
-      none.textContent = 'The example couldn\'t load right now.';
-      demo.querySelectorAll('[data-scene]').forEach(function (el) { el.remove(); });
-      demo.insertBefore(none, wait.parentNode ? wait : null);
-      wait.remove();
-      step(0);
+      none.textContent = 'The examples couldn\'t load right now.';
+      box.appendChild(none);
     });
   }
 
-  // one answer open at a time, right under its example (tap it again to close it)
-  document.addEventListener('click', function (event) {
-    const button = event.target.closest ? event.target.closest('[data-how]') : null;
+  if (lessons.length && kinds && 'content' in kinds && tour) {
+    const at = document.getElementById('tour-at');
+    const back = document.getElementById('tour-back');
+    const next = document.getElementById('tour-next');
+    const skip = document.getElementById('tour-skip');
+    const pages = Array.from(tour.querySelectorAll('[data-page]'));
+    let step = 0;
+    let arrived = false; // they moved through the steps themselves (the email field only takes the cursor then)
 
-    if (!button) {
-      return;
-    }
-    const dd = button.parentNode.nextElementSibling;
-    const open = dd && dd.querySelector('[data-reply]');
-    document.querySelectorAll('[data-reply]').forEach(function (other) { other.remove(); });
+    // one step at a time, from its top: nobody gets lost, nothing to scroll back for
+    const go = function (n) {
+      step = n;
+      lessons.forEach(function (lesson, i) {
+        lesson.hidden = i !== n;
+      });
+      at.textContent = 'Step ' + (n + 1) + ' of ' + lessons.length + ': ' + lessons[n].querySelector('b').textContent;
+      // the buttons never move under the cursor: back and skip keep their place when they don't apply, and the last
+      // step's next starts over
+      const last = n === lessons.length - 1;
+      back.style.visibility = n === 0 ? 'hidden' : '';
+      back.disabled = n === 0;
+      skip.style.visibility = last ? 'hidden' : '';
+      skip.disabled = last;
+      next.textContent = last ? 'Start over' : 'Next';
+      pages.forEach(function (dot, i) {
+        dot.classList.toggle('on', i === n);
+        dot.setAttribute('aria-current', i === n ? 'step' : 'false');
+      });
+      lessons[n].querySelectorAll('[data-demo-none]').forEach(function (el) { el.remove(); });
+      play(lessons[n]);
+      intro.scrollTop = 0;
 
-    if (open) {
-      return;
-    }
-    // the answer: a bubble from the bot, right under its example
-    const reply = document.createElement('div');
-    reply.className = 'msg';
-    reply.setAttribute('data-reply', '');
-    reply.setAttribute('role', 'status');
-    const who = document.createElement('span');
-    who.className = 'meta';
-    who.textContent = 'doremi.chat answers';
-    const body = document.createElement('div');
-    body.className = 'bubble';
-    body.textContent = '…';
-    reply.appendChild(who);
-    reply.appendChild(body);
-    dd.appendChild(reply);
-    showcase().then(function (got) {
-      const html = got.answers[button.getAttribute('data-how')];
-      body.textContent = '';
+      if (n === lessons.length - 1 && arrived) {
+        const email = document.getElementById('chat-email');
 
-      if (html) {
-        render(html, body);
-      } else {
-        body.textContent = 'No example answer for this one yet.';
+        if (email && window.matchMedia('(pointer: fine)').matches) {
+          email.focus({preventScroll: true});
+        }
       }
-    }).catch(function () {
-      body.textContent = 'The example answer couldn\'t load right now. Try again in a moment.';
+    };
+    next.addEventListener('click', function () {
+      arrived = true;
+      go(step === lessons.length - 1 ? 0 : step + 1);
     });
-  });
+    back.addEventListener('click', function () {
+      arrived = true;
+      go(Math.max(0, step - 1));
+    });
+    // skip: straight to the last step, your email
+    skip.addEventListener('click', function () {
+      arrived = true;
+      go(lessons.length - 1);
+    });
+    // a page's dot: that step
+    pages.forEach(function (dot) {
+      dot.addEventListener('click', function () {
+        arrived = true;
+        go(Number(dot.getAttribute('data-page')));
+      });
+    });
+    tour.hidden = false;
+
+    // a step's own address (/#privacy, /#install): that step, in view
+    const byAddress = function () {
+      const i = lessons.findIndex(function (l) { return '#' + l.id === location.hash; });
+
+      if (i < 0) {
+        return false;
+      }
+      go(i);
+      document.getElementById('room').scrollIntoView();
+      return true;
+    };
+    window.addEventListener('hashchange', byAddress);
+
+    // the first step's examples play once the chat comes into view
+    if (byAddress()) {
+      // already there
+    } else if ('IntersectionObserver' in window && !reduce.matches) {
+      const watch = new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting) {
+          watch.disconnect();
+          go(0);
+        }
+      }, {threshold: 0.2});
+      watch.observe(intro);
+    } else {
+      go(0);
+    }
+  }
 })();
