@@ -12,6 +12,7 @@
   const RETRY_AFTER = 20 * 1000;
   const docs = document.getElementById('lessons');
   const api = (docs && docs.getAttribute('data-api')) || 'https://api.doremi.chat';
+  const LIVE_WAIT = 3000; // how long the live examples get before the recorded ones step in
   let loading = null;
   let failedAt = 0;
 
@@ -31,11 +32,25 @@
       } catch (error) {
         // nothing kept, or no storage: ask
       }
-      loading = fetch(api + '/showcase').then(function (res) {
-        if (!res.ok) {
-          throw new Error('showcase');
-        }
-        return res.json();
+      // the live answers, if they come quickly; otherwise the same, recorded from the real bot (shipped with the
+      // site), so a step never waits on dots that don't end
+      const get = function (url) {
+        return fetch(url).then(function (res) {
+          if (!res.ok) {
+            throw new Error('showcase');
+          }
+          return res.json();
+        });
+      };
+      const live = get(api + '/showcase');
+      const late = new Promise(function (resolve, reject) {
+        setTimeout(function () { reject(new Error('showcase: slow')); }, LIVE_WAIT);
+      });
+      loading = Promise.race([live, late]).catch(function () {
+        return get('/assets/showcase.json').then(function (got) {
+          got.ttl = 0; // recorded: not kept, the live ones get their chance next time
+          return got;
+        });
       }).then(function (got) {
         const kept = {until: Date.now() + (got.ttl || 0) * 1000, answers: got.answers || {}, scene: got.scene || []};
 
@@ -169,6 +184,22 @@
       if (!lines.length) {
         throw new Error('showcase: nothing for this step');
       }
+      // a conversation's story: your app on one side, the notifications on your phone on the other
+      let app = box;
+      let phone = box;
+
+      if (keys.indexOf('scene') !== -1) {
+        box.classList.add('scene');
+        app = document.createElement('div');
+        app.className = 'scene-app';
+        phone = document.createElement('div');
+        phone.className = 'scene-phone';
+        box.appendChild(app);
+        box.appendChild(phone);
+      }
+      const into = function (l) {
+        return l.kind === 'note' ? phone : app;
+      };
       const moving = !reduce.matches;
       let at = 0;
       return new Promise(function (done) {
@@ -188,17 +219,17 @@
 
           if (l.kind === 'bot' && moving) {
             const typing = line('typing', {});
-            box.appendChild(typing);
+            app.appendChild(typing);
             reveal(lesson, box);
             setTimeout(function () {
               typing.remove();
-              box.appendChild(line('bot', l));
+              app.appendChild(line('bot', l));
               reveal(lesson, box);
               after(900);
             }, 900);
             return;
           }
-          box.appendChild(line(l.kind, l));
+          into(l).appendChild(line(l.kind, l));
           reveal(lesson, box);
           after(700);
         };
@@ -261,11 +292,23 @@
       readOn(n, played);
 
       if (n === lessons.length - 1 && arrived) {
-        const email = document.getElementById('chat-email');
+        invite(true);
+      }
+    };
+    // the email area lights up: it all starts there (and the cursor goes in, with a mouse)
+    const invite = function (focus) {
+      const box = document.getElementById('sign-in');
+      const email = document.getElementById('chat-email');
 
-        if (email && window.matchMedia('(pointer: fine)').matches) {
-          email.focus({preventScroll: true});
-        }
+      if (!box) {
+        return;
+      }
+      box.classList.remove('glow');
+      void box.offsetWidth; // from the start again
+      box.classList.add('glow');
+
+      if (focus && email && !email.hidden && window.matchMedia('(pointer: fine)').matches) {
+        email.focus({preventScroll: true});
       }
     };
     // the clock: when step n has been read (its examples played first), the next comes. the last step ends it
@@ -275,6 +318,7 @@
       }
       if (n === lessons.length - 1) {
         stopAuto();
+        played.then(function () { invite(false); });
         return;
       }
       hand.style.transition = 'none';
@@ -314,10 +358,11 @@
       arrived = true;
       go(Math.max(0, step - 1));
     });
-    // skip: straight to the last step, your email
+    // skip: the tour stops where it is, and the email area lights up
     skip.addEventListener('click', function () {
       arrived = true;
-      go(lessons.length - 1);
+      stopAuto();
+      invite(true);
     });
     // a page's dot: that step
     pages.forEach(function (dot) {

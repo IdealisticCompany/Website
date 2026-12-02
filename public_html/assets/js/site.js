@@ -186,4 +186,21 @@
   }
 
   document.addEventListener('DOMContentLoaded', currency);
+
+  // signed in to doremi.chat on this browser: a dot on the person beside the theme (once the page is there)
+  document.addEventListener('DOMContentLoaded', function () {
+    var you = document.getElementById('you');
+    var signed = false;
+
+    try {
+      var s = JSON.parse(window.localStorage.getItem('doremi-web') || 'null');
+      signed = Boolean(s && s.inbox && s.token);
+    } catch (error) {
+      signed = false;
+    }
+    if (you && signed) {
+      you.className += ' in';
+      you.setAttribute('title', 'Your account (signed in)');
+    }
+  });
 })();

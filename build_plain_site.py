@@ -162,6 +162,8 @@ PLAN_CHARACTERS = [
 # how close a message must be is the plan's: 70% or less counts against it (red), 90% or more for it (green), in
 # between neither (gray). 70% is everyone's unless said, so it's only said once, on FREE
 CHARACTER = {slug: (who, pros, cons, same) for slug, who, pros, cons, same in PLAN_CHARACTERS}
+# seven plans, seven notes: each its own, do to si (FREE has none). only a name: seats in a channel stay as they are
+PLAN_NOTE = {"plus": "do", "vip": "re", "red": "mi", "navy": "fa", "pro": "sol", "pink": "la", "blue": "si"}
 FREE_LIMITS = "5 saved discoveries and 10 contacts, and messages reach you from 70% close"
 # Stripe Payment Links (Stripe Managed Payments is the merchant of record), 4.99 a month each, they load in the
 # whole window (data-top), never in the panel: Stripe's checkout refuses to load in a frame. none yet for the plans
@@ -286,9 +288,9 @@ EMBEDDER = "Google’s open EmbeddingGemma model, run by Cloudflare"
 # on the page: short lines, the full story in the hints and the Privacy Policy
 DOREMI_PRIVACY_LINES = [
     ('<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
-     "Before you sign up, only numbers are kept.",
-     hint("They prepare your matching, go 30 days after your last message, and join your account when you sign "
-          "up.")),
+     "No email? Your account lasts 24 hours.",
+     hint("Write anything and you have an account right away, without an email. It's deleted after 24 hours with "
+          "everything in it, unless you add your email first. Your account page counts down.")),
     ('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
      "Your messages are kept for 30 days.",
      hint(f"To match you, what you send is turned into numbers that describe its topics, with {EMBEDDER}, "
@@ -404,6 +406,8 @@ ICONS.update({
 ICONS["sheer"] = '<path d="M12 3.5 4.5 7.5l7.5 4 7.5-4z"/><path d="m4.5 12 7.5 4 7.5-4"/><path d="m4.5 16.5 7.5 4 7.5-4"/>'
 ICONS["argument"] = ('<path d="M3.5 6.5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-3.5 3v-3a2 2 0 0 1-2-2z"/>'
                      '<path d="M15.5 8.5h3a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2v3l-3.5-3h-3a2 2 0 0 1-2-2v-1"/>')
+# you: your account, beside the theme
+ICONS["user"] = '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-3.8 4-5.8 7.5-5.8s6.3 2 7.5 5.8"/>'
 ICONS["shop"] = '<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>'
 for _i, (_icon, _, _) in enumerate(DOREMI_PRIVACY_LINES):
     ICONS[f"privacy{_i}"] = _icon
@@ -466,7 +470,15 @@ button, input, select, textarea {{ font-family: inherit; }}
 
 /* the top: the places, then the theme. our name is in each page's introduction (by iDEALISTIC®) */
 .top {{ display: flex; align-items: center; justify-content: space-between; padding: 16px 0 8px; }}
-.top .round {{ flex: none; }}
+.top .ends {{ flex: none; white-space: nowrap; }}
+.top .ends .round {{ margin-left: 6px; }}
+/* signed in: a dot on the person (site.js) */
+#you {{ position: relative; }}
+#you.in:after {{ content: ""; position: absolute; top: 4px; right: 4px; width: 9px; height: 9px; border-radius: 50%; background: #1a7f37; border: 2px solid #f4f4f2; }}
+.dark #you.in:after {{ border-color: #000000; }}
+/* the account page's clock: what an account without an email has left */
+.you-clock {{ font-size: 44px; line-height: 52px; font-weight: 800; letter-spacing: 2px; color: #c81e1e; }}
+#you-page .row .field {{ margin-bottom: 8px; }}
 .nav {{ flex: 1 1 auto; padding: 0 8px 0 0; }}
 /* narrower than one row of words: the places become cells, each an icon with its name under it (eleven across from
    1000px, six under that, four on phones), the theme beside them */
@@ -482,7 +494,7 @@ button, input, select, textarea {{ font-family: inherit; }}
 }}
 @media (max-width: 699px) {{
   .top {{ flex-wrap: wrap; }}
-  .top .round {{ order: -1; margin-left: auto; }}
+  .top .ends {{ order: -1; margin-left: auto; }}
   .nav {{ flex: 1 1 100%; padding: 8px 0 0; }}
   .top .nav .btn {{ width: 24%; }}
   .top .round {{ width: 36px; height: 36px; }}
@@ -817,6 +829,12 @@ details[open] summary {{ margin-bottom: 10px; }}
 .dark #chat-log .msg.tint-1 {{ background: #2a1020; }}
 .dark #chat-log .msg.tint-2 {{ background: #0e2418; }}
 .dark #chat-log .msg.tint-3 {{ background: #2a2010; }}
+/* what your message is about, under it: the high topics in % */
+#chat-log .topics {{ margin: 4px 0 0; text-align: right; }}
+#chat-log .topic {{ display: inline-block; margin: 0 0 2px 4px; padding: 2px 8px; border-radius: 10px; font-size: 11px; line-height: 16px; font-weight: 600; background: #e8e8ed; color: #3a3a3c; }}
+#chat-log .topic.high {{ background: #e2f1e8; color: #1a7f37; }}
+.dark #chat-log .topic {{ background: #2c2c2e; color: #d1d1d6; }}
+.dark #chat-log .topic.high {{ background: #0e2418; color: #4ade80; }}
 #chat-log.many-2 .bubble {{ font-size: 15px; }}
 #chat-log.many-3 .bubble {{ font-size: 14px; padding: 8px 13px; }}
 #chat-log.many-4 .bubble {{ font-size: 13px; padding: 7px 12px; }}
@@ -828,6 +846,32 @@ details[open] summary {{ margin-bottom: 10px; }}
 #lessons .bubble {{ padding: 7px 12px; font-size: 14px; line-height: 1.4; }}
 #lessons .examples .bubble, #lessons .examples .card.plain.note {{ font-size: 13px; line-height: 1.35; padding: 6px 11px; }}
 #lessons .lesson-card {{ font-size: 15px; }}
+.bars td.name {{ white-space: nowrap; }}
+/* the email area, lit when the tour ends or is skipped: where it all starts */
+@keyframes glow {{ 0% {{ box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.55); }} 70% {{ box-shadow: 0 0 0 12px rgba(79, 70, 229, 0); }} 100% {{ box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }} }}
+#sign-in.glow {{ border-color: #4f46e5; animation: glow 1.6s ease-out 3; }}
+/* a plan's note (do to si), beside its name */
+.plan-note {{ display: inline-block; width: 36px; height: 36px; margin: 0 10px 0 0; border-radius: 50%; color: #ffffff; font-size: 14px; line-height: 36px; font-weight: 800; text-align: center; vertical-align: middle; letter-spacing: 0; }}
+/* a step reads like the bot writing: short bubbles at a chat's width, the conversation resting on the step bar, the
+   newest just above it */
+#lessons .msg .bubble {{ max-width: 640px; }}
+#lessons .msg .weigh {{ margin: 0 0 0 2px; }}
+#lessons .lesson-more .muted {{ color: inherit; }}
+#intro {{ display: flex; flex-direction: column; }}
+#intro > #lessons {{ margin-top: auto; }}
+#intro > #sign-thread {{ flex: none; }}
+/* a conversation's story: your app on one side, the notifications on your phone on the other, each in order */
+#lessons .examples.scene {{ column-count: 1; }}
+/* the same one writing again: no name again, closer, like any chat */
+#lessons .examples [data-scene="me"] + [data-scene="me"] .meta, #lessons .examples [data-scene="note"] + [data-scene="note"] .meta {{ display: none; }}
+#lessons .examples [data-scene="me"] + [data-scene="me"], #lessons .examples [data-scene="note"] + [data-scene="note"] {{ margin-top: -2px; }}
+#lessons .examples .msg {{ margin-bottom: 4px; }}
+#lessons .examples.scene > .scene-app, #lessons .examples.scene > .scene-phone {{ display: block; width: auto; }}
+@media (min-width: 900px) {{
+  #lessons .examples.scene {{ display: flex; align-items: flex-start; }}
+  #lessons .examples.scene > .scene-app {{ flex: 1 1 0%; min-width: 0; margin-right: 24px; }}
+  #lessons .examples.scene > .scene-phone {{ flex: 1 1 0%; min-width: 0; }}
+}}
 #lessons .lesson-card .big {{ font-size: 17px; }}
 #lessons .card.plain.note {{ padding: 7px 10px; font-size: 14px; }}
 #lessons .lesson + .lesson {{ margin-top: 0; }}
@@ -844,21 +888,24 @@ details[open] summary {{ margin-bottom: 10px; }}
 /* the seats: people in a row, a wave over one and under the next */
 /* a step's picture in small pieces, each a line of the chat: the little picture, its words beside it, on the chat
    itself, no box of its own */
-.lesson-art .art-piece {{ display: flex; align-items: center; margin: 4px 0; text-align: left; }}
+.lesson-art .art-piece {{ display: flex; align-items: center; margin: 2px 0; text-align: left; }}
 .art-piece .art {{ flex: none; margin-right: 12px; }}
 .art-piece .art .tile {{ margin-right: 4px; }}
 .art-piece .words {{ flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 1.35; }}
 /* on a computer the pieces sit side by side, each still its own */
 @media (min-width: 900px) {{
   .lesson-art {{ display: flex; flex-wrap: wrap; max-width: none; }}
-  .lesson-art .art-piece {{ flex: 1 1 260px; margin: 2px 16px 2px 0; }}
+  .lesson-art .art-piece {{ flex: 1 1 220px; margin: 0 14px 0 0; }}
   .lesson-art .art-note {{ flex: 1 1 100%; }}
 }}
 .art-piece .seatpic {{ display: inline-block; width: 120px; max-width: none; margin: 0; }}
 .art-piece .seatpic .ratio {{ display: block; }}
-.art-piece:nth-child(2) .seatpic, .art-piece:nth-child(3) .seatpic {{ width: 36px; }}
+.art-piece:nth-child(2) .seatpic {{ width: 60px; }}
+/* the plans' notes, small, in their colours */
+.art-piece .notes {{ display: inline-block; white-space: nowrap; }}
+.art-piece .notes .plan-note {{ width: 21px; height: 21px; margin: 0 1px 0 0; font-size: 8px; line-height: 21px; letter-spacing: -0.3px; }}
 .art-note {{ margin: 6px 0 0; }}
-.lesson-art {{ max-width: 620px; margin: 4px 0 0; }}
+.lesson-art {{ max-width: 620px; margin: 2px 0 0; }}
 
 .seatpic .ratio {{ display: block; position: relative; height: 0; }}
 .seatpic svg {{ position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; }}
@@ -1083,7 +1130,8 @@ def nav(current: str = "") -> str:
                      f'{icon(key)}<span class="nav-word">{wrappable(text)}</span></a>' for key, text, href in NAV)
     return f"""<header class="top">
 <nav class="nav" aria-label="Main">{links}</nav>
-{round_button("moon", "Switch to black", ' id="theme"')}
+<span class="ends"><a class="round{" on" if current == "account" else ""}" id="you" href="/account/" aria-label="Your account" title="Your account"{CURRENT if current == "account" else ""}>{icon("user")}</a>
+{round_button("moon", "Switch to black", ' id="theme"')}</span>
 </header>
 """
 
@@ -1334,7 +1382,7 @@ page("/idealistic.discount/", f"Discounts | {BRAND}",
 # ---------- Sales: everything we sell, with its price, each leading to its own page ----------
 sales_plans = "\n".join(
     f'<a class="link-row" href="/idealistic.{slug}/">{tile("club", slug, 40)}<span class="words"><span class="title ink-{slug}">'
-    f'idealistic.{slug}</span><span class="muted small">{e(CHARACTER[slug][0])} · {money(PLAN_PRICE)} a month + '
+    f'idealistic.{slug}</span><span class="muted small">{PLAN_NOTE[slug]} · {e(CHARACTER[slug][0])} · {money(PLAN_PRICE)} a month + '
     f'<span class="tax">VAT</span></span></span></a>' for slug in PLANS)
 sales_names = "\n".join(
     f'<a class="link-row" href="/shop/{e(d)}/">{tile("shop", "shop", 40)}<span class="words"><span class="title">{e(d)}'
@@ -1600,11 +1648,11 @@ legal("terms_of_use", "/legal/terms_of_use/", "Terms of Use",
           "doremi.chat is new, and we keep improving it, so features may be added, changed or removed. If a change "
           "takes away something you paid for, we tell you in advance and, where fair, refund the part you have not used.",
           "We may update these terms. If a change matters, we tell you at least 30 days before it applies. If you do "
-          "not agree, you can stop using doremi.chat and delete your account (Your account, on doremi.chat).",
+          "not agree, you can stop using doremi.chat and delete your account (on the <a href=\"/account/\">Your account</a> page).",
           "We work to keep our services running, but cannot promise they will always be available or free of errors.",
       ]),
        ("ending", "Ending your account", [
-          "You can delete your account at any time, in Your account on doremi.chat. This also ends your plans, without a refund unless the "
+          "You can delete your account at any time, on the <a href=\"/account/\">Your account</a> page. This also ends your plans, without a refund unless the "
           "law says otherwise.",
           "We may close your account if you seriously or repeatedly break these terms, or if the law requires it, "
           "and we tell you why.",
@@ -1632,19 +1680,20 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
       [f"This Privacy Policy explains what personal data {e(COMPANY)} collects when you use our websites, doremi.chat "
        "and the idealistic.club plans, why, and what you can do about it.",
        "In short: doremi.chat runs on Cloudflare, and your account, your messages and the numbers that describe "
-       "them are stored and processed there. Before you sign up, only numbers that describe what you write are kept, for 30 days. Your messages are deleted after 30 days, and "
+       "them are stored and processed there. An account without an email is deleted after 24 hours, with everything in it. Your messages are deleted after 30 days, and "
        "so is our log of the requests our servers receive, kept in our own database at Hetzner, in the EU. No one at "
        "Idealistic reads your conversations unless they are reported. We do not sell your data or show ads. Sign in "
-       "on doremi.chat and open Your account for a copy of what we keep, or to delete it all."],
+       "on Your account (the person at the top of every page) for a copy of what we keep, or to delete it all."],
       [("controller", "Who is responsible", [
           f"{e(COMPANY)} (registry code {REGISTRY_CODE}), {e(ADDRESS)}, is responsible for your data (the controller). "
           f"For anything about it, email us at {support_link}.",
       ]),
        ("what-we-collect", "What we collect", [
-          ul("<strong>Before you have an account:</strong> if you write to doremi.chat before signing up, what you write "
-             "is turned into numbers that describe its topics (with Google’s open EmbeddingGemma model, run by Cloudflare), to prepare your matching. Only "
-             "those numbers are kept, linked to the ID your messaging app gives us, not your messages. They are "
-             "deleted 30 days after your last message, or when you send /q, and join your account when you sign up.",
+          ul("<strong>Without an email:</strong> writing to doremi.chat starts an account right away, without an "
+             "email address. It holds the same data as any account (below, without the email), and it is deleted "
+             "automatically 24 hours after it began, with everything in it, unless you add and confirm an email "
+             "first. While an email you sent waits for its code, what you write meanwhile is only turned into numbers "
+             "that describe its topics, kept for 30 days at most, and joins your account once it's confirmed.",
              "<strong>Your account:</strong> the ID a messaging app gives us (your phone number on WhatsApp; your user "
              "ID and username elsewhere), your email address and the apps you connected.",
              "<strong>Your messages:</strong> what you send to doremi.chat and post in channels: text, "
@@ -1741,13 +1790,13 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
           "messages you posted in channels, except what the law requires us to keep.",
       ]),
        ("your-rights", "Your rights", [
-          ul("<strong>Get a copy</strong> of your data: in Your account on doremi.chat, picking what you want in it.",
-             '<strong>Delete</strong> it: in Your account on doremi.chat, or see <a href="/legal/user_data_deletion/">Data deletion</a>.',
+          ul("<strong>Get a copy</strong> of your data: on the <a href=\"/account/\">Your account</a> page, picking what you want in it.",
+             '<strong>Delete</strong> it: on the <a href="/account/">Your account</a> page, or see <a href="/legal/user_data_deletion/">Data deletion</a>.',
              "<strong>Correct</strong> it: change your email by sending your current one, a space and the new "
              "one, or ask us.",
              "<strong>Object:</strong> turn off AI use of your messages with /o, or object to anything we do based on "
              "our legitimate interest.",
-             "<strong>Withdraw your consent:</strong> delete your account, in Your account on doremi.chat. This does not affect what we did "
+             "<strong>Withdraw your consent:</strong> delete your account, on the <a href=\"/account/\">Your account</a> page. This does not affect what we did "
              "before.",
              "<strong>Restrict</strong> how we use your data, or <strong>move</strong> it elsewhere: email us."),
           f"We answer within one month. You can also complain to the Estonian Data Protection Inspectorate "
@@ -1779,7 +1828,7 @@ legal("user_data_deletion", "/legal/user_data_deletion/", "User Data Deletion",
       [("Effective Date", "6th of September 2025"), ("Contact", '<a href="/idealistic.contact/">idealistic.email</a>')],
       [],
       [("doremi-chat", "In doremi.chat", [
-          "Sign in on doremi.chat with your email and open Your account. Delete my account asks you to confirm, then "
+          "Open <a href=\"/account/\">Your account</a> (the person at the top of every page) and sign in. Delete my account asks you to confirm, then "
           "deletes your account and everything linked to it within 30 days, except what the law requires us to keep. "
           "Download a copy there first if you want one.",
       ]),
@@ -1852,7 +1901,7 @@ def plan_card(slug, picked):
     buy = (pill("Subscribe", CHECKOUT[slug], grad=f"g-{slug}", icon_name="arrow")
            if slug in CHECKOUT else '<span class="btn soon" aria-disabled="true">Soon</span>')
     return f"""<span id="{slug}"></span>{badge(who)}{mark}
-<span class="plan-name ink-{slug}">idealistic.{slug}</span>
+<span class="plan-name ink-{slug}"><span class="plan-note bg-{slug}" title="Its note">{PLAN_NOTE[slug]}</span>idealistic.{slug}</span>
 <span class="price">{money(PLAN_PRICE)}</span> <span class="muted">a month + <span class="tax">VAT</span></span>{hint(VAT_HINT)}
 <ul class="ticks">
 {rows}
@@ -1866,7 +1915,7 @@ def glance():
         assert len(values) == len(PLANS) + 1, what
         most = max(int(v) for v in values) or 1
         rows = "\n".join(
-            f'<tr><td class="name ink-{name}">{name}</td><td><div class="bar">'
+            f'<tr><td class="name ink-{name}">{PLAN_NOTE.get(name, "&mdash;")} · {name}</td><td><div class="bar">'
             + (f'<span class="bg-{name}" style="width: {max(3, 100 * int(v) / most):.1f}%"></span>' if v else "")
             + f'</div></td><td class="value">{"yes" if v is True else f"{v}%" if what.endswith("(%)") else f"{v:,}" if v else "&mdash;"}</td></tr>'
             for name, v in zip(["free", *PLANS], values))
@@ -1912,7 +1961,7 @@ def club_page(path, picked=None):
          + ", ".join(f"{s} ({CHARACTER[s][0]})" for s in PLANS) + ". Prices without VAT.",
          "club",
          hero(None, "Eight characters.<br><span>One price, or none.</span>",
-              f"Seven plans at {money(PLAN_PRICE)} a month, and FREE, the eighth, at nothing. Each has its own "
+              f"Seven plans at {money(PLAN_PRICE)} a month, a note each, do to si, and FREE, the eighth, at nothing. Each has its own "
               "character: what it's great at, and what it gives up. None is perfect, that's why the plans cost the "
               "same. One at a time: pick the one that fits you now, and switch whenever you like.",
               picker)
@@ -2053,8 +2102,11 @@ WELCOME_ART = [
 ]
 SEATS_ART = [
     piece(seats_piece(0, 5, "Five seats: do, re, mi, fa and sol"), "A channel has 5 seats for everyone: do, re, mi, fa, sol. Your seat is your name in it."),
-    piece(seats_piece(5, 6, "The sixth seat: la"), f'A 6th, la, comes with {PLAN_LINKS["{vip}"]}.'),
-    piece(seats_piece(6, 7, "The seventh seat: si"), f'A 7th, si, with {PLAN_LINKS["{red}"]} and {PLAN_LINKS["{navy}"]}. A full channel tells you so.'),
+    piece(seats_piece(5, 7, "Two more seats: la and si"), f'La comes with {PLAN_LINKS["{vip}"]}, si with {PLAN_LINKS["{red}"]} and {PLAN_LINKS["{navy}"]}. A full channel tells you so.'),
+    # the plans, each its note: club in a line, no step of its own
+    piece('<span class="notes" role="img" aria-label="Seven plans, a note each, do to si">'
+          + "".join(f'<span class="plan-note bg-{s}">{PLAN_NOTE[s]}</span>' for s in PLANS) + "</span>",
+          f'Seven plans, one price, {money(PLAN_PRICE)} a month. <a href="/idealistic.club/">See the plans</a>'),
 ]
 
 # what a step can hold besides its words: this device (install.js fills it in)
@@ -2073,7 +2125,6 @@ device_cards = cards([f"""<div class="beside">{tile(key, DEVICE_TILES[key], 48)}
 {NL.join(f"<li>{e(step)}</li>" for step in steps)}
 </ol>""" for key, name, browsers, steps in INSTALL_DEVICES], 220)
 
-plans = f"""doremi.chat is free: everyone gets {FREE_LIMITS}. Seven plans, one price, {money(PLAN_PRICE)} a month, each with its own character: plus collects, vip gets you into full channels, red explores, navy always gets a seat, pro thinks, pink opens up, blue keeps. Each gives something up, none is perfect. Discounts work on every plan.<br>{pill("See the plans", "/idealistic.club/", "soft", "s", "club")}"""
 
 privacy = ('<ul class="ticks tiles">'
            + "".join(f'<li>{tile(f"privacy{i}", "brand", 28)}{e(text)}{tip}</li>' for i, (_, text, tip) in enumerate(DOREMI_PRIVACY_LINES))
@@ -2118,10 +2169,6 @@ LESSONS = [
      "<code>/ai</code> comes with pro, the thinker, and answers with our most advanced model.",
      "", ["/ai", "/o"]),
     ("privacy", "icon:privacy0", "Your messages are yours to delete.", "What's kept, for how long, and who can read it:", "", privacy, []),
-    ("plans", "icon:club", "Free to start. More with Club.", plans, "", "", []),
-    ("sign-up", "icon:email", "Last: your email.", "Write it below, or a made-up one if you'd rather just look around. Nothing is sent yet: I'll ask before using it, and you can say no.",
-     "Then I'd email you a link: click it, or paste the link or its code here. To change your email later, send the current one, a space and the new one: <code>you@example.com new@example.com</code>.",
-     "", []),
 ]
 
 
@@ -2161,7 +2208,9 @@ def lesson(n, lid, sign, title, text, more, extra, examples, art=""):
              f'<span class="w-then">&rarr; {e(then)}</span></div>') if good else ""
     hide = " hidden" if n else ""
     return f"""<div class="lesson" id="{lid}" data-lesson="{n}" data-read="{seconds}"{hide}>
-<div class="msg"><span class="meta">doremi.chat · step {n + 1} of {len(LESSONS)} · {seconds} seconds</span><div class="bubble lesson-card"><div class="beside top">{mark}<div class="words"><b class="big">{title}</b>{badge}<br>{text}</div></div>{weigh}{more}{extra}</div></div>
+<div class="msg"><span class="meta">doremi.chat · step {n + 1} of {len(LESSONS)} · {seconds} seconds</span><div class="bubble lesson-card"><div class="beside top">{mark}<div class="words"><b class="big">{title}</b>{badge}<br>{text}</div></div></div></div>
+{f'<div class="msg">{weigh}</div>' if weigh else ""}
+{f'<div class="msg"><div class="bubble lesson-more">{more}{extra}</div></div>' if (more or extra) else ""}
 {f'<div class="lesson-art">{art}</div>' if art else ""}
 <div class="examples" data-examples="{e(_json.dumps(examples))}"></div>
 </div>"""
@@ -2179,16 +2228,15 @@ ACCOUNT_SECTIONS = [('account', 'Your account and plans'), ('apps', 'Connected a
 
 sections_ticks = " ".join(f'<label class="pick"><input type="checkbox" name="sections" value="{key}" checked> <code>{words}</code></label>'
                          for key, words in ACCOUNT_SECTIONS)
-account_card = f"""<span class="title">Your username</span>
+username_box = f"""<span class="title">Your username</span>
 <p class="muted small">What your contacts see: <b id="name-now">…</b>. At first it's your email's first part.</p>
 <form id="name-form" class="row">
 <label for="name-new" hidden>A new username</label>
 <input class="field" id="name-new" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="newname">
 {action("Save", "solid", "s", None, ' data-submit')} <span class="muted small" id="name-status" role="status"></span>
 </form>
-<p class="muted small" id="name-plan" hidden>With any <a href="/idealistic.club/">plan</a> you choose your own, and it stays even if the plan ends.</p>
-<div class="sp-20"></div>
-<span class="title">Your data</span>
+<p class="muted small" id="name-plan" hidden>With any <a href="/idealistic.club/">plan</a> you choose your own, and it stays even if the plan ends.</p>"""
+data_box = f"""<span class="title">Your data</span>
 <p class="muted small">Tick what goes in the file. One download an hour.</p>
 <form id="data-pick">
 <fieldset class="picks"><legend class="label">About you</legend>
@@ -2198,30 +2246,19 @@ account_card = f"""<span class="title">Your username</span>
 <label class="pick"><input type="checkbox" id="data-all" checked> Everything</label>
 <div class="sp-10"></div>
 {action("Download", "solid", "s", None, ' data-submit')} <span class="muted small" id="data-status" role="status"></span>
-</form>
-<div class="sp-20"></div>
-<span class="title">Delete your account</span>
+</form>"""
+delete_box = f"""<span class="title">Delete your account</span>
 <p class="muted small">Your discoveries, channels, contacts and settings all go. Messages you sent stay only with people who already got them.</p>
-{action("Delete my account", "soft", "s", None, ' id="quit-ask"')}
+{action("Delete my account", "page", "s", None, ' id="quit-ask"')}
 <div id="quit-confirm" hidden><div class="sp-10"></div><b>Sure? This can't be undone.</b> {action("Yes, delete it", "solid", "s", None, ' id="quit-yes"')} {action("Keep it", "page", "s", None, ' id="quit-no"')}</div>"""
-account_panel = f"""<div id="account" hidden>
-<div class="sp-10"></div>
-{card(account_card, "raised")}
-</div>"""
 
 chat = f"""<div id="chat" data-api="{API}">
 <div class="room-head">
 {tile("doremi", "doremi", 40)}
 <div class="who"><b class="big">doremi.chat</b>{BY}<br><span class="muted small" id="chat-who">Meet people who love what you love.</span></div>
 <span data-signed-in hidden>{round_button("bell", "Turn on notifications on this browser", ' id="chat-bell"')}
-{action("Your account", "soft", "s", "doc", ' id="chat-account"')}
-{action("Sign out", "soft", "s", "out", ' id="chat-out"')}</span>
+</span>
 </div>
-<div id="out-confirm" hidden>
-<div class="sp-10"></div>
-{card(f'<b>Sign out of this browser?</b><br><span class="muted small">It forgets you until you sign in again with your email. Your chat stays as it is.</span><div class="sp-10"></div>{action("Sign out", "solid", "s", "out", " data-out-yes")} {action("Stay", "page", "s", None, " data-out-no")}', "raised")}
-</div>
-{account_panel}
 <div class="sp-16"></div>
 <div class="room" id="room">
 <div id="intro" data-signed-out>
@@ -2257,14 +2294,14 @@ chat = f"""<div id="chat" data-api="{API}">
 <form id="chat-sign" data-signed-out novalidate>
 <div class="composer" id="sign-in">
 <label for="chat-email" hidden>Email</label>
-<input class="compose-input" id="chat-email" name="email" type="email" autocomplete="email" inputmode="email" enterkeyhint="send" maxlength="254" placeholder="Your email…">
+<input class="compose-input" id="chat-email" name="email" type="email" autocomplete="email" inputmode="email" enterkeyhint="send" maxlength="254" placeholder="Your email (or a made-up one)…">
 <label for="chat-code" hidden>Code</label>
 <input class="compose-input" id="chat-code" name="code" autocomplete="one-time-code" enterkeyhint="go" maxlength="600" placeholder="The link or code from your email…" hidden>
 {round_button("send", "Send", ' data-submit', "solid")}
 </div>
 <div class="sp-8"></div>
 <div id="chat-again" hidden>{action("Use another email, or send a new code", "soft", "s")}</div>
-<p class="muted small">By signing in, you agree to the <a href="/legal/terms_of_use/">Terms of Use</a> and <a href="/legal/privacy_policy/">Privacy Policy</a>, and that what you write is used to match you, including anything sensitive you choose to share.</p>
+<p class="muted small">{action("Start without an email", "page", "s", None, ' id="chat-guest"')} (deleted after 24 hours, unless you add your email). By signing in, you agree to the <a href="/legal/terms_of_use/">Terms of Use</a> and <a href="/legal/privacy_policy/">Privacy Policy</a>, and that what you write is used to match you, including anything sensitive you choose to share.</p>
 </form>
 </div>
 {CAPTCHA}
@@ -2273,6 +2310,58 @@ chat = f"""<div id="chat" data-api="{API}">
 page("/", f"doremi.chat | {BRAND}",
      f"doremi.chat: meet people who share your interests. Write in WhatsApp, Telegram, Messenger, Instagram, Discord or on the web, and get replies as notifications. Made by {COMPANY}.",
      "doremi", gap(8) + chat, extra=APP_HEAD, scripts=("doremi", "chat", "install"), also=("/doremi.chat/",))
+
+# ---------- your account: its own page, the person next to the theme ----------
+# signed out, it signs you in (your email, or none: then the account is deleted after 24 hours, and it counts down).
+# signed in, it's everything about the account. account.js runs it, with the chat's sign-in
+sign_box = f"""<span class="title">Sign in</span>
+<p class="muted small">With your email: we send it a code, a one-time password. New here? That's signing up.</p>
+<form id="you-sign" class="row" novalidate>
+<label for="you-email-in" hidden>Email</label>
+<input class="field" id="you-email-in" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="you@example.com">
+<label for="you-code-in" hidden>Code</label>
+<input class="field" id="you-code-in" autocomplete="one-time-code" maxlength="600" placeholder="The link or code from your email" hidden>
+{action("Send", "solid", "s", None, ' data-submit')}
+</form>
+<div id="you-again" hidden><div class="sp-8"></div>{action("Use another email, or send a new code", "soft", "s")}</div>
+<p class="muted small" id="you-sign-status" role="status"></p>"""
+guest_box = f"""<span class="title">Or without an email</span>
+<p class="muted small">An account right away, deleted after 24 hours with everything in it. Add your email any time before then to keep it.</p>
+{action("Start without an email", "page", "s", None, ' id="you-guest"')}"""
+email_box = f"""<span class="title">Your email</span>
+<p class="muted small"><b id="you-email">…</b></p>
+<div id="you-left" hidden>
+<span class="label">Deleted in</span>
+<div class="you-clock" id="you-clock" role="timer" aria-live="off">24:00:00</div>
+<p class="muted small">Without an email, it all goes at zero. Add yours to keep it.</p>
+<form id="you-keep" class="row" novalidate>
+<label for="you-keep-email" hidden>Your email</label>
+<input class="field" id="you-keep-email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="you@example.com">
+<label for="you-keep-code" hidden>Code</label>
+<input class="field" id="you-keep-code" autocomplete="one-time-code" maxlength="600" placeholder="The link or code from your email" hidden>
+{action("Keep it", "solid", "s", None, ' data-submit')}
+</form>
+<p class="muted small" id="you-keep-status" role="status"></p>
+</div>"""
+browser_box = f"""<span class="title">This browser</span>
+<p class="muted small">Signed in here. Your chat is one click away.</p>
+{pill("Open the chat", "/doremi.chat/#chat", "solid", "s", "doremi")} {action("Sign out", "soft", "s", "out", ' id="you-out"')}
+<div id="you-out-confirm" hidden><div class="sp-10"></div><b>Sign out of this browser?</b> <span class="muted small">Your chat stays as it is.</span><div class="sp-8"></div>{action("Sign out", "solid", "s", None, ' id="you-out-yes"')} {action("Stay", "page", "s", None, ' id="you-out-no"')}</div>"""
+
+page("/account/", f"Your account | {BRAND}",
+     "Your doremi.chat account: sign in with your email or without one, and everything about the account in one place.",
+     "account",
+     hero(None, "Your account<br><span>All of it, here.</span>",
+          "Sign in, see your account, choose your username, download your data, sign out or delete it all.")
+     + f"""<div id="you-page" data-api="{API}">
+<div data-out>{cards([sign_box, guest_box], 420, "raised")}
+<div class="sp-8"></div>
+<p class="muted small">By signing in, you agree to the <a href="/legal/terms_of_use/">Terms of Use</a> and <a href="/legal/privacy_policy/">Privacy Policy</a>, and that what you write is used to match you, including anything sensitive you choose to share.</p>
+{CAPTCHA}</div>
+<div data-in hidden>{cards([email_box, username_box, browser_box], 340, "raised")}
+<div class="sp-16"></div>
+{cards([data_box, delete_box], 420, "raised")}</div>
+</div>""", scripts=("account",), index=False)
 
 # the sitemap: every page that should be found
 (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

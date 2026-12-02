@@ -21,7 +21,15 @@ button, input, select, textarea { font-family: inherit; }
 
 /* the top: the places, then the theme. our name is in each page's introduction (by iDEALISTIC®) */
 .top { display: flex; align-items: center; justify-content: space-between; padding: 16px 0 8px; }
-.top .round { flex: none; }
+.top .ends { flex: none; white-space: nowrap; }
+.top .ends .round { margin-left: 6px; }
+/* signed in: a dot on the person (site.js) */
+#you { position: relative; }
+#you.in:after { content: ""; position: absolute; top: 4px; right: 4px; width: 9px; height: 9px; border-radius: 50%; background: #1a7f37; border: 2px solid #f4f4f2; }
+.dark #you.in:after { border-color: #000000; }
+/* the account page's clock: what an account without an email has left */
+.you-clock { font-size: 44px; line-height: 52px; font-weight: 800; letter-spacing: 2px; color: #c81e1e; }
+#you-page .row .field { margin-bottom: 8px; }
 .nav { flex: 1 1 auto; padding: 0 8px 0 0; }
 /* narrower than one row of words: the places become cells, each an icon with its name under it (eleven across from
    1000px, six under that, four on phones), the theme beside them */
@@ -37,7 +45,7 @@ button, input, select, textarea { font-family: inherit; }
 }
 @media (max-width: 699px) {
   .top { flex-wrap: wrap; }
-  .top .round { order: -1; margin-left: auto; }
+  .top .ends { order: -1; margin-left: auto; }
   .nav { flex: 1 1 100%; padding: 8px 0 0; }
   .top .nav .btn { width: 24%; }
   .top .round { width: 36px; height: 36px; }
@@ -425,6 +433,12 @@ details[open] summary { margin-bottom: 10px; }
 .dark #chat-log .msg.tint-1 { background: #2a1020; }
 .dark #chat-log .msg.tint-2 { background: #0e2418; }
 .dark #chat-log .msg.tint-3 { background: #2a2010; }
+/* what your message is about, under it: the high topics in % */
+#chat-log .topics { margin: 4px 0 0; text-align: right; }
+#chat-log .topic { display: inline-block; margin: 0 0 2px 4px; padding: 2px 8px; border-radius: 10px; font-size: 11px; line-height: 16px; font-weight: 600; background: #e8e8ed; color: #3a3a3c; }
+#chat-log .topic.high { background: #e2f1e8; color: #1a7f37; }
+.dark #chat-log .topic { background: #2c2c2e; color: #d1d1d6; }
+.dark #chat-log .topic.high { background: #0e2418; color: #4ade80; }
 #chat-log.many-2 .bubble { font-size: 15px; }
 #chat-log.many-3 .bubble { font-size: 14px; padding: 8px 13px; }
 #chat-log.many-4 .bubble { font-size: 13px; padding: 7px 12px; }
@@ -436,6 +450,32 @@ details[open] summary { margin-bottom: 10px; }
 #lessons .bubble { padding: 7px 12px; font-size: 14px; line-height: 1.4; }
 #lessons .examples .bubble, #lessons .examples .card.plain.note { font-size: 13px; line-height: 1.35; padding: 6px 11px; }
 #lessons .lesson-card { font-size: 15px; }
+.bars td.name { white-space: nowrap; }
+/* the email area, lit when the tour ends or is skipped: where it all starts */
+@keyframes glow { 0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.55); } 70% { box-shadow: 0 0 0 12px rgba(79, 70, 229, 0); } 100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); } }
+#sign-in.glow { border-color: #4f46e5; animation: glow 1.6s ease-out 3; }
+/* a plan's note (do to si), beside its name */
+.plan-note { display: inline-block; width: 36px; height: 36px; margin: 0 10px 0 0; border-radius: 50%; color: #ffffff; font-size: 14px; line-height: 36px; font-weight: 800; text-align: center; vertical-align: middle; letter-spacing: 0; }
+/* a step reads like the bot writing: short bubbles at a chat's width, the conversation resting on the step bar, the
+   newest just above it */
+#lessons .msg .bubble { max-width: 640px; }
+#lessons .msg .weigh { margin: 0 0 0 2px; }
+#lessons .lesson-more .muted { color: inherit; }
+#intro { display: flex; flex-direction: column; }
+#intro > #lessons { margin-top: auto; }
+#intro > #sign-thread { flex: none; }
+/* a conversation's story: your app on one side, the notifications on your phone on the other, each in order */
+#lessons .examples.scene { column-count: 1; }
+/* the same one writing again: no name again, closer, like any chat */
+#lessons .examples [data-scene="me"] + [data-scene="me"] .meta, #lessons .examples [data-scene="note"] + [data-scene="note"] .meta { display: none; }
+#lessons .examples [data-scene="me"] + [data-scene="me"], #lessons .examples [data-scene="note"] + [data-scene="note"] { margin-top: -2px; }
+#lessons .examples .msg { margin-bottom: 4px; }
+#lessons .examples.scene > .scene-app, #lessons .examples.scene > .scene-phone { display: block; width: auto; }
+@media (min-width: 900px) {
+  #lessons .examples.scene { display: flex; align-items: flex-start; }
+  #lessons .examples.scene > .scene-app { flex: 1 1 0%; min-width: 0; margin-right: 24px; }
+  #lessons .examples.scene > .scene-phone { flex: 1 1 0%; min-width: 0; }
+}
 #lessons .lesson-card .big { font-size: 17px; }
 #lessons .card.plain.note { padding: 7px 10px; font-size: 14px; }
 #lessons .lesson + .lesson { margin-top: 0; }
@@ -452,21 +492,24 @@ details[open] summary { margin-bottom: 10px; }
 /* the seats: people in a row, a wave over one and under the next */
 /* a step's picture in small pieces, each a line of the chat: the little picture, its words beside it, on the chat
    itself, no box of its own */
-.lesson-art .art-piece { display: flex; align-items: center; margin: 4px 0; text-align: left; }
+.lesson-art .art-piece { display: flex; align-items: center; margin: 2px 0; text-align: left; }
 .art-piece .art { flex: none; margin-right: 12px; }
 .art-piece .art .tile { margin-right: 4px; }
 .art-piece .words { flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 1.35; }
 /* on a computer the pieces sit side by side, each still its own */
 @media (min-width: 900px) {
   .lesson-art { display: flex; flex-wrap: wrap; max-width: none; }
-  .lesson-art .art-piece { flex: 1 1 260px; margin: 2px 16px 2px 0; }
+  .lesson-art .art-piece { flex: 1 1 220px; margin: 0 14px 0 0; }
   .lesson-art .art-note { flex: 1 1 100%; }
 }
 .art-piece .seatpic { display: inline-block; width: 120px; max-width: none; margin: 0; }
 .art-piece .seatpic .ratio { display: block; }
-.art-piece:nth-child(2) .seatpic, .art-piece:nth-child(3) .seatpic { width: 36px; }
+.art-piece:nth-child(2) .seatpic { width: 60px; }
+/* the plans' notes, small, in their colours */
+.art-piece .notes { display: inline-block; white-space: nowrap; }
+.art-piece .notes .plan-note { width: 21px; height: 21px; margin: 0 1px 0 0; font-size: 8px; line-height: 21px; letter-spacing: -0.3px; }
 .art-note { margin: 6px 0 0; }
-.lesson-art { max-width: 620px; margin: 4px 0 0; }
+.lesson-art { max-width: 620px; margin: 2px 0 0; }
 
 .seatpic .ratio { display: block; position: relative; height: 0; }
 .seatpic svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; }

@@ -382,6 +382,40 @@
     }
   });
 
+  // no email: an account right away, deleted after 24 hours unless an email comes (on the account page)
+  function startGuest(answer) {
+    if (!answer) {
+      say(true, 'Without an email');
+    }
+    signWait('Starting your account…');
+    post('/web/guest', {label: label(), captcha: answer || undefined}).then(function (r) {
+      if (r.status === 200) {
+        keep({inbox: r.data.inbox, token: r.data.token, email: ''});
+        signSay('');
+        thread.textContent = '';
+        enter();
+        select('chat', true);
+      } else if (r.status === 429 && r.data.captcha) {
+        signSay('One quick check first.');
+        captcha(r.data.captcha).then(function (a) {
+          if (a) {
+            startGuest(a);
+          }
+        });
+      } else if (r.status === 429) {
+        signSay('Too many new accounts from here. Try again in ' + minutes(r.data.wait || 600) + '.');
+      } else {
+        signSay('That didn\'t work. Try again in a moment.');
+      }
+    }).catch(function () {
+      signSay('That didn\'t work. Check your connection and try again.');
+    });
+  }
+
+  document.getElementById('chat-guest').addEventListener('click', function () {
+    startGuest('');
+  });
+
   function showForm(text) {
     codeRow.hidden = true;
     again.hidden = true;
@@ -404,8 +438,6 @@
   const field = document.getElementById('chat-text');
   const roomStatus = document.getElementById('chat-status');
   const bell = document.getElementById('chat-bell');
-  const out = document.getElementById('chat-out');
-  const outConfirm = document.getElementById('out-confirm');
   const sendingBar = document.getElementById('chat-sending');
   const EMPTY = log.innerHTML;
   let socket = null;
@@ -541,6 +573,10 @@
 
     list.forEach(function (m) {
       if (shown.has(m.n)) {
+        // shown already: what it's about may have come since
+        if (m.topics) {
+          about(m.n, m.topics);
+        }
         return;
       }
       shown.add(m.n);
@@ -569,10 +605,29 @@
         }
       }
       log.insertBefore(row.tr, before || log.querySelector('[data-pending]'));
+
+      if (m.topics) {
+        about(m.n, m.topics);
+      }
     });
     if (stick) {
       toBottom();
     }
+  }
+
+  // what your message is about, under it: its high topics in % (90 and up green)
+  function about(n, topics) {
+    const row = log.querySelector('[data-n="' + n + '"]');
+
+    if (!row || row.querySelector('.topics') || !topics.length) {
+      return;
+    }
+    const chips = make('div', 'topics');
+    topics.forEach(function (t) {
+      chips.appendChild(make('span', 'topic' + (t[1] >= 90 ? ' high' : ''), t[0] + ' ' + t[1] + '%'));
+      chips.appendChild(document.createTextNode(' '));
+    });
+    row.querySelector('[data-text]').parentNode.appendChild(chips);
   }
 
   function roomSay(text) {
@@ -957,8 +1012,43 @@
   let picked = -1; // the one the arrows are on
   const tray = document.getElementById('chat-hints');
 
+  // no email: under the name, the time the account has left, a second at a time (an email keeps it, on the account page)
+  let ticking = null;
+
+  function clock(ms) {
+    const s = Math.max(0, Math.floor(ms / 1000));
+    const two = function (n) { return (n < 10 ? '0' : '') + n; };
+    return two(Math.floor(s / 3600)) + ':' + two(Math.floor(s / 60) % 60) + ':' + two(s % 60);
+  }
+
+  function countdown(until) {
+    clearInterval(ticking);
+    ticking = null;
+
+    if (!until) {
+      return;
+    }
+    const tick = function () {
+      const rest = until - Date.now();
+
+      if (rest <= 0) {
+        clearInterval(ticking);
+        signedOut('24 hours without an email: that account is deleted. Write your email, or start again without one.');
+        return;
+      }
+      who.textContent = 'No email: deleted in ' + clock(rest);
+    };
+    tick();
+    ticking = setInterval(tick, 1000);
+  }
+
   function useHints(h) {
     if (h && typeof h === 'object') {
+      countdown(h.expires || 0);
+
+      if (!h.expires && session && !ticking) {
+        who.textContent = session.email ? 'signed in as ' + session.email : 'signed in';
+      }
       hints = {
         channels: h.channels || [], contacts: h.contacts || [],
         requests: h.requests || [], discovery: Boolean(h.discovery)
@@ -1281,7 +1371,9 @@
         return;
       }
       try {
-        show(JSON.parse(event.data).said);
+        const frame = JSON.parse(event.data);
+        show(frame.said);
+        (frame.tags || []).forEach(function (tag) { about(tag.n, tag.topics); });
         refreshHints();
       } catch (error) {
         // not ours
@@ -1409,7 +1501,7 @@
   // signed in: the page is the conversation
   function enter() {
     signedView(true);
-    who.textContent = session.email ? 'signed in as ' + session.email : '';
+    who.textContent = session.email ? 'signed in as ' + session.email : 'signed in, no email yet';
     bellState();
     connect();
     // the conversation so far, in one request (the socket brings the rest)
@@ -1450,208 +1542,12 @@
       listening.stop();
     }
     signedView(false);
-    document.getElementById('account').hidden = true;
+    countdown(0);
     who.textContent = welcomeLine;
     shownList = [];
     drawTray();
     showForm(text);
   }
-
-  // signing out asks first, right under its button
-  out.addEventListener('click', function () {
-    outConfirm.hidden = !outConfirm.hidden;
-  });
-
-  outConfirm.addEventListener('click', function (event) {
-    const yes = event.target.closest('[data-out-yes]');
-    const no = event.target.closest('[data-out-no]');
-
-    if (!yes && !no) {
-      return;
-    }
-    outConfirm.hidden = true;
-
-    if (!yes) {
-      return;
-    }
-    if (session) {
-      post('/web/out', {inbox: session.inbox, token: session.token}).catch(function () {});
-    }
-    signedOut('Signed out.');
-    select('chat', false);
-  });
-
-  // ---------- your account: download what you pick, or delete it all (only here, signed in) ----------
-
-  const account = document.getElementById('account');
-  const accountButton = document.getElementById('chat-account');
-  const dataPick = document.getElementById('data-pick');
-  const lists = document.getElementById('data-lists');
-  const dataStatus = document.getElementById('data-status');
-  const quitAsk = document.getElementById('quit-ask');
-  const quitConfirm = document.getElementById('quit-confirm');
-
-  // a box to tick, with its words
-  function tick(name, value, words) {
-    const label = make('label', 'pick');
-    const box = document.createElement('input');
-    box.type = 'checkbox';
-    box.name = name;
-    box.value = value;
-    box.checked = true;
-    label.appendChild(box);
-    label.appendChild(document.createTextNode(' '));
-    label.appendChild(make('code', '', words));
-    return label;
-  }
-
-  // contacts and channels, one box each, from what the account has now
-  function fillLists(index) {
-    lists.textContent = '';
-    [['contacts', 'Contacts', index.contacts.map(function (h) { return [h, h]; })],
-      ['channels', 'Channels', index.channels.map(function (c) { return [c.name, '#' + c.name + (c.kind === 'left' ? ' (left)' : '')]; })]
-    ].forEach(function (group) {
-      if (!group[2].length) {
-        return;
-      }
-      const set = make('fieldset', 'picks');
-      set.appendChild(make('legend', 'label', group[1]));
-      group[2].forEach(function (item) {
-        set.appendChild(tick(group[0], item[0], item[1]));
-        set.appendChild(document.createTextNode(' '));
-      });
-      lists.appendChild(set);
-    });
-    dataStatus.textContent = index.wait ? 'Your next download is ready in ' + index.wait + (index.wait === 1 ? ' minute.' : ' minutes.') : '';
-  }
-
-  function openAccount() {
-    account.hidden = false;
-    quitConfirm.hidden = true;
-    dataStatus.textContent = 'Looking…';
-    post('/web/data', {inbox: session.inbox, token: session.token}).then(function (r) {
-      if (r.status === 401) {
-        signedOut('Signed out. Sign in again to see your account.');
-        return;
-      }
-      fillLists(r.data);
-      showName(r.data);
-    }).catch(function () {
-      dataStatus.textContent = 'That didn\'t work. Check your connection and try again.';
-    });
-  }
-
-  // their username: what it is, and with any plan, a new one
-  const nameNow = document.getElementById('name-now');
-  const nameForm = document.getElementById('name-form');
-  const nameNew = document.getElementById('name-new');
-  const nameStatus = document.getElementById('name-status');
-
-  function showName(index) {
-    nameNow.textContent = index.username || 'none yet';
-    nameNew.disabled = !index.canName;
-    nameForm.querySelector('button').disabled = !index.canName;
-    document.getElementById('name-plan').hidden = Boolean(index.canName);
-    nameStatus.textContent = '';
-  }
-
-  nameForm.addEventListener('submit', function (event) {
-    event.preventDefault();
-    const name = nameNew.value.trim().replace(/^@/, '');
-
-    if (!name) {
-      nameNew.focus();
-      return;
-    }
-    nameStatus.textContent = 'Saving…';
-    post('/web/username', {inbox: session.inbox, token: session.token, name: name}).then(function (r) {
-      const said = {
-        done: 'Done: you\'re @' + name.toLowerCase() + ' now.',
-        taken: 'Someone has that one already.',
-        plan: 'Choosing your own comes with any plan.',
-        invalid: 'Letters, numbers and _, 2 to 30, starting with a letter.'
-      };
-      nameStatus.textContent = said[r.data.result] || 'That didn\'t work. Try again in a moment.';
-
-      if (r.data.result === 'done') {
-        nameNow.textContent = '@' + name.toLowerCase();
-        nameNew.value = '';
-      }
-    }).catch(function () {
-      nameStatus.textContent = 'That didn\'t work. Check your connection and try again.';
-    });
-  });
-
-  accountButton.addEventListener('click', function () {
-    if (account.hidden && session) {
-      openAccount();
-    } else {
-      account.hidden = true;
-    }
-  });
-
-  // the download: what's ticked, as a file
-  dataPick.addEventListener('submit', function (event) {
-    event.preventDefault();
-    const ticked = function (name) {
-      return Array.from(dataPick.querySelectorAll('input[name="' + name + '"]:checked')).map(function (b) { return b.value; });
-    };
-    const body = {
-      inbox: session.inbox, token: session.token,
-      pick: {sections: ticked('sections'), contacts: ticked('contacts'), channels: ticked('channels')}
-    };
-    dataStatus.textContent = 'Getting it ready…';
-    fetch(api + '/web/export', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)})
-      .then(function (res) {
-        return res.text().then(function (text) {
-          if (res.status === 429) {
-            const wait = (JSON.parse(text).wait) || 60;
-            dataStatus.textContent = 'One download an hour: your next one is ready in ' + wait + (wait === 1 ? ' minute.' : ' minutes.');
-            return;
-          }
-          if (!res.ok) {
-            dataStatus.textContent = 'That didn\'t work. Try again in a moment.';
-            return;
-          }
-          const url = URL.createObjectURL(new Blob([text], {type: 'application/json'}));
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = 'doremi-chat-data.json';
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-          dataStatus.textContent = 'Downloaded: doremi-chat-data.json.';
-        });
-      }).catch(function () {
-        dataStatus.textContent = 'That didn\'t work. Check your connection and try again.';
-      });
-  });
-
-  // everything at once, on or off
-  document.getElementById('data-all').addEventListener('change', function (event) {
-    dataPick.querySelectorAll('input[type=checkbox]').forEach(function (b) { b.checked = event.target.checked; });
-  });
-
-  // deleting asks first, then it's gone: signed out everywhere
-  quitAsk.addEventListener('click', function () {
-    quitConfirm.hidden = false;
-  });
-  document.getElementById('quit-no').addEventListener('click', function () {
-    quitConfirm.hidden = true;
-  });
-  document.getElementById('quit-yes').addEventListener('click', function () {
-    post('/web/quit', {inbox: session.inbox, token: session.token, confirm: 'delete'}).then(function (r) {
-      if (r.status !== 200) {
-        dataStatus.textContent = 'That didn\'t work. Try again in a moment.';
-        return;
-      }
-      account.hidden = true;
-      signedOut('Your account is deleted. Write your email whenever you want to begin again.');
-    }).catch(function () {
-      dataStatus.textContent = 'That didn\'t work. Check your connection and try again.';
-    });
-  });
 
   // the email's link: #email=...&code=... signs this browser in, then leaves the address
   function fromLink() {
