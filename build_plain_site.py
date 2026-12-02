@@ -2179,7 +2179,16 @@ ACCOUNT_SECTIONS = [('account', 'Your account and plans'), ('apps', 'Connected a
 
 sections_ticks = " ".join(f'<label class="pick"><input type="checkbox" name="sections" value="{key}" checked> <code>{words}</code></label>'
                          for key, words in ACCOUNT_SECTIONS)
-account_card = f"""<span class="title">Your data</span>
+account_card = f"""<span class="title">Your username</span>
+<p class="muted small">What your contacts see: <b id="name-now">…</b>. At first it's your email's first part.</p>
+<form id="name-form" class="row">
+<label for="name-new" hidden>A new username</label>
+<input class="field" id="name-new" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="newname">
+{action("Save", "solid", "s", None, ' data-submit')} <span class="muted small" id="name-status" role="status"></span>
+</form>
+<p class="muted small" id="name-plan" hidden>With any <a href="/idealistic.club/">plan</a> you choose your own, and it stays even if the plan ends.</p>
+<div class="sp-20"></div>
+<span class="title">Your data</span>
 <p class="muted small">Tick what goes in the file. One download an hour.</p>
 <form id="data-pick">
 <fieldset class="picks"><legend class="label">About you</legend>

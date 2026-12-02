@@ -50,6 +50,15 @@
 <div id="account" hidden>
 <div class="sp-10"></div>
 <div class="card raised">
+<span class="title">Your username</span>
+<p class="muted small">What your contacts see: <b id="name-now">…</b>. At first it's your email's first part.</p>
+<form id="name-form" class="row">
+<label for="name-new" hidden>A new username</label>
+<input class="field" id="name-new" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="newname">
+<button type="submit" class="btn s">Save</button> <span class="muted small" id="name-status" role="status"></span>
+</form>
+<p class="muted small" id="name-plan" hidden>With any <a href="/idealistic.club/">plan</a> you choose your own, and it stays even if the plan ends.</p>
+<div class="sp-20"></div>
 <span class="title">Your data</span>
 <p class="muted small">Tick what goes in the file. One download an hour.</p>
 <form id="data-pick">
@@ -249,7 +258,7 @@
 </footer>
 </div>
 <script data-cfasync="false" src="/assets/js/doremi.js?v=b944874c96" defer></script>
-<script data-cfasync="false" src="/assets/js/chat.js?v=a316c320e8" defer></script>
+<script data-cfasync="false" src="/assets/js/chat.js?v=31cfde0205" defer></script>
 <script data-cfasync="false" src="/assets/js/install.js?v=cbc3a3a12b" defer></script>
 </body>
 </html>

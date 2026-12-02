@@ -1535,10 +1535,52 @@
         return;
       }
       fillLists(r.data);
+      showName(r.data);
     }).catch(function () {
       dataStatus.textContent = 'That didn\'t work. Check your connection and try again.';
     });
   }
+
+  // their username: what it is, and with any plan, a new one
+  const nameNow = document.getElementById('name-now');
+  const nameForm = document.getElementById('name-form');
+  const nameNew = document.getElementById('name-new');
+  const nameStatus = document.getElementById('name-status');
+
+  function showName(index) {
+    nameNow.textContent = index.username || 'none yet';
+    nameNew.disabled = !index.canName;
+    nameForm.querySelector('button').disabled = !index.canName;
+    document.getElementById('name-plan').hidden = Boolean(index.canName);
+    nameStatus.textContent = '';
+  }
+
+  nameForm.addEventListener('submit', function (event) {
+    event.preventDefault();
+    const name = nameNew.value.trim().replace(/^@/, '');
+
+    if (!name) {
+      nameNew.focus();
+      return;
+    }
+    nameStatus.textContent = 'Saving…';
+    post('/web/username', {inbox: session.inbox, token: session.token, name: name}).then(function (r) {
+      const said = {
+        done: 'Done: you\'re @' + name.toLowerCase() + ' now.',
+        taken: 'Someone has that one already.',
+        plan: 'Choosing your own comes with any plan.',
+        invalid: 'Letters, numbers and _, 2 to 30, starting with a letter.'
+      };
+      nameStatus.textContent = said[r.data.result] || 'That didn\'t work. Try again in a moment.';
+
+      if (r.data.result === 'done') {
+        nameNow.textContent = '@' + name.toLowerCase();
+        nameNew.value = '';
+      }
+    }).catch(function () {
+      nameStatus.textContent = 'That didn\'t work. Check your connection and try again.';
+    });
+  });
 
   accountButton.addEventListener('click', function () {
     if (account.hidden && session) {
