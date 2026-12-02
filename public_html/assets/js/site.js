@@ -83,6 +83,38 @@
     button.setAttribute('aria-expanded', String(!more.hasAttribute('hidden')));
   });
 
+  // the release list (data-release): an email that wants to hear when doremi.chat is out in its apps. the backend
+  // emails it a link to confirm, so the answer is the same either way
+  document.addEventListener('submit', function (event) {
+    var form = event.target;
+
+    if (!form || !form.getAttribute || form.getAttribute('data-release') === null) {
+      return;
+    }
+    event.preventDefault();
+    var input = form.getElementsByTagName('input')[0];
+    var said = form.querySelector('[role="status"]');
+    var email = input.value.replace(/^\s+|\s+$/g, '');
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      said.textContent = 'That doesn\'t look like an email.';
+      input.focus();
+      return;
+    }
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', (form.getAttribute('data-api') || 'https://api.doremi.chat') + '/web/release');
+    xhr.setRequestHeader('content-type', 'application/json');
+    xhr.onload = function () {
+      said.textContent = xhr.status === 200 ? 'Almost: we emailed ' + email + ' a link. Click it to join the list.'
+        : xhr.status === 429 ? 'Too many from here for now. Try again later.' : 'That didn\'t work. Try again in a moment.';
+    };
+    xhr.onerror = function () {
+      said.textContent = 'That didn\'t work. Check your connection and try again.';
+    };
+    said.textContent = 'Sending…';
+    xhr.send(JSON.stringify({email: email}));
+  });
+
   // questions in a group (data-group): one open at a time
   document.addEventListener('toggle', function (event) {
     var opened = event.target;
