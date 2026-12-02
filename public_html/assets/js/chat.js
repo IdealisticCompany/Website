@@ -20,6 +20,18 @@
 
   let session = load();
 
+  // the whole page is the chat: the room fills the window under the places, the footer after it. on a phone,
+  // where the places take much of the window, it fills the window once you're there
+  const room = document.getElementById('room');
+
+  function fit() {
+    const top = room.getBoundingClientRect().top + window.pageYOffset;
+    const above = top < window.innerHeight / 3 && window.innerWidth >= 700 ? top : 12;
+    room.style.height = Math.max(440, window.innerHeight - above - 12) + 'px';
+  }
+  fit();
+  window.addEventListener('resize', fit);
+
   // ---------- small helpers ----------
 
   function load() {
@@ -127,7 +139,7 @@
         holder.textContent = '';
         window.turnstile.render(holder, {
           sitekey: siteKey,
-          theme: window.idealistic && window.idealistic.theme() === 'black' ? 'dark' : 'light',
+          theme: 'light',
           callback: function (answer) {
             where.hidden = true;
             resolve(answer);
@@ -191,6 +203,10 @@
   const emailRow = document.getElementById('chat-email');
   const codeRow = document.getElementById('chat-code');
   const emailInput = document.getElementById('chat-email');
+  // on a phone, starting without an email sits beside it: the box asks only for the email
+  if (window.matchMedia('(max-width: 699px)').matches) {
+    emailInput.placeholder = 'Your email…';
+  }
   const codeInput = document.getElementById('chat-code');
   const again = document.getElementById('chat-again');
   const thread = document.getElementById('sign-thread');
@@ -540,30 +556,6 @@
     return {tr: wrap, text: text};
   }
 
-  // ---------- channels apart: each its own band of colour, alternating, and smaller words the more you're in ----------
-  // a message knows its channel (the backend says so, or a channel's message starts with its number: #4821 · ...).
-  // each channel gets the next of four tints the first time it shows up, and keeps it
-  const tints = {};
-
-  function band(row, m) {
-    const found = m.channel || (!m.mine && /^#(\d{4,6})\b/.exec(row.querySelector('[data-text]').textContent) || [])[1];
-
-    if (!found) {
-      return;
-    }
-    if (!(found in tints)) {
-      tints[found] = Object.keys(tints).length % 4;
-    }
-    row.className += ' in-channel tint-' + tints[found];
-    row.setAttribute('data-channel', found);
-  }
-
-  // in more channels at once, everything a little smaller: more fits, less shouts
-  function sizeFor(channels) {
-    const n = Math.min(4, channels.filter(function (c) { return c.seat; }).length);
-    log.className = log.className.replace(/\s*many-\d/g, '') + (n > 1 ? ' many-' + n : '');
-  }
-
   // messages from the backend, in order; each is shown once (an answer and the socket can both bring it)
   function show(list) {
     if (!list || !list.length) {
@@ -583,7 +575,6 @@
       last = Math.max(last, m.n);
       const row = line(m.mine, m.at);
       safe(m.html, row.text);
-      band(row.tr, m);
 
       if (m.images && m.images.length) {
         row.text.appendChild(pictures(m.images));
@@ -1053,7 +1044,6 @@
         channels: h.channels || [], contacts: h.contacts || [],
         requests: h.requests || [], discovery: Boolean(h.discovery)
       };
-      sizeFor(hints.channels);
       suggest();
     }
   }

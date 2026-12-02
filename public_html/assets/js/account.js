@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  // your account, its own page (the person next to the theme): signed out, it signs you in, with your email or
+  // your account, its own page (the person at the top): signed out, it signs you in, with your email or
   // without one (that account is deleted after 24 hours, and the page counts down). signed in, it's everything
   // about the account: your email, your username, your data, signing out and deleting it. the chat is for chatting
 
@@ -96,7 +96,7 @@
         holder.textContent = '';
         window.turnstile.render(holder, {
           sitekey: siteKey,
-          theme: window.idealistic && window.idealistic.theme() === 'black' ? 'dark' : 'light',
+          theme: 'light',
           callback: function (answer) {
             where.hidden = true;
             resolve(answer);

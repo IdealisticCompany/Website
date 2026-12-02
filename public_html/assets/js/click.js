@@ -1,84 +1,187 @@
-// idealistic.click: water. a click or a tap makes ripples where it lands, a few rings each, and they fade away, drawn
-// the way old games drew water (site.css). only a handful at once: the oldest go first, so it never stutters
+// idealistic.click: water. a click or a tap drops a stone in: rings spread from it and fade. move across the water
+// and it ripples behind you, the way water does: each ring is carried the way you were going, and slows as the water
+// takes it, and rings made while moving bunch up ahead of you and spread out behind (a moving source, like a boat's
+// bow wave). a ring is squashed along the way it's carried, round again once it's still. drawn on a canvas, only
+// while there's something to draw
 // written the old way (var, no arrow functions) so it runs in internet explorer 11 too, like the stylesheet
 (function () {
   'use strict';
 
   var pond = document.getElementById('pond');
-  var count = document.getElementById('ripples');
-  var made = 0;
-  var MOST = 12; // rings in the water at once
+  var SPEED = 0.22; // how fast a ring grows, px a millisecond: the speed of a wave in this water
+  var CARRY = 0.25; // how much of your speed a ring takes with it
+  var DRAG = 450; // ms for the water to take most of a ring's speed away
+  var LIFE = 1700; // ms a ring lasts
+  var EVERY = 40; // ms between rings while you move
+  var MOST = 140; // rings at once: the oldest go first, so it never stutters
   var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var rings = [];
+  var drawing = false;
+  var canvas;
+  var ctx;
+  var scale = 1;
+  var last = null; // where you were, and when: your speed comes from it
+  var lastRing = 0;
 
-  if (!pond) {
+  if (!pond || !document.createElement('canvas').getContext) {
     return;
   }
+  canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-hidden', 'true');
+  pond.appendChild(canvas);
+  ctx = canvas.getContext('2d');
 
-  // one ring: it grows from where you touched, and goes once it's faded (its animation ends)
-  function ring(x, y, delay, size, big) {
-    var all = pond.querySelectorAll('.ripple');
-    var r = document.createElement('span');
-
-    if (all.length >= MOST) {
-      pond.removeChild(all[0]);
-    }
-    r.className = 'ripple' + (big ? ' big' : '') + (still ? ' still' : '');
-    r.style.left = x + 'px';
-    r.style.top = y + 'px';
-    r.style.width = size + 'px';
-    r.style.height = size + 'px';
-    r.style.marginLeft = -size / 2 + 'px';
-    r.style.marginTop = -size / 2 + 'px';
-    r.style.animationDelay = delay + 'ms';
-    pond.appendChild(r);
-    setTimeout(function () {
-      if (r.parentNode) {
-        r.parentNode.removeChild(r);
-      }
-    }, delay + 2000);
+  function now() {
+    return window.performance && performance.now ? performance.now() : new Date().getTime();
   }
 
-  // the splash: a little square where it landed, like a pixel thrown in
-  function splash(x, y) {
-    var s = document.createElement('span');
-    s.className = 'splash';
-    s.style.left = x + 'px';
-    s.style.top = y + 'px';
-    pond.appendChild(s);
-    setTimeout(function () {
-      if (s.parentNode) {
-        s.parentNode.removeChild(s);
-      }
-    }, 700);
-  }
-
-  // where it landed, in the water: three rings, one after another, like a stone thrown in
-  function drop(clientX, clientY) {
+  // the canvas, as big as the water, sharp on any screen
+  function size() {
     var box = pond.getBoundingClientRect();
-    var x = clientX - box.left;
-    var y = clientY - box.top;
-    var size = Math.max(box.width, box.height) * 0.7;
-
-    if (!still) {
-      splash(x, y);
-    }
-    ring(x, y, 0, size, true);
-    ring(x, y, 200, size * 0.75, false);
-    ring(x, y, 400, size * 0.5, false);
-    made++;
-    count.textContent = made === 1 ? '1 ripple' : made + ' ripples';
+    scale = window.devicePixelRatio || 1;
+    canvas.width = Math.round(box.width * scale);
+    canvas.height = Math.round(box.height * scale);
   }
 
+  // a ring: where it started, the speed it was given, when, and how strong
+  function ring(x, y, vx, vy, delay, strength) {
+    if (rings.length >= MOST) {
+      rings.shift();
+    }
+    rings.push({x: x, y: y, vx: still ? 0 : vx * CARRY, vy: still ? 0 : vy * CARRY, born: now() + delay, strength: strength});
+    if (!drawing) {
+      drawing = true;
+      (window.requestAnimationFrame || function (f) { return setTimeout(f, 16); })(draw);
+    }
+  }
+
+  function draw() {
+    var t = now();
+    var i;
+    var r;
+    var age;
+    var gone;
+    var cx;
+    var cy;
+    var vx;
+    var vy;
+    var v;
+    var radius;
+    var squash;
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    rings = rings.filter(function (x) { return t - x.born < LIFE; });
+
+    for (i = 0; i < rings.length; i++) {
+      r = rings[i];
+      age = t - r.born;
+
+      if (age < 0) {
+        continue;
+      }
+      // carried, slowing down: where it is now, and how fast it still goes
+      gone = 1 - Math.exp(-age / DRAG);
+      cx = r.x + r.vx * DRAG * gone;
+      cy = r.y + r.vy * DRAG * gone;
+      vx = r.vx * (1 - gone);
+      vy = r.vy * (1 - gone);
+      v = Math.sqrt(vx * vx + vy * vy);
+      radius = 2 + SPEED * age;
+      // the faster it's carried, the flatter along the way it goes
+      squash = 1 / (1 + 0.8 * v / SPEED);
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(v > 0.001 ? Math.atan2(vy, vx) : 0);
+      ctx.scale(squash, 1);
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      ctx.restore();
+      ctx.lineWidth = 1 + 2.5 * r.strength * (1 - age / LIFE);
+      ctx.strokeStyle = 'rgba(255, 255, 255, ' + (r.strength * Math.pow(1 - age / LIFE, 1.5)).toFixed(3) + ')';
+      ctx.stroke();
+    }
+
+    if (rings.length) {
+      (window.requestAnimationFrame || function (f) { return setTimeout(f, 16); })(draw);
+    } else {
+      drawing = false;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+
+  function at(clientX, clientY) {
+    var box = pond.getBoundingClientRect();
+    return {x: clientX - box.left, y: clientY - box.top};
+  }
+
+  // your speed, px a millisecond, from where you were a moment ago
+  function speed(p, t) {
+    var v = {x: 0, y: 0};
+
+    if (last && t - last.t > 0 && t - last.t < 120) {
+      v.x = (p.x - last.x) / (t - last.t);
+      v.y = (p.y - last.y) / (t - last.t);
+    }
+    return v;
+  }
+
+  // a stone: three rings, one after another, carried the way you were going
+  function drop(clientX, clientY) {
+    var p = at(clientX, clientY);
+    var v = speed(p, now());
+
+    ring(p.x, p.y, v.x, v.y, 0, 1);
+    ring(p.x, p.y, v.x, v.y, 140, 0.7);
+    ring(p.x, p.y, v.x, v.y, 280, 0.45);
+  }
+
+  // moving across the water: a small ring every little while, carried along with you
+  function move(clientX, clientY) {
+    var t = now();
+    var p = at(clientX, clientY);
+    var v = speed(p, t);
+    var fast = Math.sqrt(v.x * v.x + v.y * v.y);
+
+    if (!still && fast > 0.08 && t - lastRing >= EVERY) {
+      ring(p.x, p.y, v.x, v.y, 0, Math.min(0.7, 0.3 + fast * 0.3));
+      lastRing = t;
+    }
+    last = {x: p.x, y: p.y, t: t};
+  }
+
+  size();
+  window.addEventListener('resize', size);
+  pond.addEventListener('mousemove', function (event) {
+    move(event.clientX, event.clientY);
+  });
+  pond.addEventListener('mouseleave', function () {
+    last = null;
+  });
   pond.addEventListener('mousedown', function (event) {
     drop(event.clientX, event.clientY);
   });
   pond.addEventListener('touchstart', function (event) {
     var i;
+    var t = event.changedTouches;
 
-    for (i = 0; i < event.changedTouches.length; i++) {
-      drop(event.changedTouches[i].clientX, event.changedTouches[i].clientY);
+    for (i = 0; i < t.length; i++) {
+      last = null;
+      drop(t[i].clientX, t[i].clientY);
+      last = {x: at(t[i].clientX, t[i].clientY).x, y: at(t[i].clientX, t[i].clientY).y, t: now()};
     }
     // a tap makes its ripple here, not a click as well
+    event.preventDefault();
+  });
+  pond.addEventListener('touchmove', function (event) {
+    var t = event.changedTouches;
+
+    if (t.length) {
+      move(t[0].clientX, t[0].clientY);
+    }
     event.preventDefault();
   });
   // the keyboard too: enter or space drops one in the middle
@@ -87,6 +190,7 @@
 
     if (event.key === 'Enter' || event.key === ' ' || event.keyCode === 13 || event.keyCode === 32) {
       box = pond.getBoundingClientRect();
+      last = null;
       drop(box.left + box.width / 2, box.top + box.height / 2);
       event.preventDefault();
     }

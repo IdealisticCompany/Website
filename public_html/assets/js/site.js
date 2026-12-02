@@ -1,61 +1,59 @@
-// every page: the theme (white or black), the ⓘ explanations and one faq answer at a time
+// every page: the ⓘ explanations, one faq answer at a time, and the keys that change the page
 // written the old way (var, no arrow functions) so it runs in internet explorer 11 too, like the stylesheet
 (function () {
   'use strict';
 
-  var KEY = 'idealistic-theme';
   var root = document.documentElement;
-
-  // ---------- the theme: white or black, the system's at first, then whichever was picked ----------
-
-  function picked() {
-    try {
-      var kept = localStorage.getItem(KEY);
-
-      if (kept === 'white' || kept === 'black') {
-        return kept;
-      }
-    } catch (error) {
-      // no storage: the system's
-    }
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'black' : 'white';
-  }
-
-  var theme = picked();
-
-  // on <html>, before anything shows: no white flash on a black page
-  function apply() {
-    var black = theme === 'black';
-    root.className = (root.className.replace(/(^|\s)dark(\s|$)/g, ' ') + (black ? ' dark' : '')).replace(/^\s+|\s+$/g, '');
-    var scheme = document.querySelector('meta[name="color-scheme"]');
-    var bar = document.querySelector('meta[name="theme-color"]');
-
-    if (scheme) {
-      scheme.setAttribute('content', black ? 'dark' : 'light');
-    }
-    if (bar) {
-      bar.setAttribute('content', black ? '#000000' : '#f4f4f2');
-    }
-    var button = document.getElementById('theme');
-
-    if (button) {
-      var label = black ? 'Switch to white' : 'Switch to black';
-      button.setAttribute('aria-label', label);
-      button.setAttribute('title', label);
-      var use = button.getElementsByTagName('use')[0];
-
-      if (use) {
-        use.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', black ? '#i-sun' : '#i-moon');
-      }
-    }
-  }
-
-  apply();
 
   // reduced motion asked for: nothing moves
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     root.className += ' calm';
   }
+
+  // the keys, unless you're typing somewhere: left and right (or a and d) go to the place before or after this one at
+  // the top, round and round, w and s scroll up and down
+  document.addEventListener('keydown', function (event) {
+    var el = event.target;
+    var key = event.key;
+    var code = event.keyCode;
+    var links;
+    var at = -1;
+    var step = 0;
+    var i;
+
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) {
+      return;
+    }
+    if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) {
+      return;
+    }
+    if (key === 'ArrowLeft' || key === 'Left' || key === 'a' || key === 'A' || code === 37 || code === 65) {
+      step = -1;
+    } else if (key === 'ArrowRight' || key === 'Right' || key === 'd' || key === 'D' || code === 39 || code === 68) {
+      step = 1;
+    } else if (key === 'w' || key === 'W' || code === 87) {
+      window.scrollBy(0, -80);
+      return;
+    } else if (key === 's' || key === 'S' || code === 83) {
+      window.scrollBy(0, 80);
+      return;
+    } else {
+      return;
+    }
+    links = document.querySelectorAll('nav.nav a');
+    if (!links.length) {
+      return;
+    }
+    for (i = 0; i < links.length; i++) {
+      if (links[i].getAttribute('aria-current')) {
+        at = i;
+      }
+    }
+    // on a page that isn't one of them, right is the first and left the last
+    i = at < 0 ? (step > 0 ? 0 : links.length - 1) : (at + step + links.length) % links.length;
+    event.preventDefault();
+    window.location.href = links[i].href;
+  });
 
   // the nearest of an element and its parents that matches (closest, where it's missing)
   function up(el, test) {
@@ -69,19 +67,9 @@
   }
 
   document.addEventListener('click', function (event) {
-    var button = up(event.target, function (el) { return el.id === 'theme' || el.hasAttribute('data-reveal'); });
+    var button = up(event.target, function (el) { return el.hasAttribute('data-reveal'); });
 
     if (!button) {
-      return;
-    }
-    if (button.id === 'theme') {
-      theme = theme === 'black' ? 'white' : 'black';
-      try {
-        localStorage.setItem(KEY, theme);
-      } catch (error) {
-        // this page only
-      }
-      apply();
       return;
     }
     // an ⓘ: its explanation shows underneath, or goes
@@ -124,11 +112,8 @@
   }
 
   window.idealistic = {
-    theme: function () { return theme; },
     submit: submit
   };
-
-  document.addEventListener('DOMContentLoaded', apply);
 
   // ---------- prices: euros in europe, dollars everywhere else, the way Stripe charges ----------
   // cloudflare, in front of the site, says which country the visitor is in (/cdn-cgi/trace). no answer: euros
@@ -187,7 +172,7 @@
 
   document.addEventListener('DOMContentLoaded', currency);
 
-  // signed in to doremi.chat on this browser: a dot on the person beside the theme (once the page is there)
+  // signed in to doremi.chat on this browser: a dot on the person (once the page is there)
   document.addEventListener('DOMContentLoaded', function () {
     var you = document.getElementById('you');
     var signed = false;

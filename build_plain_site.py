@@ -42,6 +42,7 @@ NAV = [
     ("shop", "Shop", "/idealistic.shop/"),
     ("news", "News", "/idealistic.news/"),
     ("faq", "Help", "/idealistic.help/"),
+    ("ai", "AI", "/idealistic.ai/"),
     ("work", "Work", "/idealistic.work/"),
     ("sales", "Sales", "/idealistic.sale/"),
     ("discounts", "Discounts", "/idealistic.discount/"),
@@ -389,7 +390,7 @@ def _inner(svg: str) -> str:
 ICONS = {**NAV_ICONS, **FOOTER_SVGS, **INSTALL_ICONS, **DOREMI_STEP_ICONS}
 # drawn for pages that are gone: kept out of the sprite
 for _gone in ["home", "apps", "community", "giveaways", "ads", "terms_of_use", "privacy_policy",
-              "user_data_deletion", "ai"]:
+              "user_data_deletion"]:
     del ICONS[_gone]
 ICONS.update({
     # click: rings on water
@@ -406,7 +407,7 @@ ICONS.update({
 ICONS["sheer"] = '<path d="M12 3.5 4.5 7.5l7.5 4 7.5-4z"/><path d="m4.5 12 7.5 4 7.5-4"/><path d="m4.5 16.5 7.5 4 7.5-4"/>'
 ICONS["argument"] = ('<path d="M3.5 6.5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-3.5 3v-3a2 2 0 0 1-2-2z"/>'
                      '<path d="M15.5 8.5h3a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2v3l-3.5-3h-3a2 2 0 0 1-2-2v-1"/>')
-# you: your account, beside the theme
+# you: your account, at the top
 ICONS["user"] = '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-3.8 4-5.8 7.5-5.8s6.3 2 7.5 5.8"/>'
 ICONS["shop"] = '<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>'
 for _i, (_icon, _, _) in enumerate(DOREMI_PRIVACY_LINES):
@@ -447,19 +448,18 @@ def gradient(stops, way="180deg"):
     return f"background: {stops[-1]}; background: linear-gradient({way}, {', '.join(stops)});"
 
 
-CSS = f"""/* idealistic.enterprises: everything here works in internet explorer 11 too. no variables, no grid, no clamp */
+CSS = f"""/* idealistic.enterprises: everything here works in internet explorer 11 too. no variables, no grid, no clamp.
+   one theme, grey, between white and black: fifty shades of it, and every grey here is one of them */
 html, body {{ margin: 0; padding: 0; }}
 article, aside, details, footer, header, hgroup, main, nav, section, summary {{ display: block; }}
 [hidden] {{ display: none !important; }}
 /* a word longer than its line (an email address on a phone) breaks instead of running off */
-body {{ background: #f4f4f2; color: #1d1d1f; font-family: {FONT}; font-size: 16px; line-height: 1.5; word-wrap: break-word; }}
+body {{ background: #dbdbdb; color: #0a0a0a; font-family: {FONT}; font-size: 16px; line-height: 1.5; word-wrap: break-word; }}
 a {{ color: #2b3bd9; }}
 img {{ border: 0; max-width: 100%; }}
 h1, h2, h3, h4, p, ul, ol, dl {{ margin: 0 0 12px; }}
 code, tt, kbd {{ font-family: {MONO_FONT}; }}
 button, input, select, textarea {{ font-family: inherit; }}
-.dark body {{ background: #000000; color: #f5f5f7; }}
-.dark a {{ color: #8ea2ff; }}
 
 /* the page: all of the screen, more air on bigger ones */
 .page {{ padding: 0 16px 32px; }}
@@ -468,24 +468,23 @@ button, input, select, textarea {{ font-family: inherit; }}
 .sprite {{ position: absolute; width: 0; height: 0; overflow: hidden; }}
 .calm * {{ animation: none !important; transition: none !important; }}
 
-/* the top: the places, then the theme. our name is in each page's introduction (by iDEALISTIC®) */
+/* the top: the places, then your account. our name is in each page's introduction (by iDEALISTIC®) */
 .top {{ display: flex; align-items: center; justify-content: space-between; padding: 16px 0 8px; }}
 .top .ends {{ flex: none; white-space: nowrap; }}
 .top .ends .round {{ margin-left: 6px; }}
 /* signed in: a dot on the person (site.js) */
 #you {{ position: relative; }}
-#you.in:after {{ content: ""; position: absolute; top: 4px; right: 4px; width: 9px; height: 9px; border-radius: 50%; background: #1a7f37; border: 2px solid #f4f4f2; }}
-.dark #you.in:after {{ border-color: #000000; }}
+#you.in:after {{ content: ""; position: absolute; top: 4px; right: 4px; width: 9px; height: 9px; border-radius: 50%; background: #1a7f37; border: 2px solid #dbdbdb; }}
 /* the account page's clock: what an account without an email has left */
 .you-clock {{ font-size: 44px; line-height: 52px; font-weight: 800; letter-spacing: 2px; color: #c81e1e; }}
 #you-page .row .field {{ margin-bottom: 8px; }}
 .nav {{ flex: 1 1 auto; padding: 0 8px 0 0; }}
-/* narrower than one row of words: the places become cells, each an icon with its name under it (eleven across from
-   1000px, six under that, four on phones), the theme beside them */
-@media (max-width: 1319px) {{
+/* narrower than one row of words: the places become cells, each an icon with its name under it (twelve across from
+   1000px, six under that, four on phones), your account beside them */
+@media (max-width: 1439px) {{
   .top {{ align-items: flex-start; }}
   .nav {{ display: flex; flex-wrap: wrap; }}
-  .top .nav .btn {{ display: block; box-sizing: border-box; width: 8.09%; margin: 0 0.5% 6px; padding: 8px 2px 7px; border-radius: 16px; box-shadow: none; white-space: normal; text-align: center; }}
+  .top .nav .btn {{ display: block; box-sizing: border-box; width: 7.33%; margin: 0 0.5% 6px; padding: 8px 2px 7px; border-radius: 16px; box-shadow: none; white-space: normal; text-align: center; }}
   .top .nav .btn .i {{ display: block; margin: 0 auto 4px; }}
   .nav .nav-word {{ display: block; font-size: 12px; line-height: 14px; font-weight: 600; word-wrap: break-word; }}
 }}
@@ -493,15 +492,18 @@ button, input, select, textarea {{ font-family: inherit; }}
   .top .nav .btn {{ width: 15.66%; }}
 }}
 @media (max-width: 699px) {{
-  .top {{ flex-wrap: wrap; }}
-  .top .ends {{ order: -1; margin-left: auto; }}
-  .nav {{ flex: 1 1 100%; padding: 8px 0 0; }}
+  .top {{ display: block; position: relative; }}
+  .top .ends {{ position: absolute; top: 16px; right: 0; }}
+  .nav {{ padding: 0 44px 0 0; }}
   .top .nav .btn {{ width: 24%; }}
   .top .round {{ width: 36px; height: 36px; }}
   .top .round svg {{ margin: 8px auto; }}
 }}
 @media (max-width: 359px) {{
   .top .nav .btn {{ padding: 7px 1px 6px; border-radius: 12px; }}
+  .nav {{ padding-right: 38px; }}
+  .top .ends .round {{ width: 32px; height: 32px; margin-left: 2px; }}
+  .top .ends .round svg {{ margin: 6px auto; }}
   .nav .nav-word {{ font-size: 11px; line-height: 13px; }}
 }}
 
@@ -519,31 +521,20 @@ button, input, select, textarea {{ font-family: inherit; }}
 .btn.s {{ padding: 7px 14px; font-size: 14px; }}
 .btn.l {{ padding: 15px 28px; font-size: 18px; }}
 a.btn, a.btn:visited {{ color: #ffffff; }}
-.btn.soft, a.btn.soft {{ background: #e8e8ed; color: #1d1d1f; box-shadow: none; }}
-.btn.soft:hover {{ background: #dcdce3; transform: none; }}
-.btn.plain, a.btn.plain {{ background: #f4f4f2; color: #1d1d1f; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }}
-.dark .btn.soft, .dark a.btn.soft {{ background: #2c2c2e; color: #f5f5f7; }}
-.dark .btn.soft:hover {{ background: #3a3a3c; }}
-.dark .btn.plain, .dark a.btn.plain {{ background: #000000; color: #f5f5f7; box-shadow: 0 0 0 1px #38383a; }}
-.round {{ display: inline-block; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; vertical-align: middle; cursor: pointer; background: #e8e8ed; color: #1d1d1f; transition: background-color 0.15s ease; }}
+.btn.soft, a.btn.soft {{ background: #d0d0d0; color: #0a0a0a; box-shadow: none; }}
+.btn.soft:hover {{ background: #c6c6c6; transform: none; }}
+.btn.plain, a.btn.plain {{ background: #dbdbdb; color: #0a0a0a; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }}
+.round {{ display: inline-block; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; vertical-align: middle; cursor: pointer; background: #d0d0d0; color: #0a0a0a; transition: background-color 0.15s ease; }}
 .round svg {{ display: block; width: 20px; height: 20px; margin: 10px auto; }}
-.round.plain {{ background: #f4f4f2; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }}
+.round.plain {{ background: #dbdbdb; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }}
 .round.solid, .round.on {{ color: #ffffff; {gradient(GRADS["brand"], "135deg")} }}
-.dark .round {{ background: #2c2c2e; color: #f5f5f7; }}
-.dark .round.plain {{ background: #000000; box-shadow: 0 0 0 1px #38383a; }}
-.dark .round.solid, .dark .round.on {{ color: #ffffff; {gradient(GRADS["brand"], "135deg")} }}
-.chip {{ display: inline-block; border: 0; border-radius: 999px; padding: 7px 13px; margin: 3px 2px; font-size: 14px; line-height: 20px; white-space: nowrap; text-decoration: none; cursor: pointer; background: #e8e8ed; color: #1d1d1f; }}
+.chip {{ display: inline-block; border: 0; border-radius: 999px; padding: 7px 13px; margin: 3px 2px; font-size: 14px; line-height: 20px; white-space: nowrap; text-decoration: none; cursor: pointer; background: #d0d0d0; color: #0a0a0a; }}
 .chip code {{ font-weight: 700; }}
-.chip .about {{ color: #5f5f64; margin-left: 6px; }}
+.chip .about {{ color: #343434; margin-left: 6px; }}
 .chip.on {{ color: #ffffff; {gradient(GRADS["brand"], "135deg")} }}
 .chip.on .about {{ color: #e0e0ff; }}
-.dark .chip {{ background: #2c2c2e; color: #f5f5f7; }}
-.dark .chip .about {{ color: #a1a1a6; }}
-.dark .chip.on {{ color: #ffffff; {gradient(GRADS["brand"], "135deg")} }}
-.more {{ display: inline-block; width: 18px; height: 18px; padding: 0; margin: 0 0 0 4px; border: 0; border-radius: 50%; background: #e8e8ed; color: #5f5f64; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; vertical-align: 1px; cursor: pointer; }}
-.more-text {{ display: block; margin-top: 4px; font-size: 13px; color: #5f5f64; }}
-.dark .more {{ background: #2c2c2e; color: #a1a1a6; }}
-.dark .more-text {{ color: #a1a1a6; }}
+.more {{ display: inline-block; width: 18px; height: 18px; padding: 0; margin: 0 0 0 4px; border: 0; border-radius: 50%; background: #d0d0d0; color: #343434; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; vertical-align: 1px; cursor: pointer; }}
+.more-text {{ display: block; margin-top: 4px; font-size: 13px; color: #343434; }}
 
 /* app tiles */
 .tile {{ display: inline-block; vertical-align: middle; border-radius: 23%; color: #ffffff; text-align: center; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); }}
@@ -552,33 +543,26 @@ a.btn, a.btn:visited {{ color: #ffffff; }}
 """ + "".join(f".tile-{n} {{ width: {n}px; height: {n}px; }} .tile-{n} .letter {{ font-size: {round(n * 0.5)}px; line-height: {n}px; }}\n"
               for n in (28, 32, 40, 48, 52, 56, 64, 88)) + """.tile-28 { border-radius: 8px; box-shadow: none; }
 """ + "".join(f".bg-{k} {{ {gradient(v, '45deg' if k in ('instagram', 'messenger') else '135deg' if k == 'brand' else '180deg')} }}\n" for k, v in GRADS.items()) \
-    + "".join(f".ink-{k} {{ color: {a}; }} .dark .ink-{k} {{ color: {b}; }}\n" for k, (a, b) in INKS.items()) + f"""
+    + "".join(f".ink-{k} {{ color: {a}; }}\n" for k, (a, b) in INKS.items()) + f"""
 /* words */
 .label {{ display: block; margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #000080; }}
-.label.muted {{ color: #5f5f64; }}
-.dark .label {{ color: #8ea2ff; }}
-.dark .label.muted {{ color: #a1a1a6; }}
-.muted {{ color: #5f5f64; }}
-.dark .muted {{ color: #a1a1a6; }}
+.label.muted {{ color: #343434; }}
+.muted {{ color: #343434; }}
 .small {{ font-size: 13px; }}
 .tiny {{ font-size: 11px; }}
 .big {{ font-size: 18px; }}
 .title {{ display: block; margin: 0 0 8px; font-size: 21px; font-weight: 700; line-height: 1.25; letter-spacing: -0.3px; }}
 .title a {{ text-decoration: none; }}
-.lead {{ max-width: 720px; margin: 0 0 12px; font-size: 19px; line-height: 1.45; color: #5f5f64; }}
-.dark .lead {{ color: #a1a1a6; }}
+.lead {{ max-width: 720px; margin: 0 0 12px; font-size: 19px; line-height: 1.45; color: #343434; }}
 @media (min-width: 1100px) {{ .lead {{ font-size: 22px; }} }}
 .display {{ margin: 8px 0 14px; font-size: 44px; line-height: 1.04; letter-spacing: -1.5px; font-weight: 800; }}
 .display .accent {{ color: #4f46e5; }}
-.dark .display .accent {{ color: #a5b4fc; }}
 @media (min-width: 700px) {{ .display {{ font-size: 64px; letter-spacing: -2.5px; }} }}
 @media (min-width: 1100px) {{ .display {{ font-size: 88px; letter-spacing: -3.5px; }} }}
 @media (min-width: 1500px) {{ .display {{ font-size: 104px; }} }}
 .hero {{ padding: 40px 0 8px; }}
-.by {{ display: inline-block; margin: 0 0 10px; font-size: 15px; color: #5f5f64; text-decoration: none; }}
+.by {{ display: inline-block; margin: 0 0 10px; font-size: 15px; color: #343434; text-decoration: none; }}
 .by b {{ font-weight: 800; letter-spacing: -0.3px; color: #000080; }}
-.dark .by {{ color: #a1a1a6; }}
-.dark .by b {{ color: #8ea2ff; }}
 .hero .by + .label {{ display: block; }}
 .who .by {{ margin: 0 0 0 6px; font-size: 13px; }}
 .center {{ text-align: center; }}
@@ -586,24 +570,19 @@ a.btn, a.btn:visited {{ color: #ffffff; }}
 .section {{ padding-top: 56px; }}
 .section h2 {{ margin: 0 0 18px; font-size: 28px; line-height: 1.15; letter-spacing: -0.6px; font-weight: 800; }}
 @media (min-width: 1100px) {{ .section h2 {{ font-size: 36px; }} }}
-.section .intro {{ max-width: 760px; margin: -6px 0 22px; font-size: 18px; color: #5f5f64; }}
-.dark .section .intro {{ color: #a1a1a6; }}
-.group {{ margin: 28px 0 12px; font-size: 20px; color: #5f5f64; }}
+.section .intro {{ max-width: 760px; margin: -6px 0 22px; font-size: 18px; color: #343434; }}
+.group {{ margin: 28px 0 12px; font-size: 20px; color: #343434; }}
 .prose {{ max-width: 760px; }}
 .prose.wide {{ max-width: 900px; }}
 .story p {{ font-size: 18px; line-height: 1.6; }}
-kbd {{ display: inline-block; padding: 0 6px; border-radius: 6px; background: #e8e8ed; font-size: 11px; line-height: 18px; }}
-.dark kbd {{ background: #2c2c2e; }}
+kbd {{ display: inline-block; padding: 0 6px; border-radius: 6px; background: #d0d0d0; font-size: 11px; line-height: 18px; }}
 tt {{ font-size: 0.95em; }}
 """ + "".join(f".sp-{n} {{ height: {n}px; }}\n" for n in SPACES) + f"""
 /* surfaces */
-.card {{ box-sizing: border-box; background: #e9e9eb; border-radius: 24px; padding: 24px; }}
+.card {{ box-sizing: border-box; background: #d0d0d0; border-radius: 24px; padding: 24px; }}
 @media (min-width: 1100px) {{ .card {{ padding: 28px; }} }}
-.card.raised {{ background: #e8e8ed; border-radius: 18px; padding: 16px 18px; }}
-.card.plain {{ background: #f4f4f2; border-radius: 16px; padding: 12px 16px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }}
-.dark .card {{ background: #1c1c1e; }}
-.dark .card.raised {{ background: #2c2c2e; }}
-.dark .card.plain {{ background: #000000; box-shadow: 0 0 0 1px #2c2c2e; }}
+.card.raised {{ background: #d0d0d0; border-radius: 18px; padding: 16px 18px; }}
+.card.plain {{ background: #dbdbdb; border-radius: 16px; padding: 12px 16px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }}
 
 /* columns: as many as the screen holds. in rows (each card as tall as its neighbours), or like a newspaper */
 .grid {{ display: flex; flex-wrap: wrap; margin: -10px; }}
@@ -621,34 +600,27 @@ tt {{ font-size: 0.95em; }}
 /* the apps, as a dock */
 
 /* the footer: plain, small, serious, in its grey box */
-.foot {{ margin-top: 72px; font-size: 13px; line-height: 1.6; color: #5f5f64; }}
+.foot {{ margin-top: 72px; font-size: 13px; line-height: 1.6; color: #343434; }}
 .foot p {{ margin: 0 0 4px; max-width: 900px; }}
-.foot a {{ color: #1d1d1f; text-decoration: none; }}
+.foot a {{ color: #0a0a0a; text-decoration: none; }}
 .foot a:hover {{ text-decoration: underline; }}
 .foot-links {{ margin: 0 0 10px; font-weight: 600; }}
 .foot-links a {{ white-space: nowrap; }}
 .foot .sep {{ margin: 0 6px; color: #b0b0b5; }}
 /* the footer's box: a shade apart from the page's other boxes */
-.foot .card {{ background: #e0e0e3; }}
-.dark .foot .card {{ background: #121214; }}
-.dark .foot {{ color: #a1a1a6; }}
+.foot .card {{ background: #cbcbcb; }}
 /* the memorial: in its own colour, a little bigger, so no one misses it */
-.foot .memory {{ margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid #c7c7cc; font-size: 15px; line-height: 1.55; color: #000080; }}
+.foot .memory {{ margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid #b1b1b1; font-size: 15px; line-height: 1.55; color: #000080; }}
 .foot .memory p {{ max-width: 760px; margin: 0 0 6px; }}
-.dark .foot .memory {{ border-top-color: #3a3a3c; color: #8ea2ff; }}
-.dark .foot a {{ color: #f5f5f7; }}
-.dark .foot .sep {{ color: #48484a; }}
 
 /* forms */
 .row {{ margin: 0 0 18px; }}
-.field {{ display: block; width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1px solid #d2d2d7; border-radius: 12px; background: #f4f4f2; color: #1d1d1f; font-size: 16px; line-height: 1.4; transition: border-color 0.15s ease, box-shadow 0.15s ease; }}
+.field {{ display: block; width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1px solid #bbbbbb; border-radius: 12px; background: #dbdbdb; color: #0a0a0a; font-size: 16px; line-height: 1.4; transition: border-color 0.15s ease, box-shadow 0.15s ease; }}
 .field:focus {{ outline: 0; border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.18); }}
 textarea.field {{ min-height: 200px; resize: vertical; }}
-.dark .field {{ background: #000000; color: #f5f5f7; border-color: #38383a; }}
 .fixed {{ font-weight: 600; }}
-.fixed .i {{ color: #5f5f64; margin-left: 4px; }}
+.fixed .i {{ color: #343434; margin-left: 4px; }}
 .error {{ color: #d70015; font-weight: 600; }}
-.dark .error {{ color: #ff6961; }}
 
 /* lists with ticks */
 .ticks {{ list-style: none; padding: 0; margin: 16px 0; }}
@@ -658,13 +630,9 @@ textarea.field {{ min-height: 200px; resize: vertical; }}
 /* a plan's character: what it's good at in green, what it gives up in red, what stays as free in gray */
 .ticks .tick.pro {{ background: #1a7f37; }}
 .ticks .tick.con {{ background: #c81e1e; }}
-.ticks .tick.same {{ background: #a1a1a6; }}
+.ticks .tick.same {{ background: #8d8d8d; }}
 .ticks .tick.con, .ticks .tick.same {{ font-size: 16px; font-weight: 700; line-height: 20px; text-align: center; }}
-.ticks li.con-row, .ticks li.same-row {{ color: #5f5f64; }}
-.dark .ticks .tick.pro {{ background: #2ea043; }}
-.dark .ticks .tick.con {{ background: #e5484d; }}
-.dark .ticks .tick.same {{ background: #636366; }}
-.dark .ticks li.con-row, .dark .ticks li.same-row {{ color: #a1a1a6; }}
+.ticks li.con-row, .ticks li.same-row {{ color: #343434; }}
 .ticks .tile {{ position: absolute; left: 0; top: 0; }}
 .ticks.tiles li {{ padding-left: 40px; min-height: 28px; }}
 
@@ -673,21 +641,16 @@ textarea.field {{ min-height: 200px; resize: vertical; }}
 .plan-name a {{ text-decoration: none; }}
 .plan-name {{ display: block; margin: 12px 0 4px; font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }}
 /* a coloured badge (on) keeps its colour: bg-<name> */
-.badge {{ display: inline-block; padding: 3px 10px; border-radius: 999px; color: #1d1d1f; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; line-height: 18px; text-transform: uppercase; vertical-align: middle; }}
-.badge:not(.on) {{ background: #e8e8ed; }}
+.badge {{ display: inline-block; padding: 3px 10px; border-radius: 999px; color: #0a0a0a; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; line-height: 18px; text-transform: uppercase; vertical-align: middle; }}
+.badge:not(.on) {{ background: #d0d0d0; }}
 .badge.on {{ color: #ffffff; }}
-.dark .badge {{ color: #f5f5f7; }}
-.dark .badge:not(.on) {{ background: #2c2c2e; }}
-.dark .badge.on {{ color: #ffffff; }}
 .bars {{ width: 100%; border-collapse: collapse; }}
 .bars td {{ padding: 4px 0; font-size: 13px; font-weight: 700; }}
 .bars .name {{ width: 44px; }}
 .bars .value {{ width: 56px; text-align: right; }}
-.bar {{ height: 10px; border-radius: 5px; background: #e8e8ed; overflow: hidden; }}
+.bar {{ height: 10px; border-radius: 5px; background: #d0d0d0; overflow: hidden; }}
 .bar span {{ display: block; height: 10px; border-radius: 5px; }}
-.dark .bar {{ background: #2c2c2e; }}
 /* navy's bar, lighter on black so it shows */
-.dark .bar .bg-navy {{ background: #6f7fe8; }}
 
 /* faq and legal */
 details summary {{ cursor: pointer; font-size: 18px; font-weight: 700; outline: 0; }}
@@ -699,7 +662,7 @@ details[open] summary {{ margin-bottom: 10px; }}
 .note {{ display: flex; align-items: flex-start; margin: 0 0 8px; }}
 .note .tile {{ margin-right: 10px; flex: none; }}
 /* the chat's tutorial: a bot message for each step, its examples under it; back and next under the chat */
-.tour {{ display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 8px 8px 8px 14px; margin: 0 0 10px; border-radius: 16px; background: #f4f4f2; }}
+.tour {{ display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 8px 8px 8px 14px; margin: 0 0 10px; border-radius: 16px; background: #dbdbdb; }}
 .tour #tour-at {{ flex: 1 1 auto; margin: 4px 12px 4px 0; font-weight: 600; }}
 .tour-buttons {{ flex: 0 1 auto; text-align: right; }}
 @media (max-width: 699px) {{ .tour-buttons {{ flex: 1 1 100%; text-align: center; }} }}
@@ -715,14 +678,12 @@ details[open] summary {{ margin-bottom: 10px; }}
 .tour .page-num {{ min-width: 36px; margin: 3px 1px; padding-left: 0; padding-right: 0; text-align: center; }}
 #tour-next {{ min-width: 104px; }}
 .tour .page-num.on {{ color: #ffffff; {gradient(GRADS["brand"], "135deg")} }}
-.dark .tour {{ background: #000000; }}
 .msg .lesson-card {{ display: block; max-width: 92%; }}
 .lesson-card .beside {{ margin: 0 0 6px; }}
 .lesson-card > .muted {{ display: block; margin: 6px 0 0; }}
 .lesson + .lesson {{ margin-top: 18px; }}
 /* what you type, each in a little box of its own */
-.lesson-card code, .more-text code {{ display: inline-block; padding: 0 5px; margin: 1px 0; border: 1px solid #d2d2d7; border-radius: 6px; background: #f4f4f2; color: #1d1d1f; font-size: 0.92em; line-height: 1.45; white-space: nowrap; }}
-.dark .lesson-card code, .dark .more-text code {{ border-color: #3a3a3c; background: #000000; color: #f5f5f7; }}
+.lesson-card code, .more-text code {{ display: inline-block; padding: 0 5px; margin: 1px 0; border: 1px solid #bbbbbb; border-radius: 6px; background: #dbdbdb; color: #0a0a0a; font-size: 0.92em; line-height: 1.45; white-space: nowrap; }}
 .badge.on-off {{ margin-left: 8px; vertical-align: 2px; }}
 /* what a step holds besides its words: this device */
 .step-more {{ margin: 10px 0 0; }}
@@ -731,24 +692,17 @@ details[open] summary {{ margin-bottom: 10px; }}
 .picks {{ margin: 0 0 12px; padding: 0; border: 0; }}
 .picks .label {{ display: block; margin: 0 0 6px; padding: 0; }}
 .pick {{ display: inline-block; margin: 0 8px 8px 0; cursor: pointer; }}
-.pick code {{ display: inline-block; padding: 2px 8px; border: 1px solid #d2d2d7; border-radius: 8px; background: #f4f4f2; color: #1d1d1f; font-size: 14px; }}
-.dark .pick code {{ border-color: #3a3a3c; background: #000000; color: #f5f5f7; }}
-/* click: water, a gradient with a slow shine across it, and rings that grow and fade where you touch it */
+.pick code {{ display: inline-block; padding: 2px 8px; border: 1px solid #bbbbbb; border-radius: 8px; background: #dbdbdb; color: #0a0a0a; font-size: 14px; }}
+/* click: water, a gradient with a slow shine across it, and ripples where you touch it and where you move */
 .pond {{ position: relative; overflow: hidden; height: 460px; margin: 8px 0 14px; border-radius: 28px; cursor: pointer; outline: none; -ms-touch-action: none; touch-action: none; background: #1e64c8; background: linear-gradient(160deg, #6ec6ff, #1e64c8 55%, #0b2f73); box-shadow: inset 0 0 60px rgba(0, 20, 80, 0.35); }}
 .pond:focus {{ box-shadow: inset 0 0 60px rgba(0, 20, 80, 0.35), 0 0 0 3px #a5b4fc; }}
 .pond .shine {{ position: absolute; top: 0; left: -60%; width: 60%; height: 100%; background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0)); animation: shine 7s ease-in-out infinite; }}
 @keyframes shine {{ 0% {{ left: -60%; }} 100% {{ left: 110%; }} }}
-/* the rings, the way old games drew water: dotted, in a few chunky steps rather than smooth, and only a handful
-   at once (click.js lets the oldest go), so the water never stutters */
-.ripple {{ position: absolute; box-sizing: border-box; border: 4px dotted #dff6ff; border-radius: 50%; transform: scale(0); opacity: 0; pointer-events: none; animation: ripple 1.6s steps(8, end) forwards; }}
-.ripple.big {{ border-style: dashed; border-color: #ffffff; }}
-.ripple.still {{ animation-duration: 0.01s; }}
-@keyframes ripple {{ 0% {{ transform: scale(0.05); opacity: 1; }} 70% {{ opacity: 0.8; }} 100% {{ transform: scale(1); opacity: 0; }} }}
-.splash {{ position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; background: #ffffff; pointer-events: none; animation: splash 0.5s steps(4, end) forwards; }}
-@keyframes splash {{ 0% {{ transform: scale(1); opacity: 1; }} 100% {{ transform: scale(3); opacity: 0; }} }}
+/* the ripples: drawn on a canvas over the water (click.js), carried the way you move, squashed along it */
+.pond canvas {{ position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }}
 @media (max-width: 699px) {{ .pond {{ height: 360px; border-radius: 22px; }} }}
 .typer {{ font-family: {MONO_FONT}; font-size: 28px; font-weight: 700; color: #4ade80; }}
-.dots span {{ display: inline-block; width: 8px; height: 8px; margin: 0 2px; border-radius: 50%; background: #6e6e73; animation: blink 1.2s infinite; }}
+.dots span {{ display: inline-block; width: 8px; height: 8px; margin: 0 2px; border-radius: 50%; background: #444444; animation: blink 1.2s infinite; }}
 .dots span + span {{ animation-delay: 0.2s; }}
 .dots span + span + span {{ animation-delay: 0.4s; }}
 @keyframes blink {{ 0% {{ opacity: 0.25; }} 50% {{ opacity: 1; }} 100% {{ opacity: 0.25; }} }}
@@ -763,84 +717,51 @@ details[open] summary {{ margin-bottom: 10px; }}
 /* chat: bubbles, yours on the right */
 .msg {{ margin: 0 0 14px; text-align: left; }}
 .msg.mine {{ text-align: right; }}
-.msg .meta {{ display: block; margin: 0 8px 3px; font-size: 12px; color: #5f5f64; }}
-.bubble {{ display: inline-block; max-width: 80%; box-sizing: border-box; padding: 10px 15px; border-radius: 20px 20px 20px 6px; background: #e9e9eb; text-align: left; line-height: 1.45; word-wrap: break-word; }}
+.msg .meta {{ display: block; margin: 0 8px 3px; font-size: 12px; color: #343434; }}
+.bubble {{ display: inline-block; max-width: 80%; box-sizing: border-box; padding: 10px 15px; border-radius: 20px 20px 20px 6px; background: #d0d0d0; text-align: left; line-height: 1.45; word-wrap: break-word; }}
 .msg.mine .bubble {{ border-radius: 20px 20px 6px 20px; color: #ffffff; {gradient(GRADS["mine"])} }}
 .msg.pending .bubble {{ opacity: 0.7; }}
 .bubble img {{ display: inline-block; max-width: 180px; margin: 6px 4px 0 0; border-radius: 12px; vertical-align: top; }}
-.card .bubble {{ background: #f4f4f2; }}
-.dark .bubble, .dark .card .bubble {{ background: #1c1c1e; }}
-.dark .card .bubble {{ background: #000000; }}
-.dark .msg.mine .bubble {{ color: #ffffff; {gradient(GRADS["mine"])} }}
-.dark .msg .meta {{ color: #a1a1a6; }}
+.card .bubble {{ background: #dbdbdb; }}
 .room-head {{ display: flex; flex-wrap: wrap; align-items: center; }}
 .room-head .who {{ flex: 0 1 auto; padding: 0 12px; }}
 .room-head [data-signed-in] {{ margin-left: auto; }}
 .empty {{ text-align: center; padding: 40px 0; }}
-.composer {{ display: flex; align-items: flex-end; padding: 8px; border-radius: 28px; background: #e9e9eb; }}
+.composer {{ display: flex; align-items: flex-end; padding: 8px; border-radius: 28px; background: #d0d0d0; }}
 .composer textarea {{ flex: 1 1 auto; display: block; height: 24px; max-height: 200px; padding: 8px 12px; margin: 0; border: 0; background: transparent; color: inherit; font-size: 16px; line-height: 24px; resize: none; outline: 0; overflow-y: auto; }}
-.dark .composer {{ background: #1c1c1e; }}
 .attached img {{ height: 72px; margin: 0 4px 0 0; border-radius: 12px; vertical-align: middle; }}
 .hints {{ margin: 0 0 8px; }}
-.divider {{ margin: 22px 0 16px; text-align: center; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #5f5f64; }}
-.dark .divider {{ color: #a1a1a6; }}
+.divider {{ margin: 22px 0 16px; text-align: center; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #343434; }}
 .msg .note {{ display: inline-flex; max-width: 80%; text-align: left; }}
 /* the chat: one fixed height, signed in or not (taller now it holds the tutorial). the conversation (or the example and sign-in) scrolls inside it,
    the box you write in stays at its foot */
-.room {{ box-sizing: border-box; display: flex; flex-direction: column; height: 720px; margin: 16px 0 0; padding: 16px 14px 14px; border: 1px solid #b4bfe3; border-radius: 28px; background: #dde3f3; }}
+.room {{ box-sizing: border-box; display: flex; flex-direction: column; height: 720px; margin: 16px 0 0; padding: 16px 14px 14px; border: 1px solid #6d7693; border-radius: 28px; background: #c6ccdf; }}
 .room > * {{ flex: none; }}
 .room > #intro, .room > #chat-log {{ flex: 1 1 0%; min-height: 0; overflow-y: auto; margin: 0 -6px 8px; padding: 0 6px; }}
 @media (min-width: 700px) {{ .room {{ height: 800px; padding: 22px 22px 18px; }} }}
-.room .bubble {{ background: #f4f4f2; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }}
+.room .bubble {{ background: #dbdbdb; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }}
 .room .msg.mine .bubble {{ box-shadow: none; }}
 .room .card.plain.note {{ border: 1px solid #a5b4fc; border-left: 4px solid #4f46e5; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }}
-.room .composer {{ background: #f4f4f2; border: 1px solid #b4bfe3; }}
+.room .composer {{ background: #dbdbdb; border: 1px solid #6d7693; }}
 .room .divider, .room .msg .meta {{ color: #4b5170; }}
-.dark .room {{ border-color: #262b4a; background: #080a16; }}
-.dark .room .bubble {{ background: #1c1c1e; box-shadow: 0 0 0 1px #2c2c3e; }}
-.dark .room .msg.mine .bubble {{ box-shadow: none; }}
-.dark .room .card.plain.note {{ background: #15182e; border-color: #3b4380; border-left-color: #818cf8; box-shadow: none; }}
-.dark .room .composer {{ background: #1c1c1e; border-color: #2e3358; }}
-.dark .room .divider, .dark .room .msg .meta {{ color: #a9aecb; }}
 .composer .compose-input {{ flex: 1 1 auto; display: block; min-width: 0; padding: 8px 12px; margin: 0; border: 0; background: transparent; color: inherit; font-size: 16px; line-height: 24px; outline: 0; }}
 
 /* each step weighed: the good in green, the cost in red, what happens in gray, each a little box of its own */
 .weigh {{ margin: 8px 0 2px; font-size: 13px; line-height: 1.3; }}
 .weigh span {{ display: inline-block; margin: 2px 4px 2px 0; padding: 3px 9px; border-radius: 999px; }}
-.weigh .w-good {{ background: #dcf5e3; color: #1a7f37; }}
-.weigh .w-cost {{ background: #fde2e1; color: #b42318; }}
-.weigh .w-then {{ background: #ececee; color: #5f5f64; }}
-.dark .weigh .w-good {{ background: #0f2e1a; color: #4ade80; }}
-.dark .weigh .w-cost {{ background: #3a1414; color: #ff8a80; }}
-.dark .weigh .w-then {{ background: #2c2c2e; color: #a1a1a6; }}
+.weigh .w-good {{ background: #c6e2cc; color: #1a7f37; }}
+.weigh .w-cost {{ background: #b49291; color: #b42318; }}
+.weigh .w-then {{ background: #d5d5d5; color: #343434; }}
 /* the tour's own clock: a thin line along its foot, filling while a step reads itself, before it moves on */
 .tour {{ position: relative; }}
-.tour-clock {{ position: absolute; left: 14px; right: 14px; bottom: 3px; height: 3px; border-radius: 2px; background: #e0e0e3; overflow: hidden; }}
+.tour-clock {{ position: absolute; left: 14px; right: 14px; bottom: 3px; height: 3px; border-radius: 2px; background: #cbcbcb; overflow: hidden; }}
 .tour-clock span {{ display: block; width: 0; height: 100%; background: #4f46e5; }}
-.dark .tour-clock {{ background: #2c2c2e; }}
-/* the chat, signed in: each channel its own tint, alternating, with a coloured edge, so channels stand apart. in
-   more channels at once, everything a little smaller: more fits, less shouts */
-#chat-log .msg.in-channel {{ margin: 0 -10px 2px; padding: 6px 10px 6px 12px; border-left: 3px solid #a5b4fc; }}
-#chat-log .msg.tint-0 {{ background: #e3e8f8; border-left-color: #4f46e5; }}
-#chat-log .msg.tint-1 {{ background: #f3e6ee; border-left-color: #db2777; }}
-#chat-log .msg.tint-2 {{ background: #e2f1e8; border-left-color: #1a7f37; }}
-#chat-log .msg.tint-3 {{ background: #f6eddc; border-left-color: #b7791f; }}
-.dark #chat-log .msg.tint-0 {{ background: #12163a; }}
-.dark #chat-log .msg.tint-1 {{ background: #2a1020; }}
-.dark #chat-log .msg.tint-2 {{ background: #0e2418; }}
-.dark #chat-log .msg.tint-3 {{ background: #2a2010; }}
 /* what your message is about, under it: the high topics in % */
 #chat-log .topics {{ margin: 4px 0 0; text-align: right; }}
-#chat-log .topic {{ display: inline-block; margin: 0 0 2px 4px; padding: 2px 8px; border-radius: 10px; font-size: 11px; line-height: 16px; font-weight: 600; background: #e8e8ed; color: #3a3a3c; }}
-#chat-log .topic.high {{ background: #e2f1e8; color: #1a7f37; }}
-.dark #chat-log .topic {{ background: #2c2c2e; color: #d1d1d6; }}
-.dark #chat-log .topic.high {{ background: #0e2418; color: #4ade80; }}
-#chat-log.many-2 .bubble {{ font-size: 15px; }}
-#chat-log.many-3 .bubble {{ font-size: 14px; padding: 8px 13px; }}
-#chat-log.many-4 .bubble {{ font-size: 13px; padding: 7px 12px; }}
-#chat-log.many-3 .msg .meta, #chat-log.many-4 .msg .meta {{ font-size: 11px; }}
-/* the tutorial, compact: on a computer every step fits the chat without scrolling. its examples go in two columns
-   there, read down then across */
+#chat-log .topic {{ display: inline-block; margin: 0 0 2px 4px; padding: 2px 8px; border-radius: 10px; font-size: 11px; line-height: 16px; font-weight: 600; background: #d0d0d0; color: #1f1f1f; }}
+#chat-log .topic.high {{ background: #ccddd0; color: #1a7f37; }}
+/* the tutorial, compact: on a computer every step fits the chat without scrolling. more than one example: each its
+   own little chat, side by side there, a line between them */
 #lessons .msg {{ margin: 0 0 6px; }}
 #lessons .msg .meta {{ margin: 0 6px 2px; font-size: 11px; }}
 #lessons .bubble {{ padding: 7px 12px; font-size: 14px; line-height: 1.4; }}
@@ -857,6 +778,18 @@ details[open] summary {{ margin-bottom: 10px; }}
 #lessons .msg .bubble {{ max-width: 640px; }}
 #lessons .msg .weigh {{ margin: 0 0 0 2px; }}
 #lessons .lesson-more .muted {{ color: inherit; }}
+/* doremi.chat: the whole page is the chat, the places and the footer too, so it has room on every side */
+body.chat-page {{ background: #c6ccdf; }}
+.chat-page .room {{ margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }}
+.chat-page .top .btn.soft, .chat-page .top .round {{ background: #dbdbdb; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }}
+.chat-page .foot {{ margin-top: 24px; }}
+.chat-page .foot .card {{ background: #dbdbdb; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }}
+/* no email: beside send, until a code is on its way */
+#chat-guest {{ flex: none; margin: 0 8px 2px 4px; }}
+/* a name that's a link (a plan in its colour, a title): its own colour, underlined only on hover */
+.plan-name a, .title a, [class*="ink-"] > a {{ color: inherit; text-decoration: none; }}
+.plan-name a:hover, .title a:hover, [class*="ink-"] > a:hover {{ text-decoration: underline; }}
+#chat-code:not([hidden]) ~ #chat-guest {{ display: none; }}
 #intro {{ display: flex; flex-direction: column; }}
 #intro > #lessons {{ margin-top: auto; }}
 #intro > #sign-thread {{ flex: none; }}
@@ -879,8 +812,10 @@ details[open] summary {{ margin-bottom: 10px; }}
 
 #devices ol {{ margin: 6px 0 0; padding-left: 18px; }}
 @media (min-width: 900px) {{
-  #lessons .examples {{ column-count: 2; column-gap: 24px; }}
-  #lessons .examples > * {{ display: inline-block; width: 100%; break-inside: avoid; page-break-inside: avoid; }}
+  #lessons .examples.pairs {{ display: flex; flex-wrap: wrap; align-items: flex-start; }}
+  #lessons .examples.pairs > .pair {{ flex: 1 1 40%; min-width: 0; }}
+  #lessons .examples.pairs > .pair:nth-child(2n) {{ margin-left: 24px; padding-left: 24px; border-left: 1px solid rgba(0, 0, 0, 0.14); }}
+  #lessons .examples.scene > .scene-phone {{ padding-left: 24px; border-left: 1px solid rgba(0, 0, 0, 0.14); }}
 }}
 /* a question from the bot with its answers as buttons (may I use your email?) */
 .msg .choice {{ margin: 8px 0 0; }}
@@ -888,22 +823,32 @@ details[open] summary {{ margin-bottom: 10px; }}
 /* the seats: people in a row, a wave over one and under the next */
 /* a step's picture in small pieces, each a line of the chat: the little picture, its words beside it, on the chat
    itself, no box of its own */
-.lesson-art .art-piece {{ display: flex; align-items: center; margin: 2px 0; text-align: left; }}
+#lessons .lesson-art .art-piece {{ display: flex; align-items: center; margin: 4px 0; text-align: left; }}
 .art-piece .art {{ flex: none; margin-right: 12px; }}
 .art-piece .art .tile {{ margin-right: 4px; }}
 .art-piece .words {{ flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 1.35; }}
 /* on a computer the pieces sit side by side, each still its own */
 @media (min-width: 900px) {{
-  .lesson-art {{ display: flex; flex-wrap: wrap; max-width: none; }}
-  .lesson-art .art-piece {{ flex: 1 1 220px; margin: 0 14px 0 0; }}
+  #lessons .lesson-art {{ display: flex; flex-wrap: wrap; align-items: center; max-width: 1100px; }}
+  #lessons .lesson-art .art-piece {{ flex: 0 0 auto; max-width: 430px; margin: 0 32px 4px 0; }}
+  #lessons .lesson-art > #devices {{ flex: 1 1 100%; }}
+  #devices summary {{ cursor: pointer; font-size: 14px; font-weight: 600; margin: 0 0 8px; }}
+  #devices summary:before {{ content: "+ "; }}
+  #devices[open] summary:before {{ content: "\2212  "; }}
+  #devices .cell {{ width: 25%; }}
+  #devices .title {{ font-size: 15px; }}
+  #devices .card {{ padding: 8px 12px; font-size: 13px; line-height: 1.35; }}
+  #devices .tile {{ width: 32px; height: 32px; }}
+  #devices p {{ margin: 0; }}
+  #devices ol {{ margin: 4px 0 0; }}
   .lesson-art .art-note {{ flex: 1 1 100%; }}
 }}
-.art-piece .seatpic {{ display: inline-block; width: 120px; max-width: none; margin: 0; }}
+.art-piece .seatpic {{ display: inline-block; width: 170px; max-width: none; margin: 0; }}
 .art-piece .seatpic .ratio {{ display: block; }}
-.art-piece:nth-child(2) .seatpic {{ width: 60px; }}
+.art-piece:nth-child(2) .seatpic {{ width: 68px; }}
 /* the plans' notes, small, in their colours */
 .art-piece .notes {{ display: inline-block; white-space: nowrap; }}
-.art-piece .notes .plan-note {{ width: 21px; height: 21px; margin: 0 1px 0 0; font-size: 8px; line-height: 21px; letter-spacing: -0.3px; }}
+.art-piece .notes .plan-note {{ width: 26px; height: 26px; margin: 0 2px 0 0; font-size: 10px; line-height: 26px; letter-spacing: -0.3px; }}
 .art-note {{ margin: 6px 0 0; }}
 .lesson-art {{ max-width: 620px; margin: 2px 0 0; }}
 
@@ -923,14 +868,13 @@ details[open] summary {{ margin-bottom: 10px; }}
 
 /* navy: across the whole row, in navy */
 .card.plan-wide {{ color: #ffffff; {gradient(GRADS["navy"], "135deg")} }}
-.dark .card.plan-wide {{ background: #00003d; background: linear-gradient(135deg, #1a2670, #000060 55%, #000018); box-shadow: 0 0 0 1px #3b4380; }}
 .plan-wide .plan-main, .plan-wide .plan-more {{ box-sizing: border-box; width: 100%; }}
 .plan-wide .plan-name {{ color: #ffffff; }}
 .plan-wide .muted, .plan-wide .more-text {{ color: #c7d2fe; }}
-.card.plan-wide .badge {{ background: #ffffff; color: #000080; }}
-.plan-wide .tick {{ background: #ffffff; color: #000080; }}
+.card.plan-wide .badge {{ background: #efefef; color: #000080; }}
+.plan-wide .tick {{ background: #efefef; color: #000080; }}
 .plan-wide .more {{ background: #3b4ab0; color: #ffffff; }}
-.plan-wide .btn, .plan-wide a.btn {{ background: #ffffff; color: #000080; box-shadow: none; }}
+.plan-wide .btn, .plan-wide a.btn {{ background: #efefef; color: #000080; box-shadow: none; }}
 .plan-wide .btn.soon {{ background: #3b4ab0; color: #ffffff; cursor: default; }}
 .plan-wide .btn.soon:hover {{ transform: none; }}
 .plan-wide .ticks li {{ break-inside: avoid; page-break-inside: avoid; }}
@@ -953,12 +897,11 @@ details[open] summary {{ margin-bottom: 10px; }}
 .address {{ margin: 4px 0 12px; font-size: 26px; font-weight: 800; letter-spacing: -0.5px; word-wrap: break-word; }}
 .address a {{ text-decoration: none; }}
 @media (min-width: 1100px) {{ .address {{ font-size: 34px; }} }}
-.link-row {{ display: flex; align-items: center; padding: 12px; margin: 0 0 8px; border-radius: 18px; background: #f4f4f2; color: #1d1d1f; text-decoration: none; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); transition: transform 0.15s ease, box-shadow 0.15s ease; }}
-a.link-row, a.link-row:visited {{ color: #1d1d1f; }}
+.link-row {{ display: flex; align-items: center; padding: 12px; margin: 0 0 8px; border-radius: 18px; background: #dbdbdb; color: #0a0a0a; text-decoration: none; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); transition: transform 0.15s ease, box-shadow 0.15s ease; }}
+a.link-row, a.link-row:visited {{ color: #0a0a0a; }}
 .link-row:hover {{ transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08); }}
 .link-row .tile {{ flex: none; margin-right: 14px; }}
 .link-row .title {{ margin: 0; font-size: 17px; }}
-.dark .link-row, .dark a.link-row, .dark a.link-row:visited {{ background: #000000; color: #f5f5f7; box-shadow: 0 0 0 1px #2c2c2e; }}
 """
 # in memory of warren buffett, for good: his website was always plain html. ours isn't, but its css is plain, and
 # works even in browsers no one supports anymore, because to him the trajectory mattered more than the speed. so
@@ -1086,7 +1029,7 @@ def section(sid, lab, title, body, lead=None):
 """
 
 
-def head(title: str, description: str, path: str, *, index=True, extra="") -> str:
+def head(title: str, description: str, path: str, *, index=True, extra="", look="") -> str:
     url = SITE + path
     robots = "index, follow" if index else "noindex, nofollow"
     canonical = f'    <link rel="canonical" href="{e(url)}">\n' if index else ""
@@ -1099,7 +1042,7 @@ def head(title: str, description: str, path: str, *, index=True, extra="") -> st
     <title>{BRAND}</title>
     <meta name="description" content="{e(description)}">
     <meta name="robots" content="{robots}">
-    <meta name="theme-color" content="#f4f4f2">
+    <meta name="theme-color" content="#dbdbdb">
     <meta name="color-scheme" content="light">
 {canonical}    <link rel="icon" type="image/svg+xml" href="/assets/img/icon.svg">
     <link rel="icon" type="image/png" sizes="180x180" href="/assets/img/icon-180.png">
@@ -1113,7 +1056,7 @@ def head(title: str, description: str, path: str, *, index=True, extra="") -> st
     <link rel="stylesheet" href="/assets/css/site.css">
     <script src="/assets/js/site.js"></script>
 </head>
-<body>
+<body{f' class="{look}"' if look else ""}>
 {sprite()}
 <div class="page">
 """
@@ -1125,13 +1068,12 @@ def wrappable(text):
 
 
 def nav(current: str = "") -> str:
-    """one row: the places, then the theme (narrower, cells: icons named underneath)"""
+    """one row: the places, then your account (narrower, cells: icons named underneath)"""
     links = "".join(f'<a class="btn s{"" if key == current else " soft"}" href="{e(href)}"{CURRENT if key == current else ""}>'
                      f'{icon(key)}<span class="nav-word">{wrappable(text)}</span></a>' for key, text, href in NAV)
     return f"""<header class="top">
 <nav class="nav" aria-label="Main">{links}</nav>
-<span class="ends"><a class="round{" on" if current == "account" else ""}" id="you" href="/account/" aria-label="Your account" title="Your account"{CURRENT if current == "account" else ""}>{icon("user")}</a>
-{round_button("moon", "Switch to black", ' id="theme"')}</span>
+<span class="ends"><a class="round{" on" if current == "account" else ""}" id="you" href="/account/" aria-label="Your account" title="Your account"{CURRENT if current == "account" else ""}>{icon("user")}</a></span>
 </header>
 """
 
@@ -1191,8 +1133,54 @@ def version_assets(html: str) -> str:
     return html.replace('<script src="/assets/js/', '<script data-cfasync="false" src="/assets/js/')
 
 
+# where a mention goes: our places, the legal pages and every plan, by name. bare plan names (vip, red...) mean the
+# plan wherever they're written
+MENTIONS = [(r"(?<![\w.@/-])doremi\.chat(?![\w-])", "/"), (r"\bsheer\.wtf\b", "/sheer.wtf/"), (r"\bClub\b", "/idealistic.club/"),
+            (r"\bShop\b", "/idealistic.shop/"), (r"\bDiscounts\b", "/idealistic.discount/"), (r"\bSales\b", "/idealistic.sale/"),
+            (r"\bHelp\b", "/idealistic.help/"), (r"\bContact\b", "/idealistic.contact/"), (r"\bTerms of Use\b", "/legal/terms_of_use/"),
+            (r"\bPrivacy Policy\b", "/legal/privacy_policy/"), (r"\bFREE\b", "/idealistic.club/")]
+for _plan in PLANS:
+    MENTIONS.append((r"(?<![\w.@/-])idealistic\." + _plan + r"(?![\w-])", f"/idealistic.{_plan}/"))
+    MENTIONS.append((r"(?<![\w.#/@-])" + _plan + r"(?![\w-]|\.\w)", f"/idealistic.{_plan}/"))
+_NOT_IN = {"a", "button", "title", "script", "style", "svg", "head", "nav", "code", "label", "option", "textarea", "h1",
+           "select", "kbd", "output", "summary"}
+
+
+def link_mentions(html: str, path: str) -> str:
+    """every mention of one of our pages or plans in words is a link to it: the first of each in a run of words, never
+    to the page it's on"""
+    here = "/" if path in ("/", "/doremi.chat/") else path
+    out, inside = [], []
+    for part in re.split(r"(<[^>]+>)", html):
+        if part.startswith("<"):
+            m = re.match(r"<(/?)([a-zA-Z0-9]+)", part)
+            if m and m.group(2).lower() in _NOT_IN and not part.endswith("/>"):
+                if m.group(1):
+                    if inside and inside[-1] == m.group(2).lower():
+                        inside.pop()
+                else:
+                    inside.append(m.group(2).lower())
+            out.append(part)
+            continue
+        if inside or not part.strip():
+            out.append(part)
+            continue
+        spans = []
+        for pattern, href in MENTIONS:
+            if href == here:
+                continue
+            found = re.search(pattern, part)
+            if found and not any(a < found.end() and found.start() < b for a, b, _ in spans):
+                spans.append((found.start(), found.end(), href))
+        for a, b, href in sorted(spans, reverse=True):
+            part = part[:a] + f'<a href="{href}">' + part[a:b] + "</a>" + part[b:]
+        out.append(part)
+    return "".join(out)
+
+
 def write(path: str, html: str) -> None:
     html = re.sub("\x00(.*?)\x01", _reveal, html, flags=re.S)
+    html = link_mentions(html, path)
     assert "\x00" not in html and "<font" not in html, path
     html = version_assets(html)
     target = ROOT / path.strip("/") / "index.html" if path != "/" else ROOT / "index.html"
@@ -1208,8 +1196,8 @@ def write(path: str, html: str) -> None:
 SITEMAP = []
 
 
-def page(path, title, description, current, body, *, index=True, extra="", scripts=(), also=()):
-    html = (head(title, description, path, index=index, extra=extra) + nav(current)
+def page(path, title, description, current, body, *, index=True, extra="", scripts=(), also=(), look=""):
+    html = (head(title, description, path, index=index, extra=extra, look=look) + nav(current)
             + '<main id="main">\n' + body + "\n</main>\n" + footer(scripts))
     write(path, html)
     # the same page at another address too (doremi.chat is / and /doremi.chat/), its canonical address says which
@@ -1333,18 +1321,18 @@ page("/idealistic.shop/", f"Shop | {BRAND}", f"Rent a name on one of our domains
 {pill("Rent a name", f"/shop/{d}/", icon_name="arrow", label=f"Rent a name on {d}")}""" for d in RENTALS], 340)))
 
 # ---------- Click: water to make ripples in, for the fun of it ----------
-# it helped our creator with his adhd. a click or a tap drops a stone in, and the rings spread and fade (click.js).
+# it helped our creator with his adhd. a click or a tap drops a stone in, moving across it ripples behind you, carried
+# the way you go, the way water does (click.js)
 # plain old css: keyframes, transforms and a gradient, nothing newer than internet explorer 11 understands
 page("/idealistic.click/", f"Click | {BRAND}",
      "idealistic.click: water you click or tap to make ripples. It helped our creator deal with his ADHD.",
      "click",
      hero(None, "Click<br><span>Make ripples.</span>",
           "This water helped our creator deal with his ADHD. Click or tap anywhere in it, as much as you like, and "
-          "watch the ripples spread and fade.")
+          "watch the ripples spread and fade. Move across it and they follow you.")
      + f"""<div class="pond" id="pond" tabindex="0" role="button" aria-label="Water: click, tap or press Enter to make ripples">
 <span class="shine" aria-hidden="true"></span>
-</div>
-<p class="muted center"><output id="ripples" aria-live="polite">No ripples yet.</output></p>""",
+</div>""",
      scripts=("click",))
 
 
@@ -1440,7 +1428,7 @@ def ai_section(slug, product, title, tools, notes):
 <a href="/#privacy">More about your messages</a>"""))
 
 
-page("/idealistic.ai/", f"AI | {BRAND}", "The AI in our products: /ai in doremi.chat, what it answers and what it reads.", "",
+page("/idealistic.ai/", f"AI | {BRAND}", "The AI in our products: /ai in doremi.chat, what it answers and what it reads.", "ai",
      hero(None, "AI<br><span>In our products.</span>",
           "What our AI does, what it reads and who answers, product by product. doremi.chat first, more as we release them.")
      + "".join(ai_section(*p) for p in AI_PRODUCTS))
@@ -1673,8 +1661,8 @@ legal("terms_of_use", "/legal/terms_of_use/", "Terms of Use",
 
 # Privacy Policy: written from the doremi.chat spec and the backend (30-day message text, embeddings until /quit,
 # embeddinggemma on cloudflare workers ai, request logs and purchases in our postgresql at hetzner, AI reach
-# with the /o opt-out, consent by confirming your email) and what the website really does (no analytics; theme and Dock in the
-# browser; Cloudflare and Turnstile; emails to us reach Gmail)
+# with the /o opt-out, consent by confirming your email) and what the website really does (no analytics; the examples and the country in
+# the browser; Cloudflare and Turnstile; emails to us reach Gmail)
 legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
       [("Effective Date", "1st of December 2026"), ("Company", e(COMPANY))],
       [f"This Privacy Policy explains what personal data {e(COMPANY)} collects when you use our websites, doremi.chat "
@@ -1812,8 +1800,8 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
           "required, you.",
       ]),
        ("cookies", "Cookies and your browser", [
-          "Our websites remember your theme and where you put the Dock in your browser’s storage. That stays on your "
-          "device. When you sign in to the chat on the web, your browser also keeps your sign-in there (a random key, "
+          "Our websites keep the doremi.chat examples they show in your browser’s storage, and, for one visit, your "
+          "country, for prices. That stays on your device. When you sign in to the chat on the web, your browser also keeps your sign-in there (a random key, "
           "never your email’s code) until you sign out, or for 30 days without use. We use no tracking or advertising cookies. Cloudflare may set cookies needed for security, and the "
           "spam check on our forms (Cloudflare Turnstile) looks at your browser to tell people from bots.",
       ]),
@@ -1978,9 +1966,10 @@ for slug in PLANS:
     club_page(f"/idealistic.{slug}/", slug)
 
 
-# ---------- Email: everyone writes to send@idealistic.email from their own email ----------
-# a subject and a message can be started here (work's apply buttons start them), then one tap opens it, written,
-# in gmail, outlook, yahoo or the mail app on this device (email.js keeps the links up to date as you type)
+# ---------- Email: write to us, signed in from here, or from your own email ----------
+# a subject and a message can be started here (work's apply buttons start them). signed in with an email, send sends
+# it from here and we answer that email. otherwise one tap opens it, written, in gmail, outlook, yahoo or the mail app
+# on this device, with our address copied too (email.js keeps the links up to date as you type)
 MAILERS = [
     ("Gmail", "gmail", "https://mail.google.com/mail/?view=cm&fs=1&to={to}&su={subject}&body={body}"),
     ("Outlook", "outlook", "https://outlook.live.com/mail/0/deeplink/compose?to={to}&subject={subject}&body={body}"),
@@ -1995,21 +1984,26 @@ def mailer(name, key, link):
     href = link.format(to=SEND_EMAIL, subject="", body="")
     away = "" if key == "app" else ' target="_blank" rel="noopener"'
     return (f'<a class="link-row" href="{e(href)}" data-mailer="{e(link)}"{away}>{tile("mail", MAILER_TILES[key], 48)}'
-            f'<span><span class="title">{e(name)}</span><span class="muted small">Opens it written, ready to send</span></span></a>')
+            f'<span><span class="title">{e(name)}</span><span class="muted small">Opens it written, ready to send, and copies our address</span></span></a>')
 
 
-email_main = f"""{label("Write to")}
-<p class="address"><a href="mailto:{SEND_EMAIL}">{SEND_EMAIL}</a></p>
-<button type="button" class="btn soft s" id="copy-address">{icon("doc")}Copy the address</button> <span class="muted small" id="copy-status" role="status"></span>
-<div class="sp-24"></div>
-<form id="email-start" onsubmit="return false">
+email_main = f"""{label("Write to us")}
+<form id="email-start" onsubmit="return false" data-api="{API}">
 <div class="row">{label('<label for="email-subject">Subject (optional)</label>', True)}
 <input class="field" id="email-subject" maxlength="200" placeholder="What it's about"></div>
-<div class="row">{label('<label for="email-body">Message (optional)</label>', True)}
-<textarea class="field" id="email-body" rows="6" maxlength="1800" placeholder="Start here, finish in your email…"></textarea></div>
-</form>"""
+<div class="row">{label('<label for="email-body">Message</label>', True)}
+<textarea class="field" id="email-body" rows="6" maxlength="1800" placeholder="Write here…"></textarea></div>
+</form>
+<div id="send-in" hidden>{action("Send", "solid", "s", "send", ' id="send-it"')} <span class="muted small" id="send-status" role="status"></span>
+<p class="muted small">We answer <b id="send-email"></b>, the email on your account.</p></div>
+<div id="send-out"><p class="muted small">Sign in to send it from here, and we answer the email on your account. Or send it from your own email.</p>
+{pill("Sign in", "/account/", "solid", "s", "user")}</div>
+<div id="send-none" hidden><p class="muted small">Your account has no email yet, so we'd have nowhere to answer. Add one on <a href="/account/">your account</a>, or send it from your own email.</p></div>"""
 
-email_side = f"""{label("Then open your email")}
+email_side = f"""{label("Or from your own email")}
+<p class="address"><a href="mailto:{SEND_EMAIL}">{SEND_EMAIL}</a></p>
+<button type="button" class="btn soft s" id="copy-address">{icon("doc")}Copy the address</button> <span class="muted small" id="copy-status" role="status"></span>
+<div class="sp-16"></div>
 <div class="mailers">
 {NL.join(mailer(*m) for m in MAILERS)}
 </div>
@@ -2018,8 +2012,8 @@ email_side = f"""{label("Then open your email")}
 <p class="fixed">We always reply from {REPLY_EMAIL} {icon("lock")}</p>
 <p class="muted small">{e(REPLY_HINT)} {e(SUPPORT_NOTE)}</p>"""
 
-page("/idealistic.contact/", f"Contact | {BRAND}", f"Write to {COMPANY} at {SEND_EMAIL} from your own email. Humans read every message.", "email",
-     hero(None, "Contact<br><span>us.</span>", f"Write to {SEND_EMAIL} from your own email: Gmail, Outlook, Yahoo or the mail app on this device. Humans read every message.")
+page("/idealistic.contact/", f"Contact | {BRAND}", f"Write to {COMPANY}: signed in, from here, or at {SEND_EMAIL} from your own email. Humans read every message.", "email",
+     hero(None, "Contact<br><span>us.</span>", f"Signed in, send it from here. Or write to {SEND_EMAIL} from your own email: Gmail, Outlook, Yahoo or the mail app on this device. Humans read every message.")
      + gap(24) + grid([card(email_main), card(email_side)], 420),
      scripts=("email",))
 
@@ -2140,36 +2134,28 @@ ON_OFF = '<span class="badge on-off">on/off</span>'
 LESSONS = [
     ("welcome", "icon:doremi", "Hi, this is doremi.chat.", "Meet people who love what you love. Write in the apps you already use, or right here: this chat shows you everything, one step at a time.",
      "", "", [], "".join(WELCOME_ART)),
-    ("channels", "icon:join", "Channels", "Anything you write opens a channel, and reaches people into it. A channel's number joins it: <code>#4821</code>. <code>#</code> leaves the one you're in, or outside one lists yours.",
+    ("channels", "icon:join", "Channels", "Anything you write opens a channel, and reaches people into it. A channel's number joins it: <code>#4821</code>. <code>#</code> leaves the one you're in, or outside one lists yours. <code>&amp;</code> saves what you've written so far and starts fresh.",
      "You're in one at a time: joining another leaves the one you've been quiet in the longest.",
-     "", ["#"], "".join(SEATS_ART)),
+     "", ["#", "&"], "".join(SEATS_ART)),
     ("conversation", "icon:talk", "A conversation", "Someone's message close to yours reaches you as a notification. Join with its number, answer there, and anything else you write starts your own.",
      "", "", ["scene"]),
     ("install", "icon:notify", "Get notified" + ON_OFF, "Messages close to what you love come to you as notifications, on each device you turn them on. <code>0%</code> pauses them, any other percentage turns them back on.",
-     "How close a message must be comes with your plan, nothing to manage: 70% for most, 60% with red, 80% with navy, 30% with pink. <code>%</code> shows how they're set, and your link for another device.",
-     this_device, ["%", "0%"]),
-    ("devices", "icon:mac", "Every device", "Each device and browser turns notifications on by itself, so you choose where messages reach you. On each one, open your link (send <code>%</code>), then:",
-     "", f'<div class="sp-10"></div>{device_cards}', []),
-    ("contacts", "@", "Meet people", "<code>@re</code> asks re to be your contact, or says yes if they asked first. <code>@</code> shows who's in the channel, or your contacts.",
-     "In a channel everyone is a stranger, known only by seat. Once you're contacts, you see each other's username and can write from anywhere.",
-     "", ["@re", "@"]),
-    ("reach", "*", "Who can reach you", "<code>*nobody</code> stops strangers asking to be your contact. <code>*all</code> lets them again.",
-     "<code>*</code> on its own shows how it's set.", "", ["*nobody", "*all"]),
-    ("mute", "!", "Mute" + ON_OFF, "<code>!re</code> mutes re, and they never know. <code>!re</code> again unmutes. <code>!</code> lists who.",
-     "A stranger muted by most of a channel is removed from it. <code>!alice</code>, by username, or <code>!12345678</code>, by number, mutes someone everywhere.",
-     "", ["!re", "!re again"]),
-    ("block", "$", "Block" + ON_OFF, "<code>$re</code> blocks re everywhere, contacts too. <code>$re</code> again unblocks. <code>$</code> lists who.",
-     "They stop being your contact, can't ask again, and are muted in every channel you share. Each comes with a number, so <code>$12345678</code> unblocks them from anywhere.",
-     "", ["$re", "$12345678"]),
-    ("remove", "/", "Remove", "<code>/@re</code> removes a contact, or declines them. <code>/#4821</code> leaves a channel.", "", "", ["/@re", "/#2736"]),
-    ("discoveries", "&", "Discoveries", "<code>&amp;</code> saves what you've written so far and starts fresh.",
-     "<code>&amp; list</code> shows your discoveries, <code>&amp;2</code> goes back to one, <code>&amp;2 jazz nights</code> names it.", "",
-     ["&", "& list"]),
-    ("ai", "/ai", "Ask AI" + ON_OFF, "<code>/ai</code> answers questions about your channels and contacts. Soon. <code>/o</code> keeps others' AI off your messages, <code>/o</code> again lets it back.",
-     "<code>/ai</code> comes with pro, the thinker, and answers with our most advanced model.",
-     "", ["/ai", "/o"]),
-    ("privacy", "icon:privacy0", "Your messages are yours to delete.", "What's kept, for how long, and who can read it:", "", privacy, []),
+     "How close a message must be comes with your plan, nothing to manage: 70% for most, 60% with red, 80% with navy, 30% with pink. Each device and browser turns them on by itself, with your link (send <code>%</code>).",
+     this_device, ["%", "0%"], f'<details id="devices"><summary>How, on each device</summary>{device_cards}</details>'),
+    ("contacts", "@", "Meet people", "<code>@re</code> asks re to be your contact, or says yes if they asked first. <code>@</code> shows who's in the channel, or your contacts. <code>/@re</code> removes a contact, or declines them.",
+     "In a channel everyone is a stranger, known only by seat. Once you're contacts, you see each other's username and can write from anywhere. <code>*nobody</code> stops strangers asking, <code>*all</code> lets them again.",
+     "", ["@re", "*nobody"]),
+    ("mute", "!", "Mute and block" + ON_OFF, "<code>!re</code> mutes re, and they never know. <code>$re</code> blocks re everywhere, contacts too. The same again undoes it, and <code>!</code> or <code>$</code> lists who.",
+     "A stranger muted by most of a channel is removed from it. Blocked, they stop being your contact and can't ask again. Each comes with a number, so <code>$12345678</code> unblocks them from anywhere.",
+     "", ["!re", "$re"]),
+    ("privacy", "icon:privacy0", "Your messages are yours to delete.", "What's kept, for how long, and who can read it:",
+     "<code>/o</code> keeps others' AI off your messages, <code>/o</code> again lets it back.", privacy, []),
 ]
+# the notes name the steps, do to si
+STEP_NOTES = ["do", "re", "mi", "fa", "sol", "la", "si"]
+assert len(STEP_NOTES) == len(LESSONS)
+# the steps there were before, still found by their old addresses (/#devices is notifications now)
+STEP_ALSO = {"channels": "discoveries", "install": "devices", "contacts": "reach remove", "mute": "block", "privacy": "ai"}
 
 
 # each step weighed, so people see what they're choosing: the good (green), the cost (red), what happens (gray)
@@ -2177,15 +2163,10 @@ WEIGH = {
     "channels": ("Strangers who love the same thing, in seconds", "7 people at most: small on purpose",
                  "A week without a message, and it closes"),
     "conversation": ("It reaches you wherever you are", "Only messages close to yours reach you", "Answer, and you're in"),
-    "install": ("No app to keep open", "How close is your plan's, not yours", "0% stops them until you send another percentage"),
-    "devices": ("Each device chooses for itself", "One link per device", "Turn one off, the others keep going"),
+    "install": ("No app to keep open, each device chooses for itself", "How close is your plan's, not yours", "0% stops them until you send another percentage"),
     "contacts": ("Write to each other from anywhere", "They see your username", "Only if you both say yes"),
     "reach": ("No unwanted requests", "Nobody new can ask, either", "Switch back any time"),
     "mute": ("They never know", "You miss what they say", "Muted by most of a channel, they're out"),
-    "block": ("Gone everywhere, contacts too", "They can't ask you again", "Their number unblocks them, from anywhere"),
-    "remove": ("A clean break", "They're no longer your contact", "Ask again if you change your mind"),
-    "discoveries": ("Start fresh, lose nothing", "5 saved, 50 with plus", "What you write next builds the new one"),
-    "ai": ("Answers about your own world", "Soon, and only with pro", "/o keeps your words out of others' answers"),
 }
 
 
@@ -2207,8 +2188,9 @@ def lesson(n, lid, sign, title, text, more, extra, examples, art=""):
     weigh = (f'<div class="weigh"><span class="w-good">+ {e(good)}</span> <span class="w-cost">&minus; {e(cost)}</span> '
              f'<span class="w-then">&rarr; {e(then)}</span></div>') if good else ""
     hide = " hidden" if n else ""
-    return f"""<div class="lesson" id="{lid}" data-lesson="{n}" data-read="{seconds}"{hide}>
-<div class="msg"><span class="meta">doremi.chat · step {n + 1} of {len(LESSONS)} · {seconds} seconds</span><div class="bubble lesson-card"><div class="beside top">{mark}<div class="words"><b class="big">{title}</b>{badge}<br>{text}</div></div></div></div>
+    also = f' data-also="{STEP_ALSO[lid]}"' if lid in STEP_ALSO else ""
+    return f"""<div class="lesson" id="{lid}" data-lesson="{n}" data-note="{STEP_NOTES[n]}" data-read="{seconds}"{also}{hide}>
+<div class="msg"><span class="meta">doremi.chat · {STEP_NOTES[n]} · {seconds} seconds</span><div class="bubble lesson-card"><div class="beside top">{mark}<div class="words"><b class="big">{title}</b>{badge}<br>{text}</div></div></div></div>
 {f'<div class="msg">{weigh}</div>' if weigh else ""}
 {f'<div class="msg"><div class="bubble lesson-more">{more}{extra}</div></div>' if (more or extra) else ""}
 {f'<div class="lesson-art">{art}</div>' if art else ""}
@@ -2286,8 +2268,8 @@ chat = f"""<div id="chat" data-api="{API}">
 <kbd>Enter</kbd> sends, <kbd>Shift</kbd> + <kbd>Enter</kbd> starts a new line, <kbd>&uarr;</kbd> <kbd>&darr;</kbd> and <kbd>Tab</kbd> pick a suggestion.</p>
 </div>
 <div class="tour" id="tour" data-signed-out hidden>
-<span id="tour-at">Step 1 of {len(LESSONS)}: {LESSONS[0][2]}</span>
-<span class="tour-buttons"><span class="tour-pages" role="group" aria-label="Steps">{"".join(f'<button type="button" class="btn s soft page-num" data-page="{i}" aria-label="Step {i + 1}: {e(re.sub("<[^>]+>", "", row[2]))}">{i + 1}</button>' for i, row in enumerate(LESSONS))}</span>
+<span id="tour-at">{STEP_NOTES[0]} · {LESSONS[0][2]}</span>
+<span class="tour-buttons"><span class="tour-pages" role="group" aria-label="Steps">{"".join(f'<button type="button" class="btn s soft page-num" data-page="{i}" aria-label="{STEP_NOTES[i]}: {e(re.sub("<[^>]+>", "", row[2]))}">{STEP_NOTES[i]}</button>' for i, row in enumerate(LESSONS))}</span>
 {action("Skip", "page", "s", None, ' id="tour-skip"')} {action("Back", "soft", "s", None, ' id="tour-back"')} {action("Next", "solid", "s", None, ' id="tour-next"')}</span>
 <div class="tour-clock" aria-hidden="true" hidden><span></span></div>
 </div>
@@ -2297,11 +2279,12 @@ chat = f"""<div id="chat" data-api="{API}">
 <input class="compose-input" id="chat-email" name="email" type="email" autocomplete="email" inputmode="email" enterkeyhint="send" maxlength="254" placeholder="Your email (or a made-up one)…">
 <label for="chat-code" hidden>Code</label>
 <input class="compose-input" id="chat-code" name="code" autocomplete="one-time-code" enterkeyhint="go" maxlength="600" placeholder="The link or code from your email…" hidden>
+{action("Start without an email", "soft", "s", None, ' id="chat-guest"')}
 {round_button("send", "Send", ' data-submit', "solid")}
 </div>
 <div class="sp-8"></div>
 <div id="chat-again" hidden>{action("Use another email, or send a new code", "soft", "s")}</div>
-<p class="muted small">{action("Start without an email", "page", "s", None, ' id="chat-guest"')} (deleted after 24 hours, unless you add your email). By signing in, you agree to the <a href="/legal/terms_of_use/">Terms of Use</a> and <a href="/legal/privacy_policy/">Privacy Policy</a>, and that what you write is used to match you, including anything sensitive you choose to share.</p>
+<p class="muted small">Without an email, the account is deleted after 24 hours, unless you add your email. By signing in, you agree to the <a href="/legal/terms_of_use/">Terms of Use</a> and <a href="/legal/privacy_policy/">Privacy Policy</a>, and that what you write is used to match you, including anything sensitive you choose to share.</p>
 </form>
 </div>
 {CAPTCHA}
@@ -2309,9 +2292,9 @@ chat = f"""<div id="chat" data-api="{API}">
 
 page("/", f"doremi.chat | {BRAND}",
      f"doremi.chat: meet people who share your interests. Write in WhatsApp, Telegram, Messenger, Instagram, Discord or on the web, and get replies as notifications. Made by {COMPANY}.",
-     "doremi", gap(8) + chat, extra=APP_HEAD, scripts=("doremi", "chat", "install"), also=("/doremi.chat/",))
+     "doremi", gap(8) + chat, extra=APP_HEAD, scripts=("doremi", "chat", "install"), also=("/doremi.chat/",), look="chat-page")
 
-# ---------- your account: its own page, the person next to the theme ----------
+# ---------- your account: its own page, the person at the top ----------
 # signed out, it signs you in (your email, or none: then the account is deleted after 24 hours, and it counts down).
 # signed in, it's everything about the account. account.js runs it, with the chat's sign-in
 sign_box = f"""<span class="title">Sign in</span>

@@ -175,7 +175,7 @@
             }
           });
         } else if (got.answers && got.answers[key]) {
-          lines.push({kind: 'me', text: key.replace(/ again$/, '')});
+          lines.push({kind: 'me', text: key.replace(/ again$/, ''), starts: true});
           lines.push({kind: 'bot', html: got.answers[key]});
         }
       });
@@ -197,7 +197,18 @@
         box.appendChild(app);
         box.appendChild(phone);
       }
+      // more than one example: each its own little chat, side by side on a computer
+      const pairs = keys.length > 1 && keys.indexOf('scene') === -1;
+
+      if (pairs) {
+        box.classList.add('pairs');
+      }
       const into = function (l) {
+        if (pairs && l.starts) {
+          app = document.createElement('div');
+          app.className = 'pair';
+          box.appendChild(app);
+        }
         return l.kind === 'note' ? phone : app;
       };
       const moving = !reduce.matches;
@@ -273,7 +284,7 @@
       lessons.forEach(function (lesson, i) {
         lesson.hidden = i !== n;
       });
-      at.textContent = 'Step ' + (n + 1) + ' of ' + lessons.length + ': ' + lessons[n].querySelector('b').textContent;
+      at.textContent = lessons[n].getAttribute('data-note') + ' · ' + lessons[n].querySelector('b').textContent;
       // the buttons never move under the cursor: back and skip keep their place when they don't apply, and the last
       // step's next starts over
       const last = n === lessons.length - 1;
@@ -375,7 +386,8 @@
 
     // a step's own address (/#privacy, /#install): that step, in view
     const byAddress = function () {
-      const i = lessons.findIndex(function (l) { return '#' + l.id === location.hash; });
+      // a step's address, or one it took over (/#devices is notifications now)
+      const i = lessons.findIndex(function (l) { return '#' + l.id === location.hash || (l.getAttribute('data-also') || '').split(' ').indexOf(location.hash.slice(1)) !== -1; });
 
       if (i < 0) {
         return false;
