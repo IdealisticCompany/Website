@@ -637,6 +637,10 @@ tt {{ font-size: 0.95em; }}
 .foot .card {{ background: #e0e0e3; }}
 .dark .foot .card {{ background: #121214; }}
 .dark .foot {{ color: #a1a1a6; }}
+/* the memorial: in its own colour, a little bigger, so no one misses it */
+.foot .memory {{ margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid #c7c7cc; font-size: 15px; line-height: 1.55; color: #000080; }}
+.foot .memory p {{ max-width: 760px; margin: 0 0 6px; }}
+.dark .foot .memory {{ border-top-color: #3a3a3c; color: #8ea2ff; }}
 .dark .foot a {{ color: #f5f5f7; }}
 .dark .foot .sep {{ color: #48484a; }}
 
@@ -1060,7 +1064,11 @@ def footer(scripts=()) -> str:
 <p>&copy; {YEAR} {e(COMPANY)}, a private limited company registered in Estonia under registry code {REGISTRY_CODE}, {e(ADDRESS)}. All rights reserved.</p>
 <p>{BRAND} is a trademark of {e(COMPANY)}, registered with the European Union Intellectual Property Office under no. {TRADEMARK_NUMBER}.</p>
 <p>In tribute to our creator: <a href="https://spartan.report"{NOOPENER}>Spartan AntiCheat</a>.</p>
-<p>In memory of Warren Buffett and Sir Michael Caine, always: two greats lost on one day, the 1st of December 2026. Warren Buffett’s website was plain HTML; ours is not, but its CSS is plain, and it works even in browsers no one supports anymore, because to him the trajectory always mattered more than the speed. Sir Michael Caine’s harmony made even the most rational heads stand still.</p>
+<div class="memory">
+<p><b>In memory of Warren Buffett and Sir Michael Caine, always: two greats lost on one day, the 1st of December 2026.</b></p>
+<p>I hadn’t visited Warren Buffett’s website in years. Today I did, and a deep sense of loss came over me, for a man I never met, yet who reached so far that the day he died, I felt it as pain. His website was plain HTML; ours is not, but its CSS is plain, and it works even in browsers no one supports anymore, because to him the trajectory always mattered more than the speed.</p>
+<p>Sir Michael Caine’s harmony made even the most rational heads stand still.</p>
+</div>
 </div>
 </footer>
 </div>
