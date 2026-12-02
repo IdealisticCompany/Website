@@ -508,6 +508,30 @@
     return {tr: wrap, text: text};
   }
 
+  // ---------- channels apart: each its own band of colour, alternating, and smaller words the more you're in ----------
+  // a message knows its channel (the backend says so, or a channel's message starts with its number: #4821 · ...).
+  // each channel gets the next of four tints the first time it shows up, and keeps it
+  const tints = {};
+
+  function band(row, m) {
+    const found = m.channel || (!m.mine && /^#(\d{4,6})\b/.exec(row.querySelector('[data-text]').textContent) || [])[1];
+
+    if (!found) {
+      return;
+    }
+    if (!(found in tints)) {
+      tints[found] = Object.keys(tints).length % 4;
+    }
+    row.className += ' in-channel tint-' + tints[found];
+    row.setAttribute('data-channel', found);
+  }
+
+  // in more channels at once, everything a little smaller: more fits, less shouts
+  function sizeFor(channels) {
+    const n = Math.min(4, channels.filter(function (c) { return c.seat; }).length);
+    log.className = log.className.replace(/\s*many-\d/g, '') + (n > 1 ? ' many-' + n : '');
+  }
+
   // messages from the backend, in order; each is shown once (an answer and the socket can both bring it)
   function show(list) {
     if (!list || !list.length) {
@@ -523,6 +547,7 @@
       last = Math.max(last, m.n);
       const row = line(m.mine, m.at);
       safe(m.html, row.text);
+      band(row.tr, m);
 
       if (m.images && m.images.length) {
         row.text.appendChild(pictures(m.images));
@@ -918,15 +943,15 @@
 
   field.addEventListener('input', grow);
 
-  // ---------- suggestions while typing: commands, and your channels, parties and contacts ----------
-  // only while what's typed is one: a command (/), a channel (#), a party (.) or a contact (@), and the word after a
-  // command. a regular message gets none. the channels, parties and contacts come with the backend's answers (hints)
+  // ---------- suggestions while typing: commands, and your channels and contacts ----------
+  // only while what's typed is one: a command (/), a channel (#) or a contact (@), and the word after a command. a
+  // regular message gets none. the channels and contacts come with the backend's answers (hints)
 
   const COMMANDS = [
     ['h', 'help', 'What doremi.chat is, and every command'],
     ['o', 'opt', 'Whether others\' /ai reads your messages']
   ];
-  let hints = {channels: [], parties: [], contacts: [], requests: [], discovery: false};
+  let hints = {channels: [], contacts: [], requests: [], discovery: false};
   let quiet = false; // escape: none until the next keystroke
   let shownList = []; // the suggestions showing now
   let picked = -1; // the one the arrows are on
@@ -935,14 +960,15 @@
   function useHints(h) {
     if (h && typeof h === 'object') {
       hints = {
-        channels: h.channels || [], parties: h.parties || [], contacts: h.contacts || [],
+        channels: h.channels || [], contacts: h.contacts || [],
         requests: h.requests || [], discovery: Boolean(h.discovery)
       };
+      sizeFor(hints.channels);
       suggest();
     }
   }
 
-  // after a live message, its news (a new channel, a party, a contact) in one quiet request, not one per message
+  // after a live message, its news (a new channel, a contact) in one quiet request, not one per message
   let hintsTimer = null;
 
   function refreshHints() {
@@ -972,10 +998,6 @@
     return hints.channels.map(function (c) { return {text: '#' + c.name, about: people(c)}; })
       .concat([{text: '#', about: inChannel() ? 'Leave this channel' : 'The channels you discovered'}]);
   };
-  const partyHints = function () {
-    return hints.parties.map(function (p) { return {text: '.' + p.name, about: p.owner ? 'your party' : 'a party you\'re in'}; })
-      .concat([{text: '.', about: 'Your parties'}]);
-  };
   const contactHints = function () {
     return hints.contacts.map(function (c) { return {text: '@' + c.handle, about: 'a contact'}; })
       .concat([{text: '@', about: inChannel() ? 'Who\'s in this channel' : 'Your contacts and requests'}]);
@@ -994,21 +1016,22 @@
     return hints.contacts.map(function (c) { return {text: mark + c.handle, about: what}; })
       .concat([{text: mark, about: all}]);
   };
-  // outside a channel, * says who can send you contact requests and party invites, and changes it
+  // & saves a discovery, & list shows them
   const DISCOVERIES = [
     {text: '&', about: 'Save this one, start a new one'},
     {text: '& list', about: 'your discoveries'}
   ];
+  // outside a channel, * says whether strangers can ask to be your contact, and changes it
   const REQUESTS = [
-    {text: '*', about: 'Who can send you requests now'},
+    {text: '*', about: 'Who can ask you now'},
     {text: '*all', about: 'anyone'},
-    {text: '*contacts', about: 'only your contacts'},
     {text: '*nobody', about: 'no one'}
   ];
+  // how close is the plan's: % shows it, 0% pauses, any other percentage turns them back on
   const PERCENT = [
-    {text: '%', about: 'Your percentage and devices'},
-    {text: '70%', about: 'Messages reach you from a 70% match'},
-    {text: '0%', about: 'Pause notifications'}
+    {text: '%', about: 'How notifications are set, and your devices'},
+    {text: '0%', about: 'Pause notifications'},
+    {text: '100%', about: 'Turn them back on'}
   ];
 
   // what can follow a command
@@ -1056,20 +1079,17 @@
   // "/" and a sign: what it removes, and where its names come from
   const REMOVES = {
     '#': ['leave', function () { return channelHints(); }],
-    '.': ['delete, or leave', function () { return partyHints(); }],
     '@': ['remove, or decline', function () { return contactHints().concat(acceptHints()); }]
   };
   const REMOVE_STARTERS = [
     {text: '/#', about: 'Leave a channel', open: true},
-    {text: '/@', about: 'Remove a contact, or decline', open: true},
-    {text: '/.', about: 'Delete or leave a party', open: true}
+    {text: '/@', about: 'Remove a contact, or decline', open: true}
   ];
 
   // nothing typed yet: where to start
   const STARTERS = [
     {text: '/', about: 'Commands', open: true},
     {text: '#', about: 'Your channels', open: true},
-    {text: '.', about: 'Your parties', open: true},
     {text: '@', about: 'Your contacts', open: true},
     {text: '*', about: 'Who can reach you', open: true},
     {text: '&', about: 'Discoveries', open: true},
@@ -1093,7 +1113,7 @@
     const lead = first.charAt(0);
 
     if (lead === '/' && REMOVES[first.charAt(1)]) {
-      // / and what: removes it. your channels, parties and contacts (and requests), each after its /
+      // / and what: removes it. your channels and contacts (and requests), each after its /
       const r = REMOVES[first.charAt(1)];
       return matches(r[1]().filter(function (h) { return h.text.length > 1; }).map(function (h) {
         return {text: '/' + h.text, about: r[0]};
@@ -1121,9 +1141,6 @@
     }
     if (lead === '#') {
       return matches(channelHints(), first, first !== '#');
-    }
-    if (lead === '.' && !/^\.{2,}/.test(first)) {
-      return matches(partyHints(), first, first !== '.');
     }
     if (lead === '@') {
       return matches(acceptHints().concat(contactHints()), first, first !== '@');
@@ -1488,11 +1505,10 @@
     return label;
   }
 
-  // contacts, parties and channels, one box each, from what the account has now
+  // contacts and channels, one box each, from what the account has now
   function fillLists(index) {
     lists.textContent = '';
     [['contacts', 'Contacts', index.contacts.map(function (h) { return [h, h]; })],
-      ['parties', 'Parties', index.parties.map(function (p) { return [p.name, '.' + p.name + (p.role === 'invited' ? ' (invited)' : '')]; })],
       ['channels', 'Channels', index.channels.map(function (c) { return [c.name, '#' + c.name + (c.kind === 'left' ? ' (left)' : '')]; })]
     ].forEach(function (group) {
       if (!group[2].length) {
@@ -1540,7 +1556,7 @@
     };
     const body = {
       inbox: session.inbox, token: session.token,
-      pick: {sections: ticked('sections'), contacts: ticked('contacts'), parties: ticked('parties'), channels: ticked('channels')}
+      pick: {sections: ticked('sections'), contacts: ticked('contacts'), channels: ticked('channels')}
     };
     dataStatus.textContent = 'Getting it ready…';
     fetch(api + '/web/export', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)})

@@ -538,7 +538,7 @@ a.btn, a.btn:visited {{ color: #ffffff; }}
 .tile svg {{ display: block; width: 60%; height: 60%; margin: 20%; }}
 .tile .letter {{ display: block; font-weight: 800; }}
 """ + "".join(f".tile-{n} {{ width: {n}px; height: {n}px; }} .tile-{n} .letter {{ font-size: {round(n * 0.5)}px; line-height: {n}px; }}\n"
-              for n in (28, 40, 48, 52, 56, 64, 88)) + """.tile-28 { border-radius: 8px; box-shadow: none; }
+              for n in (28, 32, 40, 48, 52, 56, 64, 88)) + """.tile-28 { border-radius: 8px; box-shadow: none; }
 """ + "".join(f".bg-{k} {{ {gradient(v, '45deg' if k in ('instagram', 'messenger') else '135deg' if k == 'brand' else '180deg')} }}\n" for k, v in GRADS.items()) \
     + "".join(f".ink-{k} {{ color: {a}; }} .dark .ink-{k} {{ color: {b}; }}\n" for k, (a, b) in INKS.items()) + f"""
 /* words */
@@ -607,11 +607,6 @@ tt {{ font-size: 0.95em; }}
 .columns.narrow > * {{ margin: 0 0 6px; }}
 
 /* the apps, as a dock */
-.dock {{ max-width: 560px; margin: 24px auto 0; }}
-.dock .cell {{ text-align: center; }}
-/* phones: the apps' names whole, never broken mid-word */
-@media (max-width: 459px) {{ .lesson .dock > .cell {{ padding: 10px 0; }} .dock .cell b {{ font-size: 14px; }} }}
-@media (max-width: 359px) {{ .dock .cell b {{ font-size: 13px; letter-spacing: -0.2px; }} }}
 
 /* the footer: plain, small, serious, in its grey box */
 .foot {{ margin-top: 72px; font-size: 13px; line-height: 1.6; color: #5f5f64; }}
@@ -811,6 +806,21 @@ details[open] summary {{ margin-bottom: 10px; }}
 .tour-clock {{ position: absolute; left: 14px; right: 14px; bottom: 3px; height: 3px; border-radius: 2px; background: #e0e0e3; overflow: hidden; }}
 .tour-clock span {{ display: block; width: 0; height: 100%; background: #4f46e5; }}
 .dark .tour-clock {{ background: #2c2c2e; }}
+/* the chat, signed in: each channel its own tint, alternating, with a coloured edge, so channels stand apart. in
+   more channels at once, everything a little smaller: more fits, less shouts */
+#chat-log .msg.in-channel {{ margin: 0 -10px 2px; padding: 6px 10px 6px 12px; border-left: 3px solid #a5b4fc; }}
+#chat-log .msg.tint-0 {{ background: #e3e8f8; border-left-color: #4f46e5; }}
+#chat-log .msg.tint-1 {{ background: #f3e6ee; border-left-color: #db2777; }}
+#chat-log .msg.tint-2 {{ background: #e2f1e8; border-left-color: #1a7f37; }}
+#chat-log .msg.tint-3 {{ background: #f6eddc; border-left-color: #b7791f; }}
+.dark #chat-log .msg.tint-0 {{ background: #12163a; }}
+.dark #chat-log .msg.tint-1 {{ background: #2a1020; }}
+.dark #chat-log .msg.tint-2 {{ background: #0e2418; }}
+.dark #chat-log .msg.tint-3 {{ background: #2a2010; }}
+#chat-log.many-2 .bubble {{ font-size: 15px; }}
+#chat-log.many-3 .bubble {{ font-size: 14px; padding: 8px 13px; }}
+#chat-log.many-4 .bubble {{ font-size: 13px; padding: 7px 12px; }}
+#chat-log.many-3 .msg .meta, #chat-log.many-4 .msg .meta {{ font-size: 11px; }}
 /* the tutorial, compact: on a computer every step fits the chat without scrolling. its examples go in two columns
    there, read down then across */
 #lessons .msg {{ margin: 0 0 6px; }}
@@ -830,17 +840,25 @@ details[open] summary {{ margin-bottom: 10px; }}
 }}
 /* a question from the bot with its answers as buttons (may I use your email?) */
 .msg .choice {{ margin: 8px 0 0; }}
-/* the welcome step's apps: three a row, six from 700px */
-.lesson .dock > .cell {{ width: 33.333%; }}
-@media (min-width: 700px) {{ .lesson .dock > .cell {{ width: 16.666%; }} }}
 
 /* the seats: people in a row, a wave over one and under the next */
-/* a step's picture (the seats, the apps): on the chat itself, no box of its own, with room around it */
-.lesson-art {{ max-width: 720px; margin: 12px auto 4px; padding: 0 8px; text-align: center; }}
-.lesson-art .dock {{ max-width: none; margin: 0; }}
-.lesson-art .dock > .cell {{ padding: 8px 2px; }}
-.lesson-art .seatpic {{ max-width: 300px; margin: 0 auto 6px; }}
-.lesson-art p {{ margin: 0 auto; max-width: 480px; }}
+/* a step's picture in small pieces, each a line of the chat: the little picture, its words beside it, on the chat
+   itself, no box of its own */
+.lesson-art .art-piece {{ display: flex; align-items: center; margin: 4px 0; text-align: left; }}
+.art-piece .art {{ flex: none; margin-right: 12px; }}
+.art-piece .art .tile {{ margin-right: 4px; }}
+.art-piece .words {{ flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 1.35; }}
+/* on a computer the pieces sit side by side, each still its own */
+@media (min-width: 900px) {{
+  .lesson-art {{ display: flex; flex-wrap: wrap; max-width: none; }}
+  .lesson-art .art-piece {{ flex: 1 1 260px; margin: 2px 16px 2px 0; }}
+  .lesson-art .art-note {{ flex: 1 1 100%; }}
+}}
+.art-piece .seatpic {{ display: inline-block; width: 120px; max-width: none; margin: 0; }}
+.art-piece .seatpic .ratio {{ display: block; }}
+.art-piece:nth-child(2) .seatpic, .art-piece:nth-child(3) .seatpic {{ width: 36px; }}
+.art-note {{ margin: 6px 0 0; }}
+.lesson-art {{ max-width: 620px; margin: 4px 0 0; }}
 
 .seatpic .ratio {{ display: block; position: relative; height: 0; }}
 .seatpic svg {{ position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; }}
@@ -1993,10 +2011,6 @@ def seats_svg(first, last, slots):
             f'focusable="false">{"".join(out)}</svg></span>')
 
 
-seats_art = f"""<div class="seatpic" role="img" aria-label="A channel's seats: do, re, mi, fa and sol for everyone, la with vip, si with red or navy">{seats_svg(0, 7, 7)}</div>"""
-seats_line = f"""<p class="muted small">A channel has 5 seats for everyone: do, re, mi, fa and sol. A 6th, la, comes with {PLAN_LINKS["{vip}"]}, a 7th, si, with {PLAN_LINKS["{red}"]} and {PLAN_LINKS["{navy}"]}. Your seat is your name in the channel, and a full channel tells you so.</p>"""
-
-
 # the example: nothing written here. demo accounts play it for real (api.doremi.chat/showcase, its scene) and
 # doremi.js builds it from what came back: you, the bot (typing first), and notifications from these templates.
 # until it's there, the bot is typing
@@ -2015,9 +2029,33 @@ demo_chat = f"""<template id="demo-kinds" hidden>
 APP_LIST = [("WhatsApp", "b-whatsapp", "whatsapp"), ("Telegram", "b-telegram", "telegram"),
             ("Messenger", "b-messenger", "messenger"), ("Instagram", "b-instagram", "instagram"),
             ("Discord", "b-discord", "discord")]
-apps = grid([f'{tile(name_icon, grad, 64)}<br><b>{name}</b><br><span class="muted small">Soon</span>' for name, name_icon, grad in APP_LIST]
-            + [f'<a href="#chat" aria-label="Chat on the web">{tile("globe", "brand", 64)}</a><br><b><a href="#chat">Web</a></b><br><b class="small ink-green">Live now</b>'], 110, "dock")
 notices = " ".join(APP_BRANDS.values())
+
+
+# a picture in small pieces, each a line of the chat between the messages: the little picture, then its words
+def piece(picture, words):
+    return f'<div class="msg art-piece"><span class="art">{picture}</span><span class="words">{words}</span></div>'
+
+
+def app_icons(names):
+    return "".join(tile(name_icon, grad, 32) for name, name_icon, grad in APP_LIST if name in names)
+
+
+def seats_piece(first, last, label):
+    return f'<span class="seatpic" role="img" aria-label="{e(label)}">{seats_svg(first, last, last - first)}</span>'
+
+
+WELCOME_ART = [
+    piece(app_icons(["WhatsApp", "Telegram", "Messenger"]), "In WhatsApp, Telegram and Messenger: soon."),
+    piece(app_icons(["Instagram", "Discord"]), "In Instagram and Discord: soon."),
+    piece(tile("globe", "brand", 32), '<b class="ink-green">Right here, on the web: live now.</b>'),
+    f'<p class="muted tiny art-note">{e(notices)} Shown only to say where doremi.chat will be available.</p>',
+]
+SEATS_ART = [
+    piece(seats_piece(0, 5, "Five seats: do, re, mi, fa and sol"), "A channel has 5 seats for everyone: do, re, mi, fa, sol. Your seat is your name in it."),
+    piece(seats_piece(5, 6, "The sixth seat: la"), f'A 6th, la, comes with {PLAN_LINKS["{vip}"]}.'),
+    piece(seats_piece(6, 7, "The seventh seat: si"), f'A 7th, si, with {PLAN_LINKS["{red}"]} and {PLAN_LINKS["{navy}"]}. A full channel tells you so.'),
+]
 
 # what a step can hold besides its words: this device (install.js fills it in)
 this_device = f"""<div class="step-more" data-api="{API}" id="in-here">{label("This device", True)}
@@ -2050,10 +2088,10 @@ privacy = ('<ul class="ticks tiles">'
 ON_OFF = '<span class="badge on-off">on/off</span>'
 LESSONS = [
     ("welcome", "icon:doremi", "Hi, this is doremi.chat.", "Meet people who love what you love. Write in the apps you already use, or right here: this chat shows you everything, one step at a time.",
-     "", "", [], f'{apps}<p class="muted tiny">{e(notices)} Shown only to say where doremi.chat will be available.</p>'),
+     "", "", [], "".join(WELCOME_ART)),
     ("channels", "icon:join", "Channels", "Anything you write opens a channel, and reaches people into it. A channel's number joins it: <code>#4821</code>. <code>#</code> leaves the one you're in, or outside one lists yours.",
      "You're in one at a time: joining another leaves the one you've been quiet in the longest.",
-     "", ["#"], f"{seats_art}{seats_line}"),
+     "", ["#"], "".join(SEATS_ART)),
     ("conversation", "icon:talk", "A conversation", "Someone's message close to yours reaches you as a notification. Join with its number, answer there, and anything else you write starts your own.",
      "", "", ["scene"]),
     ("install", "icon:notify", "Get notified" + ON_OFF, "Messages close to what you love come to you as notifications, on each device you turn them on. <code>0%</code> pauses them, any other percentage turns them back on.",
