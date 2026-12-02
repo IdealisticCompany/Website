@@ -761,7 +761,6 @@
     attached = [];
     showAttached();
     field.value = '';
-    grow();
     suggest();
     const row = line(true, 0);
     row.tr.setAttribute('data-pending', '');
@@ -939,7 +938,6 @@
     const before = field.value.trim() ? field.value.trim() + ' ' : '';
     rec.onresult = function (event) {
       field.value = before + Array.from(event.results).map(function (r) { return r[0].transcript; }).join('').trim();
-      grow();
     };
     rec.onerror = function (event) {
       if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
@@ -981,13 +979,6 @@
     }
   });
 
-  // the box grows with what's written, up to 200 pixels, then scrolls
-  function grow() {
-    field.style.height = 'auto';
-    field.style.height = Math.min(field.scrollHeight, 200) + 'px';
-  }
-
-  field.addEventListener('input', grow);
 
   // ---------- suggestions while typing: commands, and your channels and contacts ----------
   // only while what's typed is one: a command (/), a channel (#) or a contact (@), and the word after a command. a
@@ -995,7 +986,8 @@
 
   const COMMANDS = [
     ['h', 'help', 'What doremi.chat is, and every command'],
-    ['o', 'opt', 'Whether others\' /ai reads your messages']
+    ['o', 'opt', 'Whether others\' /ai reads your messages'],
+    ['t', 'tutorial', 'Practise every command, one at a time']
   ];
   let hints = {channels: [], contacts: [], requests: [], discovery: false};
   let quiet = false; // escape: none until the next keystroke
@@ -1045,7 +1037,109 @@
         requests: h.requests || [], discovery: Boolean(h.discovery)
       };
       suggest();
+      useTour(h.tour);
     }
+  }
+
+  // ---------- the tutorial: the step they're on (the backend keeps it), as a card above the box ----------
+  // each step asks for one command; once it's sent (whatever it answered), the next step comes with the hints
+  const tourCard = document.getElementById('tour-card');
+  const NOTES = ['do', 're', 'mi', 'fa', 'sol', 'la', 'si'];
+
+  function useTour(t) {
+    if (!tourCard) {
+      return;
+    }
+    if (!t || !t.id) {
+      tourCard.hidden = true;
+      return;
+    }
+    const step = tourCard.querySelector('[data-step="' + t.id + '"]');
+
+    if (!step) {
+      tourCard.hidden = true;
+      return;
+    }
+    tourCard.querySelectorAll('[data-step]').forEach(function (s) { s.hidden = s !== step; });
+    const at = NOTES.indexOf(t.note);
+    tourCard.querySelectorAll('[data-note]').forEach(function (n) {
+      const i = NOTES.indexOf(n.getAttribute('data-note'));
+      n.className = 'tour-note' + (i === at ? ' on' : i < at ? ' done' : '');
+    });
+    document.getElementById('tour-count').textContent = t.note + ' · ' + (t.at + 1) + ' of ' + t.of;
+    tourCard.querySelectorAll('[data-ch]').forEach(function (c) { c.textContent = '#' + (t.channel || '4821'); });
+    // a step that only works outside a channel, while in one: step out first
+    tourCard.querySelector('.tour-out').hidden = !(step.hasAttribute('data-outside') && inChannel());
+    const was = tourCard.hidden;
+    tourCard.hidden = false;
+
+    if (was) {
+      toBottom();
+    }
+  }
+
+  if (tourCard) {
+    // a command in the card, tapped: into the box, ready to send
+    tourCard.addEventListener('click', function (event) {
+      const code = event.target.closest('code');
+
+      if (code) {
+        field.value = code.textContent;
+        field.focus({preventScroll: true});
+        suggest();
+        buttons();
+      }
+    });
+    document.getElementById('tour-off').addEventListener('click', function () {
+      field.value = '/t off';
+      window.idealistic.submit(write);
+    });
+    document.getElementById('tour-test').addEventListener('click', function () {
+      if (bellOn()) {
+        testNote();
+      } else {
+        bell.click();
+      }
+    });
+  }
+
+  // ---------- emoji, beside send: a tap puts one where the cursor is ----------
+  const emojiButton = document.getElementById('chat-emoji');
+  const emojiPanel = document.getElementById('chat-emojis');
+
+  function emojis(open) {
+    emojiPanel.hidden = !open;
+    emojiButton.setAttribute('aria-expanded', String(open));
+    emojiButton.classList.toggle('on', open);
+  }
+
+  if (emojiButton && emojiPanel) {
+    emojiButton.addEventListener('click', function () {
+      emojis(emojiPanel.hidden);
+    });
+    emojiPanel.addEventListener('click', function (event) {
+      const b = event.target.closest('[data-emoji]');
+
+      if (!b) {
+        return;
+      }
+      const e = b.getAttribute('data-emoji');
+      const from = field.selectionStart == null ? field.value.length : field.selectionStart;
+      const to = field.selectionEnd == null ? from : field.selectionEnd;
+      field.value = field.value.slice(0, from) + e + field.value.slice(to);
+      field.selectionStart = field.selectionEnd = from + e.length;
+      field.focus({preventScroll: true});
+      buttons();
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !emojiPanel.hidden) {
+        emojis(false);
+      }
+    });
+    // sent: the panel goes too
+    write.addEventListener('submit', function () {
+      emojis(false);
+    });
   }
 
   // after a live message, its news (a new channel, a contact) in one quiet request, not one per message
@@ -1267,6 +1361,12 @@
       tray.appendChild(document.createTextNode(' '));
     });
     tray.hidden = shownList.length === 0;
+    // one row that scrolls sideways: the one the arrows are on stays in view
+    const on = tray.children[picked];
+
+    if (on) {
+      on.scrollIntoView({block: 'nearest', inline: 'nearest'});
+    }
   }
 
   function suggest() {
@@ -1288,7 +1388,6 @@
       field.value = (m && m[1].charAt(0) === '/' ? m[1] + ' ' : '') + h.text + ' ';
     }
     quiet = false;
-    grow();
     field.focus({preventScroll: true});
     suggest();
     buttons();
@@ -1429,10 +1528,31 @@
     return Uint8Array.from(s, function (c) { return c.charCodeAt(0); });
   }
 
+  // the worker that shows notifications, running. it's registered for /doremi.chat/, so a page outside that (the chat
+  // at /) never gets navigator.serviceWorker.ready: wait for the registration's own worker instead
+  async function working(reg) {
+    const w = reg.installing || reg.waiting;
+
+    if (!reg.active && w) {
+      await new Promise(function (done) {
+        w.addEventListener('statechange', function () {
+          if (w.state === 'activated') {
+            done();
+          }
+        });
+      });
+    }
+    return reg;
+  }
+
+  function bellOn() {
+    return canPush && Notification.permission === 'granted' && Boolean(session && session.push);
+  }
+
   function bellState() {
-    const on = canPush && Notification.permission === 'granted' && Boolean(session && session.push);
+    const on = bellOn();
     bell.classList.toggle('on', on);
-    const words = on ? 'Notifications are on in this browser' : 'Turn on notifications on this browser';
+    const words = on ? 'Notifications are on: send a test one' : 'Turn on notifications on this browser';
     bell.setAttribute('aria-label', words);
     bell.setAttribute('title', words);
   }
@@ -1449,10 +1569,14 @@
       roomSay('This browser can\'t show notifications.');
       return;
     }
+    // on already: a test one, to see what they look like
+    if (bellOn()) {
+      testNote();
+      return;
+    }
     roomSay('Turning notifications on…');
     try {
-      const reg = await navigator.serviceWorker.register('/doremi.chat/sw.js', {scope: '/doremi.chat/'});
-      await navigator.serviceWorker.ready;
+      const reg = await working(await navigator.serviceWorker.register('/doremi.chat/sw.js', {scope: '/doremi.chat/'}));
 
       if (await Notification.requestPermission() !== 'granted') {
         roomSay('Notifications are blocked here. Allow them in the browser\'s settings and try again.');
@@ -1480,11 +1604,30 @@
       }
       keep(Object.assign({}, session, {push: true}));
       bellState();
-      roomSay('');
+      roomSay('Notifications are on. The first one is on its way: the bell sends a test one any time.');
     } catch (error) {
       roomSay('That didn\'t work. Try again in a moment.');
     }
   });
+
+  // a test notification from the backend to this browser: what a channel's message looks like when it comes
+  function testNote() {
+    roomSay('Sending a test notification…');
+    post('/web/push-test', {inbox: session.inbox, token: session.token, device: deviceId()}).then(function (r) {
+      if (r.status === 200) {
+        roomSay('Sent: it shows up the way your channels\' messages will.');
+      } else if (r.status === 401) {
+        signedOut('You were signed out. Sign in again to carry on.');
+      } else {
+        // this browser's notifications are gone (turned off in its settings): turn them on again
+        keep(Object.assign({}, session, {push: false}));
+        bellState();
+        roomSay('Notifications aren\'t on in this browser any more. Tap the bell to turn them on again.');
+      }
+    }).catch(function () {
+      roomSay('That didn\'t work. Check your connection and try again.');
+    });
+  }
 
   // ---------- in and out ----------
 

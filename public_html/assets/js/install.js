@@ -77,6 +77,33 @@
     return Uint8Array.from(s, function (c) { return c.charCodeAt(0); });
   }
 
+  // the worker that shows notifications, running. it's registered for /doremi.chat/, so a page outside that (the chat
+  // at /) never gets navigator.serviceWorker.ready: wait for the registration's own worker instead
+  async function working(reg) {
+    const w = reg.installing || reg.waiting;
+
+    if (!reg.active && w) {
+      await new Promise(function (done) {
+        w.addEventListener('statechange', function () {
+          if (w.state === 'activated') {
+            done();
+          }
+        });
+      });
+    }
+    return reg;
+  }
+
+  // from a notifications link: its box, in view
+  if (user && code) {
+    const box = document.getElementById('install');
+
+    if (box) {
+      box.hidden = false;
+      box.scrollIntoView({block: 'center'});
+    }
+  }
+
   if (!user || !code) {
     what.textContent = 'Send % to doremi.chat in your app for your link, then open it here.';
     return;
@@ -98,8 +125,7 @@
     say('');
 
     try {
-      const reg = await navigator.serviceWorker.register('/doremi.chat/sw.js', {scope: '/doremi.chat/'});
-      await navigator.serviceWorker.ready;
+      const reg = await working(await navigator.serviceWorker.register('/doremi.chat/sw.js', {scope: '/doremi.chat/'}));
 
       if (await Notification.requestPermission() !== 'granted') {
         say('Notifications are blocked here. Allow them in the browser\'s settings and try again.');

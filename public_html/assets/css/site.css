@@ -331,9 +331,11 @@ details[open] summary { margin-bottom: 10px; }
 .room-head [data-signed-in] { margin-left: auto; }
 .empty { text-align: center; padding: 40px 0; }
 .composer { display: flex; align-items: flex-end; padding: 8px; border-radius: 28px; background: #d0d0d0; }
-.composer textarea { flex: 1 1 auto; display: block; height: 24px; max-height: 200px; padding: 8px 12px; margin: 0; border: 0; background: transparent; color: inherit; font-size: 16px; line-height: 24px; resize: none; outline: 0; overflow-y: auto; }
+.composer textarea { flex: 1 1 auto; display: block; height: 24px; max-height: 24px; padding: 8px 12px; margin: 0; border: 0; background: transparent; color: inherit; font-size: 16px; line-height: 24px; resize: none; outline: 0; overflow-y: auto; }
 .attached img { height: 72px; margin: 0 4px 0 0; border-radius: 12px; vertical-align: middle; }
-.hints { margin: 0 0 8px; }
+/* suggestions: one row, sideways when there are more than fit (never a pile on a phone) */
+.hints { margin: 0 0 8px; padding: 0 0 4px; white-space: nowrap; overflow-x: auto; overflow-y: hidden; }
+.hints .chip { margin-top: 0; margin-bottom: 0; }
 .divider { margin: 22px 0 16px; text-align: center; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #343434; }
 .msg .note { display: inline-flex; max-width: 80%; text-align: left; }
 /* the chat: one fixed height, signed in or not (taller now it holds the tutorial). the conversation (or the example and sign-in) scrolls inside it,
@@ -389,6 +391,31 @@ body.chat-page { background: #c6ccdf; }
 .chat-page .foot .card { background: #dbdbdb; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }
 /* no email: beside send, until a code is on its way */
 #chat-guest { flex: none; margin: 0 8px 2px 4px; }
+/* the tutorial, signed in: a card above the box you write in, the step they're on (its chapter lit, do to si), a
+   picture and what to send. a command in it, tapped, goes into the box */
+.tour-card { margin: 0 0 8px; padding: 10px 12px; border-radius: 16px; border-left: 4px solid #4f46e5; background: #dbdbdb; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }
+.tour-top { display: flex; flex-wrap: wrap; align-items: center; margin: 0 0 6px; }
+.tour-top #tour-off { margin-left: auto; }
+.tour-top #tour-count { margin: 0 8px; }
+.tour-note { display: inline-block; min-width: 18px; padding: 1px 6px; margin: 0 2px 2px 0; border-radius: 10px; font-size: 12px; line-height: 18px; font-weight: 700; text-align: center; background: #c6c6c6; color: #343434; }
+.tour-note.done { background: #b9c3b9; color: #1a7f37; }
+.tour-note.on { color: #ffffff; background: #9333ea; background: linear-gradient(135deg, #000080, #4f46e5, #9333ea); }
+.tour-step { display: flex; align-items: center; }
+.tour-step .art { flex: none; margin: 0 12px 0 0; }
+.tour-step .words { flex: 1 1 auto; min-width: 0; font-size: 15px; line-height: 1.45; }
+.tour-step .seatpic { width: 120px; }
+.tour-card code { display: inline-block; padding: 0 6px; margin: 1px 0; border: 1px solid #a5b4fc; border-radius: 6px; background: #e6e9f7; color: #0a0a0a; font-size: 0.95em; line-height: 1.45; white-space: nowrap; cursor: pointer; }
+.tour-out { margin: 0 0 6px; color: #b7791f; }
+.tour-note-art { display: flex; align-items: center; max-width: 260px; font-size: 13px; line-height: 1.35; }
+.tour-note-art .tile { margin: 0 8px 0 0; }
+@media (max-width: 699px) {
+  .tour-step .art { display: none; }
+  .tour-step .words { font-size: 14px; }
+}
+/* the emoji beside send: a panel above the box */
+.emojis { margin: 0 0 8px; padding: 6px; border-radius: 16px; background: #dbdbdb; max-height: 176px; overflow-y: auto; }
+.emojis .emoji { width: 42px; height: 42px; margin: 0; padding: 0; border: 0; border-radius: 10px; background: transparent; font-size: 24px; line-height: 42px; cursor: pointer; }
+.emojis .emoji:hover, .emojis .emoji:focus { background: #c6c6c6; }
 /* a name that's a link (a plan in its colour, a title): its own colour, underlined only on hover */
 .plan-name a, .title a, [class*="ink-"] > a { color: inherit; text-decoration: none; }
 .plan-name a:hover, .title a:hover, [class*="ink-"] > a:hover { text-decoration: underline; }

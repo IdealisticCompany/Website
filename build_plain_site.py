@@ -156,7 +156,7 @@ PLAN_CHARACTERS = [
      ["Only 5 saved discoveries", "Messages from 60% close"], ["10 contacts"]),
     ("navy", "the priority", ["A seat in every full channel"], ["1 channel at a time"],
      ["Messages from 80% close", "5 saved discoveries, 10 contacts"]),
-    ("pro", "the thinker", ["/ai with our advanced model"], ["No seat in a full channel"], ["Free limits otherwise"]),
+    ("pro", "the thinker", ["1,000 /ai a month, with our advanced model"], ["No seat in a full channel"], ["Free limits otherwise"]),
     ("pink", "the open heart", ["More people reach you"], ["Messages from as low as 30% close", "1 channel at a time"], ["Free limits otherwise"]),
     ("blue", "the keeper", ["Quiet channels stay open 4 weeks"], ["No seat in a full channel", "1 channel at a time"], ["Free limits otherwise"]),
 ]
@@ -186,7 +186,7 @@ HINTS = {
     "A seat in every full channel": "When a channel is full, even la and si, navy still gets you in: the member who "
                                     "joined last without a plan gives up their seat for you, and is only told their "
                                     "channel changed.",
-    "/ai with our advanced model": "Ask about your discoveries, channels and contacts, such as \u201cwhich of my "
+    "1,000 /ai a month, with our advanced model": "Ask about your discoveries, channels and contacts, such as \u201cwhich of my "
                                    "channels fits me best, and why?\u201d. Soon.",
     "More people reach you": "pink lets messages from as low as 30% close reach you: more people, more surprises.",
     "Messages from as low as 30% close": "How close a message must be comes with your plan: 70% for most. At 30%, more "
@@ -366,7 +366,7 @@ AI_PRODUCTS = [
     ("doremi-chat", "doremi.chat", "Ask about your own world.", [
         ("/ai", "Questions about your discoveries, channels and contacts",
          "Type /ai and a question, such as “which of my channels talks most about jazz?”. Answers come in your "
-         "messaging app. It comes with pro, the thinker, and answers with our most advanced model, for bigger "
+         "messaging app. It comes with pro, the thinker: 1,000 questions a month, answered with our most advanced model, for bigger "
          "questions too, such as “which of my channels fits me best, and why?”.",
          ("pro", "/idealistic.pro/")),
     ], [
@@ -408,6 +408,8 @@ ICONS["sheer"] = '<path d="M12 3.5 4.5 7.5l7.5 4 7.5-4z"/><path d="m4.5 12 7.5 4
 ICONS["argument"] = ('<path d="M3.5 6.5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-3.5 3v-3a2 2 0 0 1-2-2z"/>'
                      '<path d="M15.5 8.5h3a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2v3l-3.5-3h-3a2 2 0 0 1-2-2v-1"/>')
 # you: your account, at the top
+# the emoji beside send
+ICONS["smile"] = '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.2c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><path d="M9.2 9.6v.2M14.8 9.6v.2"/>'
 ICONS["user"] = '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-3.8 4-5.8 7.5-5.8s6.3 2 7.5 5.8"/>'
 ICONS["shop"] = '<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>'
 for _i, (_icon, _, _) in enumerate(DOREMI_PRIVACY_LINES):
@@ -728,9 +730,11 @@ details[open] summary {{ margin-bottom: 10px; }}
 .room-head [data-signed-in] {{ margin-left: auto; }}
 .empty {{ text-align: center; padding: 40px 0; }}
 .composer {{ display: flex; align-items: flex-end; padding: 8px; border-radius: 28px; background: #d0d0d0; }}
-.composer textarea {{ flex: 1 1 auto; display: block; height: 24px; max-height: 200px; padding: 8px 12px; margin: 0; border: 0; background: transparent; color: inherit; font-size: 16px; line-height: 24px; resize: none; outline: 0; overflow-y: auto; }}
+.composer textarea {{ flex: 1 1 auto; display: block; height: 24px; max-height: 24px; padding: 8px 12px; margin: 0; border: 0; background: transparent; color: inherit; font-size: 16px; line-height: 24px; resize: none; outline: 0; overflow-y: auto; }}
 .attached img {{ height: 72px; margin: 0 4px 0 0; border-radius: 12px; vertical-align: middle; }}
-.hints {{ margin: 0 0 8px; }}
+/* suggestions: one row, sideways when there are more than fit (never a pile on a phone) */
+.hints {{ margin: 0 0 8px; padding: 0 0 4px; white-space: nowrap; overflow-x: auto; overflow-y: hidden; }}
+.hints .chip {{ margin-top: 0; margin-bottom: 0; }}
 .divider {{ margin: 22px 0 16px; text-align: center; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #343434; }}
 .msg .note {{ display: inline-flex; max-width: 80%; text-align: left; }}
 /* the chat: one fixed height, signed in or not (taller now it holds the tutorial). the conversation (or the example and sign-in) scrolls inside it,
@@ -786,6 +790,31 @@ body.chat-page {{ background: #c6ccdf; }}
 .chat-page .foot .card {{ background: #dbdbdb; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }}
 /* no email: beside send, until a code is on its way */
 #chat-guest {{ flex: none; margin: 0 8px 2px 4px; }}
+/* the tutorial, signed in: a card above the box you write in, the step they're on (its chapter lit, do to si), a
+   picture and what to send. a command in it, tapped, goes into the box */
+.tour-card {{ margin: 0 0 8px; padding: 10px 12px; border-radius: 16px; border-left: 4px solid #4f46e5; background: #dbdbdb; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }}
+.tour-top {{ display: flex; flex-wrap: wrap; align-items: center; margin: 0 0 6px; }}
+.tour-top #tour-off {{ margin-left: auto; }}
+.tour-top #tour-count {{ margin: 0 8px; }}
+.tour-note {{ display: inline-block; min-width: 18px; padding: 1px 6px; margin: 0 2px 2px 0; border-radius: 10px; font-size: 12px; line-height: 18px; font-weight: 700; text-align: center; background: #c6c6c6; color: #343434; }}
+.tour-note.done {{ background: #b9c3b9; color: #1a7f37; }}
+.tour-note.on {{ color: #ffffff; {gradient(GRADS["brand"], "135deg")} }}
+.tour-step {{ display: flex; align-items: center; }}
+.tour-step .art {{ flex: none; margin: 0 12px 0 0; }}
+.tour-step .words {{ flex: 1 1 auto; min-width: 0; font-size: 15px; line-height: 1.45; }}
+.tour-step .seatpic {{ width: 120px; }}
+.tour-card code {{ display: inline-block; padding: 0 6px; margin: 1px 0; border: 1px solid #a5b4fc; border-radius: 6px; background: #e6e9f7; color: #0a0a0a; font-size: 0.95em; line-height: 1.45; white-space: nowrap; cursor: pointer; }}
+.tour-out {{ margin: 0 0 6px; color: #b7791f; }}
+.tour-note-art {{ display: flex; align-items: center; max-width: 260px; font-size: 13px; line-height: 1.35; }}
+.tour-note-art .tile {{ margin: 0 8px 0 0; }}
+@media (max-width: 699px) {{
+  .tour-step .art {{ display: none; }}
+  .tour-step .words {{ font-size: 14px; }}
+}}
+/* the emoji beside send: a panel above the box */
+.emojis {{ margin: 0 0 8px; padding: 6px; border-radius: 16px; background: #dbdbdb; max-height: 176px; overflow-y: auto; }}
+.emojis .emoji {{ width: 42px; height: 42px; margin: 0; padding: 0; border: 0; border-radius: 10px; background: transparent; font-size: 24px; line-height: 42px; cursor: pointer; }}
+.emojis .emoji:hover, .emojis .emoji:focus {{ background: #c6c6c6; }}
 /* a name that's a link (a plan in its colour, a title): its own colour, underlined only on hover */
 .plan-name a, .title a, [class*="ink-"] > a {{ color: inherit; text-decoration: none; }}
 .plan-name a:hover, .title a:hover, [class*="ink-"] > a:hover {{ text-decoration: underline; }}
@@ -1872,7 +1901,7 @@ LIMITS = [
     ("Seats in a full channel", 0, 0, 1, 2, 2, 0, 0, 0),
     ("How close a message must be (%)", 70, 70, 70, 60, 80, 70, 30, 70),
     ("A seat even when those are taken", False, False, False, False, True, False, False, False),
-    ("/ai with our advanced model", False, False, False, False, False, True, False, False),
+    ("/ai a month, with our advanced model", 0, 0, 0, 0, 0, 1000, 0, 0),
     ("Quiet channels stay open 4 weeks, not 1", False, False, False, False, False, False, False, True),
 ]
 
@@ -2132,7 +2161,7 @@ privacy = ('<ul class="ticks tiles">'
 # words, more words, what else it holds, and its examples ("scene": the story of a conversation, notifications too)
 ON_OFF = '<span class="badge on-off">on/off</span>'
 LESSONS = [
-    ("welcome", "icon:doremi", "Hi, this is doremi.chat.", "Meet people who love what you love. Write in the apps you already use, or right here: this chat shows you everything, one step at a time.",
+    ("welcome", "icon:doremi", "Hi, this is doremi.chat.", "Meet people who love what you love. Write in the apps you already use, or right here. Start below, free, and this chat walks you through every command, one at a time.",
      "", "", [], "".join(WELCOME_ART)),
     ("channels", "icon:join", "Channels", "Anything you write opens a channel, and reaches people into it. A channel's number joins it: <code>#4821</code>. <code>#</code> leaves the one you're in, or outside one lists yours. <code>&amp;</code> saves what you've written so far and starts fresh.",
      "You're in one at a time: joining another leaves the one you've been quiet in the longest.",
@@ -2234,6 +2263,57 @@ delete_box = f"""<span class="title">Delete your account</span>
 {action("Delete my account", "page", "s", None, ' id="quit-ask"')}
 <div id="quit-confirm" hidden><div class="sp-10"></div><b>Sure? This can't be undone.</b> {action("Yes, delete it", "solid", "s", None, ' id="quit-yes"')} {action("Keep it", "page", "s", None, ' id="quit-no"')}</div>"""
 
+# ---------- signed out: the welcome, what's kept, and (from a notifications link) turning them on here ----------
+def plain_bubble(html):
+    # a step's bubble without its place in a tour: just the bot
+    html = re.sub(r'<span class="meta">doremi\.chat · [^<]*</span>', '<span class="meta">doremi.chat</span>', html)
+    return html.replace(" hidden>", ">", 1)
+
+
+signed_out = (plain_bubble(lesson(0, *LESSONS[0])) + plain_bubble(lesson(0, *LESSONS[-1]))
+              + f'''<div class="lesson" id="install" hidden><div class="msg"><span class="meta">doremi.chat</span><div class="bubble lesson-more">{this_device}<div class="sp-10"></div><details id="devices"><summary>How, on each device</summary>{device_cards}</details></div></div></div>''')
+
+# ---------- the tutorial, once you've started: every command, practised on your own account ----------
+# the backend says which step they're on (the hints, src/tour.ts has the same steps); here each is a card above the
+# box you write in, with a picture where the apps get an emoji. the commands in it are tapped into the box
+CH = '<span data-ch>#4821</span>'
+NOTE_ART = (f'<div class="card plain note tour-note-art">{tile("doremi", "doremi", 28)}'
+            f'<span><b>#4821 · 82%</b><br>re: welcome! what camera do you use?</span></div>')
+SEATS_SMALL = seats_piece(0, 5, "Five seats: do, re, mi, fa and sol")
+TOUR_CARDS = [
+    ("write", False, SEATS_SMALL, "Write what you love, in a few words, like <i>film cameras and long walks</i>. It opens a channel, and reaches people who love it too."),
+    ("list", False, tile("join", "doc", 40), "Send <code>#</code>: your channels."),
+    ("enter", False, tile("join", "doc", 40), f"Send <code>{CH}</code>: a channel's number takes you in, and what you write goes to it."),
+    ("who", False, SEATS_SMALL, f"Send <code>@</code>: who's in {CH}, each by seat (do, re, mi, fa, sol). Once someone's there, <code>@re</code> asks re to be your contact."),
+    ("leave", False, tile("t-/", "doc", 40), f"Send <code>#</code>: you leave {CH}. <code>/{CH}</code> leaves it by its number, from anywhere, and <code>/@re</code> removes a contact the same way."),
+    ("how", True, NOTE_ART, "Send <code>%</code>: how close a message must be to reach you (your plan sets it). Notifications look like this: "
+     + action("Send me a test notification", "soft", "s", "bell", ' id="tour-test"')),
+    ("pause", True, NOTE_ART, "Send <code>0%</code>: notifications pause, everywhere."),
+    ("resume", True, NOTE_ART, "Send <code>100%</code>: any other percentage turns them back on."),
+    ("nobody", True, tile("t-*", "doc", 40), "Send <code>*nobody</code>: strangers can't ask to be your contact."),
+    ("all", True, tile("t-*", "doc", 40), "Send <code>*all</code>: they can again."),
+    ("mute", False, tile("t-!", "doc", 40), "Send <code>!</code>: who you muted. In a channel, <code>!re</code> mutes re and they never know; the same again unmutes."),
+    ("block", False, tile("t-$", "doc", 40), "Send <code>$</code>: who you blocked. <code>$re</code> blocks re everywhere, contacts too; the same again unblocks."),
+    ("save", False, tile("t-&", "doc", 40), "Send <code>&amp;</code>: what you've written so far is saved as a discovery, and a fresh one starts."),
+    ("discoveries", False, tile("t-&", "doc", 40), "Send <code>&amp; list</code>: your discoveries. <code>&amp;1</code> goes back to one."),
+    ("ai-off", False, tile("t-/ai", "doc", 40), "Send <code>/o</code>: others' AI can't read your messages."),
+    ("ai-on", False, tile("t-/ai", "doc", 40), "Send <code>/o</code> again: it can, again. Asking AI about your own channels (<code>/ai</code>) is coming soon."),
+    ("help", False, tile("doremi", "doremi", 40), "Last one: send <code>/h</code>, every command in one place."),
+]
+tour_card = (f'''<div id="tour-card" class="tour-card" aria-live="polite" hidden>
+<div class="tour-top"><span class="tour-notes" aria-hidden="true">{"".join(f'<span class="tour-note" data-note="{n}">{n}</span>' for n in STEP_NOTES)}</span>
+<span class="muted small" id="tour-count"></span>
+{action("Skip the tutorial", "page", "s", None, ' id="tour-off"')}</div>
+<p class="tour-out small" hidden>First send <code>#</code> to step out of {CH}: in a channel this would be a message to it.</p>
+''' + "".join(f'<div class="tour-step" data-step="{sid}"{" data-outside" if out else ""} hidden><span class="art">{art}</span><span class="words">{words}</span></div>'
+                for sid, out, art, words in TOUR_CARDS) + "</div>")
+
+# the emoji beside send: the ones people use most, a tap puts one where the cursor is
+EMOJIS = ("😀 😂 🥹 😍 🥰 😎 🤔 😅 😭 😴 🙃 😉 🤗 🤩 😮 😢 👍 👎 👏 🙌 🙏 💪 👋 🤝 "
+          "❤️ 🧡 💛 💚 💙 💜 🖤 ✨ 🔥 🎉 🎵 🎶 🎸 🎹 🎧 📷 🎬 📚 ✍️ 🎨 ⚽ 🏀 🚴 "
+          "🏃 🌱 🌊 ⛰️ ☀️ 🌙 ⭐ 🌈 🍕 ☕ 🍷 🐶 🐱 ✈️ 🚗 💡 ✅ ❌ ❓ 👀").split()
+emoji_buttons = "".join(f'<button type="button" class="emoji" data-emoji="{x}" aria-label="{x}">{x}</button>' for x in EMOJIS)
+
 chat = f"""<div id="chat" data-api="{API}">
 <div class="room-head">
 {tile("doremi", "doremi", 40)}
@@ -2245,13 +2325,14 @@ chat = f"""<div id="chat" data-api="{API}">
 <div class="room" id="room">
 <div id="intro" data-signed-out>
 <div id="lessons" data-api="{API}">
-{lessons}
-{demo_chat}
+{signed_out}
 </div>
 <div id="sign-thread" aria-live="polite"></div>
 </div>
 <div id="chat-log" aria-live="polite" data-signed-in hidden><div class="empty" data-empty>{tile("talk", "doremi", 56)}<div class="sp-12"></div><span class="title">Say what you love.</span><span class="muted">Each message reaches people into it. <b>/h</b> lists every command.</span></div></div>
 <div data-signed-in hidden>
+{tour_card}
+<div id="chat-emojis" class="emojis" role="group" aria-label="Emoji" hidden>{emoji_buttons}</div>
 <div id="chat-attached" class="attached" hidden></div>
 <div id="chat-hints" class="hints" role="listbox" aria-label="Suggestions" hidden></div>
 <form id="chat-write">
@@ -2260,6 +2341,7 @@ chat = f"""<div id="chat" data-api="{API}">
 <label for="chat-text" hidden>Message</label>
 <textarea id="chat-text" rows="1" maxlength="4096" enterkeyhint="send" placeholder="Write about what you love…"></textarea>
 {round_button("mic", "Dictate", ' id="chat-mic" hidden', "page")}
+{round_button("smile", "Emoji", ' id="chat-emoji" aria-expanded="false" aria-controls="chat-emojis"', "page")}
 {round_button("send", "Send", ' id="chat-send" data-submit', "solid")}
 </div>
 <input type="file" id="chat-files" accept="image/jpeg,image/png,image/webp" multiple hidden>
@@ -2267,19 +2349,13 @@ chat = f"""<div id="chat" data-api="{API}">
 <p class="muted small"><progress id="chat-sending" hidden>Sending…</progress> <span id="chat-status" role="status" aria-live="polite"></span><br>
 <kbd>Enter</kbd> sends, <kbd>Shift</kbd> + <kbd>Enter</kbd> starts a new line, <kbd>&uarr;</kbd> <kbd>&darr;</kbd> and <kbd>Tab</kbd> pick a suggestion.</p>
 </div>
-<div class="tour" id="tour" data-signed-out hidden>
-<span id="tour-at">{STEP_NOTES[0]} · {LESSONS[0][2]}</span>
-<span class="tour-buttons"><span class="tour-pages" role="group" aria-label="Steps">{"".join(f'<button type="button" class="btn s soft page-num" data-page="{i}" aria-label="{STEP_NOTES[i]}: {e(re.sub("<[^>]+>", "", row[2]))}">{STEP_NOTES[i]}</button>' for i, row in enumerate(LESSONS))}</span>
-{action("Skip", "page", "s", None, ' id="tour-skip"')} {action("Back", "soft", "s", None, ' id="tour-back"')} {action("Next", "solid", "s", None, ' id="tour-next"')}</span>
-<div class="tour-clock" aria-hidden="true" hidden><span></span></div>
-</div>
 <form id="chat-sign" data-signed-out novalidate>
 <div class="composer" id="sign-in">
 <label for="chat-email" hidden>Email</label>
 <input class="compose-input" id="chat-email" name="email" type="email" autocomplete="email" inputmode="email" enterkeyhint="send" maxlength="254" placeholder="Your email (or a made-up one)…">
 <label for="chat-code" hidden>Code</label>
 <input class="compose-input" id="chat-code" name="code" autocomplete="one-time-code" enterkeyhint="go" maxlength="600" placeholder="The link or code from your email…" hidden>
-{action("Start without an email", "soft", "s", None, ' id="chat-guest"')}
+{action("Start without an email", "solid", "s", None, ' id="chat-guest"')}
 {round_button("send", "Send", ' data-submit', "solid")}
 </div>
 <div class="sp-8"></div>
@@ -2292,7 +2368,7 @@ chat = f"""<div id="chat" data-api="{API}">
 
 page("/", f"doremi.chat | {BRAND}",
      f"doremi.chat: meet people who share your interests. Write in WhatsApp, Telegram, Messenger, Instagram, Discord or on the web, and get replies as notifications. Made by {COMPANY}.",
-     "doremi", gap(8) + chat, extra=APP_HEAD, scripts=("doremi", "chat", "install"), also=("/doremi.chat/",), look="chat-page")
+     "doremi", gap(8) + chat, extra=APP_HEAD, scripts=("chat", "install"), also=("/doremi.chat/",), look="chat-page")
 
 # ---------- your account: its own page, the person at the top ----------
 # signed out, it signs you in (your email, or none: then the account is deleted after 24 hours, and it counts down).
