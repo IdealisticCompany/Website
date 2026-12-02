@@ -1047,7 +1047,8 @@ def nav(current: str = "") -> str:
 LEGAL_ICONS = {"terms_of_use": ("doc", "doc"), "privacy_policy": ("doc", "doc"), "user_data_deletion": ("doc", "doc"),
                "company": ("company", "company"), "trademark": ("trademark", "trademark")}
 # the footer: only what the law and the record ask for, plainly. the legal pages, the company, its trademark,
-# spartan anticheat, kept in tribute to our creator, and warren buffett, in memory, for good
+# spartan anticheat, kept in tribute to our creator, and warren buffett and sir michael caine, lost on one day (the
+# 1st of december 2026), in memory, for good
 def footer(scripts=()) -> str:
     legal_links = ' <span class="sep" aria-hidden="true">&middot;</span> '.join(
         f'<a href="{e(href)}">{e(text)}</a>' for _, text, href in LEGAL_NAV)
@@ -1059,7 +1060,7 @@ def footer(scripts=()) -> str:
 <p>&copy; {YEAR} {e(COMPANY)}, a private limited company registered in Estonia under registry code {REGISTRY_CODE}, {e(ADDRESS)}. All rights reserved.</p>
 <p>{BRAND} is a trademark of {e(COMPANY)}, registered with the European Union Intellectual Property Office under no. {TRADEMARK_NUMBER}.</p>
 <p>In tribute to our creator: <a href="https://spartan.report"{NOOPENER}>Spartan AntiCheat</a>.</p>
-<p>In memory of Warren Buffett, always. His website was plain HTML; ours is not, but its CSS is plain, and it works even in browsers no one supports anymore, because to him the trajectory always mattered more than the speed.</p>
+<p>In memory of Warren Buffett and Sir Michael Caine, always: two greats lost on one day, the 1st of December 2026. Warren Buffett’s website was plain HTML; ours is not, but its CSS is plain, and it works even in browsers no one supports anymore, because to him the trajectory always mattered more than the speed. Sir Michael Caine’s harmony made even the most rational heads stand still.</p>
 </div>
 </footer>
 </div>
