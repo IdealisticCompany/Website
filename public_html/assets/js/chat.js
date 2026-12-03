@@ -985,9 +985,9 @@
   // regular message gets none. the channels and contacts come with the backend's answers (hints)
 
   const COMMANDS = [
-    ['h', 'help', 'What doremi.chat is, and every command'],
-    ['o', 'opt', 'Whether others\' /ai reads your messages'],
-    ['t', 'tutorial', 'Practise every command, one at a time']
+    ['help', 'What doremi.chat is, and every command'],
+    ['opt', 'Whether others\' /ai reads your messages'],
+    ['tutorial', 'Practise every command, one at a time']
   ];
   let hints = {channels: [], contacts: [], requests: [], discovery: false};
   let quiet = false; // escape: none until the next keystroke
@@ -1091,7 +1091,7 @@
       }
     });
     document.getElementById('tour-off').addEventListener('click', function () {
-      field.value = '/t off';
+      field.value = '/tutorial off';
       window.idealistic.submit(write);
     });
     document.getElementById('tour-test').addEventListener('click', function () {
@@ -1220,7 +1220,7 @@
     const w = word.toLowerCase();
 
     for (const c of COMMANDS) {
-      if (w === c[0] || w === c[1]) {
+      if (w === c[0]) {
         return c[0];
       }
     }
@@ -1234,10 +1234,11 @@
     });
   }
 
-  // a whole command typed (/h, /help): what it does in each of its forms, then what it can take
+  // a whole command typed (/help): what it does in each of its forms, then what it can take
   const FORMS = {
-    h: [['', 'What doremi.chat is, and every command']],
-    o: [['', 'Switch whether others\' /ai reads your messages']]
+    help: [['', 'What doremi.chat is, and every command']],
+    opt: [['', 'Switch whether others\' /ai reads your messages']],
+    tutorial: [['', 'The step you\'re on, or start again'], ['off', 'Skip the rest of the tutorial']]
   };
 
   function formsOf(cmd) {
@@ -1302,9 +1303,9 @@
           return formsOf(whole);
         }
         return (typed ? [] : REMOVE_STARTERS).concat(COMMANDS.filter(function (c) {
-          return c[0].indexOf(typed) === 0 || c[1].indexOf(typed) === 0;
+          return c[0].indexOf(typed) === 0;
         }).map(function (c) {
-          return {text: '/' + c[0], about: c[2]};
+          return {text: '/' + c[0], about: c[1]};
         }));
       }
       return matches(argumentsOf(whole), second, true);

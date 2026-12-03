@@ -314,7 +314,7 @@ DOREMI_PRIVACY_LINES = [
     ('<path d="M12 3.5l1.8 5.2 5.2 1.8-5.2 1.8L12 17.5l-1.8-5.2L5 10.5l5.2-1.8z"/>',
      "AI only reads what you share.",
      hint("/ai only reads messages you posted in channels you share with the person asking, "
-          "and you can turn even that off with /o.")),
+          "and you can turn even that off with /opt.")),
     ('<path d="M12 4v10M8 10l4 4 4-4"/><path d="M5 19h14"/>',
      "Your account: a copy of what you pick, or delete it all.",
      hint("Signed in here, Your account downloads a file with what you tick: your account, discoveries, devices, and "
@@ -331,7 +331,7 @@ FAQ = [
      'WhatsApp, Telegram, Messenger, Instagram and Discord, or on the web. You just chat, and it finds people and groups '
      'who match. <a href="/">More about doremi.chat</a>.'),
     ("How do I use doremi.chat?",
-     'Send it your email address, then click the link it emails you (or paste the link or its code), or sign in with your email at the bottom of <a href="/#chat">the chat on doremi.chat</a>. After that, write about what you love, and /h lists every command. '
+     'Send it your email address, then click the link it emails you (or paste the link or its code), or sign in with your email at the bottom of <a href="/#chat">the chat on doremi.chat</a>. After that, write about what you love, and /help lists every command. '
      '<a href="/#chat">See how it works, step by step</a>.'),
     ("What are the plans?",
      f'doremi.chat is free, with {FREE_LIMITS}. Club\'s plans give you more: <a href="/idealistic.club/">see '
@@ -389,7 +389,7 @@ AI_PRODUCTS = [
     ], [
         "It answers only about doremi.chat: your discoveries, channels and contacts.",
         "It reads at most the last 50 messages of each channel you share with the person asking. Anyone "
-        "can leave theirs out with /o: they show as \u201c[withheld by its author]\u201d.",
+        "can leave theirs out with /opt: they show as \u201c[withheld by its author]\u201d.",
         f"Matching people by interest uses {EMBEDDER}, for everyone, with or without a plan. It happens in "
         "Cloudflare, where doremi.chat runs.",
     ]),
@@ -1655,7 +1655,7 @@ legal("terms_of_use", "/legal/terms_of_use/", "Terms of Use",
           "The answers are made by AI, so they can be wrong: do not rely on them for important "
           "decisions about a person.",
           "They only use messages posted in channels you share with that person, never those of people "
-          "who turned this off with /o. They answer only questions about doremi.chat.",
+          "who turned this off with /opt. They answer only questions about doremi.chat.",
           'What pro includes is listed on <a href="/idealistic.club/">idealistic.club</a>.',
       ]),
        ("plans", "Plans and payments", [
@@ -1713,7 +1713,7 @@ legal("terms_of_use", "/legal/terms_of_use/", "Terms of Use",
 
 # Privacy Policy: written from the doremi.chat spec and the backend (30-day message text, embeddings until /quit,
 # embeddinggemma on cloudflare workers ai, request logs and purchases in our postgresql at hetzner, AI reach
-# with the /o opt-out, consent by confirming your email) and what the website really does (no analytics; the examples and the country in
+# with the /opt opt-out, consent by confirming your email) and what the website really does (no analytics; the examples and the country in
 # the browser; Cloudflare and Turnstile; emails to us reach Gmail)
 legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
       [("Effective Date", "3rd of December 2026"), ("Company", e(COMPANY))],
@@ -1768,7 +1768,7 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
              "<strong>To match you by what you send</strong>, including anything sensitive you choose to share: your "
              "explicit consent, given by confirming your email.",
              "<strong>To let people you share a channel with ask AI about your messages there</strong>: our "
-             "legitimate interest in offering this feature, which you can turn off with /o at any time.",
+             "legitimate interest in offering this feature, which you can turn off with /opt at any time.",
              "<strong>To keep doremi.chat and our websites safe</strong>, stop abuse and handle reports: our legitimate "
              "interest, and our duties under the EU Digital Services Act.",
              "<strong>To find and fix what goes wrong</strong>, and to look back at what happened when something did: "
@@ -1789,9 +1789,9 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
           "usernames of their contacts and the channels they are in.",
           "When someone uses /ai, the AI that answers only gets the messages that person may use: messages "
           "posted in channels they share with you, at most the last 50 of each, and never those of "
-          "people who turned this off with /o: theirs show as \u201c[withheld by its author]\u201d.",
+          "people who turned this off with /opt: theirs show as \u201c[withheld by its author]\u201d.",
           "bot, the helper (@bot), uses the same model. It gets your question and, when you are in a channel, its "
-          "latest 20 messages (withheld for anyone who turned this off with /o). Only you see its answers, every "
+          "latest 20 messages (withheld for anyone who turned this off with /opt). Only you see its answers, every "
           "one says it comes from an AI, and it never takes a seat or becomes anyone's contact.",
           "AI never makes decisions about you that have legal or similarly significant effects.",
       ]),
@@ -1844,7 +1844,7 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
              '<strong>Delete</strong> it: on the <a href="/account/">Your account</a> page, or see <a href="/legal/user_data_deletion/">Data deletion</a>.',
              "<strong>Correct</strong> it: change your email by sending your current one, a space and the new "
              "one, or ask us.",
-             "<strong>Object:</strong> turn off AI use of your messages with /o, or object to anything we do based on "
+             "<strong>Object:</strong> turn off AI use of your messages with /opt, or object to anything we do based on "
              "our legitimate interest.",
              "<strong>Withdraw your consent:</strong> delete your account, on the <a href=\"/account/\">Your account</a> page. This does not affect what we did "
              "before.",
@@ -2151,9 +2151,9 @@ def seats_piece(first, last, label):
 
 
 WELCOME_ART = [
-    piece(app_icons(["WhatsApp", "Telegram", "Messenger"]), "In WhatsApp, Telegram and Messenger: soon."),
-    piece(app_icons(["Instagram", "Discord"]), "In Instagram and Discord: soon."),
-    piece(tile("globe", "brand", 32), '<b class="ink-green">Right here, on the web: live now.</b>'),
+    # one line, every place it'll be: here now, the apps soon
+    piece(tile("globe", "brand", 32) + app_icons([n for n, _, _ in APP_LIST]),
+          '<b class="ink-green">Live now, right here on the web.</b> Soon in WhatsApp, Telegram, Messenger, Instagram and Discord.'),
     f'<p class="muted tiny art-note">{e(notices)} Shown only to say where doremi.chat will be available.</p>',
 ]
 SEATS_ART = [
@@ -2211,7 +2211,7 @@ LESSONS = [
      "A stranger muted by most of a channel is removed from it. Blocked, they stop being your contact and can't ask again. Each comes with a number, so <code>$12345678</code> unblocks them from anywhere.",
      "", ["!re", "$re"]),
     ("privacy", "icon:privacy0", "Your messages are yours to delete.", "What's kept, for how long, and who can read it:",
-     "<code>/o</code> keeps others' AI off your messages, <code>/o</code> again lets it back.", privacy, []),
+     "<code>/opt</code> keeps others' AI off your messages, <code>/opt</code> again lets it back.", privacy, []),
 ]
 # the notes name the steps, do to si
 STEP_NOTES = ["do", "re", "mi", "fa", "sol", "la", "si"]
@@ -2331,9 +2331,9 @@ TOUR_CARDS = [
     ("block", False, tile("t-$", "doc", 40), "Send <code>$</code>: who you blocked. <code>$re</code> blocks re everywhere, contacts too; the same again unblocks."),
     ("save", False, tile("t-&", "doc", 40), "Send <code>&amp;</code>: what you've written so far is saved as a discovery, and a fresh one starts."),
     ("discoveries", False, tile("t-&", "doc", 40), "Send <code>&amp; list</code>: your discoveries. <code>&amp;1</code> goes back to one."),
-    ("ai-off", False, tile("t-/ai", "doc", 40), "Send <code>/o</code>: others' AI can't read your messages."),
-    ("ai-on", False, tile("t-/ai", "doc", 40), "Send <code>/o</code> again: it can, again. With pro, <code>/ai</code> and a question asks about your own channels, contacts and discoveries."),
-    ("help", False, tile("doremi", "doremi", 40), "Last one: send <code>/h</code>, every command in one place."),
+    ("ai-off", False, tile("t-/ai", "doc", 40), "Send <code>/opt</code>: others' AI can't read your messages."),
+    ("ai-on", False, tile("t-/ai", "doc", 40), "Send <code>/opt</code> again: it can, again. With pro, <code>/ai</code> and a question asks about your own channels, contacts and discoveries."),
+    ("help", False, tile("doremi", "doremi", 40), "Last one: send <code>/help</code>, every command in one place."),
 ]
 tour_card = (f'''<div id="tour-card" class="tour-card" aria-live="polite" hidden>
 <div class="tour-top"><span class="tour-notes" aria-hidden="true">{"".join(f'<span class="tour-note" data-note="{n}">{n}</span>' for n in STEP_NOTES)}</span>
@@ -2364,7 +2364,7 @@ chat = f"""<div id="chat" data-api="{API}">
 </div>
 <div id="sign-thread" aria-live="polite"></div>
 </div>
-<div id="chat-log" aria-live="polite" data-signed-in hidden><div class="empty" data-empty>{tile("talk", "doremi", 56)}<div class="sp-12"></div><span class="title">Say what you love.</span><span class="muted">Each message reaches people into it. <b>/h</b> lists every command.</span></div></div>
+<div id="chat-log" aria-live="polite" data-signed-in hidden><div class="empty" data-empty>{tile("talk", "doremi", 56)}<div class="sp-12"></div><span class="title">Say what you love.</span><span class="muted">Each message reaches people into it. <b>/help</b> lists every command.</span></div></div>
 <div data-signed-in hidden>
 {tour_card}
 <div id="chat-emojis" class="emojis" role="group" aria-label="Emoji" hidden>{emoji_buttons}</div>
