@@ -379,7 +379,7 @@ AI_PRODUCTS = [
          (None, "/#chat")),
         ("/ai", "Questions about your discoveries, channels and contacts",
          "Type /ai and a question, such as “which of my channels talks most about jazz?”. Answers come in your "
-         "messaging app. It comes with pro, the thinker: 1,000 questions a month, answered by gpt-oss-120b (OpenAI's open model, run by Cloudflare), for bigger "
+         "messaging app. It comes with pro, the thinker: 1,000 questions a month, answered by gpt-oss-120b (OpenAI's open-source model, run by Cloudflare), for bigger "
          "questions too, such as “which of my channels fits me best, and why?”.",
          ("pro", "/idealistic.pro/")),
     ], [
@@ -934,14 +934,14 @@ body.chat-page {{ background: #c6ccdf; }}
 #lessons .lesson-art .art-piece {{ display: flex; align-items: center; margin: 4px 0; text-align: left; }}
 .art-piece .art {{ flex: none; margin-right: 12px; }}
 .art-piece .art .tile {{ margin-right: 4px; }}
-.lesson-card .apps-row {{ display: flex; align-items: center; margin-top: 10px; }}
-.lesson-card .apps {{ flex: none; display: block; font-size: 0; line-height: 0; }}
-.lesson-card .apps .tile {{ display: inline-block; margin: 2px 4px 2px 0; }}
-.lesson-card .apps-note {{ flex: 1 1 auto; min-width: 0; margin-left: 8px; font-size: 10px; line-height: 13px; }}
-/* phones: the icons three by two, so their trademarks still fit beside them; narrower, two by three (taller than
-   wide), so the words beside them get the room */
-@media (max-width: 699px) {{ .lesson-card .apps {{ width: 96px; }} }}
-@media (max-width: 419px) {{ .lesson-card .apps {{ width: 64px; }} }}
+/* the apps, each its icon at the top with its trademark to the right, apart from the next: two to a row, one on
+   phones */
+.lesson-card .app-list {{ display: flex; flex-wrap: wrap; margin: 12px -6px 0; }}
+.lesson-card .app {{ display: flex; align-items: flex-start; box-sizing: border-box; width: 50%; padding: 0 6px 12px; }}
+.lesson-card .app .tile {{ flex: none; margin: 0 8px 0 0; }}
+.lesson-card .app-note {{ flex: 1 1 auto; min-width: 0; font-size: 11px; line-height: 14px; }}
+.lesson-card .app-why {{ display: block; width: 100%; padding: 0 6px; font-size: 11px; line-height: 14px; }}
+@media (max-width: 419px) {{ .lesson-card .app {{ width: 100%; padding-bottom: 10px; }} }}
 .art-piece .words {{ flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 1.35; }}
 /* on a computer the pieces sit side by side, each still its own */
 @media (min-width: 900px) {{
@@ -1292,6 +1292,18 @@ MENTIONS = [(r"(?<![\w.@/-])doremi\.chat(?![\w-])", "/"), (r"\bsheer\.wtf\b", "/
             (r"\bShop\b", "/idealistic.shop/"), (r"\bDiscounts\b", "/idealistic.discount/"), (r"\bSales\b", "/idealistic.sale/"),
             (r"\bHelp\b", "/idealistic.help/"), (r"\bContact\b", "/idealistic.contact/"), (r"\bTerms of Use\b", "/legal/terms_of_use/"),
             (r"\bPrivacy Policy\b", "/legal/privacy_policy/"), (r"\bFREE\b", "/idealistic.club/")]
+# the names we rent out, each to its page in the shop; every domain of ours that has a page of its own, written out
+# (idealistic.news); and the legal page that has no one-word name
+for _d in RENTALS:
+    MENTIONS.append((r"(?<![\w.@/-])" + re.escape(_d) + r"(?![\w-])", f"/shop/{_d}/"))
+for _, _, _href in NAV + FOOT_NAV + LEGAL_NAV + [("legal", "Legal", "/idealistic.legal/")]:
+    if re.fullmatch(r"/idealistic\.[a-z]+/", _href):
+        MENTIONS.append((r"(?<![\w.@/-])" + re.escape(_href.strip("/")) + r"(?![\w-])", _href))
+MENTIONS.append((r"\bData deletion\b", "/legal/user_data_deletion/"))
+# our creator's anti-cheat, by its name; and your account's page (never from the chat: it has no account link)
+MENTIONS.append((r"\bSpartan AntiCheat\b", "https://spartan.report"))
+MENTIONS.append((r"\bYour account\b", "/account/"))
+NOT_FROM = {"/account/": {"/"}}
 for _plan in PLANS:
     MENTIONS.append((r"(?<![\w.@/-])idealistic\." + _plan + r"(?![\w-])", f"/idealistic.{_plan}/"))
     MENTIONS.append((r"(?<![\w.#/@-])" + _plan + r"(?![\w-]|\.\w)", f"/idealistic.{_plan}/"))
@@ -1320,13 +1332,13 @@ def link_mentions(html: str, path: str) -> str:
             continue
         spans = []
         for pattern, href in MENTIONS:
-            if href == here:
+            if href == here or here in NOT_FROM.get(href, ()):
                 continue
             found = re.search(pattern, part)
             if found and not any(a < found.end() and found.start() < b for a, b, _ in spans):
                 spans.append((found.start(), found.end(), href))
         for a, b, href in sorted(spans, reverse=True):
-            part = part[:a] + f'<a href="{href}">' + part[a:b] + "</a>" + part[b:]
+            part = part[:a] + f'<a href="{href}"{NOOPENER if href.startswith("http") else ""}>' + part[a:b] + "</a>" + part[b:]
         out.append(part)
     return "".join(out)
 
@@ -1926,11 +1938,11 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
       ]),
        ("ai", "Matching and AI", [
           "To match you, what you send us is turned into embeddings: lists of numbers that describe what it is about. "
-          "This happens in Cloudflare (Workers AI), with EmbeddingGemma, an open model made by Google and run by "
+          "This happens in Cloudflare (Workers AI), with EmbeddingGemma, an open-source model made by Google and run by "
           "Cloudflare: Google does not receive your messages. We use the embeddings to find people and channels with "
           "similar interests, keep them in Cloudflare, and never show them to anyone. Cloudflare’s terms for "
           "Workers AI say that it does not use what we send it to train AI models.",
-          "/ai answers with gpt-oss-120b, an open model made by OpenAI and run by Cloudflare (Workers AI): OpenAI "
+          "/ai answers with gpt-oss-120b, an open-source model made by OpenAI and run by Cloudflare (Workers AI): OpenAI "
           "does not receive your questions or messages. It gets the asker's question, their discoveries, the "
           "usernames of their contacts and the channels they are in.",
           "When someone uses /ai, the AI that answers only gets the messages that person may use: messages "
@@ -2296,11 +2308,12 @@ def seats_piece(first, last, label):
     return f'<span class="seatpic" role="img" aria-label="{e(label)}">{seats_svg(first, last, last - first)}</span>'
 
 
-# where doremi.chat is, inside the first message: the web, then the apps, icons only (their names for screen readers),
-# and the apps' trademarks beside them
-WELCOME_APPS = (f'<span class="apps-row"><span class="apps" role="img" aria-label="On the web, and soon in WhatsApp, Telegram, Messenger, Instagram and Discord">'
-                + tile("globe", "brand", 28) + "".join(tile(i, g, 28) for _, i, g in APP_LIST) + "</span>"
-                + f'<span class="apps-note muted">{e(notices)} Shown only to say where doremi.chat will be available.</span></span>')
+# the apps doremi.chat will be in, inside the first message: each its icon (at the top) with its trademark to the
+# right, apart from the next; two to a row, one on phones
+WELCOME_APPS = ('<span class="app-list" role="list">'
+                + "".join(f'<span class="app" role="listitem">{tile(i, g, 28)}<span class="app-note muted">{e(APP_BRANDS[name])}</span></span>'
+                          for name, i, g in APP_LIST)
+                + '<span class="app-why muted">Shown only to say where doremi.chat will be available.</span></span>')
 WELCOME_ART = []
 SEATS_ART = [
     piece(seats_piece(0, 5, "Five seats: do, re, mi, fa and sol"), "A channel has 5 seats for everyone: do, re, mi, fa, sol. Your seat is your name in it."),

@@ -516,14 +516,14 @@ body.chat-page { background: #c6ccdf; }
 #lessons .lesson-art .art-piece { display: flex; align-items: center; margin: 4px 0; text-align: left; }
 .art-piece .art { flex: none; margin-right: 12px; }
 .art-piece .art .tile { margin-right: 4px; }
-.lesson-card .apps-row { display: flex; align-items: center; margin-top: 10px; }
-.lesson-card .apps { flex: none; display: block; font-size: 0; line-height: 0; }
-.lesson-card .apps .tile { display: inline-block; margin: 2px 4px 2px 0; }
-.lesson-card .apps-note { flex: 1 1 auto; min-width: 0; margin-left: 8px; font-size: 10px; line-height: 13px; }
-/* phones: the icons three by two, so their trademarks still fit beside them; narrower, two by three (taller than
-   wide), so the words beside them get the room */
-@media (max-width: 699px) { .lesson-card .apps { width: 96px; } }
-@media (max-width: 419px) { .lesson-card .apps { width: 64px; } }
+/* the apps, each its icon at the top with its trademark to the right, apart from the next: two to a row, one on
+   phones */
+.lesson-card .app-list { display: flex; flex-wrap: wrap; margin: 12px -6px 0; }
+.lesson-card .app { display: flex; align-items: flex-start; box-sizing: border-box; width: 50%; padding: 0 6px 12px; }
+.lesson-card .app .tile { flex: none; margin: 0 8px 0 0; }
+.lesson-card .app-note { flex: 1 1 auto; min-width: 0; font-size: 11px; line-height: 14px; }
+.lesson-card .app-why { display: block; width: 100%; padding: 0 6px; font-size: 11px; line-height: 14px; }
+@media (max-width: 419px) { .lesson-card .app { width: 100%; padding-bottom: 10px; } }
 .art-piece .words { flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 1.35; }
 /* on a computer the pieces sit side by side, each still its own */
 @media (min-width: 900px) {
