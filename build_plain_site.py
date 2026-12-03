@@ -376,6 +376,11 @@ roles = [
 # future products add their own section here
 AI_PRODUCTS = [
     ("doremi-chat", "doremi.chat", "Ask about your own world.", [
+        ("@bot", "A helper, for everyone",
+         "Write @bot and a question: what to write to get a conversation going, what's happening in your channel, or "
+         "what a command does. It's an AI and says so, it only talks when you write @bot, only you see its answers, "
+         "and it's never in a seat or a contact. Free, 30 a day.",
+         (None, "/#chat")),
         ("/ai", "Questions about your discoveries, channels and contacts",
          "Type /ai and a question, such as “which of my channels talks most about jazz?”. Answers come in your "
          "messaging app. It comes with pro, the thinker: 1,000 questions a month, answered by gpt-oss-120b (OpenAI's open model, run by Cloudflare), for bigger "
@@ -420,6 +425,8 @@ ICONS["sheer"] = '<path d="M12 3.5 4.5 7.5l7.5 4 7.5-4z"/><path d="m4.5 12 7.5 4
 ICONS["argument"] = ('<path d="M3.5 6.5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-3.5 3v-3a2 2 0 0 1-2-2z"/>'
                      '<path d="M15.5 8.5h3a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2v3l-3.5-3h-3a2 2 0 0 1-2-2v-1"/>')
 # you: your account, at the top
+# bot, the helper (an AI): a friendly little robot
+ICONS["bot"] = '<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4.5V8"/><circle cx="12" cy="4" r="1"/><path d="M9.5 13v.2M14.5 13v.2"/><path d="M10 16.2h4"/><path d="M3.5 12.5v2M20.5 12.5v2"/>'
 # the emoji beside send
 ICONS["smile"] = '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.2c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><path d="M9.2 9.6v.2M14.8 9.6v.2"/>'
 ICONS["user"] = '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-3.8 4-5.8 7.5-5.8s6.3 2 7.5 5.8"/>'
@@ -1464,16 +1471,16 @@ def ai_section(slug, product, title, tools, notes):
     tool_cards = cards([f"""<span class="typer ink-seat">{e(cmd)}</span>
 <span class="title">{e(what)}</span>
 <p class="muted">{e(text)}</p>
-{pill(f"idealistic.{plan}", href, "solid", "s", grad=f"g-{plan}")}""" for cmd, what, text, (plan, href) in tools], 420)
+{pill(f"idealistic.{plan}", href, "solid", "s", grad=f"g-{plan}") if plan else pill("Try it in the chat", href, "solid", "s", "doremi")}""" for cmd, what, text, (plan, href) in tools], 420)
     lines = "\n".join(f'<li>{tile("check", "ai", 28)}{e(n)}</li>' for n in notes)
     return section(slug, product, e(title), tool_cards + gap(20) + card(f"""<span class="title">What it reads, and where it runs.</span>
 <ul class="ticks tiles">
 {lines}
 </ul>
-<a href="/#privacy">More about your messages</a>"""))
+<a href="/legal/privacy_policy/#ai">More about your messages</a>"""))
 
 
-page("/idealistic.ai/", f"AI | {BRAND}", "The AI in our products: /ai in doremi.chat, what it answers and what it reads.", "ai",
+page("/idealistic.ai/", f"AI | {BRAND}", "The AI in our products: bot, the helper, and /ai in doremi.chat, what they answer and what they read.", "ai",
      hero(None, "AI<br><span>In our products.</span>",
           "What our AI does, what it reads and who answers, product by product. doremi.chat first, more as we release them.")
      + "".join(ai_section(*p) for p in AI_PRODUCTS))
@@ -1783,6 +1790,9 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
           "When someone uses /ai, the AI that answers only gets the messages that person may use: messages "
           "posted in channels they share with you, at most the last 50 of each, and never those of "
           "people who turned this off with /o: theirs show as \u201c[withheld by its author]\u201d.",
+          "bot, the helper (@bot), uses the same model. It gets your question and, when you are in a channel, its "
+          "latest 20 messages (withheld for anyone who turned this off with /o). Only you see its answers, every "
+          "one says it comes from an AI, and it never takes a seat or becomes anyone's contact.",
           "AI never makes decisions about you that have legal or similarly significant effects.",
       ]),
        ("who-sees-it", "Who can see your data", [
@@ -2309,6 +2319,7 @@ TOUR_CARDS = [
     ("list", False, tile("join", "doc", 40), "Send <code>#</code>: your channels."),
     ("enter", False, tile("join", "doc", 40), f"Send <code>{CH}</code>: a channel's number takes you in, and what you write goes to it."),
     ("who", False, SEATS_SMALL, f"Send <code>@</code>: who's in {CH}, each by seat (do, re, mi, fa, sol). Once someone's there, <code>@re</code> asks re to be your contact."),
+    ("bot", False, tile("bot", "brand", 40), "Send <code>@bot hi</code>: bot, the helper, answers. It's an AI, always here, it only talks when you write @bot, and only you see it."),
     ("leave", False, tile("t-/", "doc", 40), f"Send <code>#</code>: you leave {CH}. <code>/{CH}</code> leaves it by its number, from anywhere, and <code>/@re</code> removes a contact the same way."),
     ("how", True, NOTE_ART, "Send <code>%</code>: how close a message must be to reach you (your plan sets it). Notifications look like this: "
      + action("Send me a test notification", "soft", "s", "bell", ' id="tour-test"')),

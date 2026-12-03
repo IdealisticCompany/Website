@@ -1317,7 +1317,8 @@
       return matches(channelHints(), first, first !== '#');
     }
     if (lead === '@') {
-      return matches(acceptHints().concat(contactHints()), first, first !== '@');
+      // and the helper, always there: @bot and a question
+      return matches(acceptHints().concat(contactHints(), [{text: '@bot', about: 'AI helper: ask it anything, only you see it'}]), first, first !== '@');
     }
     if (lead === '!') {
       return matches(markHints('!', 'mute or unmute, everywhere', 'Who you muted'), first, first !== '!');

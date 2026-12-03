@@ -49,9 +49,10 @@
       rings.shift();
     }
     rings.push({x: x, y: y, vx: still ? 0 : vx * CARRY, vy: still ? 0 : vy * CARRY, born: now() + delay, strength: strength});
+    // the first frame right away (a busy or hidden tab may wait long for the next), the rest frame by frame
     if (!drawing) {
       drawing = true;
-      (window.requestAnimationFrame || function (f) { return setTimeout(f, 16); })(draw);
+      draw();
     }
   }
 
