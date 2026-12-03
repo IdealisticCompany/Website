@@ -244,7 +244,7 @@
     var a = linkOf(event.target);
     var hint;
 
-    if (!ours(a) || fetched[a.href]) {
+    if (!ours(a) || fetched[a.href] || /\b(leaving|waiting)\b/.test(root.className)) {
       return;
     }
     fetched[a.href] = true;
@@ -258,31 +258,52 @@
   document.addEventListener('focusin', ahead);
   document.addEventListener('touchstart', ahead);
 
-  document.addEventListener('click', function (event) {
-    var a = linkOf(event.target);
-    var veil = document.getElementById('veil');
+  // the gray, made once (drawn clear first, so it comes slowly)
+  function veil() {
+    var v = document.getElementById('veil');
+
+    if (!v) {
+      v = document.createElement('div');
+      v.id = 'veil';
+      v.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(v);
+      v.getBoundingClientRect();
+    }
+    return v;
+  }
+
+  // what you clicked stays in colour: it, and whatever holds it in a layer of its own, above the gray
+  function raise(chosen) {
     var el;
 
-    if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !ours(a)) {
-      return;
-    }
-    if (!veil) {
-      veil = document.createElement('div');
-      veil.id = 'veil';
-      veil.setAttribute('aria-hidden', 'true');
-      document.body.appendChild(veil);
-      // drawn clear first, so the gray comes slowly
-      veil.getBoundingClientRect();
-    }
-    // what you clicked stays in colour: it, and whatever holds it in a layer of its own, above the gray
-    for (el = a; el && el !== document.body; el = el.parentNode) {
-      if (el === a || window.getComputedStyle(el).zIndex !== 'auto') {
+    for (el = chosen; el && el !== document.body && el.nodeType === 1; el = el.parentNode) {
+      if (el === chosen || window.getComputedStyle(el).zIndex !== 'auto') {
         if (window.getComputedStyle(el).position === 'static') {
           el.style.position = 'relative';
         }
         el.className += ' chosen-up';
       }
     }
+  }
+
+  // in colour again, all of it
+  function lower() {
+    var up2 = document.querySelectorAll('.chosen-up');
+    var i;
+
+    for (i = 0; i < up2.length; i++) {
+      up2[i].className = up2[i].className.replace(/\s*\bchosen-up\b/g, '');
+    }
+  }
+
+  document.addEventListener('click', function (event) {
+    var a = linkOf(event.target);
+
+    if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !ours(a)) {
+      return;
+    }
+    veil();
+    raise(a);
     root.className += ' leaving';
     try {
       window.sessionStorage.setItem(ARRIVE, String(Date.now()));
@@ -293,15 +314,146 @@
 
   // back here from the next page (the browser kept this one): in colour again
   window.addEventListener('pageshow', function (event) {
-    var up2 = document.querySelectorAll('.chosen-up');
-    var i;
-
     if (!event.persisted) {
       return;
     }
-    root.className = root.className.replace(/\s*\bleaving\b/g, '');
-    for (i = 0; i < up2.length; i++) {
-      up2[i].className = up2[i].className.replace(/\s*\bchosen-up\b/g, '');
+    root.className = root.className.replace(/\s*\b(leaving|waiting)\b/g, '');
+    lower();
+    release();
+  });
+
+  // ---------- waiting for our server, after you did something ----------
+  // the same gray while the answer comes: everything but what you pressed fades (only once it takes more than a
+  // moment, so a quick answer never flashes), and fades back in with what changed: signed in, an account made or
+  // deleted, a file ready. a few requests one after another are one wait. the chat's message box never waits on it:
+  // writing to people stays as it is (data-no-veil)
+  var acted = null; // what you pressed or sent, and when
+  var pending = 0;
+  var starting = null;
+  var ending = null;
+  // meanwhile the rest of the page waits: what it asks for on its own goes once the gray lifts (never, when leaving),
+  // so what you're waiting for has the connection to itself
+  var held = [];
+
+  function busy() {
+    return Boolean(starting) || /\b(leaving|waiting)\b/.test(root.className);
+  }
+
+  function release() {
+    var go = held;
+    var i;
+
+    held = [];
+    for (i = 0; i < go.length; i++) {
+      go[i]();
+    }
+  }
+
+  function noted(event) {
+    var el = event.type === 'submit'
+      ? event.submitter || (event.target.contains(document.activeElement) ? document.activeElement : event.target)
+      : up(event.target, function (x) { return /^(BUTTON|A|INPUT|SELECT|SUMMARY|FORM)$/.test(x.tagName); });
+
+    acted = el && !up(el, function (x) { return x.hasAttribute('data-no-veil'); }) ? {el: el, at: Date.now()} : null;
+  }
+
+  document.addEventListener('click', noted, true);
+  document.addEventListener('submit', noted, true);
+
+  function begin() {
+    var chosen;
+
+    if (!acted || Date.now() - acted.at > 1000) {
+      return false;
+    }
+    pending++;
+    clearTimeout(ending);
+    ending = null;
+    if (pending === 1 && !starting && !/\bwaiting\b/.test(root.className)) {
+      chosen = acted.el;
+      starting = setTimeout(function () {
+        starting = null;
+        veil();
+        raise(chosen);
+        root.className += ' waiting';
+      }, 150);
+    }
+    return true;
+  }
+
+  function end() {
+    pending = Math.max(0, pending - 1);
+    if (pending) {
+      return;
+    }
+    // the next request of the same thing, if there is one, is the same wait
+    if (acted) {
+      acted.at = Date.now();
+    }
+    ending = setTimeout(function () {
+      ending = null;
+      clearTimeout(starting);
+      starting = null;
+      root.className = root.className.replace(/\s*\bwaiting\b/g, '');
+      if (!busy()) {
+        release();
+      }
+      setTimeout(function () {
+        if (!/\b(leaving|waiting)\b/.test(root.className)) {
+          lower();
+        }
+      }, 1700);
+    }, 250);
+  }
+
+  if (window.fetch) {
+    var plainFetch = window.fetch;
+
+    window.fetch = function () {
+      var args = arguments;
+      var counted = begin();
+      var answer;
+
+      if (!counted && busy()) {
+        return new Promise(function (resolve, reject) {
+          held.push(function () {
+            plainFetch.apply(window, args).then(resolve, reject);
+          });
+        });
+      }
+      answer = plainFetch.apply(window, args);
+
+      if (counted) {
+        answer.then(end, end);
+      }
+      return answer;
+    };
+  }
+  var plainSend = XMLHttpRequest.prototype.send;
+
+  XMLHttpRequest.prototype.send = function () {
+    var request = this;
+    var args = arguments;
+
+    if (begin()) {
+      this.addEventListener('loadend', end);
+    } else if (busy()) {
+      held.push(function () {
+        plainSend.apply(request, args);
+      });
+      return undefined;
+    }
+    return plainSend.apply(this, args);
+  };
+
+  // an answer that takes you to another page: it fades in from this gray
+  window.addEventListener('beforeunload', function () {
+    if (/\b(leaving|waiting)\b/.test(root.className)) {
+      try {
+        window.sessionStorage.setItem(ARRIVE, String(Date.now()));
+      } catch (error) {
+        // it just appears
+      }
     }
   });
 

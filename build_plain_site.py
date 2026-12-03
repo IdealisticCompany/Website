@@ -510,7 +510,9 @@ button, input, select, textarea {{ font-family: inherit; }}
 #bell-none {{ margin: 8px 0 0; }}
 /* leaving for another of our pages: everything fades to the page's gray, but what you clicked (site.js) */
 #veil {{ position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 900; background: #dbdbdb; opacity: 0; pointer-events: none; transition: opacity 1.6s ease; }}
-.leaving #veil {{ opacity: 0.9; }}
+.leaving #veil, .waiting #veil {{ opacity: 0.9; }}
+/* meanwhile everything else holds still */
+.leaving *, .waiting * {{ animation-play-state: paused !important; }}
 .chosen-up {{ z-index: 901 !important; }}
 /* arriving from one of our links: the page comes in from that gray, slowly */
 @keyframes unveil {{ 0% {{ opacity: 0.9; }} 100% {{ opacity: 0; }} }}
@@ -2578,7 +2580,7 @@ chat = f"""<div id="chat" data-api="{API}">
 <div id="chat-emojis" class="emojis" role="group" aria-label="Emoji" hidden>{emoji_buttons}</div>
 <div id="chat-attached" class="attached" hidden></div>
 <div id="chat-hints" class="hints" role="listbox" aria-label="Suggestions" hidden></div>
-<form id="chat-write">
+<form id="chat-write" data-no-veil>
 <div class="composer">
 {round_button("clip", "Add photos (up to 3)", ' id="chat-attach"', "page")}
 <label for="chat-text" hidden>Message</label>
