@@ -875,6 +875,17 @@ code.promo {{ display: inline-block; padding: 2px 8px; border: 1px dashed #1a7f3
 body.chat-page {{ background: #c6ccdf; }}
 .chat-page .room {{ margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }}
 .chat-page .top .btn.soft, .chat-page .top .round {{ background: #dbdbdb; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }}
+/* the place you're on: the brand's colours on a layer of their own, faded in and out. a click picks the next place
+   before it opens (site.js), so the colour moves there while the page changes, and the new page opens with it there */
+.top .nav .btn {{ position: relative; z-index: 0; transition: color 0.6s ease; }}
+.top .nav .btn:before {{ content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; border-radius: inherit; opacity: 0; transition: opacity 0.6s ease; {gradient(GRADS["brand"], "135deg")} }}
+.top .nav .btn[aria-current], .top .nav .btn.picked {{ color: #ffffff; }}
+.top .nav .btn[aria-current]:before, .top .nav .btn.picked:before {{ opacity: 1; }}
+.top .nav.picking .btn[aria-current] {{ color: #0a0a0a; }}
+.top .nav.picking .btn[aria-current]:before {{ opacity: 0; }}
+.top .nav.picking .btn.picked {{ color: #ffffff; }}
+.top .nav.picking .btn.picked:before {{ opacity: 1; }}
+.top .nav .btn[aria-current]:hover {{ background: #d0d0d0; }}
 .chat-page .foot {{ margin-top: 24px; }}
 .chat-page .foot .card {{ background: #dbdbdb; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }}
 /* no email: beside send, until a code is on its way */
@@ -1243,7 +1254,7 @@ def bell() -> tuple[str, str]:
 
 def nav(current: str = "") -> str:
     """one row: the places, then the bell and your account (narrower, cells: icons named underneath)"""
-    links = "".join(f'<a class="btn s{"" if key == current else " soft"}" href="{e(href)}"{CURRENT if key == current else ""}>'
+    links = "".join(f'<a class="btn s soft" href="{e(href)}"{CURRENT if key == current else ""}>'
                      f'{icon(key)}<span class="nav-word">{wrappable(text)}</span></a>' for key, text, href in NAV)
     ring, notes = bell()
     return f"""<header class="top">

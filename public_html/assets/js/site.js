@@ -55,7 +55,7 @@
     style = document.createElement('style');
     style.id = 'arrive-keep';
     style.appendChild(document.createTextNode('.arriving a[href="' + href.replace(/["\\]/g, '\\$&') +
-      '"] { position: relative; z-index: 901; }'));
+      '"] { position: relative; z-index: 901 !important; }'));
     document.head.appendChild(style);
   }
 
@@ -384,6 +384,37 @@
     }
   }
 
+  // the place you're going to, picked in the navigation before it opens: the colour moves there from the place you're
+  // on (none, going somewhere that isn't one of them)
+  function pick(a) {
+    var nav = document.querySelector('nav.nav');
+    var links = nav ? nav.querySelectorAll('a') : [];
+    var i;
+
+    if (!nav) {
+      return;
+    }
+    for (i = 0; i < links.length; i++) {
+      if (links[i].pathname === a.pathname) {
+        links[i].className += ' picked';
+      }
+    }
+    nav.className += ' picking';
+  }
+
+  function unpick() {
+    var nav = document.querySelector('nav.nav');
+    var picked = document.querySelectorAll('nav.nav .picked');
+    var i;
+
+    if (nav) {
+      nav.className = nav.className.replace(/\s*\bpicking\b/g, '');
+    }
+    for (i = 0; i < picked.length; i++) {
+      picked[i].className = picked[i].className.replace(/\s*\bpicked\b/g, '');
+    }
+  }
+
   // in colour again, all of it
   function lower() {
     var up2 = document.querySelectorAll('.chosen-up');
@@ -402,6 +433,7 @@
     }
     veil();
     raise(a);
+    pick(a);
     root.className += ' leaving';
     try {
       window.sessionStorage.setItem(ARRIVE, String(Date.now()));
@@ -419,6 +451,8 @@
     root.className = root.className.replace(/\s*\b(leaving|waiting)\b/g, '');
     lower();
     release();
+    // and the place you're on is the one in colour again
+    unpick();
   });
 
   // ---------- waiting for our server, after you did something ----------
