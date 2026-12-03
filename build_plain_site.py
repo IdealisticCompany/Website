@@ -514,10 +514,10 @@ button, input, select, textarea {{ font-family: inherit; }}
 /* meanwhile everything else holds still */
 .leaving *, .waiting * {{ animation-play-state: paused !important; }}
 .chosen-up {{ z-index: 901 !important; }}
-/* arriving from one of our links: the page comes in from that gray, slowly */
-@keyframes unveil {{ 0% {{ opacity: 0.9; }} 100% {{ opacity: 0; }} }}
-.arriving body:after {{ content: ""; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 900; background: #dbdbdb; opacity: 0; pointer-events: none; animation: unveil 1.2s ease; }}
-.calm body:after {{ animation: none; }}
+/* arriving from one of our links: the page stays in that gray until it's all there, then comes in slowly (site.js) */
+.arriving body:after {{ content: ""; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 900; background: #dbdbdb; opacity: 0.9; pointer-events: none; transition: opacity 1.2s ease; }}
+.arriving.arrived body:after {{ opacity: 0; }}
+.calm body:after {{ transition: none; }}
 /* a tap anywhere on the bell is the bell's */
 #bell * {{ pointer-events: none; }}
 #bell-me {{ margin: 0 0 12px; padding: 0 0 12px; border-bottom: 1px solid #c6c6c6; }}
@@ -1373,6 +1373,11 @@ def link_mentions(html: str, path: str) -> str:
 def write(path: str, html: str) -> None:
     html = re.sub("\x00(.*?)\x01", _reveal, html, flags=re.S)
     html = link_mentions(html, path)
+    # what the page loads once it's open, so a first visit can wait in gray for it (site.js): your account (the chat and
+    # the account page, signed in) and the prices in your currency
+    loads = [w for w, there in (("account", 'id="chat"' in html or 'id="you-page"' in html), ("prices", 'class="money"' in html)) if there]
+    if loads:
+        html = html.replace('<html lang="en">', f'<html lang="en" data-loads="{" ".join(loads)}">', 1)
     assert "\x00" not in html and "<font" not in html, path
     html = version_assets(html)
     target = ROOT / path.strip("/") / "index.html" if path != "/" else ROOT / "index.html"

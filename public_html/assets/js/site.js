@@ -10,20 +10,88 @@
     root.className += ' calm';
   }
 
-  // arriving from one of our links (in the last few seconds): the page comes in from the gray the last one faded to,
-  // slowly (the stylesheet's unveil). this runs in the head, before anything is drawn
+  // arriving from one of our links (in the last few seconds): the page stays in the gray the last one faded to until
+  // it's all there (loaded, and what its scripts asked for while starting answered), then comes in slowly, so
+  // nothing pops in after. 3 seconds at the most. this runs in the head, before anything is drawn
   var ARRIVE = 'idealistic-arrive';
+  var arriving = false;
+  var arrivingWaits = 0;
+  var loaded = false;
+
+  function arrived() {
+    if (!arriving || !loaded || arrivingWaits) {
+      return;
+    }
+    arriving = false;
+    setTimeout(function () {
+      root.className += ' arrived';
+      setTimeout(function () {
+        root.className = root.className.replace(/\s*\b(arriving|arrived)\b/g, '');
+      }, 1300);
+    }, 60);
+  }
+
+  // a first visit (from an address or another site) waits in the gray too, when the page has something to load first:
+  // your account (signed in) or the prices in your currency (until your country is known)
+  function loadsFirst() {
+    var loads = ' ' + (root.getAttribute('data-loads') || '') + ' ';
+
+    try {
+      return (loads.indexOf(' account ') !== -1 && signedIn())
+        || (loads.indexOf(' prices ') !== -1 && !window.sessionStorage.getItem('idealistic-country'));
+    } catch (error) {
+      return false;
+    }
+  }
+
+  // the link you clicked to come here, kept in colour from the first moment, like it was as you left: every link to
+  // the same place stays above the gray
+  function keepLink(href) {
+    var style;
+
+    if (!href || !document.head) {
+      return;
+    }
+    style = document.createElement('style');
+    style.id = 'arrive-keep';
+    style.appendChild(document.createTextNode('.arriving a[href="' + href.replace(/["\\]/g, '\\$&') +
+      '"] { position: relative; z-index: 901; }'));
+    document.head.appendChild(style);
+  }
 
   try {
     if (Date.now() - Number(window.sessionStorage.getItem(ARRIVE) || 0) < 10000) {
+      keepLink(window.sessionStorage.getItem(ARRIVE + '-link'));
+    }
+    window.sessionStorage.removeItem(ARRIVE + '-link');
+    if (Date.now() - Number(window.sessionStorage.getItem(ARRIVE) || 0) < 10000 || loadsFirst()) {
+      arriving = true;
       root.className += ' arriving';
+      window.addEventListener('load', function () {
+        loaded = true;
+        arrived();
+      });
       setTimeout(function () {
-        root.className = root.className.replace(/\s*\barriving\b/g, '');
-      }, 1400);
+        loaded = true;
+        arrivingWaits = 0;
+        arrived();
+      }, 3000);
     }
     window.sessionStorage.removeItem(ARRIVE);
   } catch (error) {
     // no storage: no fade in
+  }
+
+  // a request made while arriving: the page comes in once it's answered
+  function arrivingRequest() {
+    if (!arriving) {
+      return null;
+    }
+    arrivingWaits++;
+    return function () {
+      arrivingWaits = Math.max(0, arrivingWaits - 1);
+      arrived();
+    };
   }
 
   // the keys, unless you're typing somewhere: left and right (or a and d) go to the place before or after this one at
@@ -175,7 +243,8 @@
     var taxes = document.querySelectorAll('.tax');
     var i;
 
-    if (!country || EUROPE.indexOf(country) !== -1) {
+    // "--": the lookup didn't answer, and the prices stay in euros
+    if (!country || country === '--' || EUROPE.indexOf(country) !== -1) {
       return;
     }
     for (i = 0; i < prices.length; i++) {
@@ -205,14 +274,21 @@
     ask.open('GET', '/cdn-cgi/trace');
     ask.onload = function () {
       var found = /(?:^|\n)loc=([A-Z]{2})/.exec(ask.responseText || '');
+      var country = ask.status === 200 && found ? found[1] : '--';
 
-      if (ask.status === 200 && found) {
-        try {
-          sessionStorage.setItem(COUNTRY, found[1]);
-        } catch (error) {
-          // not kept: asked again on the next page
-        }
-        inDollars(found[1]);
+      // known (or not to be known) for the rest of the visit: no page waits for it again
+      try {
+        sessionStorage.setItem(COUNTRY, country);
+      } catch (error) {
+        // not kept: asked again on the next page
+      }
+      inDollars(country);
+    };
+    ask.onerror = function () {
+      try {
+        sessionStorage.setItem(COUNTRY, '--');
+      } catch (error) {
+        // asked again on the next page
       }
     };
     ask.send();
@@ -232,8 +308,8 @@
     if (a.protocol !== window.location.protocol || a.host !== window.location.host) {
       return false;
     }
-    // somewhere else on this same page
-    return !(a.pathname === window.location.pathname && a.search === window.location.search);
+    // somewhere else on this same page (nothing loads); the same page again does load, and fades like any other
+    return !(a.pathname === window.location.pathname && a.search === window.location.search && a.hash);
   }
 
   function linkOf(target) {
@@ -252,6 +328,28 @@
     hint.rel = 'prefetch';
     hint.href = a.href;
     document.head.appendChild(hint);
+    // and its scripts and stylesheets, so the next page has them all when it comes in
+    if (window.fetch && plainFetch) {
+      plainFetch.call(window, a.href, {credentials: 'same-origin'}).then(function (res) {
+        return res.ok ? res.text() : '';
+      }).then(function (html) {
+        var found = /<script[^>]+src="([^"]+)"|<link[^>]+rel="stylesheet"[^>]+href="([^"]+)"/g;
+        var m, url, more;
+
+        while ((m = found.exec(html))) {
+          url = m[1] || m[2];
+          if (url && !fetched[url] && url.charAt(0) === '/') {
+            fetched[url] = true;
+            more = document.createElement('link');
+            more.rel = 'prefetch';
+            more.href = url;
+            document.head.appendChild(more);
+          }
+        }
+      }).catch(function () {
+        // only the page itself ahead, then
+      });
+    }
   }
 
   document.addEventListener('mouseover', ahead);
@@ -307,6 +405,7 @@
     root.className += ' leaving';
     try {
       window.sessionStorage.setItem(ARRIVE, String(Date.now()));
+      window.sessionStorage.setItem(ARRIVE + '-link', a.getAttribute('href'));
     } catch (error) {
       // the next page just appears
     }
@@ -406,12 +505,13 @@
     }, 250);
   }
 
-  if (window.fetch) {
-    var plainFetch = window.fetch;
+  var plainFetch = window.fetch || null;
 
+  if (window.fetch) {
     window.fetch = function () {
       var args = arguments;
       var counted = begin();
+      var settled = arrivingRequest();
       var answer;
 
       if (!counted && busy()) {
@@ -422,6 +522,9 @@
         });
       }
       answer = plainFetch.apply(window, args);
+      if (settled) {
+        answer.then(settled, settled);
+      }
 
       if (counted) {
         answer.then(end, end);
@@ -434,7 +537,11 @@
   XMLHttpRequest.prototype.send = function () {
     var request = this;
     var args = arguments;
+    var settled = arrivingRequest();
 
+    if (settled) {
+      this.addEventListener('loadend', settled);
+    }
     if (begin()) {
       this.addEventListener('loadend', end);
     } else if (busy()) {
