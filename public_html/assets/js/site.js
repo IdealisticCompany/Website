@@ -10,6 +10,22 @@
     root.className += ' calm';
   }
 
+  // arriving from one of our links (in the last few seconds): the page comes in from the gray the last one faded to,
+  // slowly (the stylesheet's unveil). this runs in the head, before anything is drawn
+  var ARRIVE = 'idealistic-arrive';
+
+  try {
+    if (Date.now() - Number(window.sessionStorage.getItem(ARRIVE) || 0) < 10000) {
+      root.className += ' arriving';
+      setTimeout(function () {
+        root.className = root.className.replace(/\s*\barriving\b/g, '');
+      }, 1400);
+    }
+    window.sessionStorage.removeItem(ARRIVE);
+  } catch (error) {
+    // no storage: no fade in
+  }
+
   // the keys, unless you're typing somewhere: left and right (or a and d) go to the place before or after this one at
   // the top, round and round, w and s scroll up and down
   document.addEventListener('keydown', function (event) {
@@ -204,6 +220,91 @@
 
   document.addEventListener('DOMContentLoaded', currency);
 
+  // ---------- leaving for another of our pages ----------
+  // pointing at (or touching) a link of ours fetches its page ahead; clicking it, everything slowly fades to gray but
+  // what you clicked, until the next page is there
+  var fetched = {};
+
+  function ours(a) {
+    if (!a || !a.href || a.target || a.hasAttribute('download')) {
+      return false;
+    }
+    if (a.protocol !== window.location.protocol || a.host !== window.location.host) {
+      return false;
+    }
+    // somewhere else on this same page
+    return !(a.pathname === window.location.pathname && a.search === window.location.search);
+  }
+
+  function linkOf(target) {
+    return up(target, function (el) { return el.tagName === 'A'; });
+  }
+
+  function ahead(event) {
+    var a = linkOf(event.target);
+    var hint;
+
+    if (!ours(a) || fetched[a.href]) {
+      return;
+    }
+    fetched[a.href] = true;
+    hint = document.createElement('link');
+    hint.rel = 'prefetch';
+    hint.href = a.href;
+    document.head.appendChild(hint);
+  }
+
+  document.addEventListener('mouseover', ahead);
+  document.addEventListener('focusin', ahead);
+  document.addEventListener('touchstart', ahead);
+
+  document.addEventListener('click', function (event) {
+    var a = linkOf(event.target);
+    var veil = document.getElementById('veil');
+    var el;
+
+    if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !ours(a)) {
+      return;
+    }
+    if (!veil) {
+      veil = document.createElement('div');
+      veil.id = 'veil';
+      veil.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(veil);
+      // drawn clear first, so the gray comes slowly
+      veil.getBoundingClientRect();
+    }
+    // what you clicked stays in colour: it, and whatever holds it in a layer of its own, above the gray
+    for (el = a; el && el !== document.body; el = el.parentNode) {
+      if (el === a || window.getComputedStyle(el).zIndex !== 'auto') {
+        if (window.getComputedStyle(el).position === 'static') {
+          el.style.position = 'relative';
+        }
+        el.className += ' chosen-up';
+      }
+    }
+    root.className += ' leaving';
+    try {
+      window.sessionStorage.setItem(ARRIVE, String(Date.now()));
+    } catch (error) {
+      // the next page just appears
+    }
+  });
+
+  // back here from the next page (the browser kept this one): in colour again
+  window.addEventListener('pageshow', function (event) {
+    var up2 = document.querySelectorAll('.chosen-up');
+    var i;
+
+    if (!event.persisted) {
+      return;
+    }
+    root.className = root.className.replace(/\s*\bleaving\b/g, '');
+    for (i = 0; i < up2.length; i++) {
+      up2[i].className = up2[i].className.replace(/\s*\bchosen-up\b/g, '');
+    }
+  });
+
   // signed in to doremi.chat on this browser
   function signedIn() {
     try {
@@ -270,6 +371,8 @@
       }
       document.getElementById('bell-none').hidden = left > 0;
       badge.hidden = left === 0;
+      // news: the bell rings now and then
+      bell.className = bell.className.replace(/\s*\bnews\b/g, '') + (left ? ' news' : '');
       badge.textContent = String(left);
     }
 

@@ -25,9 +25,9 @@ button, input, select, textarea { font-family: inherit; }
 /* the bell, beside your account: what's new counted in a round badge on the bell's corner, the way phones show it on
    an app, and its notes under the header when tapped */
 .top { position: relative; }
-.top .ends #bell .bell-glyph { position: relative; display: block; width: 20px; height: 20px; margin: 7px auto; }
+.top .ends #bell .bell-glyph { position: relative; display: block; width: 24px; height: 24px; margin: 5px auto; }
 .top .ends #bell .bell-glyph svg { margin: 0; }
-.bell-count { position: absolute; top: -9px; left: 11px; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border: 2px solid #dbdbdb; border-radius: 999px; background: #e5262f; color: #ffffff; font-size: 11px; font-weight: 700; line-height: 16px; text-align: center; }
+.bell-count { position: absolute; top: -8px; left: 13px; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border: 2px solid #dbdbdb; border-radius: 999px; background: #e5262f; color: #ffffff; font-size: 11px; font-weight: 700; line-height: 16px; text-align: center; }
 .bell-panel { position: absolute; top: 100%; right: 0; z-index: 20; width: 300px; margin-top: 0; padding: 12px; border-radius: 20px; background: #dbdbdb; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); white-space: normal; text-align: left; }
 .bell-panel .note { display: flex; align-items: center; margin: 4px 0 0; }
 .bell-panel .note a { flex: 1 1 auto; display: flex; align-items: center; min-width: 0; padding: 6px 8px; border-radius: 12px; color: #0a0a0a; text-decoration: none; line-height: 1.3; }
@@ -37,6 +37,14 @@ button, input, select, textarea { font-family: inherit; }
 .note-x { flex: none; width: 32px; height: 32px; margin: 0 0 0 4px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #4a4a4a; font-size: 20px; line-height: 32px; cursor: pointer; }
 .note-x:hover, .note-x:focus { background: #d0d0d0; }
 #bell-none { margin: 8px 0 0; }
+/* leaving for another of our pages: everything fades to the page's gray, but what you clicked (site.js) */
+#veil { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 900; background: #dbdbdb; opacity: 0; pointer-events: none; transition: opacity 1.6s ease; }
+.leaving #veil { opacity: 0.9; }
+.chosen-up { z-index: 901 !important; }
+/* arriving from one of our links: the page comes in from that gray, slowly */
+@keyframes unveil { 0% { opacity: 0.9; } 100% { opacity: 0; } }
+.arriving body:after { content: ""; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 900; background: #dbdbdb; opacity: 0; pointer-events: none; animation: unveil 1.2s ease; }
+.calm body:after { animation: none; }
 /* a tap anywhere on the bell is the bell's */
 #bell * { pointer-events: none; }
 #bell-me { margin: 0 0 12px; padding: 0 0 12px; border-bottom: 1px solid #c6c6c6; }
@@ -44,10 +52,27 @@ button, input, select, textarea { font-family: inherit; }
 /* your account: a circle as tall as the places beside it (34 in one row of words, 51 as cells, 59 on the smallest
    phones, where every cell has room for two lines) */
 .top .ends .round { width: 34px; height: 34px; }
-.top .ends .round svg { margin: 7px auto; }
+.top .ends .round svg { width: 24px; height: 24px; margin: 5px auto; }
+/* the bell and your account: no circle around them, alive instead. the bell rings now and then while it has news,
+   and when you point at it; the person breathes, and nods when you point at it; signed in, its dot breathes too.
+   pressed, they give a little. nothing moves for anyone who asked for less motion (.calm) */
+.top .ends .round, .chat-page .top .ends .round { background: transparent; box-shadow: none; color: #1f1f1f; }
+.top .ends .round:hover, .top .ends .round:focus { color: #4f46e5; }
+.top .ends .round.on { background: transparent; color: #4f46e5; }
+.top .ends .round svg { transition: transform 0.15s ease; }
+.top .ends .round:active svg { transform: scale(0.86); }
+@keyframes ring { 0% { transform: rotate(0); } 5% { transform: rotate(16deg); } 10% { transform: rotate(-14deg); } 15% { transform: rotate(10deg); } 20% { transform: rotate(-6deg); } 25% { transform: rotate(2deg); } 30%, 100% { transform: rotate(0); } }
+@keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+@keyframes nod { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-3px); } 60% { transform: translateY(1px); } }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(26, 127, 55, 0.5); } 70% { box-shadow: 0 0 0 7px rgba(26, 127, 55, 0); } 100% { box-shadow: 0 0 0 0 rgba(26, 127, 55, 0); } }
+#bell .bell-glyph svg { transform-origin: 50% 3px; }
+#bell.news .bell-glyph svg { animation: ring 5s ease-in-out 1s infinite; }
+#bell:hover .bell-glyph svg { animation: ring 3s ease-in-out 1; }
+#you svg { animation: breathe 4s ease-in-out infinite; }
+#you:hover svg { animation: nod 0.6s ease-in-out 1; }
 /* signed in: a dot on the person (site.js) */
 #you { position: relative; }
-#you.in:after { content: ""; position: absolute; top: 4px; right: 4px; width: 9px; height: 9px; border-radius: 50%; background: #1a7f37; border: 2px solid #dbdbdb; }
+#you.in:after { content: ""; position: absolute; top: 50%; left: 50%; width: 9px; height: 9px; margin: -15px 0 0 5px; border-radius: 50%; background: #1a7f37; border: 2px solid #dbdbdb; animation: pulse 2.4s ease-out infinite; }
 /* the account page's clock: what an account without an email has left */
 .you-clock { font-size: 44px; line-height: 52px; font-weight: 800; letter-spacing: 2px; color: #c81e1e; }
 #you-page .row .field { margin-bottom: 8px; }
@@ -62,8 +87,8 @@ button, input, select, textarea { font-family: inherit; }
   .nav .nav-word { display: block; font-size: 12px; line-height: 14px; font-weight: 600; word-wrap: break-word; }
   .top .nav .btn { height: 51px; }
   .top .ends .round { width: 51px; height: 51px; }
-  .top .ends .round svg { margin: 15px auto; }
-  .top .ends #bell .bell-glyph { margin: 15px auto; }
+  .top .ends .round svg { margin: 13px auto; }
+  .top .ends #bell .bell-glyph { margin: 13px auto; }
 }
 @media (max-width: 899px) {
   .top .nav .btn { width: 24%; }
@@ -87,8 +112,8 @@ button, input, select, textarea { font-family: inherit; }
   .nav { padding-right: 71px; }
   .top .ends { width: 63px; }
   .top .ends .round { width: 63px; height: 63px; margin-left: 0; }
-  .top .ends .round svg { margin: 21px auto; }
-  .top .ends #bell .bell-glyph { margin: 21px auto; }
+  .top .ends .round svg { margin: 19px auto; }
+  .top .ends #bell .bell-glyph { margin: 19px auto; }
 }
 
 /* icons */
