@@ -204,20 +204,114 @@
 
   document.addEventListener('DOMContentLoaded', currency);
 
-  // signed in to doremi.chat on this browser: a dot on the person (once the page is there)
-  document.addEventListener('DOMContentLoaded', function () {
-    var you = document.getElementById('you');
-    var signed = false;
-
+  // signed in to doremi.chat on this browser
+  function signedIn() {
     try {
       var s = JSON.parse(window.localStorage.getItem('doremi-web') || 'null');
-      signed = Boolean(s && s.inbox && s.token);
+      return Boolean(s && s.inbox && s.token);
     } catch (error) {
-      signed = false;
+      return false;
     }
-    if (you && signed) {
+  }
+
+  // signed in: a dot on the person (once the page is there)
+  document.addEventListener('DOMContentLoaded', function () {
+    var you = document.getElementById('you');
+
+    if (you && signedIn()) {
       you.className += ' in';
       you.setAttribute('title', 'Your account (signed in)');
     }
+  });
+
+  // ---------- the bell, beside your account ----------
+  // a tap opens its notes: a note for each of our places, gone once you've been there or said got it (kept on this
+  // browser), with how many are left on the bell. signed in, your notifications come first: on doremi.chat the button
+  // turns them on or sends a test one (chat.js), anywhere else it takes you there
+  document.addEventListener('DOMContentLoaded', function () {
+    var bell = document.getElementById('bell');
+    var panel = document.getElementById('bell-panel');
+    var SEEN = 'idealistic-seen';
+    var seen = [];
+    var notes, i;
+
+    if (!bell || !panel) {
+      return;
+    }
+    try {
+      seen = JSON.parse(window.localStorage.getItem(SEEN) || '[]') || [];
+    } catch (error) {
+      seen = [];
+    }
+
+    function remember(path) {
+      if (seen.indexOf(path) !== -1) {
+        return;
+      }
+      seen.push(path);
+      try {
+        window.localStorage.setItem(SEEN, JSON.stringify(seen));
+      } catch (error) {
+        // kept for this page only
+      }
+    }
+
+    // this page: seen (doremi.chat is / and /doremi.chat/)
+    remember(window.location.pathname === '/doremi.chat/' ? '/' : window.location.pathname);
+    notes = panel.querySelectorAll('[data-note]');
+
+    function count() {
+      var left = 0;
+      var badge = document.getElementById('bell-count');
+
+      for (i = 0; i < notes.length; i++) {
+        notes[i].hidden = seen.indexOf(notes[i].getAttribute('data-note')) !== -1;
+        left += notes[i].hidden ? 0 : 1;
+      }
+      document.getElementById('bell-none').hidden = left > 0;
+      badge.hidden = left === 0;
+      badge.textContent = String(left);
+    }
+
+    function open(on) {
+      panel.hidden = !on;
+      bell.setAttribute('aria-expanded', String(on));
+    }
+
+    function mine() {
+      var chat = Boolean(document.getElementById('chat'));
+      document.getElementById('bell-me').hidden = !signedIn();
+      document.getElementById('bell-push').hidden = !chat;
+      document.getElementById('bell-go').hidden = chat;
+    }
+
+    count();
+    bell.addEventListener('click', function (event) {
+      // the bell's own: the tap that opens it never reaches what closes it
+      event.stopPropagation();
+      mine();
+      count();
+      open(panel.hidden);
+    });
+    panel.addEventListener('click', function (event) {
+      var x = up(event.target, function (el) { return el.hasAttribute('data-note-x'); });
+
+      if (x) {
+        remember(x.parentNode.getAttribute('data-note'));
+        count();
+      }
+    });
+    // a tap anywhere else, or escape: it closes
+    document.addEventListener('click', function (event) {
+      if (!panel.hidden && !panel.contains(event.target) && !bell.contains(event.target)) {
+        open(false);
+      }
+    });
+    document.addEventListener('keydown', function (event) {
+      if ((event.key === 'Escape' || event.keyCode === 27) && !panel.hidden) {
+        open(false);
+        bell.focus();
+      }
+    });
   });
 })();

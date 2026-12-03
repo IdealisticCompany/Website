@@ -43,11 +43,7 @@ NAV = [
     ("news", "News", "/idealistic.news/"),
     ("faq", "Help", "/idealistic.help/"),
     ("ai", "AI", "/idealistic.ai/"),
-    ("work", "Work", "/idealistic.work/"),
-    ("sales", "Sales", "/idealistic.sale/"),
-    ("discounts", "Discounts", "/idealistic.discount/"),
     ("click", "Click", "/idealistic.click/"),
-    ("email", "Contact", "/idealistic.contact/"),
 ]
 LEGAL_NAV = [
     ("terms_of_use", "Terms of Use", "/legal/terms_of_use/"),
@@ -76,10 +72,10 @@ OTHER_DOMAINS = {"idealistic.enterprises", "idealistic.email", "idealistic.ai", 
                  "idealistic.legal", "idealistic.chat", "idealistic.business"}
 # where a domain without a page of its own leads
 LEADS_TO = {"idealistic.chat": "doremi.chat", "idealistic.business": "our company page"}
-# every domain we own: the navigation's (/<domain>/), doremi.chat, one per plan and the others. every address on
-# them reaches us (cloudflare email routing)
+# every domain we own: the navigation's (/<domain>/), the footer's (contact, sales, work), doremi.chat, one per plan
+# and the others. every address on them reaches us (cloudflare email routing)
 OWNED_DOMAINS = sorted({path.strip("/") for _, _, path in NAV + LEGAL_NAV if re.fullmatch(r"/[a-z]+\.[a-z]+/", path)}
-                       | {"doremi.chat"} | {f"idealistic.{plan}" for plan in PLANS} | OTHER_DOMAINS,
+                       | {"idealistic.contact", "idealistic.sale", "idealistic.discount", "idealistic.work"} | {"doremi.chat"} | {f"idealistic.{plan}" for plan in PLANS} | OTHER_DOMAINS,
                        key=lambda d: (PRODUCTS.index(d) if d in PRODUCTS else len(PRODUCTS), d))
 
 
@@ -469,6 +465,10 @@ def gradient(stops, way="180deg"):
     return f"background: {stops[-1]}; background: linear-gradient({way}, {', '.join(stops)});"
 
 
+# the corners, everywhere: small things (codes, keys, tags) 8, fields, pictures and the places' buttons 12, cards,
+# bubbles and panels 20, the big frames (the chat, its message box, the pond) 28. pills and circles round all the way
+R_S, R_M, R_L, R_XL = 8, 12, 20, 28
+
 CSS = f"""/* idealistic.enterprises: everything here works in internet explorer 11 too. no variables, no grid, no clamp.
    one theme, grey, between white and black: fifty shades of it, and every grey here is one of them */
 html, body {{ margin: 0; padding: 0; }}
@@ -493,6 +493,29 @@ button, input, select, textarea {{ font-family: inherit; }}
 .top {{ display: flex; align-items: center; justify-content: space-between; padding: 16px 0 8px; }}
 .top .ends {{ flex: none; white-space: nowrap; }}
 .top .ends .round {{ margin-left: 6px; }}
+/* the bell, beside your account: what's new counted in a round badge on the bell's corner, the way phones show it on
+   an app, and its notes under the header when tapped */
+.top {{ position: relative; }}
+.top .ends #bell .bell-glyph {{ position: relative; display: block; width: 20px; height: 20px; margin: 7px auto; }}
+.top .ends #bell .bell-glyph svg {{ margin: 0; }}
+.bell-count {{ position: absolute; top: -9px; left: 11px; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border: 2px solid #dbdbdb; border-radius: 999px; background: #e5262f; color: #ffffff; font-size: 11px; font-weight: 700; line-height: 16px; text-align: center; }}
+.bell-panel {{ position: absolute; top: 100%; right: 0; z-index: 20; width: 300px; margin-top: 0; padding: 12px; border-radius: {R_L}px; background: #dbdbdb; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); white-space: normal; text-align: left; }}
+.bell-panel .note {{ display: flex; align-items: center; margin: 4px 0 0; }}
+.bell-panel .note a {{ flex: 1 1 auto; display: flex; align-items: center; min-width: 0; padding: 6px 8px; border-radius: {R_M}px; color: #0a0a0a; text-decoration: none; line-height: 1.3; }}
+.bell-panel .note a:hover, .bell-panel .note a:focus {{ background: #d0d0d0; }}
+.note-icon {{ flex: none; width: 32px; height: 32px; margin-right: 10px; border-radius: 50%; background: #d0d0d0; text-align: center; }}
+.note-icon .i {{ margin-top: 7px; vertical-align: top; }}
+.note-x {{ flex: none; width: 32px; height: 32px; margin: 0 0 0 4px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #4a4a4a; font-size: 20px; line-height: 32px; cursor: pointer; }}
+.note-x:hover, .note-x:focus {{ background: #d0d0d0; }}
+#bell-none {{ margin: 8px 0 0; }}
+/* a tap anywhere on the bell is the bell's */
+#bell * {{ pointer-events: none; }}
+#bell-me {{ margin: 0 0 12px; padding: 0 0 12px; border-bottom: 1px solid #c6c6c6; }}
+#bell-me p {{ margin: 2px 0 8px; }}
+/* your account: a circle as tall as the places beside it (34 in one row of words, 51 as cells, 59 on the smallest
+   phones, where every cell has room for two lines) */
+.top .ends .round {{ width: 34px; height: 34px; }}
+.top .ends .round svg {{ margin: 7px auto; }}
 /* signed in: a dot on the person (site.js) */
 #you {{ position: relative; }}
 #you.in:after {{ content: ""; position: absolute; top: 4px; right: 4px; width: 9px; height: 9px; border-radius: 50%; background: #1a7f37; border: 2px solid #dbdbdb; }}
@@ -505,27 +528,38 @@ button, input, select, textarea {{ font-family: inherit; }}
 @media (max-width: 1439px) {{
   .top {{ align-items: flex-start; }}
   .nav {{ display: flex; flex-wrap: wrap; }}
-  .top .nav .btn {{ display: block; box-sizing: border-box; width: 7.33%; margin: 0 0.5% 6px; padding: 8px 2px 7px; border-radius: 16px; box-shadow: none; white-space: normal; text-align: center; }}
+  .top .nav .btn {{ display: block; box-sizing: border-box; width: 11.5%; margin: 0 0.5% 6px; padding: 8px 2px 7px; border-radius: {R_M}px; box-shadow: none; white-space: normal; text-align: center; }}
   .top .nav .btn .i {{ display: block; margin: 0 auto 4px; }}
   .nav .nav-word {{ display: block; font-size: 12px; line-height: 14px; font-weight: 600; word-wrap: break-word; }}
+  .top .nav .btn {{ height: 51px; }}
+  .top .ends .round {{ width: 51px; height: 51px; }}
+  .top .ends .round svg {{ margin: 15px auto; }}
+  .top .ends #bell .bell-glyph {{ margin: 15px auto; }}
 }}
-@media (max-width: 999px) {{
-  .top .nav .btn {{ width: 15.66%; }}
+@media (max-width: 899px) {{
+  .top .nav .btn {{ width: 24%; }}
 }}
 @media (max-width: 699px) {{
   .top {{ display: block; position: relative; }}
   .top .ends {{ position: absolute; top: 16px; right: 0; }}
-  .nav {{ padding: 0 44px 0 0; }}
+  .nav {{ padding: 0 59px 0 0; }}
   .top .nav .btn {{ width: 24%; }}
-  .top .round {{ width: 36px; height: 36px; }}
-  .top .round svg {{ margin: 8px auto; }}
+  /* one circle above the other (inline blocks, so each icon's margins stay inside its circle) */
+  .top .ends {{ width: 51px; white-space: normal; font-size: 0; line-height: 0; }}
+  .top .ends .round {{ display: inline-block; vertical-align: top; margin: 0 0 6px; }}
+  /* the notes open below the places, as wide as the page */
+  .bell-panel {{ left: 0; right: 0; width: auto; }}
 }}
-@media (max-width: 359px) {{
-  .top .nav .btn {{ padding: 7px 1px 6px; border-radius: 12px; }}
-  .nav {{ padding-right: 38px; }}
-  .top .ends .round {{ width: 32px; height: 32px; margin-left: 2px; }}
-  .top .ends .round svg {{ margin: 6px auto; }}
-  .nav .nav-word {{ font-size: 11px; line-height: 13px; }}
+/* narrower phones: smaller words (11 at the least), so each place's name stays on one line; under 384 wide that
+   can't be, so every cell has room for two, and the circles beside them are as tall */
+@media (max-width: 419px) {{ .nav .nav-word {{ font-size: 11px; line-height: 13px; }} }}
+@media (max-width: 383px) {{
+  .top .nav .btn {{ height: 63px; padding: 8px 1px 7px; }}
+  .nav {{ padding-right: 71px; }}
+  .top .ends {{ width: 63px; }}
+  .top .ends .round {{ width: 63px; height: 63px; margin-left: 0; }}
+  .top .ends .round svg {{ margin: 21px auto; }}
+  .top .ends #bell .bell-glyph {{ margin: 21px auto; }}
 }}
 
 /* icons */
@@ -562,7 +596,7 @@ a.btn, a.btn:visited {{ color: #ffffff; }}
 .tile svg {{ display: block; width: 60%; height: 60%; margin: 20%; }}
 .tile .letter {{ display: block; font-weight: 800; }}
 """ + "".join(f".tile-{n} {{ width: {n}px; height: {n}px; }} .tile-{n} .letter {{ font-size: {round(n * 0.5)}px; line-height: {n}px; }}\n"
-              for n in (28, 32, 40, 48, 52, 56, 64, 88)) + """.tile-28 { border-radius: 8px; box-shadow: none; }
+              for n in (28, 32, 40, 48, 52, 56, 64, 88)) + f""".tile-28 {{ border-radius: {R_S}px; box-shadow: none; }}
 """ + "".join(f".bg-{k} {{ {gradient(v, '45deg' if k in ('instagram', 'messenger') else '135deg' if k == 'brand' else '180deg')} }}\n" for k, v in GRADS.items()) \
     + "".join(f".ink-{k} {{ color: {a}; }}\n" for k, (a, b) in INKS.items()) + f"""
 /* words */
@@ -596,14 +630,16 @@ a.btn, a.btn:visited {{ color: #ffffff; }}
 .prose {{ max-width: 760px; }}
 .prose.wide {{ max-width: 900px; }}
 .story p {{ font-size: 18px; line-height: 1.6; }}
-kbd {{ display: inline-block; padding: 0 6px; border-radius: 6px; background: #d0d0d0; font-size: 11px; line-height: 18px; }}
+kbd {{ display: inline-block; padding: 0 6px; border-radius: {R_S}px; background: #d0d0d0; font-size: 11px; line-height: 18px; }}
+/* keys to press: only where there are keys. a touch screen with no mouse or trackpad (phones, most tablets) has none */
+@media (hover: none) and (pointer: coarse) {{ .keys {{ display: none; }} }}
 tt {{ font-size: 0.95em; }}
 """ + "".join(f".sp-{n} {{ height: {n}px; }}\n" for n in SPACES) + f"""
 /* surfaces */
-.card {{ box-sizing: border-box; background: #d0d0d0; border-radius: 24px; padding: 24px; }}
+.card {{ box-sizing: border-box; background: #d0d0d0; border-radius: {R_L}px; padding: 24px; }}
 @media (min-width: 1100px) {{ .card {{ padding: 28px; }} }}
-.card.raised {{ background: #d0d0d0; border-radius: 18px; padding: 16px 18px; }}
-.card.plain {{ background: #dbdbdb; border-radius: 16px; padding: 12px 16px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }}
+.card.raised {{ background: #d0d0d0; border-radius: {R_L}px; padding: 16px 18px; }}
+.card.plain {{ background: #dbdbdb; border-radius: {R_L}px; padding: 12px 16px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }}
 
 /* columns: as many as the screen holds. in rows (each card as tall as its neighbours), or like a newspaper */
 .grid {{ display: flex; flex-wrap: wrap; margin: -10px; }}
@@ -613,6 +649,9 @@ tt {{ font-size: 0.95em; }}
 @media (min-width: 700px) {{ .g2 > .cell, .g3 > .cell, .g4 > .cell {{ width: 50%; }} }}
 @media (min-width: 1100px) {{ .g3 > .cell {{ width: 33.333%; }} .g6 > .cell {{ width: 16.666%; }} }}
 @media (min-width: 1300px) {{ .g4 > .cell {{ width: 25%; }} }}
+/* four in one row; two by two when that's too tight; one by one on phones */
+@media (min-width: 560px) {{ .g4w > .cell {{ width: 50%; }} }}
+@media (min-width: 1100px) {{ .g4w > .cell {{ width: 25%; }} }}
 .columns {{ column-width: 330px; column-gap: 20px; }}
 .columns.narrow {{ column-width: 240px; }}
 .columns > * {{ display: block; width: 100%; box-sizing: border-box; margin: 0 0 20px; break-inside: avoid; page-break-inside: avoid; }}
@@ -636,7 +675,7 @@ tt {{ font-size: 0.95em; }}
 
 /* forms */
 .row {{ margin: 0 0 18px; }}
-.field {{ display: block; width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1px solid #bbbbbb; border-radius: 12px; background: #dbdbdb; color: #0a0a0a; font-size: 16px; line-height: 1.4; transition: border-color 0.15s ease, box-shadow 0.15s ease; }}
+.field {{ display: block; width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1px solid #bbbbbb; border-radius: {R_M}px; background: #dbdbdb; color: #0a0a0a; font-size: 16px; line-height: 1.4; transition: border-color 0.15s ease, box-shadow 0.15s ease; }}
 .field:focus {{ outline: 0; border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.18); }}
 textarea.field {{ min-height: 200px; resize: vertical; }}
 .fixed {{ font-weight: 600; }}
@@ -669,8 +708,8 @@ textarea.field {{ min-height: 200px; resize: vertical; }}
 .bars td {{ padding: 4px 0; font-size: 13px; font-weight: 700; }}
 .bars .name {{ width: 44px; }}
 .bars .value {{ width: 56px; text-align: right; }}
-.bar {{ height: 10px; border-radius: 5px; background: #d0d0d0; overflow: hidden; }}
-.bar span {{ display: block; height: 10px; border-radius: 5px; }}
+.bar {{ height: 10px; border-radius: 999px; background: #d0d0d0; overflow: hidden; }}
+.bar span {{ display: block; height: 10px; border-radius: 999px; }}
 /* navy's bar, lighter on black so it shows */
 
 /* faq and legal */
@@ -683,7 +722,7 @@ details[open] summary {{ margin-bottom: 10px; }}
 .note {{ display: flex; align-items: flex-start; margin: 0 0 8px; }}
 .note .tile {{ margin-right: 10px; flex: none; }}
 /* the chat's tutorial: a bot message for each step, its examples under it; back and next under the chat */
-.tour {{ display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 8px 8px 8px 14px; margin: 0 0 10px; border-radius: 16px; background: #dbdbdb; }}
+.tour {{ display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 8px 8px 8px 14px; margin: 0 0 10px; border-radius: {R_L}px; background: #dbdbdb; }}
 .tour #tour-at {{ flex: 1 1 auto; margin: 4px 12px 4px 0; font-weight: 600; }}
 .tour-buttons {{ flex: 0 1 auto; text-align: right; }}
 @media (max-width: 699px) {{ .tour-buttons {{ flex: 1 1 100%; text-align: center; }} }}
@@ -704,7 +743,7 @@ details[open] summary {{ margin-bottom: 10px; }}
 .lesson-card > .muted {{ display: block; margin: 6px 0 0; }}
 .lesson + .lesson {{ margin-top: 18px; }}
 /* what you type, each in a little box of its own */
-.lesson-card code, .more-text code {{ display: inline-block; padding: 0 5px; margin: 1px 0; border: 1px solid #bbbbbb; border-radius: 6px; background: #dbdbdb; color: #0a0a0a; font-size: 0.92em; line-height: 1.45; white-space: nowrap; }}
+.lesson-card code, .more-text code {{ display: inline-block; padding: 0 5px; margin: 1px 0; border: 1px solid #bbbbbb; border-radius: {R_S}px; background: #dbdbdb; color: #0a0a0a; font-size: 0.92em; line-height: 1.45; white-space: nowrap; }}
 .badge.on-off {{ margin-left: 8px; vertical-align: 2px; }}
 /* what a step holds besides its words: this device */
 .step-more {{ margin: 10px 0 0; }}
@@ -713,15 +752,18 @@ details[open] summary {{ margin-bottom: 10px; }}
 .picks {{ margin: 0 0 12px; padding: 0; border: 0; }}
 .picks .label {{ display: block; margin: 0 0 6px; padding: 0; }}
 .pick {{ display: inline-block; margin: 0 8px 8px 0; cursor: pointer; }}
-.pick code {{ display: inline-block; padding: 2px 8px; border: 1px solid #bbbbbb; border-radius: 8px; background: #dbdbdb; color: #0a0a0a; font-size: 14px; }}
+/* a promotion code: capitals, in a box to copy, green like what it saves */
+code.promo {{ display: inline-block; padding: 2px 8px; border: 1px dashed #1a7f37; border-radius: {R_S}px; background: #dbdbdb; color: #1a7f37; font-size: 14px; font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; }}
+.bars code.promo {{ padding: 0 6px; font-size: 12px; }}
+.pick code {{ display: inline-block; padding: 2px 8px; border: 1px solid #bbbbbb; border-radius: {R_S}px; background: #dbdbdb; color: #0a0a0a; font-size: 14px; }}
 /* click: water, a gradient with a slow shine across it, and ripples where you touch it and where you move */
-.pond {{ position: relative; overflow: hidden; height: 460px; margin: 8px 0 14px; border-radius: 28px; cursor: pointer; outline: none; -ms-touch-action: none; touch-action: none; background: #1e64c8; background: linear-gradient(160deg, #6ec6ff, #1e64c8 55%, #0b2f73); box-shadow: inset 0 0 60px rgba(0, 20, 80, 0.35); }}
+.pond {{ position: relative; overflow: hidden; height: 460px; margin: 8px 0 14px; border-radius: {R_XL}px; cursor: pointer; outline: none; -ms-touch-action: none; touch-action: none; background: #1e64c8; background: linear-gradient(160deg, #6ec6ff, #1e64c8 55%, #0b2f73); box-shadow: inset 0 0 60px rgba(0, 20, 80, 0.35); }}
 .pond:focus {{ box-shadow: inset 0 0 60px rgba(0, 20, 80, 0.35), 0 0 0 3px #a5b4fc; }}
 .pond .shine {{ position: absolute; top: 0; left: -60%; width: 60%; height: 100%; background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0)); animation: shine 7s ease-in-out infinite; }}
 @keyframes shine {{ 0% {{ left: -60%; }} 100% {{ left: 110%; }} }}
 /* the ripples: drawn on a canvas over the water (click.js), carried the way you move, squashed along it */
 .pond canvas {{ position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }}
-@media (max-width: 699px) {{ .pond {{ height: 360px; border-radius: 22px; }} }}
+@media (max-width: 699px) {{ .pond {{ height: 360px; }} }}
 .typer {{ font-family: {MONO_FONT}; font-size: 28px; font-weight: 700; color: #4ade80; }}
 .dots span {{ display: inline-block; width: 8px; height: 8px; margin: 0 2px; border-radius: 50%; background: #444444; animation: blink 1.2s infinite; }}
 .dots span + span {{ animation-delay: 0.2s; }}
@@ -739,18 +781,18 @@ details[open] summary {{ margin-bottom: 10px; }}
 .msg {{ margin: 0 0 14px; text-align: left; }}
 .msg.mine {{ text-align: right; }}
 .msg .meta {{ display: block; margin: 0 8px 3px; font-size: 12px; color: #343434; }}
-.bubble {{ display: inline-block; max-width: 80%; box-sizing: border-box; padding: 10px 15px; border-radius: 20px 20px 20px 6px; background: #d0d0d0; text-align: left; line-height: 1.45; word-wrap: break-word; }}
-.msg.mine .bubble {{ border-radius: 20px 20px 6px 20px; color: #ffffff; {gradient(GRADS["mine"])} }}
+.bubble {{ display: inline-block; max-width: 80%; box-sizing: border-box; padding: 10px 15px; border-radius: {R_L}px {R_L}px {R_L}px {R_S}px; background: #d0d0d0; text-align: left; line-height: 1.45; word-wrap: break-word; }}
+.msg.mine .bubble {{ border-radius: {R_L}px {R_L}px {R_S}px {R_L}px; color: #ffffff; {gradient(GRADS["mine"])} }}
 .msg.pending .bubble {{ opacity: 0.7; }}
-.bubble img {{ display: inline-block; max-width: 180px; margin: 6px 4px 0 0; border-radius: 12px; vertical-align: top; }}
+.bubble img {{ display: inline-block; max-width: 180px; margin: 6px 4px 0 0; border-radius: {R_M}px; vertical-align: top; }}
 .card .bubble {{ background: #dbdbdb; }}
 .room-head {{ display: flex; flex-wrap: wrap; align-items: center; }}
 .room-head .who {{ flex: 0 1 auto; padding: 0 12px; }}
 .room-head [data-signed-in] {{ margin-left: auto; }}
 .empty {{ text-align: center; padding: 40px 0; }}
-.composer {{ display: flex; align-items: flex-end; padding: 8px; border-radius: 28px; background: #d0d0d0; }}
+.composer {{ display: flex; align-items: flex-end; padding: 8px; border-radius: {R_XL}px; background: #d0d0d0; }}
 .composer textarea {{ flex: 1 1 auto; display: block; height: 24px; max-height: 24px; padding: 8px 12px; margin: 0; border: 0; background: transparent; color: inherit; font-size: 16px; line-height: 24px; resize: none; outline: 0; overflow-y: auto; }}
-.attached img {{ height: 72px; margin: 0 4px 0 0; border-radius: 12px; vertical-align: middle; }}
+.attached img {{ height: 72px; margin: 0 4px 0 0; border-radius: {R_M}px; vertical-align: middle; }}
 /* suggestions: one row, sideways when there are more than fit (never a pile on a phone) */
 .hints {{ margin: 0 0 8px; padding: 0 0 4px; white-space: nowrap; overflow-x: auto; overflow-y: hidden; }}
 .hints .chip {{ margin-top: 0; margin-bottom: 0; }}
@@ -758,7 +800,7 @@ details[open] summary {{ margin-bottom: 10px; }}
 .msg .note {{ display: inline-flex; max-width: 80%; text-align: left; }}
 /* the chat: one fixed height, signed in or not (taller now it holds the tutorial). the conversation (or the example and sign-in) scrolls inside it,
    the box you write in stays at its foot */
-.room {{ box-sizing: border-box; display: flex; flex-direction: column; height: 720px; margin: 16px 0 0; padding: 16px 14px 14px; border: 1px solid #6d7693; border-radius: 28px; background: #c6ccdf; }}
+.room {{ box-sizing: border-box; display: flex; flex-direction: column; height: 720px; margin: 16px 0 0; padding: 16px 14px 14px; border: 1px solid #6d7693; border-radius: {R_XL}px; background: #c6ccdf; }}
 .room > * {{ flex: none; }}
 .room > #intro, .room > #chat-log {{ flex: 1 1 0%; min-height: 0; overflow-y: auto; margin: 0 -6px 8px; padding: 0 6px; }}
 @media (min-width: 700px) {{ .room {{ height: 800px; padding: 22px 22px 18px; }} }}
@@ -777,11 +819,11 @@ details[open] summary {{ margin-bottom: 10px; }}
 .weigh .w-then {{ background: #d5d5d5; color: #343434; }}
 /* the tour's own clock: a thin line along its foot, filling while a step reads itself, before it moves on */
 .tour {{ position: relative; }}
-.tour-clock {{ position: absolute; left: 14px; right: 14px; bottom: 3px; height: 3px; border-radius: 2px; background: #cbcbcb; overflow: hidden; }}
+.tour-clock {{ position: absolute; left: 14px; right: 14px; bottom: 3px; height: 3px; border-radius: 999px; background: #cbcbcb; overflow: hidden; }}
 .tour-clock span {{ display: block; width: 0; height: 100%; background: #4f46e5; }}
 /* what your message is about, under it: the high topics in % */
 #chat-log .topics {{ margin: 4px 0 0; text-align: right; }}
-#chat-log .topic {{ display: inline-block; margin: 0 0 2px 4px; padding: 2px 8px; border-radius: 10px; font-size: 11px; line-height: 16px; font-weight: 600; background: #d0d0d0; color: #1f1f1f; }}
+#chat-log .topic {{ display: inline-block; margin: 0 0 2px 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; line-height: 16px; font-weight: 600; background: #d0d0d0; color: #1f1f1f; }}
 #chat-log .topic.high {{ background: #ccddd0; color: #1a7f37; }}
 /* the tutorial, compact: on a computer every step fits the chat without scrolling. more than one example: each its
    own little chat, side by side there, a line between them */
@@ -801,6 +843,7 @@ details[open] summary {{ margin-bottom: 10px; }}
 #lessons .msg .bubble {{ max-width: 640px; }}
 #lessons .msg .weigh {{ margin: 0 0 0 2px; }}
 #lessons .lesson-more .muted {{ color: inherit; }}
+.lesson-card .lesson-more {{ margin-top: 10px; }}
 /* doremi.chat: the whole page is the chat, the places and the footer too, so it has room on every side */
 body.chat-page {{ background: #c6ccdf; }}
 .chat-page .room {{ margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }}
@@ -808,21 +851,26 @@ body.chat-page {{ background: #c6ccdf; }}
 .chat-page .foot {{ margin-top: 24px; }}
 .chat-page .foot .card {{ background: #dbdbdb; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }}
 /* no email: beside send, until a code is on its way */
-#chat-guest {{ flex: none; margin: 0 8px 2px 4px; }}
+#chat-guest {{ flex: none; margin: 0 0 0 8px; }}
+/* a button beside a round one or a field is as tall as they are: 40 */
+.composer .btn, .release .btn {{ box-sizing: border-box; height: 40px; padding-top: 10px; padding-bottom: 10px; line-height: 20px; }}
+/* round buttons in a message box keep their size, however little room the box has */
+.composer .round {{ flex: none; margin: 0 0 0 8px; }}
+.composer .round:first-child {{ margin: 0 8px 0 0; }}
 /* the tutorial, signed in: a card above the box you write in, the step they're on (its chapter lit, do to si), a
    picture and what to send. a command in it, tapped, goes into the box */
-.tour-card {{ margin: 0 0 8px; padding: 10px 12px; border-radius: 16px; border-left: 4px solid #4f46e5; background: #dbdbdb; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }}
+.tour-card {{ margin: 0 0 8px; padding: 10px 12px; border-radius: {R_L}px; border-left: 4px solid #4f46e5; background: #dbdbdb; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }}
 .tour-top {{ display: flex; flex-wrap: wrap; align-items: center; margin: 0 0 6px; }}
 .tour-top #tour-off {{ margin-left: auto; }}
 .tour-top #tour-count {{ margin: 0 8px; }}
-.tour-note {{ display: inline-block; min-width: 18px; padding: 1px 6px; margin: 0 2px 2px 0; border-radius: 10px; font-size: 12px; line-height: 18px; font-weight: 700; text-align: center; background: #c6c6c6; color: #343434; }}
+.tour-note {{ display: inline-block; min-width: 18px; padding: 1px 6px; margin: 0 2px 2px 0; border-radius: 999px; font-size: 12px; line-height: 18px; font-weight: 700; text-align: center; background: #c6c6c6; color: #343434; }}
 .tour-note.done {{ background: #b9c3b9; color: #1a7f37; }}
 .tour-note.on {{ color: #ffffff; {gradient(GRADS["brand"], "135deg")} }}
 .tour-step {{ display: flex; align-items: center; }}
 .tour-step .art {{ flex: none; margin: 0 12px 0 0; }}
 .tour-step .words {{ flex: 1 1 auto; min-width: 0; font-size: 15px; line-height: 1.45; }}
 .tour-step .seatpic {{ width: 120px; }}
-.tour-card code {{ display: inline-block; padding: 0 6px; margin: 1px 0; border: 1px solid #a5b4fc; border-radius: 6px; background: #e6e9f7; color: #0a0a0a; font-size: 0.95em; line-height: 1.45; white-space: nowrap; cursor: pointer; }}
+.tour-card code {{ display: inline-block; padding: 0 6px; margin: 1px 0; border: 1px solid #a5b4fc; border-radius: {R_S}px; background: #e6e9f7; color: #0a0a0a; font-size: 0.95em; line-height: 1.45; white-space: nowrap; cursor: pointer; }}
 .tour-out {{ margin: 0 0 6px; color: #b7791f; }}
 .tour-note-art {{ display: flex; align-items: center; max-width: 260px; font-size: 13px; line-height: 1.35; }}
 .tour-note-art .tile {{ margin: 0 8px 0 0; }}
@@ -832,11 +880,19 @@ body.chat-page {{ background: #c6ccdf; }}
 }}
 /* the release list's form: an email and its button, on one line where there's room */
 .release {{ display: flex; flex-wrap: wrap; align-items: center; }}
-.release .field {{ flex: 1 1 200px; max-width: 320px; margin: 0 8px 4px 0; padding: 8px 12px; }}
+.release .field {{ flex: 1 1 200px; max-width: 320px; height: 40px; margin: 0 8px 4px 0; padding: 8px 12px; }}
 .release .release-said {{ flex: 1 1 100%; margin: 4px 0 0; }}
 /* the emoji beside send: a panel above the box */
-.emojis {{ margin: 0 0 8px; padding: 6px; border-radius: 16px; background: #dbdbdb; max-height: 176px; overflow-y: auto; }}
-.emojis .emoji {{ width: 42px; height: 42px; margin: 0; padding: 0; border: 0; border-radius: 10px; background: transparent; font-size: 24px; line-height: 42px; cursor: pointer; }}
+.emojis {{ margin: 0 0 8px; padding: 6px; border-radius: {R_L}px; background: #dbdbdb; }}
+/* its kinds on top, one row that scrolls sideways; under them the emoji, kind by kind, scrolling down */
+.emoji-tabs {{ padding: 0 0 4px; margin: 0 0 4px; border-bottom: 1px solid #c6c6c6; white-space: nowrap; overflow-x: auto; }}
+.emoji-tab {{ width: 36px; height: 36px; margin: 0 2px 0 0; padding: 0; border: 0; border-radius: {R_S}px; background: transparent; font-size: 20px; line-height: 36px; cursor: pointer; }}
+.emoji-tab:hover, .emoji-tab:focus {{ background: #c6c6c6; }}
+.emoji-tab.on {{ background: #c6c6c6; box-shadow: inset 0 -2px 0 #4f46e5; }}
+.emoji-list {{ position: relative; max-height: 220px; overflow-y: auto; }}
+.emoji-kind {{ display: block; margin: 8px 4px 2px; font-size: 12px; line-height: 16px; font-weight: 700; color: #4a4a4a; }}
+.emoji-kind:first-child {{ margin-top: 2px; }}
+.emojis .emoji {{ width: 42px; height: 42px; margin: 0; padding: 0; border: 0; border-radius: {R_S}px; background: transparent; font-size: 24px; line-height: 42px; cursor: pointer; }}
 .emojis .emoji:hover, .emojis .emoji:focus {{ background: #c6c6c6; }}
 /* a name that's a link (a plan in its colour, a title): its own colour, underlined only on hover */
 .plan-name a, .title a, [class*="ink-"] > a {{ color: inherit; text-decoration: none; }}
@@ -878,6 +934,14 @@ body.chat-page {{ background: #c6ccdf; }}
 #lessons .lesson-art .art-piece {{ display: flex; align-items: center; margin: 4px 0; text-align: left; }}
 .art-piece .art {{ flex: none; margin-right: 12px; }}
 .art-piece .art .tile {{ margin-right: 4px; }}
+.lesson-card .apps-row {{ display: flex; align-items: center; margin-top: 10px; }}
+.lesson-card .apps {{ flex: none; display: block; font-size: 0; line-height: 0; }}
+.lesson-card .apps .tile {{ display: inline-block; margin: 2px 4px 2px 0; }}
+.lesson-card .apps-note {{ flex: 1 1 auto; min-width: 0; margin-left: 8px; font-size: 10px; line-height: 13px; }}
+/* phones: the icons three by two, so their trademarks still fit beside them; narrower, two by three (taller than
+   wide), so the words beside them get the room */
+@media (max-width: 699px) {{ .lesson-card .apps {{ width: 96px; }} }}
+@media (max-width: 419px) {{ .lesson-card .apps {{ width: 64px; }} }}
 .art-piece .words {{ flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 1.35; }}
 /* on a computer the pieces sit side by side, each still its own */
 @media (min-width: 900px) {{
@@ -949,7 +1013,7 @@ body.chat-page {{ background: #c6ccdf; }}
 .address {{ margin: 4px 0 12px; font-size: 26px; font-weight: 800; letter-spacing: -0.5px; word-wrap: break-word; }}
 .address a {{ text-decoration: none; }}
 @media (min-width: 1100px) {{ .address {{ font-size: 34px; }} }}
-.link-row {{ display: flex; align-items: center; padding: 12px; margin: 0 0 8px; border-radius: 18px; background: #dbdbdb; color: #0a0a0a; text-decoration: none; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); transition: transform 0.15s ease, box-shadow 0.15s ease; }}
+.link-row {{ display: flex; align-items: center; padding: 12px; margin: 0 0 8px; border-radius: {R_L}px; background: #dbdbdb; color: #0a0a0a; text-decoration: none; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); transition: transform 0.15s ease, box-shadow 0.15s ease; }}
 a.link-row, a.link-row:visited {{ color: #0a0a0a; }}
 .link-row:hover {{ transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08); }}
 .link-row .tile {{ flex: none; margin-right: 14px; }}
@@ -1029,17 +1093,18 @@ def gap(h) -> str:
     return f'<div class="sp-{min(SPACES, key=lambda s: abs(s - h))}"></div>'
 
 
-def grid(items, least=300, cls=""):
-    """as many columns as fit: 300 and over make up to 4 across, 400 and over up to 3, 460 and over 2, under 160 six"""
-    g = "g6" if least < 160 else "g2" if least >= 420 else "g3" if least >= 340 else "g4"
+def grid(items, least=300, cls="", g=None):
+    """as many columns as fit: 300 and over make up to 4 across, 400 and over up to 3, 460 and over 2, under 160 six.
+    g="g4w": four in one row, two by two when tighter, one by one on phones"""
+    g = g or ("g6" if least < 160 else "g2" if least >= 420 else "g3" if least >= 340 else "g4")
     extra = f" {cls}" if cls else ""
     # a card fills its cell (as tall as its neighbours); anything else is kept together in one block
     cells = (i if i.startswith('<div class="card') else f"<div>{i}</div>" for i in items)
     return f'<div class="grid {g}{extra}">\n' + "\n".join(f'<div class="cell">{c}</div>' for c in cells) + "\n</div>"
 
 
-def cards(items, least=300, kind=""):
-    return grid([card(i, kind) for i in items], least)
+def cards(items, least=300, kind="", g=None):
+    return grid([card(i, kind) for i in items], least, g=g)
 
 
 def columns(items, least=330):
@@ -1119,13 +1184,45 @@ def wrappable(text):
     return e(text).replace(".", "<wbr>.")
 
 
+# the bell's notes, signed out: one per place, in its own words (its page's headline), each gone once you've been there
+# or said got it (site.js keeps which, on this browser). signed in, the bell is doremi.chat's notifications (chat.js)
+BELL_NOTES = {"doremi": "Meet people who love what you love.", "sheer": "Coming soon.",
+              "club": "Seven characters. One price, or none.", "shop": "A name of your own.", "news": "Straight from us.",
+              "faq": "Questions and answers.", "ai": "In our products.", "click": "Make ripples."}
+
+
+def bell() -> tuple[str, str]:
+    """the bell beside your account, and its notes: in the header itself, so on phones they open below the places"""
+    notes = "\n".join(
+        f'<div class="note" data-note="{e(href)}"><a href="{e(href)}"><span class="note-icon">{icon(key)}</span>'
+        f'<span class="words"><b>{e(text)}</b><br><span class="muted small">{e(BELL_NOTES[key])}</span></span></a>'
+        f'<button type="button" class="note-x" data-note-x aria-label="Got it: {e(text)}" title="Got it">&times;</button></div>'
+        for key, text, href in NAV if key in BELL_NOTES)
+    button = (f'<button type="button" class="round" id="bell" aria-label="Notifications" title="Notifications" aria-expanded="false" '
+              f'aria-controls="bell-panel"><span class="bell-glyph">{icon("bell")}<span class="bell-count" id="bell-count" hidden></span></span></button>')
+    panel = f"""<div class="bell-panel" id="bell-panel" role="dialog" aria-label="Notifications" hidden>
+<div id="bell-me" hidden>
+<span class="label">Your notifications</span>
+<p class="muted small">Messages from your channels, on this browser.</p>
+<button type="button" class="btn s" id="bell-push">Turn on notifications</button>
+<a class="btn s" id="bell-go" href="/">Turn them on in doremi.chat</a>
+</div>
+<span class="label" id="bell-know">Getting to know us</span>
+{notes}
+<p class="muted small" id="bell-none" hidden>That's everything: you know your way around. Anything new shows up here.</p>
+</div>"""
+    return button, panel
+
+
 def nav(current: str = "") -> str:
-    """one row: the places, then your account (narrower, cells: icons named underneath)"""
+    """one row: the places, then the bell and your account (narrower, cells: icons named underneath)"""
     links = "".join(f'<a class="btn s{"" if key == current else " soft"}" href="{e(href)}"{CURRENT if key == current else ""}>'
                      f'{icon(key)}<span class="nav-word">{wrappable(text)}</span></a>' for key, text, href in NAV)
+    ring, notes = bell()
     return f"""<header class="top">
 <nav class="nav" aria-label="Main">{links}</nav>
-<span class="ends"><a class="round{" on" if current == "account" else ""}" id="you" href="/account/" aria-label="Your account" title="Your account"{CURRENT if current == "account" else ""}>{icon("user")}</a></span>
+<span class="ends">{ring}<a class="round{" on" if current == "account" else ""}" id="you" href="/account/" aria-label="Your account" title="Your account"{CURRENT if current == "account" else ""}>{icon("user")}</a></span>
+{notes}
 </header>
 """
 
@@ -1134,23 +1231,27 @@ def nav(current: str = "") -> str:
 LEGAL_ICONS = {"terms_of_use": ("doc", "doc"), "privacy_policy": ("doc", "doc"), "user_data_deletion": ("doc", "doc"),
                "company": ("company", "company"), "trademark": ("trademark", "trademark")}
 # the footer: only what the law and the record ask for, plainly. the legal pages, the company, its trademark,
-# spartan anticheat, kept in tribute to our creator, and warren buffett and sir michael caine, lost on one day (the
-# 1st of december 2026), in memory, for good
-def footer(scripts=()) -> str:
+# spartan anticheat, kept in tribute to our creator, and warren buffett, lost on the 1st of december 2026, in memory,
+# for good
+# contact, sales, discounts and work: in the footer, before the legal pages (lit on their own page)
+FOOT_NAV = [("email", "Contact", "/idealistic.contact/"), ("sales", "Sales", "/idealistic.sale/"),
+            ("discounts", "Discounts", "/idealistic.discount/"), ("work", "Work", "/idealistic.work/")]
+
+
+def footer(scripts=(), current="") -> str:
     legal_links = ' <span class="sep" aria-hidden="true">&middot;</span> '.join(
-        f'<a href="{e(href)}">{e(text)}</a>' for _, text, href in LEGAL_NAV)
+        f'<a href="{e(href)}"{CURRENT if key == current else ""}>{e(text)}</a>' for key, text, href in FOOT_NAV + LEGAL_NAV)
     tags = "".join(f'<script src="/assets/js/{name}.js" defer></script>\n' for name in scripts)
     return f"""
 <footer class="foot" id="footer">
 <div class="card">
-<nav class="foot-links" aria-label="Legal">{legal_links}</nav>
+<nav class="foot-links" aria-label="More">{legal_links}</nav>
 <p>&copy; {YEAR} {e(COMPANY)}, a private limited company registered in Estonia under registry code {REGISTRY_CODE}, {e(ADDRESS)}. All rights reserved.</p>
 <p>{BRAND} is a trademark of {e(COMPANY)}, registered with the European Union Intellectual Property Office under no. {TRADEMARK_NUMBER}.</p>
 <p>In tribute to our creator: <a href="https://spartan.report"{NOOPENER}>Spartan AntiCheat</a>.</p>
 <div class="memory">
-<p><b>In memory of Warren Buffett and Sir Michael Caine, always: two greats lost on one day, the 1st of December 2026.</b></p>
-<p>I hadn’t visited Warren Buffett’s website in years. Today I did, and a deep sense of loss came over me, for a man I never met, yet who reached so far that the day he died, I felt it as pain. His website was plain HTML; ours is not, but its CSS is plain, and it works even in browsers no one supports anymore, because to him the trajectory always mattered more than the speed.</p>
-<p>Sir Michael Caine’s harmony made even the most rational heads stand still.</p>
+<p><b>In memory of Warren Buffett, always: lost on the 1st of December 2026.</b></p>
+<p>I went to Warren Buffett’s website to see if it was still plain HTML, because I was making a similar choice: plain CSS, so this website works even in the oldest browsers. I made a huge decision for my company based on him, on the very day he died, without knowing it at all. When I found out, a deep sense of loss came over me, for a man I never met, yet who reached so far that I felt his death as pain. To him, the trajectory always mattered more than the speed.</p>
 </div>
 </div>
 </footer>
@@ -1250,7 +1351,7 @@ SITEMAP = []
 
 def page(path, title, description, current, body, *, index=True, extra="", scripts=(), also=(), look=""):
     html = (head(title, description, path, index=index, extra=extra, look=look) + nav(current)
-            + '<main id="main">\n' + body + "\n</main>\n" + footer(scripts))
+            + '<main id="main">\n' + body + "\n</main>\n" + footer(scripts, current))
     write(path, html)
     # the same page at another address too (doremi.chat is / and /doremi.chat/), its canonical address says which
     for other in also:
@@ -1370,7 +1471,7 @@ page("/idealistic.shop/", f"Shop | {BRAND}", f"Rent a name on one of our domains
      + section("domains", "Domains", "Pick a domain.", cards([f"""{badge("For rent")}
 <span class="plan-name"><a href="/shop/{e(d)}/">{e(d)}</a></span>
 <p class="muted">{EXAMPLE_NAME}.{e(d)}</p>
-{pill("Rent a name", f"/shop/{d}/", icon_name="arrow", label=f"Rent a name on {d}")}""" for d in RENTALS], 340)))
+{pill("Rent a name", f"/shop/{d}/", icon_name="arrow", label=f"Rent a name on {d}")}""" for d in RENTALS], g="g4w")))
 
 # ---------- Click: water to make ripples in, for the fun of it ----------
 # it helped our creator with his adhd. a click or a tap drops a stone in, moving across it ripples behind you, carried
@@ -1392,19 +1493,62 @@ page("/idealistic.click/", f"Click | {BRAND}",
 # we don't check anyone: it would take far too long, and we trust most, if not all, to tell the truth. each code is
 # a Stripe promotion code (made there), entered at checkout. a reason with no code yet says so
 DISCOUNTS = [
-    ("Student", "School or university", "30% off, every month"),
-    ("Teacher or school", "Teaching and classrooms", "30% off, every month"),
-    ("Non-profit organisation", "Charities and causes", "30% off, every month"),
-    ("Open-source project", "Free software you maintain", "30% off, every month"),
-    ("Content creator", "Videos, streams and writing", "Your first month free, then 30% off"),
-    ("Financial hardship", "When the price is too much", "35% off, every month"),
+    # who, what it's for, its code (capitals, as entered at checkout), % off every month, free months first
+    ("Student", "School or university", "STUDENT30", 30, 0),
+    ("Teacher or school", "Teaching and classrooms", "TEACHER30", 30, 0),
+    ("Non-profit organisation", "Charities and causes", "NONPROFIT30", 30, 0),
+    ("Open-source project", "Free software you maintain", "OPENSOURCE30", 30, 0),
+    ("Content creator", "Videos, streams and writing", "CREATOR30", 30, 1),
+    ("Financial hardship", "When the price is too much", "HARDSHIP35", 35, 0),
 ]
-DISCOUNT_CODES = {}
+
+
+# what a plan costs with a code: a month (stripe takes the discount off in cents, rounded), and its first year
+def with_code(pct, free):
+    cents = round(float(PLAN_PRICE) * 100)
+    month = cents - round(cents * pct / 100)
+    return month, month * (12 - free)
+
+
+def euros(cents):
+    return money(f"{cents / 100:.2f}")
+
+
+FULL_YEAR = round(float(PLAN_PRICE) * 100) * 12
 discount_cards = cards([f"""<span class="title">{e(who)}</span>
 <p class="muted small">{e(what)}</p>
-<p class="big"><b class="ink-green">{e(off)}</b></p>
-{f'<span class="label">Your code</span><br><code class="promo">{e(DISCOUNT_CODES[who])}</code>' if who in DISCOUNT_CODES else '<span class="badge">Code coming soon</span>'}"""
-                        for who, what, off in DISCOUNTS], 300)
+<p><span class="label">Your code</span> <code class="promo">{e(code)}</code></p>
+<p><span class="price">{euros(with_code(pct, free)[0])}</span> <span class="muted">a month + <span class="tax">VAT</span>, not {money(PLAN_PRICE)}</span></p>
+<ul class="ticks">
+<li><span class="tick pro" title="Good at">{icon("check")}</span>{pct}% off, every month</li>
+{f'<li><span class="tick pro" title="Good at">{icon("check")}</span>Your first month free</li>' if free else ""}
+<li><span class="tick pro" title="Good at">{icon("check")}</span>{euros(FULL_YEAR - with_code(pct, free)[1])} saved in a year</li>
+<li><span class="tick pro" title="Good at">{icon("check")}</span>On every plan, no proof asked</li>
+</ul>"""
+                        for who, what, code, pct, free in DISCOUNTS], 300)
+
+
+# side by side, the way the club compares its plans: a month and a year with each code, and without one
+def discount_glance():
+    out = []
+    for what, values in [
+        ("A month", [("No code", round(float(PLAN_PRICE) * 100))] + [(code, with_code(pct, free)[0]) for _, _, code, pct, free in DISCOUNTS]),
+        ("Saved in your first year", [("No code", 0)] + [(code, FULL_YEAR - with_code(pct, free)[1]) for _, _, code, pct, free in DISCOUNTS]),
+    ]:
+        most = max(v for _, v in values) or 1
+        saved = what.startswith("Saved")
+        rows = "\n".join(
+            (f'<tr><td class="name muted">{e(name)}</td>' if name == "No code" else f'<tr><td class="name"><code class="promo">{e(name)}</code></td>') + '<td><div class="bar">'
+            + (f'<span class="bg-{"doremi" if name != "No code" else "free"}" style="width: {max(3, 100 * v / most):.1f}%"></span>' if v else "")
+            + f'</div></td><td class="value">{euros(v) if v else "&mdash;"}</td></tr>'
+            for name, v in values)
+        out.append(f"""<span class="title">{e(what)}</span>
+<table class="bars">
+{rows}
+</table>""")
+    return cards(out, 300)
+
+
 page("/idealistic.discount/", f"Discounts | {BRAND}",
      f"Discounts on every idealistic.club plan, for students, teachers, non-profits, open-source projects, content "
      f"creators and anyone for whom the price is too much. No proof asked.",
@@ -1414,6 +1558,8 @@ page("/idealistic.discount/", f"Discounts | {BRAND}",
           "checking would take far too long, and we trust you to tell the truth.",
           pill("See the plans", "/idealistic.club/", icon_name="club"))
      + section("codes", "Codes", "Who they're for.", discount_cards)
+     + section("glance", "At a glance", "What each code saves, side by side.", discount_glance()
+               + '<p class="muted small">Prices without VAT. Content creators get their first month free, then 30% off.</p>')
      + section("other", "Something else", "Not on the list?",
                card(f'<p class="big">Tell us why, and we\'ll see what we can do.</p>'
                     f'{pill("Write to us", "/idealistic.contact/?subject=" + quote("A discount"), "soft", icon_name="email")}')))
@@ -1976,8 +2122,8 @@ def glance():
     return cards(out, 300)
 
 
-# the eighth character: FREE, no plan at all. it has its pros and cons too, and costs nothing
-FREE_CHARACTER = ("the starter", ["Costs nothing", "Channels, contacts and notifications, all of it"],
+# FREE: no plan at all, not a character, just free. it has its pros and cons too, and costs nothing
+FREE_CHARACTER = (None, ["Costs nothing", "Channels, contacts and notifications, all of it"],
                   ["Only 5 saved discoveries", "Only 10 contacts", "1 channel at a time", "No seat in a full channel",
                    "Messages from 70% close"], [])
 
@@ -1988,7 +2134,7 @@ def free_card():
         [f'<li><span class="tick pro" title="Good at">{icon("check")}</span>{e(x)}</li>' for x in pros]
         + [f'<li class="con-row"><span class="tick con" title="Gives up">&minus;</span>{e(x)}</li>' for x in cons]
         + [f'<li class="same-row"><span class="tick same" title="As free">&middot;</span>{e(x)}</li>' for x in same])
-    return f"""<span id="free"></span>{badge(who)}
+    return f"""<span id="free"></span>{badge(who) if who else ""}
 <span class="plan-name ink-free">FREE</span>
 <span class="price">{money("0")}</span> <span class="muted">always</span>
 <ul class="ticks">
@@ -2010,8 +2156,8 @@ def club_page(path, picked=None):
          "idealistic.club: seven plans for doremi.chat, " + f"€{PLAN_PRICE} a month each, each with its own character: "
          + ", ".join(f"{s} ({CHARACTER[s][0]})" for s in PLANS) + ". Prices without VAT.",
          "club",
-         hero(None, "Eight characters.<br><span>One price, or none.</span>",
-              f"Seven plans at {money(PLAN_PRICE)} a month, a note each, do to si, and FREE, the eighth, at nothing. Each has its own "
+         hero(None, "Seven characters.<br><span>One price, or none.</span>",
+              f"Seven plans at {money(PLAN_PRICE)} a month, a note each, do to si, and FREE at nothing. Each has its own "
               "character: what it's great at, and what it gives up. None is perfect, that's why the plans cost the "
               "same. One at a time: pick the one that fits you now, and switch whenever you like.",
               picker)
@@ -2150,12 +2296,12 @@ def seats_piece(first, last, label):
     return f'<span class="seatpic" role="img" aria-label="{e(label)}">{seats_svg(first, last, last - first)}</span>'
 
 
-WELCOME_ART = [
-    # one line, every place it'll be: here now, the apps soon
-    piece(tile("globe", "brand", 32) + app_icons([n for n, _, _ in APP_LIST]),
-          '<b class="ink-green">Live now, right here on the web.</b> Soon in WhatsApp, Telegram, Messenger, Instagram and Discord.'),
-    f'<p class="muted tiny art-note">{e(notices)} Shown only to say where doremi.chat will be available.</p>',
-]
+# where doremi.chat is, inside the first message: the web, then the apps, icons only (their names for screen readers),
+# and the apps' trademarks beside them
+WELCOME_APPS = (f'<span class="apps-row"><span class="apps" role="img" aria-label="On the web, and soon in WhatsApp, Telegram, Messenger, Instagram and Discord">'
+                + tile("globe", "brand", 28) + "".join(tile(i, g, 28) for _, i, g in APP_LIST) + "</span>"
+                + f'<span class="apps-note muted">{e(notices)} Shown only to say where doremi.chat will be available.</span></span>')
+WELCOME_ART = []
 SEATS_ART = [
     piece(seats_piece(0, 5, "Five seats: do, re, mi, fa and sol"), "A channel has 5 seats for everyone: do, re, mi, fa, sol. Your seat is your name in it."),
     piece(seats_piece(5, 7, "Two more seats: la and si"), f'La comes with {PLAN_LINKS["{vip}"]}, si with {PLAN_LINKS["{red}"]} and {PLAN_LINKS["{navy}"]}. A full channel tells you so.'),
@@ -2194,7 +2340,7 @@ privacy = ('<ul class="ticks tiles">'
 # words, more words, what else it holds, and its examples ("scene": the story of a conversation, notifications too)
 ON_OFF = '<span class="badge on-off">on/off</span>'
 LESSONS = [
-    ("welcome", "icon:doremi", "Hi, this is doremi.chat.", "Meet people who love what you love. Write in the apps you already use, or right here. Start below, free, and this chat walks you through every command, one at a time.",
+    ("welcome", "icon:doremi", "Hi, this is doremi.chat", "Meet people who love what you love. Write in the apps you already use, or right here. Start below, free, and this chat walks you through every command, one at a time.",
      "", "", [], "".join(WELCOME_ART)),
     ("channels", "icon:join", "Channels", "Anything you write opens a channel, and reaches people into it. A channel's number joins it: <code>#4821</code>. <code>#</code> leaves the one you're in, or outside one lists yours. <code>&amp;</code> saves what you've written so far and starts fresh.",
      "You're in one at a time: joining another leaves the one you've been quiet in the longest.",
@@ -2252,9 +2398,8 @@ def lesson(n, lid, sign, title, text, more, extra, examples, art=""):
     hide = " hidden" if n else ""
     also = f' data-also="{STEP_ALSO[lid]}"' if lid in STEP_ALSO else ""
     return f"""<div class="lesson" id="{lid}" data-lesson="{n}" data-note="{STEP_NOTES[n]}" data-read="{seconds}"{also}{hide}>
-<div class="msg"><span class="meta">doremi.chat · {STEP_NOTES[n]} · {seconds} seconds</span><div class="bubble lesson-card"><div class="beside top">{mark}<div class="words"><b class="big">{title}</b>{badge}<br>{text}</div></div></div></div>
+<div class="msg"><span class="meta">doremi.chat · {STEP_NOTES[n]} · {seconds} seconds</span><div class="bubble lesson-card"><div class="beside top">{mark}<div class="words"><b class="big">{title}</b>{f" {BY}" if lid == "welcome" else ""}{badge}<br>{text}{WELCOME_APPS if lid == "welcome" else ""}</div></div>{f'<div class="lesson-more">{more}{extra}</div>' if (more or extra) else ""}</div></div>
 {f'<div class="msg">{weigh}</div>' if weigh else ""}
-{f'<div class="msg"><div class="bubble lesson-more">{more}{extra}</div></div>' if (more or extra) else ""}
 {f'<div class="lesson-art">{art}</div>' if art else ""}
 <div class="examples" data-examples="{e(_json.dumps(examples))}"></div>
 </div>"""
@@ -2343,20 +2488,45 @@ tour_card = (f'''<div id="tour-card" class="tour-card" aria-live="polite" hidden
 ''' + "".join(f'<div class="tour-step" data-step="{sid}"{" data-outside" if out else ""} hidden><span class="art">{art}</span><span class="words">{words}</span></div>'
                 for sid, out, art, words in TOUR_CARDS) + "</div>")
 
-# the emoji beside send: the ones people use most, a tap puts one where the cursor is
-EMOJIS = ("😀 😂 🥹 😍 🥰 😎 🤔 😅 😭 😴 🙃 😉 🤗 🤩 😮 😢 👍 👎 👏 🙌 🙏 💪 👋 🤝 "
-          "❤️ 🧡 💛 💚 💙 💜 🖤 ✨ 🔥 🎉 🎵 🎶 🎸 🎹 🎧 📷 🎬 📚 ✍️ 🎨 ⚽ 🏀 🚴 "
-          "🏃 🌱 🌊 ⛰️ ☀️ 🌙 ⭐ 🌈 🍕 ☕ 🍷 🐶 🐱 ✈️ 🚗 💡 ✅ ❌ ❓ 👀").split()
-emoji_buttons = "".join(f'<button type="button" class="emoji" data-emoji="{x}" aria-label="{x}">{x}</button>' for x in EMOJIS)
+# the emoji beside send, by kind: a row of kinds on top jumps to each, a tap on one puts it where the cursor is
+EMOJI_GROUPS = [
+    ("smileys", "Smileys", "😀 😃 😄 😁 😆 😅 😂 🤣 🥲 🥹 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😗 😚 😋 😛 😝 😜 🤪 🤨 🧐 🤓 😎 🥸 🤩 🥳 😏 😒 "
+     "😞 😔 😟 😕 🙁 😣 😖 😫 😩 🥺 😢 😭 😤 😠 😡 🤯 😳 🥵 🥶 😱 😨 😰 😥 😓 🤗 🤔 🫣 🤭 🤫 😶 😐 😑 😬 🙄 😯 😮 😲 🥱 😴 "
+     "🤤 😵 🤐 🥴 🤢 🤮 🤧 😷 🤒 🤕 🤑 🤠 😈 👻 💀 🤖 👽 💩 🙈 🙉 🙊"),
+    ("people", "People", "👋 🤚 🖐️ ✋ 🖖 👌 🤌 🤏 ✌️ 🤞 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 🫶 👐 🤲 🤝 🙏 ✍️ 💅 💪 🧠 "
+     "👀 👁️ 👂 👃 👄 👶 🧒 👦 👧 🧑 👱 👨 👩 🧓 👴 👵 🙋 🙇 🤦 🤷 💃 🕺 👯 🧘"),
+    ("hearts", "Hearts", "❤️ 🧡 💛 💚 💙 🩵 💜 🤎 🖤 🩶 🤍 🩷 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟 💋 💌"),
+    ("nature", "Animals and nature", "🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🐦 🐤 🦆 🦅 🦉 🦇 🐺 🐴 🦄 🐝 🦋 🐌 🐞 🐢 🐍 "
+     "🦎 🐙 🦑 🦀 🐠 🐟 🐬 🐳 🦈 🐊 🐘 🦒 🦓 🐪 🌵 🎄 🌲 🌳 🌴 🌱 🌿 🍀 🍁 🍂 🍄 🌸 🌺 🌻 🌹 🌷 🌼 💐 🌍 🌙 ⭐ 🌟 ✨ ⚡ 🔥 🌈 "
+     "☀️ ⛅ ☁️ 🌧️ ⛈️ ❄️ ☃️ 🌊 💧"),
+    ("food", "Food and drink", "🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🥑 🥦 🥕 🌽 🌶️ 🥔 🥐 🥖 🥨 🧀 🥚 🍳 🥞 🥓 🍔 "
+     "🍟 🍕 🌭 🥪 🌮 🌯 🥗 🍝 🍜 🍲 🍛 🍣 🍱 🥟 🍤 🍙 🍚 🍦 🍰 🎂 🧁 🍩 🍪 🍫 🍬 🍭 🍯 ☕ 🍵 🧃 🥤 🧋 🍺 🍻 🥂 🍷 🍸 🍹"),
+    ("activities", "Activities", "⚽ 🏀 🏈 ⚾ 🎾 🏐 🏉 🎱 🏓 🏸 🥊 🥋 ⛳ ⛸️ 🎿 🏂 🏋️ 🤸 🧗 🚴 🏊 🏄 🏃 🎯 🎮 🕹️ 🎲 🧩 ♟️ 🎨 🎭 🎬 "
+     "🎤 🎧 🎼 🎵 🎶 🎹 🥁 🎷 🎺 🎸 🎻 📷 📚 ✏️ 🧶 🧵 🏆 🥇 🎉 🎊 🎁 🎈"),
+    ("travel", "Travel and places", "🚗 🚕 🚌 🏎️ 🚓 🚑 🚒 🚲 🛵 🏍️ 🚂 🚆 🚇 ✈️ 🚀 🛸 🚁 ⛵ 🚤 🚢 ⚓ 🗺️ 🧭 🏔️ ⛰️ 🏕️ 🏖️ 🏝️ 🏜️ 🏞️ "
+     "🏟️ 🏛️ 🏠 🏡 🏢 🏰 🗼 🗽 ⛪ 🕌 🌆 🌃 🌉 🎡 🎢"),
+    ("objects", "Objects", "📱 💻 ⌨️ 🖥️ 🖨️ ⏰ 📺 📻 🎙️ 💡 🔦 🕯️ 💸 💵 💳 💎 🔧 🔨 🛠️ 🔑 🗝️ 🚪 🛋️ 🛏️ 🧸 🎀 📦 ✉️ 📮 📝 📌 📎 ✂️ 📅 "
+     "📈 📉 🔒 🔓 🧪 🔭 🔬 💊 🩺 🧳 👓 🕶️ 👕 👗 👟 👑 🎒"),
+    ("symbols", "Symbols", "✅ ❌ ❓ ❗ ‼️ ⁉️ 💯 🔴 🟠 🟡 🟢 🔵 🟣 ⚫ ⚪ 🟤 ⭕ 🔺 🔻 🔷 🔶 ➕ ➖ ✖️ ➗ ♾️ 💲 🔝 🆗 🆕 🆒 🆓 🔜 💤 💬 💭 🗯️ "
+     "🔔 🔕 ♻️ ⚠️ 🚫 ⛔ 📍 🏁 🚩 🏳️‍🌈"),
+]
+EMOJIS = [x for _, _, row in EMOJI_GROUPS for x in row.split()]
+assert len(EMOJIS) == len(set(EMOJIS)), [x for x in EMOJIS if EMOJIS.count(x) > 1]
+emoji_tabs = "".join(f'<button type="button" class="emoji-tab" data-jump="emoji-{k}" aria-label="{e(name)}" title="{e(name)}">{row.split()[0]}</button>'
+                     for k, name, row in EMOJI_GROUPS)
+emoji_buttons = (f'<div class="emoji-tabs" role="toolbar" aria-label="Kinds">{emoji_tabs}</div><div class="emoji-list">'
+                 + "".join(f'<span class="emoji-kind" id="emoji-{k}">{e(name)}</span>'
+                           + "".join(f'<button type="button" class="emoji" data-emoji="{x}" aria-label="{x}">{x}</button>' for x in row.split())
+                           for k, name, row in EMOJI_GROUPS) + "</div>")
 
+# signed out, the welcome message says who it is (no header saying it again above); signed in, the header says who you
+# are, and holds the bell
 chat = f"""<div id="chat" data-api="{API}">
-<div class="room-head">
+<div class="room-head" data-signed-in hidden>
 {tile("doremi", "doremi", 40)}
 <div class="who"><b class="big">doremi.chat</b>{BY}<br><span class="muted small" id="chat-who">Meet people who love what you love.</span></div>
-<span data-signed-in hidden>{round_button("bell", "Turn on notifications on this browser", ' id="chat-bell"')}
-</span>
 </div>
-<div class="sp-16"></div>
+<div class="sp-16" data-signed-in hidden></div>
 <div class="room" id="room">
 <div id="intro" data-signed-out>
 <div id="lessons" data-api="{API}">
@@ -2381,13 +2551,13 @@ chat = f"""<div id="chat" data-api="{API}">
 </div>
 <input type="file" id="chat-files" accept="image/jpeg,image/png,image/webp" multiple hidden>
 </form>
-<p class="muted small"><progress id="chat-sending" hidden>Sending…</progress> <span id="chat-status" role="status" aria-live="polite"></span><br>
-<kbd>Enter</kbd> sends, <kbd>Shift</kbd> + <kbd>Enter</kbd> starts a new line, <kbd>&uarr;</kbd> <kbd>&darr;</kbd> and <kbd>Tab</kbd> pick a suggestion.</p>
+<p class="muted small"><span id="chat-status" role="status" aria-live="polite"></span><span class="keys" id="chat-keys"><br>
+<kbd>Enter</kbd> sends, <kbd>Shift</kbd> + <kbd>Enter</kbd> starts a new line, <kbd>&uarr;</kbd> <kbd>&darr;</kbd> and <kbd>Tab</kbd> pick a suggestion.</span></p>
 </div>
 <form id="chat-sign" data-signed-out novalidate>
 <div class="composer" id="sign-in">
 <label for="chat-email" hidden>Email</label>
-<input class="compose-input" id="chat-email" name="email" type="email" autocomplete="email" inputmode="email" enterkeyhint="send" maxlength="254" placeholder="Your email (or a made-up one)…">
+<input class="compose-input" id="chat-email" name="email" type="email" autocomplete="email" inputmode="email" enterkeyhint="send" maxlength="254" placeholder="Your email…">
 <label for="chat-code" hidden>Code</label>
 <input class="compose-input" id="chat-code" name="code" autocomplete="one-time-code" enterkeyhint="go" maxlength="600" placeholder="The link or code from your email…" hidden>
 {action("Start without an email", "solid", "s", None, ' id="chat-guest"')}

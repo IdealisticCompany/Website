@@ -14,6 +14,7 @@
   var LIFE = 1700; // ms a ring lasts
   var EVERY = 40; // ms between rings while you move
   var MOST = 140; // rings at once: the oldest go first, so it never stutters
+  var FASTEST = 3; // px a millisecond: a hard flick
   var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var rings = [];
   var drawing = false;
@@ -119,13 +120,21 @@
     return {x: clientX - box.left, y: clientY - box.top};
   }
 
-  // your speed, px a millisecond, from where you were a moment ago
+  // your speed, px a millisecond, from where you were a moment ago. two moves closer together than 8 ms say nothing
+  // true about it (it would come out huge, and carry the rings off the water), and no hand goes faster than FASTEST
   function speed(p, t) {
     var v = {x: 0, y: 0};
+    var fast;
 
-    if (last && t - last.t > 0 && t - last.t < 120) {
+    if (last && t - last.t >= 8 && t - last.t < 120) {
       v.x = (p.x - last.x) / (t - last.t);
       v.y = (p.y - last.y) / (t - last.t);
+      fast = Math.sqrt(v.x * v.x + v.y * v.y);
+
+      if (fast > FASTEST) {
+        v.x *= FASTEST / fast;
+        v.y *= FASTEST / fast;
+      }
     }
     return v;
   }

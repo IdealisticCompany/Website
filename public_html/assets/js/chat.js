@@ -162,6 +162,8 @@
     if (footer) {
       footer.hidden = on;
     }
+    // the header shows only signed in: where the chat starts moved, so its height again
+    fit();
   }
 
   // to the newest message, the keyboard ready where there's a real one
@@ -334,7 +336,7 @@
     return link ? link[1] : typed.replace(/\D/g, '').slice(0, 6);
   }
 
-  // their email (or a made-up one): used only once they say yes, and a no forgets it
+  // their email: used only once they say yes, and a no forgets it
   function askFirst() {
     const email = emailInput.value.trim();
 
@@ -362,9 +364,11 @@
 
       if (ok) {
         emailInput.value = email;
+        guestShows();
         askCode('', true);
       } else {
         emailInput.value = '';
+        guestShows();
         say(false, 'Then I won\'t use it, and it\'s forgotten. Write another one whenever you like.');
       }
     };
@@ -428,9 +432,17 @@
     });
   }
 
-  document.getElementById('chat-guest').addEventListener('click', function () {
+  const guestButton = document.getElementById('chat-guest');
+  guestButton.addEventListener('click', function () {
     startGuest('');
   });
+
+  // "start without an email" only while nothing's typed: typing an email is the other way in. it comes back once
+  // the box is empty again
+  function guestShows() {
+    guestButton.hidden = emailInput.value !== '';
+  }
+  emailInput.addEventListener('input', guestShows);
 
   function showForm(text) {
     codeRow.hidden = true;
@@ -442,6 +454,7 @@
   again.addEventListener('click', function () {
     showForm('Which email, then? Write it below.');
     emailInput.value = '';
+    guestShows();
     emailInput.focus();
   });
 
@@ -453,8 +466,27 @@
   const write = document.getElementById('chat-write');
   const field = document.getElementById('chat-text');
   const roomStatus = document.getElementById('chat-status');
-  const bell = document.getElementById('chat-bell');
-  const sendingBar = document.getElementById('chat-sending');
+  // the bell in the navigation: lit when this browser's notifications are on. its notes hold the button for them
+  const bell = document.getElementById('bell');
+  const pushButton = document.getElementById('bell-push');
+  // while the bot's answering: a message of its own, three dots, always the last one in the chat
+  const typing = document.createElement('div');
+  typing.className = 'msg typing';
+  typing.setAttribute('role', 'status');
+  typing.innerHTML = '<span class="meta">doremi.chat</span><span class="bubble dots" aria-label="Answering"><span></span><span></span><span></span></span>';
+
+  function answering(on) {
+    if (!on) {
+      typing.remove();
+      return;
+    }
+    const stick = nearBottom();
+    log.appendChild(typing);
+
+    if (stick) {
+      toBottom();
+    }
+  }
   const EMPTY = log.innerHTML;
   let socket = null;
   let retry = 0;
@@ -601,6 +633,10 @@
         about(m.n, m.topics);
       }
     });
+    // still answering: the dots stay below everything
+    if (typing.parentNode) {
+      log.appendChild(typing);
+    }
     if (stick) {
       toBottom();
     }
@@ -631,7 +667,7 @@
       return;
     }
     sending = true;
-    sendingBar.hidden = false;
+    answering(true);
     const batch = queue.slice(0, BATCH);
     // their photos go up first (each its own request, the bytes as they are), then the messages in one batch
     Promise.all(batch.map(prepare)).then(function () {
@@ -655,7 +691,7 @@
       });
     }).then(function (r) {
       sending = false;
-      sendingBar.hidden = true;
+      answering(false);
 
       if (r.status === 401) {
         signedOut('You were signed out. Sign in again to carry on.');
@@ -690,7 +726,7 @@
       flush('');
     }).catch(function (error) {
       sending = false;
-      sendingBar.hidden = true;
+      answering(false);
 
       if (error && error.out) {
         signedOut('You were signed out. Sign in again to carry on.');
@@ -1098,7 +1134,7 @@
       if (bellOn()) {
         testNote();
       } else {
-        bell.click();
+        pushButton.click();
       }
     });
   }
@@ -1107,17 +1143,62 @@
   const emojiButton = document.getElementById('chat-emoji');
   const emojiPanel = document.getElementById('chat-emojis');
 
+  const emojiList = emojiPanel ? emojiPanel.querySelector('.emoji-list') : null;
+  const emojiKinds = emojiPanel ? Array.prototype.slice.call(emojiPanel.querySelectorAll('.emoji-kind')) : [];
+  const emojiTabs = emojiPanel ? Array.prototype.slice.call(emojiPanel.querySelectorAll('[data-jump]')) : [];
+
+  // where each kind starts in the list, from the list's own top
+  function kindTop(kind) {
+    return kind.getBoundingClientRect().top - emojiList.getBoundingClientRect().top + emojiList.scrollTop;
+  }
+
+  // the kind being looked at: its tab lit
+  function lightKind() {
+    let at = 0;
+    emojiKinds.forEach(function (kind, i) {
+      if (kindTop(kind) <= emojiList.scrollTop + 8) {
+        at = i;
+      }
+    });
+    emojiTabs.forEach(function (tab, i) {
+      tab.classList.toggle('on', i === at);
+      tab.setAttribute('aria-pressed', String(i === at));
+    });
+  }
+
   function emojis(open) {
     emojiPanel.hidden = !open;
     emojiButton.setAttribute('aria-expanded', String(open));
     emojiButton.classList.toggle('on', open);
+
+    if (open && emojiList && emojiKinds.length) {
+      // room after the last kind, so even it can come to the top
+      const last = emojiKinds[emojiKinds.length - 1];
+      emojiList.style.paddingBottom = '0px';
+      const rest = emojiList.scrollHeight - kindTop(last);
+      emojiList.style.paddingBottom = Math.max(0, emojiList.clientHeight - rest) + 'px';
+      lightKind();
+    }
   }
 
   if (emojiButton && emojiPanel) {
     emojiButton.addEventListener('click', function () {
       emojis(emojiPanel.hidden);
     });
+
+    if (emojiList) {
+      emojiList.addEventListener('scroll', lightKind);
+    }
     emojiPanel.addEventListener('click', function (event) {
+      // a kind on top: its emoji come to the top of the list
+      const jump = event.target.closest('[data-jump]');
+
+      if (jump && emojiList) {
+        const kind = document.getElementById(jump.getAttribute('data-jump'));
+        emojiList.scrollTop = kind ? kindTop(kind) - 2 : 0;
+        lightKind();
+        return;
+      }
       const b = event.target.closest('[data-emoji]');
 
       if (!b) {
@@ -1554,12 +1635,12 @@
   function bellState() {
     const on = bellOn();
     bell.classList.toggle('on', on);
-    const words = on ? 'Notifications are on: send a test one' : 'Turn on notifications on this browser';
-    bell.setAttribute('aria-label', words);
-    bell.setAttribute('title', words);
+    pushButton.textContent = on ? 'Send a test notification' : 'Turn on notifications';
+    bell.setAttribute('aria-label', on ? 'Notifications (on)' : 'Notifications');
+    bell.setAttribute('title', on ? 'Notifications (on)' : 'Notifications');
   }
 
-  bell.addEventListener('click', async function () {
+  pushButton.addEventListener('click', async function () {
     if (!session) {
       return;
     }
@@ -1606,7 +1687,7 @@
       }
       keep(Object.assign({}, session, {push: true}));
       bellState();
-      roomSay('Notifications are on. The first one is on its way: the bell sends a test one any time.');
+      roomSay('Notifications are on. The first one is on its way: the bell has a test one any time.');
     } catch (error) {
       roomSay('That didn\'t work. Try again in a moment.');
     }
@@ -1624,7 +1705,7 @@
         // this browser's notifications are gone (turned off in its settings): turn them on again
         keep(Object.assign({}, session, {push: false}));
         bellState();
-        roomSay('Notifications aren\'t on in this browser any more. Tap the bell to turn them on again.');
+        roomSay('Notifications aren\'t on in this browser any more. The bell turns them on again.');
       }
     }).catch(function () {
       roomSay('That didn\'t work. Check your connection and try again.');
@@ -1657,6 +1738,11 @@
   // signed out (here, or the session ran out): the message box signs in again, saying why
   function signedOut(text) {
     keep(null);
+    // the bell goes back to its notes (site.js)
+    bell.classList.remove('on');
+    bell.setAttribute('aria-label', 'Notifications');
+    bell.setAttribute('title', 'Notifications');
+    pushButton.textContent = 'Turn on notifications';
 
     if (socket) {
       socket.onclose = null;
@@ -1703,6 +1789,7 @@
       signedOut('');
     }
     emailInput.value = email;
+    guestShows();
     emailRow.hidden = true;
     codeRow.hidden = false;
     codeInput.value = code;
