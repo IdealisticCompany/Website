@@ -842,7 +842,7 @@
         return ['On iPhone and iPad, notifications come from the Home Screen: add doremi.chat to it, open it from there, then come back to the bell.', 'iphone'];
       }
       if (!canPush) {
-        return ['This browser can\'t show notifications, or not in a private window.', 'browser'];
+        return ['This device or browser can\'t receive web notifications (or not in a private window): see which can, and what to use instead.', 'browser'];
       }
       if (Notification.permission === 'denied') {
         return ['Notifications are blocked for this website in this browser.', 'blocked'];
