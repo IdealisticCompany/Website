@@ -159,11 +159,11 @@ MAIL_GLYPH = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" wi
 PLAN_PRICE = "4.99"
 PLAN_CHARACTERS = [
     ("plus", "the collector", ["50 saved discoveries", "100 contacts", "Channels shape your discovery too"], ["No seat in a full channel", "1 channel at a time"], []),
-    ("vip", "the guest", ["A seat (la) in full channels", "2 channels at once", "Joins the channel a contact is in"], ["Only 10 contacts"], ["5 saved discoveries"]),
+    ("vip", "the guest", ["A seat (la) in full channels", "2 channels at once", "Joins the channel a contact is in", "Writes to strangers directly"], ["Only 20 contacts"], ["10 saved discoveries"]),
     ("red", "the explorer", ["4 channels at once", "Seats la and si in full channels", "Joins any channel by its name"],
-     ["Only 5 saved discoveries", "Messages from 60% close"], ["10 contacts"]),
+     ["Only 10 saved discoveries", "Messages from 60% close"], ["20 contacts"]),
     ("navy", "the priority", ["A seat in every full channel"], ["1 channel at a time"],
-     ["Messages from 80% close", "5 saved discoveries, 10 contacts"]),
+     ["Messages from 80% close", "10 saved discoveries, 20 contacts"]),
     ("pro", "the thinker", ["1,000 AI questions a month, on your own channels too"], ["No seat in a full channel"], ["Free limits otherwise"]),
     ("pink", "the open heart", ["More people reach you"], ["Messages from as low as 30% close", "1 channel at a time"], ["Free limits otherwise"]),
     ("blue", "the keeper", ["Quiet channels stay open 4 weeks", "Channels shape your discovery too"], ["No seat in a full channel", "1 channel at a time"], ["Free limits otherwise"]),
@@ -173,16 +173,17 @@ PLAN_CHARACTERS = [
 CHARACTER = {slug: (who, pros, cons, same) for slug, who, pros, cons, same in PLAN_CHARACTERS}
 # seven plans, seven notes: each its own, do to si (FREE has none). only a name: seats in a channel stay as they are
 PLAN_NOTE = {"plus": "do", "vip": "re", "red": "mi", "navy": "fa", "pro": "sol", "pink": "la", "blue": "si"}
-FREE_LIMITS = "5 saved discoveries and 10 contacts, and messages reach you from 70% close"
+FREE_LIMITS = "10 saved discoveries and 20 contacts, and messages reach you from 70% close"
 # Stripe Payment Links (Stripe Managed Payments is the merchant of record), 4.99 a month each, they load in the
 # whole window (data-top), never in the panel: Stripe's checkout refuses to load in a frame. none yet for the plans
 # as they are now: their buttons say soon
 CHECKOUT = {}
 HINTS = {
     "50 saved discoveries": "A discovery is one search for people who share your interests, and the channels it "
-                            "found. Isave keeps it and starts a new one. Free accounts save 5.",
+                            "found. Isave saves it as it is, Irevert comes back to that save, Idiscover new starts "
+                            "another. Free accounts save 10.",
     "100 contacts": "People you add with Ire in a channel, or Iadd and their username. You can write to contacts from "
-                    "anywhere, and you both see each other's username. Free accounts get 10.",
+                    "anywhere, and you both see each other's username. Free accounts get 20.",
     "A seat (la) in full channels": "A channel holds 5 people, named do, re, mi, fa and sol. When all 5 seats are "
                                     "taken, vip still gets you in, as la, the 6th seat.",
     "Seats la and si in full channels": "When all 5 seats are taken, red still gets you in, as la or si, the 6th and "
@@ -202,6 +203,9 @@ HINTS = {
                                      "channel by its name, like Ijoin jazz-guitar, found or not.",
     "Joins the channel a contact is in": "Everyone else joins only the channels their discovery found. vip also joins "
                                          "the channel a contact is in: I shows where each one is.",
+    "Writes to strangers directly": "Everyone can write to their contacts alone, with @ and a message. vip also writes "
+                                    "to strangers in a channel you share, @re hi: two messages until they answer, and "
+                                    "never to someone who said *nobody.",
     "Channels shape your discovery too": "What you write in channels shapes your own discovery too, so what you find "
                                          "keeps up with what you talk about.",
     "More people reach you": "pink lets messages from as low as 30% close reach you: more people, more surprises.",
@@ -381,12 +385,12 @@ roles = [
 # future products add their own section here
 AI_PRODUCTS = [
     ("doremi-chat", "doremi.chat", "Ask about your own world.", [
-        ("Ibot", "A helper, for everyone",
+        ("Ibot for all", "A helper, for everyone",
          "Write Ibot and a question: what to write to get a conversation going, what's happening in your channel, or "
          "what a command does. It's an AI and says so, it only talks when you write Ibot, only you see its answers, "
          "and it's never in a seat or a contact. Free, 10 a day.",
          (None, "/#chat")),
-        ("Ibot", "Questions about your discoveries, channels and contacts",
+        ("Ibot for pro", "Questions about your discoveries, channels and contacts",
          "Type Ibot and a question about your own channels, contacts and discoveries, such as “which of my "
          "channels talks most about jazz?”. Answers come in your messaging app. It comes with pro, the thinker: 1,000 "
          "questions a month, answered by gpt-oss-120b (OpenAI's open-source model, run by Cloudflare), for bigger "
@@ -1858,6 +1862,8 @@ legal("terms_of_use", "/legal/terms_of_use/", "Terms of Use",
           "WhatsApp. Add only people you trust.",
           "The people in a channel can read what you post there. Think before you share something personal: "
           "once others have read it, we cannot make them forget it.",
+          "A direct message (@ and a message) goes only to the person you write to, as a notification. Write to "
+          "strangers only to start a real conversation: they can refuse direct messages, mute or block you.",
           "In the chat on the web you can add up to 3 photos to a message. They go to the people in your channel, in "
           "whichever app they use, and are deleted after 30 days. Photos sent outside a channel go nowhere.",
           "You are responsible for what you share, and you must have the right to share it.",
@@ -1944,7 +1950,7 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
       [f"This Privacy Policy explains what personal data {e(COMPANY)} collects when you use our websites, doremi.chat "
        "and the idealistic.club plans, why, and what you can do about it.",
        "In short: doremi.chat runs on Cloudflare, and your account, your messages and the numbers that describe "
-       "them are stored and processed there. An account without an email is deleted after 24 hours, with everything in it. Your messages are deleted after 30 days, and "
+       "them are stored and processed there. An account without an email is deleted after 24 hours, with everything in it. Your messages are deleted after 30 days, direct messages (@) are delivered as a notification and not kept, and "
        "so is our log of the requests our servers receive, kept in our own database at Hetzner, in the EU. No one at "
        "Idealistic reads your conversations unless they are reported. We do not sell your data or show ads. Sign in "
        "on Your account (the person at the top of every page) for a copy of what we keep, or to delete it all."],
@@ -2155,16 +2161,17 @@ for code, h1, lead in [
 # every limit side by side: (what, free, then each plan in PLANS order: plus, vip, red, navy, pro, pink, blue).
 # True: it has it
 LIMITS = [
-    ("Saved discoveries", 5, 50, 5, 5, 5, 5, 5, 5),
-    ("Contacts", 10, 100, 10, 10, 10, 10, 10, 10),
+    ("Saved discoveries", 10, 50, 10, 10, 10, 10, 10, 10),
+    ("Contacts", 20, 100, 20, 20, 20, 20, 20, 20),
     ("Channels at once", 1, 1, 2, 4, 1, 1, 1, 1),
     ("Seats in a full channel", 0, 0, 1, 2, 2, 0, 0, 0),
-    ("How close a message must be (%)", 70, 70, 70, 60, 80, 70, 30, 70),
+    ("Where matching starts (%)", 70, 70, 70, 60, 80, 70, 30, 70),
     ("A seat even when those are taken", False, False, False, False, True, False, False, False),
     ("AI questions on your own channels, a month", 0, 0, 0, 0, 0, 1000, 0, 0),
     ("Quiet channels stay open 4 weeks, not 1", False, False, False, False, False, False, False, True),
     ("Join any channel by its name", False, False, False, True, False, False, False, False),
     ("Join the channel a contact is in", False, False, True, False, False, False, False, False),
+    ("Write to strangers directly", False, False, True, False, False, False, False, False),
     ("Channels shape your discovery too", False, True, False, False, False, False, False, True),
 ]
 
@@ -2208,7 +2215,7 @@ def glance():
 
 # FREE: no plan at all, not a character, just free. it has its pros and cons too, and costs nothing
 FREE_CHARACTER = (None, ["Costs nothing", "Channels, contacts and notifications, all of it"],
-                  ["Only 5 saved discoveries", "Only 10 contacts", "1 channel at a time", "No seat in a full channel",
+                  ["Only 10 saved discoveries", "Only 20 contacts", "1 channel at a time", "No seat in a full channel",
                    "Messages from 70% close"], [])
 
 
@@ -2427,16 +2434,16 @@ ON_OFF = '<span class="badge on-off">on/off</span>'
 LESSONS = [
     ("welcome", "icon:doremi", "Hi, this is doremi.chat", "Meet people who love what you love. Write in the apps you already use, or right here. Start below, free, and this chat walks you through every command, one at a time.",
      "", "", [], "".join(WELCOME_ART)),
-    ("channels", "icon:join", "Channels", "Anything you write opens a channel, and reaches people into it. A channel's name joins it: <code>Ijoin jazz-guitar</code>. <code>Ijoin</code> alone lists yours, <code>Ileave</code> leaves the one you're in. <code>Isave</code> keeps what you've written so far and starts fresh.",
+    ("channels", "icon:join", "Channels", "Anything you write opens a channel, and reaches people into it. A channel's name joins it: <code>Ijoin jazz-guitar</code>. <code>Ijoin</code> alone lists yours, <code>Ileave</code> leaves the one you're in. <code>Isave</code> saves your discovery as it is, <code>Irevert</code> comes back to that save, <code>Ireset</code> empties it.",
      "You're in one at a time: joining another leaves the one you've been quiet in the longest.",
      "", ["Ijoin", "Isave"], "".join(SEATS_ART)),
     ("conversation", "icon:talk", "A conversation", "Someone's message close to yours reaches you as a notification. Join with its name, answer there, and anything else you write starts your own.",
      "", "", ["scene"]),
-    ("install", "icon:notify", "Get notified" + ON_OFF, "Messages close to what you love come to you as notifications, on each device you turn them on. <code>0%</code> pauses them, any other percentage turns them back on.",
-     "How close a message must be comes with your plan, nothing to manage: 70% for most, 60% with red, 80% with navy, 30% with pink. Each device and browser turns them on by itself, with your link (send <code>%</code>).",
+    ("install", "icon:notify", "Get notified" + ON_OFF, "Messages close to what you love come to you as notifications, on each device you turn them on. A percentage says how many: <code>50%</code> gets you the closest half, <code>100%</code> all of them, <code>0%</code> pauses them.",
+     "Your plan sets where matching starts: 70% close for most, 60% with red, 80% with navy, 30% with pink. Your percentage takes that much of it, the closest first: 50% of 70 and up is 85 and up. Each device and browser turns them on by itself, with your link (send <code>%</code>).",
      this_device, ["%", "0%"], f'<details id="devices"><summary>How, on each device</summary>{device_cards}</details>'),
-    ("contacts", "I", "Meet people", "<code>Ire</code> asks re to be your contact, or says yes if they asked first, and <code>Iadd alice</code> asks someone by username. <code>Iwho</code> shows who's in the channel, <code>I</code> your contacts. <code>Ideny re</code> declines them, <code>Idelete alice</code> removes a contact.",
-     "In a channel everyone is a stranger, known only by seat. Once you're contacts, you see each other's username and can write from anywhere. <code>*nobody</code> stops strangers asking, <code>*all</code> lets them again.",
+    ("contacts", "I", "Meet people", "<code>Ire</code> asks re to be your contact, or says yes if they asked first, and <code>Iadd alice</code> asks someone by username. <code>Iwho</code> shows who's in the channel, <code>I</code> your contacts. <code>Ideny re</code> declines them, <code>Idelete alice</code> removes a contact. <code>@re hi</code> writes to them alone.",
+     "In a channel everyone is a stranger, known only by seat. Once you're contacts, you see each other's username and can write to each other from anywhere with @. Writing to strangers directly comes with vip, two messages until they answer. <code>*nobody</code> stops strangers asking or writing, <code>*all</code> lets them again.",
      "", ["Ire", "*nobody"]),
     ("mute", "I", "Mute and block" + ON_OFF, "<code>Imute re</code> mutes re, and they never know. <code>Iblock re</code> blocks re everywhere, contacts too. The same again undoes it, and <code>Imute</code> or <code>Iblock</code> alone lists who.",
      "A stranger muted by most of a channel is removed from it. Blocked, they stop being your contact and can't ask again. Each comes with a number, so <code>Iblock 12345678</code> unblocks them from anywhere.",
@@ -2554,13 +2561,13 @@ TOUR_CARDS = [
     ("how", True, NOTE_ART, "Send <code>%</code>: how close a message must be to reach you (your plan sets it). Notifications look like this: "
      + action("Send me a test notification", "soft", "s", "bell", ' id="tour-test"')),
     ("pause", True, NOTE_ART, "Send <code>0%</code>: notifications pause, everywhere."),
-    ("resume", True, NOTE_ART, "Send <code>100%</code>: any other percentage turns them back on."),
+    ("resume", True, NOTE_ART, "Send <code>100%</code>: back on, all of them. <code>50%</code> gets you the closest half."),
     ("nobody", True, tile("t-*", "doc", 40), "Send <code>*nobody</code>: strangers can't ask to be your contact."),
     ("all", True, tile("t-*", "doc", 40), "Send <code>*all</code>: they can again."),
     ("mute", False, tile("t-I", "doc", 40), "Send <code>Imute</code>: who you muted. In a channel, <code>Imute re</code> mutes re and they never know; the same again unmutes."),
     ("block", False, tile("t-I", "doc", 40), "Send <code>Iblock</code>: who you blocked. <code>Iblock re</code> blocks re everywhere, contacts too; the same again unblocks."),
-    ("save", False, tile("t-I", "doc", 40), "Send <code>Isave</code>: what you've written so far is kept as a discovery, and a fresh one starts."),
-    ("discoveries", False, tile("t-I", "doc", 40), "Send <code>Idiscover</code>: your discoveries. <code>Idiscover 1</code> goes back to one."),
+    ("save", False, tile("t-I", "doc", 40), "Send <code>Isave</code>: your discovery is saved as it is. Keep writing: <code>Irevert</code> comes back to this save, <code>Ireset</code> empties it."),
+    ("discoveries", False, tile("t-I", "doc", 40), "Send <code>Idiscover</code>: your discoveries. <code>Idiscover new</code> starts another, <code>Idiscover 1</code> goes back to one."),
     ("ai-off", False, tile("ai", "doc", 40), "Send <code>Iopt</code>: others' AI can't read your messages."),
     ("ai-on", False, tile("ai", "doc", 40), "Send <code>Iopt</code> again: it can, again. With pro, <code>Ibot</code> and a question also asks about your own channels, contacts and discoveries."),
     ("help", False, tile("doremi", "doremi", 40), "Last one: send <code>Ihelp</code>, every command in one place."),
@@ -2700,7 +2707,7 @@ browser_box = f"""<span class="title">This browser</span>
 # the harder cases, each its own page below
 NOTE_TROUBLE = [("blocked", "privacy0", "Blocked", "Allow them again, browser by browser"),
                 ("iphone", "notify", "iPhone and iPad", "From the Home Screen, iOS 16.4 or later"),
-                ("browser", "globe", "This browser can't", "Apps' own browsers, private windows, Brave, old browsers"),
+                ("browser", "globe", "This device or browser can't", "Devices without them, apps' own browsers, private windows, Brave, old browsers"),
                 ("not-showing", "bell", "Didn't get it?", "Focus, system settings, battery saving")]
 page("/doremi.chat/notifications/", "Notifications | doremi.chat",
      "How to turn on doremi.chat's notifications on a phone, tablet or computer: the bell, the Home Screen on iPhone "
@@ -2745,12 +2752,14 @@ NOTE_TROUBLE_PAGES = {
                 ("From there", ["Open doremi.chat from its icon on your Home Screen, and sign in: it's separate from the browser.", "Tap the bell at the top, then Turn on notifications, and Allow."]),
                 ("Later", ["To turn them off: Settings, then Notifications, then doremi.chat."])]),
     "browser": ("This browser<br><span>Can't, or won't.</span>",
-                "Some browsers can't show notifications, and some are set not to. Which one is yours?",
+                "Some devices and browsers can't receive web notifications, and some are set not to. Which one is yours?",
                 [("Inside an app", ["Instagram, Facebook, TikTok, Telegram and other apps open links in a browser of their own, which can't show notifications.", "Tap ⋯ (or Share) and choose Open in Safari, or Open in Chrome."]),
                  ("A private window", ["Private and incognito windows forget everything when they close, notifications too.", "Open doremi.chat in a normal window."]),
                  ("Brave", ["Open Settings, then Privacy and security.", "Turn on Use Google services for push messaging, then restart Brave."]),
                  ("Site data blocked", ["If the browser blocks cookies and site data for every website, it can't keep notifications either.", "Allow site data for idealistic.enterprises in the browser's settings."]),
-                 ("An old browser", ["Internet Explorer and old versions of others can't show them.", "Use a current Chrome, Edge, Firefox, Safari or Samsung Internet."])]),
+                 ("An old browser", ["Internet Explorer and old versions of others can't show them.", "Use a current Chrome, Edge, Firefox, Safari or Samsung Internet."]),
+                 ("A device without them", ["Some devices have no web notifications at all: iPhones and iPads before iOS 16.4, e-readers, smart TVs, game consoles and cars.", "Turn them on on your phone or computer instead: each device turns them on by itself."]),
+                 ("No Google services", ["Some Android phones come without Google's services, so Chrome there can't get notifications.", "Firefox gets them anyway: open doremi.chat in Firefox and turn them on there."])]),
     "not-showing": ("Didn't get it?<br><span>Usually the system.</span>",
                     "The test went out, but nothing showed up. Most of the time it's your phone or computer keeping "
                     "quiet, not the browser. In a few seconds it should be there; if not:",
