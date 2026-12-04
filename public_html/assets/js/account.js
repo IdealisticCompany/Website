@@ -140,7 +140,6 @@
       emailInput.focus();
       return;
     }
-    signStatus.textContent = 'Sending you a code…';
     post('/web/code', {email: email, captcha: answer || undefined}).then(function (r) {
       if (r.status === 200) {
         emailInput.hidden = true;
@@ -175,7 +174,6 @@
       return;
     }
     checking = true;
-    signStatus.textContent = 'Checking your code…';
     codeInput.value = '';
     post('/web/session', {email: email, code: code, label: label(), captcha: answer || undefined}).then(function (r) {
       checking = false;
@@ -245,7 +243,6 @@
 
   // no email: an account right away, deleted after 24 hours unless an email comes
   function startGuest(answer) {
-    signStatus.textContent = 'Starting your account…';
     post('/web/guest', {label: label(), captcha: answer || undefined}).then(function (r) {
       if (r.status === 200) {
         keep({inbox: r.data.inbox, token: r.data.token, email: ''});
@@ -321,7 +318,7 @@
   }
 
   // what the account is now: its email, the clock, the username, what there is to download
-  function open() {
+  function open(said) {
     quitConfirm.hidden = true;
     outConfirm.hidden = true;
     dataStatus.textContent = 'Looking…';
@@ -341,6 +338,7 @@
       countdown(r.data.email ? 0 : r.data.expires);
       fillLists(r.data);
       showName(r.data);
+      showAccounts(said);
     }).catch(function () {
       dataStatus.textContent = 'That didn\'t work. Check your connection and try again.';
     });
@@ -357,7 +355,6 @@
         keepEmail.focus();
         return;
       }
-      keepStatus.textContent = 'Sending…';
       post('/web/email', {inbox: session.inbox, token: session.token, email: email}).then(function (r) {
         if (r.status === 401) {
           signedOut('You were signed out.');
@@ -382,7 +379,6 @@
       keepCode.focus();
       return;
     }
-    keepStatus.textContent = 'Checking…';
     post('/web/email', {inbox: session.inbox, token: session.token, code: code}).then(function (r) {
       if (r.data.result === 'done') {
         keepStatus.textContent = '';
@@ -438,7 +434,6 @@
       nameNew.focus();
       return;
     }
-    nameStatus.textContent = 'Saving…';
     post('/web/username', {inbox: session.inbox, token: session.token, name: name}).then(function (r) {
       const said = {
         done: 'Done: you\'re @' + name.toLowerCase() + ' now.',
@@ -454,6 +449,117 @@
       }
     }).catch(function () {
       nameStatus.textContent = 'That didn\'t work. Check your connection and try again.';
+    });
+  });
+
+  // ---------- your accounts: up to 7 under one email, each with its own plan ----------
+  // (adding, switching and deleting wait under the site's gray fade, like everything else: no "adding…" words)
+
+  const accList = $('acc-list');
+  const accNew = $('acc-new');
+  const accStatus = $('acc-status');
+
+  function day(ms) {
+    return new Date(ms).toLocaleDateString(undefined, {day: 'numeric', month: 'long', year: 'numeric'});
+  }
+
+  function button(words, kind, onClick) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn s' + (kind ? ' ' + kind : '');
+    b.textContent = words;
+    b.addEventListener('click', onClick);
+    return b;
+  }
+
+  function accountRow(a) {
+    const row = document.createElement('div');
+    const line = document.createElement('p');
+    const name = document.createElement('b');
+
+    name.textContent = a.n + ' · ' + (a.handle || '…');
+    line.appendChild(name);
+    line.appendChild(document.createTextNode(' · ' + (a.plans.length ? a.plans.join(', ') : 'no plan') + ' · number ' + a.number
+      + (a.current ? ' · you\'re here' : '')));
+    row.appendChild(line);
+    if (a.paused) {
+      const note = document.createElement('p');
+      const club = document.createElement('a');
+
+      note.className = 'muted small';
+      club.href = '/idealistic.club/';
+      club.textContent = 'the club';
+      note.appendChild(document.createTextNode('Paused: it needs a plan of its own. Get one on '));
+      note.appendChild(club);
+      note.appendChild(document.createTextNode(' with its number, ' + a.number + '; without one, it\'s deleted on ' + day(a.deleteAt) + '.'));
+      row.appendChild(note);
+    }
+    const buttons = document.createElement('div');
+
+    buttons.className = 'row';
+    if (!a.current) {
+      buttons.appendChild(button('Write as this one here', 'soft', function () {
+        post('/web/accounts/switch', {inbox: session.inbox, token: session.token, n: a.n}).then(function (r) {
+          open(r.status === 200 ? 'Here you\'re ' + (r.data.handle || 'that account') + ' now.' : 'That didn\'t work. Try again in a moment.');
+        }).catch(function () {
+          accStatus.textContent = 'That didn\'t work. Check your connection and try again.';
+        });
+      }));
+    }
+    if (a.n > 1) {
+      // a second tap deletes: everything in it goes, and its apps come back to your first account
+      const del = button('Delete', 'plain', function () {
+        if (!del.getAttribute('data-sure')) {
+          del.setAttribute('data-sure', '1');
+          del.textContent = 'Sure? Everything in it goes';
+          return;
+        }
+        post('/web/accounts/delete', {inbox: session.inbox, token: session.token, n: a.n}).then(function (r) {
+          open(r.status === 200 ? 'Deleted.' : 'That didn\'t work. Try again in a moment.');
+        }).catch(function () {
+          accStatus.textContent = 'That didn\'t work. Check your connection and try again.';
+        });
+      });
+      buttons.appendChild(del);
+    }
+    if (buttons.childNodes.length) {
+      row.appendChild(buttons);
+    }
+    return row;
+  }
+
+  // keep: what was just done, said instead of how many more are possible
+  function showAccounts(keep) {
+    post('/web/accounts', {inbox: session.inbox, token: session.token}).then(function (r) {
+      if (r.status !== 200) {
+        return;
+      }
+      const v = r.data;
+
+      accList.textContent = '';
+      v.accounts.forEach(function (a) {
+        accList.appendChild(accountRow(a));
+      });
+      accNew.disabled = !v.email || v.left <= 0 || Boolean(v.next);
+      accStatus.textContent = keep || (!v.email ? 'Extra accounts sign in with your email: keep this one with an email first.'
+        : v.left <= 0 ? 'That\'s all 7 (deleted ones count for 30 days).'
+          : v.next ? 'The next one from ' + day(v.next) + '.' : v.left + ' more possible.');
+    }).catch(function () {
+      // the rest of the page still works
+    });
+  }
+
+  accNew.addEventListener('click', function () {
+    post('/web/accounts/new', {inbox: session.inbox, token: session.token}).then(function (r) {
+      const said = {
+        done: 'Added: ' + (r.data.handle || 'a new account') + '. Get it a plan on the club with its number, then switch to it.',
+        wait: 'One new account a day: the next from ' + (r.data.at ? day(r.data.at) : 'tomorrow') + '.',
+        full: 'That\'s all 7 (deleted ones count for 30 days).',
+        email: 'Extra accounts sign in with your email: keep this one with an email first.'
+      };
+      showAccounts(said[r.data.result] || 'That didn\'t work. Try again in a moment.');
+    }).catch(function () {
+      accStatus.textContent = 'That didn\'t work. Check your connection and try again.';
     });
   });
 
@@ -513,7 +619,6 @@
       inbox: session.inbox, token: session.token,
       pick: {sections: ticked('sections'), contacts: ticked('contacts'), channels: ticked('channels')}
     };
-    dataStatus.textContent = 'Getting it ready…';
     fetch(api + '/web/export', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)})
       .then(function (res) {
         return res.text().then(function (text) {

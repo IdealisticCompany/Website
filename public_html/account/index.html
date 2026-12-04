@@ -53,7 +53,7 @@
 <a class="by" href="/idealistic.company/">by <b>iDEALISTIC®</b></a>
 <hgroup>
 <h1 class="display">Your account<br><span class="accent">All of it, here.</span></h1>
-<p class="lead">Sign in, see your account, choose your username, download your data, sign out or delete it all.</p>
+<p class="lead">Sign in, see your account, choose your username, add and switch accounts, download your data, sign out or delete it all.</p>
 </hgroup>
 </div><div id="you-page" data-api="https://api.doremi.chat">
 <div data-out><div class="grid g2">
@@ -117,6 +117,15 @@
 <div class="sp-16"></div>
 <div class="grid g2">
 <div class="cell"><div class="card raised">
+<span class="title">Your accounts</span>
+<p class="muted small">Up to 7 under one email, each with its own username, number and plan, kept apart, and never two in the same channel. Every extra one needs a plan of its own: without one it's paused, then deleted after 30 days. One new account a day.</p>
+<div id="acc-list"></div>
+<div class="row"><button type="button" class="btn s" id="acc-new">New account</button> <span class="muted small" id="acc-status" role="status"></span></div>
+</div></div>
+</div>
+<div class="sp-16"></div>
+<div class="grid g2">
+<div class="cell"><div class="card raised">
 <span class="title">Your data</span>
 <p class="muted small">Tick what goes in the file. One download an hour.</p>
 <form id="data-pick">
@@ -152,6 +161,6 @@
 </div>
 </footer>
 </div>
-<script data-cfasync="false" src="/assets/js/account.js?v=d05a3bac38" defer></script>
+<script data-cfasync="false" src="/assets/js/account.js?v=efe36de7de" defer></script>
 </body>
 </html>

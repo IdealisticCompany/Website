@@ -1929,6 +1929,8 @@ legal("terms_of_use", "/legal/terms_of_use/", "Terms of Use",
        ("ending", "Ending your account", [
           "You can delete your account at any time, on the <a href=\"/account/\">Your account</a> page. This also ends your plans, without a refund unless the "
           "law says otherwise.",
+          "Up to 7 accounts can share your email, each with its own plan, kept apart, and never two in the same channel. An extra "
+          "account without a plan of its own is paused, then deleted after 30 days; deleting your first account deletes them all.",
           "We may close your account if you seriously or repeatedly break these terms, or if the law requires it, "
           "and we tell you why. An account nobody uses for two years is deleted; when it has an email, we write a month before.",
       ]),
@@ -2522,6 +2524,10 @@ username_box = f"""<span class="title">Your username</span>
 {action("Save", "solid", "s", None, ' data-submit')} <span class="muted small" id="name-status" role="status"></span>
 </form>
 <p class="muted small" id="name-plan" hidden>With any <a href="/idealistic.club/">plan</a> you choose your own, and it stays even if the plan ends.</p>"""
+accounts_box = f"""<span class="title">Your accounts</span>
+<p class="muted small">Up to 7 under one email, each with its own username, number and plan, kept apart, and never two in the same channel. Every extra one needs a plan of its own: without one it's paused, then deleted after 30 days. One new account a day.</p>
+<div id="acc-list"></div>
+<div class="row">{action("New account", "solid", "s", None, ' id="acc-new"')} <span class="muted small" id="acc-status" role="status"></span></div>"""
 data_box = f"""<span class="title">Your data</span>
 <p class="muted small">Tick what goes in the file. One download an hour.</p>
 <form id="data-pick">
@@ -2793,13 +2799,15 @@ page("/account/", f"Your account | {BRAND}",
      "Your doremi.chat account: sign in with your email or without one, and everything about the account in one place.",
      "account",
      hero(None, "Your account<br><span>All of it, here.</span>",
-          "Sign in, see your account, choose your username, download your data, sign out or delete it all.")
+          "Sign in, see your account, choose your username, add and switch accounts, download your data, sign out or delete it all.")
      + f"""<div id="you-page" data-api="{API}">
 <div data-out>{cards([sign_box, guest_box], 420, "raised")}
 <div class="sp-8"></div>
 <p class="muted small">By signing in, you agree to the <a href="/legal/terms_of_use/">Terms of Use</a> and <a href="/legal/privacy_policy/">Privacy Policy</a>, and that what you write is used to match you, including anything sensitive you choose to share.</p>
 {CAPTCHA}</div>
 <div data-in hidden>{cards([email_box, username_box, browser_box], 340, "raised")}
+<div class="sp-16"></div>
+{cards([accounts_box], 420, "raised")}
 <div class="sp-16"></div>
 {cards([data_box, delete_box], 420, "raised")}</div>
 </div>""", scripts=("account",), index=False)

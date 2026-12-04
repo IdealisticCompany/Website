@@ -1048,6 +1048,7 @@
     ['block', 'Who you blocked, or block someone'],
     ['save', 'Keep this discovery, start a fresh one'],
     ['discover', 'Your discoveries, or go back to one'],
+    ['switch', 'Your accounts, or write as another one here'],
     ['opt', 'Whether others\' AI reads your messages'],
     ['help', 'What doremi.chat is, and every command'],
     ['tutorial', 'Practise every command, one at a time']
