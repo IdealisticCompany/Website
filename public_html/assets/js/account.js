@@ -161,6 +161,8 @@
         signStatus.textContent = 'I\'ve sent a few emails already. Try again in an hour.';
       } else if (r.data.error === 'email') {
         signStatus.textContent = 'That doesn\'t look like an email. Try again.';
+      } else if (r.data.error === 'closed') {
+        signStatus.textContent = 'That email can\'t be used on doremi.chat: an account with it was closed for breaking the rules.';
       } else {
         signStatus.textContent = 'I couldn\'t send the email just now. Try again in a minute.';
       }
@@ -338,6 +340,7 @@
       countdown(r.data.email ? 0 : r.data.expires);
       fillLists(r.data);
       showName(r.data);
+      showStanding(r.data.standing);
       showAccounts(said);
     }).catch(function () {
       dataStatus.textContent = 'That didn\'t work. Check your connection and try again.';
@@ -451,6 +454,37 @@
       nameStatus.textContent = 'That didn\'t work. Check your connection and try again.';
     });
   });
+
+  // ---------- how the account stands: why the dot on the person isn't green ----------
+
+  function when(ms) {
+    return new Date(ms).toLocaleString(undefined, {day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'});
+  }
+
+  function showStanding(s) {
+    const box = $('you-standing');
+
+    if (!s || s.level === 'ok') {
+      box.hidden = true;
+      return;
+    }
+    const why = {
+      paused: 'You can\'t write until ' + (s.writeAfter ? when(s.writeAfter) : 'tomorrow') + ': three of your messages in 30 days broke the rules. Commands still work.',
+      strikes: s.strikes + ' of your messages broke the rules in the last 30 days. At 3 you can\'t write for a day, at 5 the account is closed.',
+      noemail: 'Without an email, this account is deleted on ' + when(s.deleteAt) + '. Keep it with your email below.',
+      unpaid: 'This extra account has no plan of its own, so it\'s paused, and deleted on ' + when(s.deleteAt) + '. Get it a plan on the club with its number.',
+      inactive: 'Nobody has used this account for almost two years, so it\'s deleted on ' + when(s.deleteAt) + '. Write anything, anywhere, to keep it.'
+    };
+    let words = why[s.why] || '';
+
+    if (s.why !== 'strikes' && s.why !== 'paused' && s.strikes) {
+      words += ' And ' + s.strikes + ' of your messages broke the rules in the last 30 days.';
+    }
+    $('standing-why').textContent = words;
+    $('standing-title').textContent = s.level === 'bad' ? 'This account needs a look, now' : 'This account needs a look';
+    box.querySelector('.card').className = 'card raised standing' + (s.level === 'bad' ? ' bad' : '');
+    box.hidden = false;
+  }
 
   // ---------- your accounts: up to 7 under one email, each with its own plan ----------
   // (adding, switching and deleting wait under the site's gray fade, like everything else: no "adding…" words)

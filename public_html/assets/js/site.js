@@ -608,6 +608,17 @@
     }
   }
 
+  // the person's dot: green, or yellow (a strike, or a day it's deleted) or red (can't write, or deleted soon)
+  function standing(level) {
+    var you = document.getElementById('you');
+
+    if (!you || !/\bin\b/.test(you.className)) {
+      return;
+    }
+    you.className = you.className.replace(/\s*\b(warn|bad)\b/g, '') + (level === 'warn' || level === 'bad' ? ' ' + level : '');
+    you.setAttribute('title', level === 'ok' ? 'Your account (signed in)' : 'Your account: it needs a look');
+  }
+
   // signed in: a dot on the person (once the page is there)
   document.addEventListener('DOMContentLoaded', function () {
     var you = document.getElementById('you');
@@ -742,6 +753,10 @@
           }
           writeSeen(seen);
           count();
+        }
+        // how the account stands: the person's dot turns yellow or red, and the account page says why
+        if (r.status === 200 && r.data && r.data.standing) {
+          standing(r.data.standing.level);
         }
       }).catch(function () {});
     }

@@ -284,6 +284,8 @@
         codeInput.value = '';
         codeInput.focus();
         signSay('I emailed ' + email + '. Click the link in it, or paste the link or its code below.');
+      } else if (r.data && r.data.error === 'closed') {
+        signSay('That email can\'t be used on doremi.chat: an account with it was closed for breaking the rules.');
       } else if (r.status === 429 && r.data.captcha) {
         signSay('One quick check first.');
         captcha(r.data.captcha).then(function (a) {

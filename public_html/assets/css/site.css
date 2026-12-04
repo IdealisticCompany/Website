@@ -85,6 +85,12 @@ button, input, select, textarea { font-family: inherit; }
 /* signed in: a dot on the person (site.js) */
 #you { position: relative; }
 #you.in:after { content: ""; position: absolute; top: 50%; left: 50%; width: 9px; height: 9px; margin: -15px 0 0 5px; border-radius: 50%; background: #1a7f37; border: 2px solid #dbdbdb; animation: pulse 2.4s ease-out infinite; }
+/* ...yellow or red when the account needs a look: strikes, or a day it's deleted (the account page says why) */
+#you.in.warn:after { background: #d4a20c; }
+#you.in.bad:after { background: #c81e1e; }
+/* the account page: why the dot isn't green, first thing */
+.standing { border-left: 4px solid #d4a20c; }
+.standing.bad { border-left-color: #c81e1e; }
 /* the account page's clock: what an account without an email has left */
 .you-clock { font-size: 44px; line-height: 52px; font-weight: 800; letter-spacing: 2px; color: #c81e1e; }
 #you-page .row .field { margin-bottom: 8px; }

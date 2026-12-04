@@ -570,6 +570,12 @@ button, input, select, textarea {{ font-family: inherit; }}
 /* signed in: a dot on the person (site.js) */
 #you {{ position: relative; }}
 #you.in:after {{ content: ""; position: absolute; top: 50%; left: 50%; width: 9px; height: 9px; margin: -15px 0 0 5px; border-radius: 50%; background: #1a7f37; border: 2px solid #dbdbdb; animation: pulse 2.4s ease-out infinite; }}
+/* ...yellow or red when the account needs a look: strikes, or a day it's deleted (the account page says why) */
+#you.in.warn:after {{ background: #d4a20c; }}
+#you.in.bad:after {{ background: #c81e1e; }}
+/* the account page: why the dot isn't green, first thing */
+.standing {{ border-left: 4px solid #d4a20c; }}
+.standing.bad {{ border-left-color: #c81e1e; }}
 /* the account page's clock: what an account without an email has left */
 .you-clock {{ font-size: 44px; line-height: 52px; font-weight: 800; letter-spacing: 2px; color: #c81e1e; }}
 #you-page .row .field {{ margin-bottom: 8px; }}
@@ -1856,6 +1862,13 @@ legal("terms_of_use", "/legal/terms_of_use/", "Terms of Use",
              "Try to break, overload or get around the limits of our services."),
           "If you break these rules, we may remove what you shared, limit your account or close it, depending on how "
           "serious it is. We tell you what we did and why, unless the law or someone’s safety stops us.",
+          "Some things are stopped automatically, by what a message means: sexual content involving children, graphic "
+          "gore, terrorism and violent extremism, encouraging self-harm or suicide, and explicit sexual content. Such a "
+          "message is never delivered, and it is a strike: two in one channel and you are out of it for good, three in "
+          "30 days and you cannot write for a day, five in 30 days and your account is closed. Anything involving "
+          "children closes it at once. A closed account’s email, and the apps it used, cannot start another.",
+          "If you write about your own struggles, that is never a strike: you get where to find help, and your message "
+          "goes as it is.",
       ]),
        ("what-you-share", "What you share", [
           "What you send stays yours. You let us store, process and pass it on only as needed to run doremi.chat: for "
@@ -2033,7 +2046,10 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
           "and only the messages that person may use: messages posted in channels they share with you, at most the "
           "last 50 of each, and never those of people who turned this off with <code>Iopt</code>: theirs show as "
           "\u201c[withheld by its author]\u201d.",
-          "AI never makes decisions about you that have legal or similarly significant effects.",
+          "The same embeddings are also compared, automatically, with descriptions of what’s never allowed (see the "
+          "Terms of Use). This can stop a message, take you out of a channel, pause your writing for a day or close "
+          "your account; we keep only that it happened, the kind and when, never the message. You can always ask a "
+          "person to look at it again: reply to our message or email us.",
       ]),
        ("who-sees-it", "Who can see your data", [
           "<strong>Other people:</strong> the people in a channel see what you post there, but not your phone "
@@ -2524,6 +2540,8 @@ username_box = f"""<span class="title">Your username</span>
 {action("Save", "solid", "s", None, ' data-submit')} <span class="muted small" id="name-status" role="status"></span>
 </form>
 <p class="muted small" id="name-plan" hidden>With any <a href="/idealistic.club/">plan</a> you choose your own, and it stays even if the plan ends.</p>"""
+standing_box = """<span class="title" id="standing-title">This account needs a look</span>
+<p id="standing-why"></p>"""
 accounts_box = f"""<span class="title">Your accounts</span>
 <p class="muted small">Up to 7 under one email, each with its own username, number and plan, kept apart, and never two in the same channel. Every extra one needs a plan of its own: without one it's paused, then deleted after 30 days. One new account a day.</p>
 <div id="acc-list"></div>
@@ -2805,7 +2823,8 @@ page("/account/", f"Your account | {BRAND}",
 <div class="sp-8"></div>
 <p class="muted small">By signing in, you agree to the <a href="/legal/terms_of_use/">Terms of Use</a> and <a href="/legal/privacy_policy/">Privacy Policy</a>, and that what you write is used to match you, including anything sensitive you choose to share.</p>
 {CAPTCHA}</div>
-<div data-in hidden>{cards([email_box, username_box, browser_box], 340, "raised")}
+<div data-in hidden><div id="you-standing" hidden>{cards([standing_box], 420, "raised standing")}<div class="sp-16"></div></div>
+{cards([email_box, username_box, browser_box], 340, "raised")}
 <div class="sp-16"></div>
 {cards([accounts_box], 420, "raised")}
 <div class="sp-16"></div>
