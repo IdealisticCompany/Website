@@ -54,6 +54,8 @@
     } catch (error) {
       // not kept: this tab stays signed in until it closes
     }
+    // the person and the bell (site.js) follow at once
+    window.dispatchEvent(new Event('idealistic-account'));
   }
 
   function post(path, body) {
@@ -1620,9 +1622,14 @@
     });
   }
 
-  // signed out (here, or the session ran out): the message box signs in again, saying why
-  function signedOut(text) {
-    keep(null);
+  // signed out (here, or the session ran out): the message box signs in again, saying why. elsewhere: it was another
+  // page or tab, which has already changed what's kept
+  function signedOut(text, elsewhere) {
+    if (elsewhere) {
+      session = null;
+    } else {
+      keep(null);
+    }
 
     if (socket) {
       socket.onclose = null;
@@ -1681,6 +1688,42 @@
   window.addEventListener('hashchange', function () {
     if (!fromLink() && /^#(chat|sign-in|install|guide)$/.test(location.hash)) {
       openPart(location.hash);
+    }
+  });
+
+  // signed in or out somewhere else (the account page, another tab), or this page came back from the back button as
+  // it was: it follows, so every page is the same account
+  function follow() {
+    const now = load();
+
+    // the same sign-in, writing as the same account (the account page can switch it)
+    if (now && session && now.inbox === session.inbox && now.token === session.token && now.as === session.as) {
+      if (now.email !== session.email) {
+        session.email = now.email;
+        who.textContent = session.email ? 'signed in as ' + session.email : 'signed in, no email yet';
+      }
+      return;
+    }
+    if (!now && !session) {
+      return;
+    }
+    if (session) {
+      signedOut('', true);
+    }
+    if (now) {
+      session = now;
+      enter();
+    }
+  }
+
+  window.addEventListener('storage', function (event) {
+    if (event.key === STORE || event.key === null) {
+      follow();
+    }
+  });
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) {
+      follow();
     }
   });
 

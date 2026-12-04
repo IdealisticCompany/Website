@@ -36,6 +36,8 @@
     } catch (error) {
       // not kept: this tab stays signed in until it closes
     }
+    // the person and the bell (site.js) follow at once
+    window.dispatchEvent(new Event('idealistic-account'));
   }
 
   function post(path, body) {
@@ -337,6 +339,11 @@
           keep(session);
         }
       }
+      // which of their accounts this sign-in is (switched, or back to the first when one was deleted): the chat follows
+      if (r.data.username && session.as !== r.data.username) {
+        session.as = r.data.username;
+        keep(session);
+      }
       countdown(r.data.email ? 0 : r.data.expires);
       fillLists(r.data);
       showName(r.data);
@@ -409,7 +416,15 @@
   });
   $('you-out-yes').addEventListener('click', function () {
     if (session) {
-      post('/web/out', {inbox: session.inbox, token: session.token}).catch(function () {});
+      // this browser's notifications stop with it (site.js keeps which browser it is)
+      let device = '';
+
+      try {
+        device = localStorage.getItem('idealistic-device') || '';
+      } catch (error) {
+        // none
+      }
+      post('/web/out', {inbox: session.inbox, token: session.token, device: device}).catch(function () {});
     }
     signedOut('Signed out.');
   });
@@ -708,6 +723,35 @@
   });
 
   // ---------- where it starts ----------
+
+  // signed in or out somewhere else (the chat, another tab), or this page came back from the back button as it was:
+  // it follows, so every page is the same account
+  function follow() {
+    const now = load();
+
+    // the same sign-in, as the same account, with the same email (kept in the chat meanwhile): nothing to redo
+    if ((now && session && now.inbox === session.inbox && now.token === session.token && now.as === session.as
+      && now.email === session.email) || (!now && !session)) {
+      return;
+    }
+    if (now) {
+      session = now;
+      enter();
+    } else {
+      signedOut('');
+    }
+  }
+
+  window.addEventListener('storage', function (event) {
+    if (event.key === STORE || event.key === null) {
+      follow();
+    }
+  });
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) {
+      follow();
+    }
+  });
 
   if (session) {
     enter();

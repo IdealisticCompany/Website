@@ -619,13 +619,37 @@
     you.setAttribute('title', level === 'ok' ? 'Your account (signed in)' : 'Your account: it needs a look');
   }
 
-  // signed in: a dot on the person (once the page is there)
-  document.addEventListener('DOMContentLoaded', function () {
+  // signed in: a dot on the person (once the page is there, and again whenever the sign-in changes)
+  function youDot() {
     var you = document.getElementById('you');
 
-    if (you && signedIn()) {
-      you.className += ' in';
-      you.setAttribute('title', 'Your account (signed in)');
+    if (!you) {
+      return;
+    }
+    you.className = you.className.replace(/\s*\b(in|warn|bad)\b/g, '') + (signedIn() ? ' in' : '');
+    you.setAttribute('title', signedIn() ? 'Your account (signed in)' : 'Your account');
+  }
+
+  document.addEventListener('DOMContentLoaded', youDot);
+
+  // signed in or out on this page (the chat, the account page), in another tab, or this page came back from the
+  // back button as it was: the person, the bell and the account's standing follow
+  function accountChanged() {
+    youDot();
+    if (window.idealistic.accountChanged) {
+      window.idealistic.accountChanged();
+    }
+  }
+
+  window.addEventListener('idealistic-account', accountChanged);
+  window.addEventListener('storage', function (event) {
+    if (event.key === 'doremi-web' || event.key === null) {
+      accountChanged();
+    }
+  });
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) {
+      accountChanged();
     }
   });
 
@@ -741,7 +765,10 @@
     }
     count();
     // signed in: what the account has seen, with what this browser has (the higher of each), from now on in both
-    if (account() && window.fetch) {
+    function syncAccount() {
+      if (!account() || !window.fetch) {
+        return;
+      }
       post('/web/seen', {inbox: account().inbox, token: account().token, seen: seen}).then(function (r) {
         var key;
 
@@ -760,6 +787,8 @@
         }
       }).catch(function () {});
     }
+
+    syncAccount();
 
     function open(on) {
       panel.hidden = !on;
@@ -804,7 +833,7 @@
 
     function pushOn() {
       try {
-        return canPush && Notification.permission === 'granted' && window.localStorage.getItem(PUSHED) === '1';
+        return canPush && Notification.permission === 'granted' && pushedFor() === (account() ? account().inbox : '');
       } catch (error) {
         return false;
       }
@@ -868,6 +897,23 @@
     }
 
     // what this browser really has: allowed, and subscribed. the bell says so, so nobody turns them on twice
+    // which account this browser's notifications were turned on for (its inbox): on only for that one. ("1", from
+    // before, was whoever was signed in)
+    function pushedFor() {
+      var v = null;
+
+      try {
+        v = window.localStorage.getItem(PUSHED);
+        if (v === '1' && account()) {
+          v = account().inbox;
+          window.localStorage.setItem(PUSHED, v);
+        }
+      } catch (error) {
+        // as it is
+      }
+      return v;
+    }
+
     function checkState() {
       if (!canPush || Notification.permission !== 'granted' || !navigator.serviceWorker.getRegistration) {
         setOn(false);
@@ -876,7 +922,8 @@
       navigator.serviceWorker.getRegistration('/doremi.chat/').then(function (reg) {
         return reg ? reg.pushManager.getSubscription() : null;
       }).then(function (sub) {
-        setOn(Boolean(sub));
+        // a subscription for another account isn't this one's
+        setOn(Boolean(sub) && Boolean(account()) && pushedFor() === account().inbox);
       }).catch(function () {
         setOn(false);
       });
@@ -885,8 +932,8 @@
     function setOn(on) {
       try {
         if (on) {
-          window.localStorage.setItem(PUSHED, '1');
-        } else {
+          window.localStorage.setItem(PUSHED, account().inbox);
+        } else if (!account() || pushedFor() === account().inbox) {
           window.localStorage.removeItem(PUSHED);
         }
       } catch (error) {
@@ -1067,7 +1114,7 @@
           throw new Error('push');
         }
         try {
-          window.localStorage.setItem(PUSHED, '1');
+          window.localStorage.setItem(PUSHED, account().inbox);
         } catch (error) {
           // asked again next time
         }
@@ -1082,5 +1129,12 @@
     // the chat's tutorial asks for them too
     window.idealistic.notifications = turnOn;
     window.idealistic.notificationsOn = pushOn;
+    // another account, or none: the bell's own part and its dot follow
+    window.idealistic.accountChanged = function () {
+      document.getElementById('bell-me').hidden = !account();
+      syncAccount();
+      pushState();
+      count();
+    };
   });
 })();
