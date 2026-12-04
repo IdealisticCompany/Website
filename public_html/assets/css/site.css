@@ -401,7 +401,8 @@ code.promo { display: inline-block; padding: 2px 8px; border: 1px dashed #1a7f37
 .bubble img { display: inline-block; max-width: 180px; margin: 6px 4px 0 0; border-radius: 12px; vertical-align: top; }
 .card .bubble { background: #dbdbdb; }
 .room-head { display: flex; flex-wrap: wrap; align-items: center; }
-.room-head .who { flex: 0 1 auto; padding: 0 12px; }
+.room-head .who { flex: 0 1 auto; padding: 0; }
+.room-head .by { margin: 0; }
 .room-head [data-signed-in] { margin-left: auto; }
 .empty { text-align: center; padding: 40px 0; }
 .composer { display: flex; align-items: flex-end; padding: 8px; border-radius: 28px; background: #d0d0d0; }

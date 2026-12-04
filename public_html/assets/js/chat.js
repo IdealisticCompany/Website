@@ -1031,15 +1031,28 @@
   });
 
 
-  // ---------- suggestions while typing: commands, and your channels and contacts ----------
-  // only while what's typed is one: a command (/), a channel (#) or a contact (@), and the word after a command. a
-  // regular message gets none. the channels and contacts come with the backend's answers (hints)
+  // ---------- suggestions while typing: the commands, and your channels and contacts ----------
+  // only while what's typed is one: a command (I glued to its word, or I alone), % or *, and what comes after a
+  // command. a regular message gets none ("I love jazz" neither). the channels, contacts and requests come with the
+  // backend's answers (hints)
 
   const COMMANDS = [
+    ['join', 'Your channels, or join one by its name'],
+    ['leave', 'Leave this channel, or one by its name'],
+    ['who', 'Who\'s in this channel'],
+    ['bot', 'AI helper: ask it anything, only you see it'],
+    ['add', 'Ask someone to be your contact, by username or number'],
+    ['deny', 'Decline a contact request'],
+    ['delete', 'Remove a contact'],
+    ['mute', 'Who you muted, or mute someone'],
+    ['block', 'Who you blocked, or block someone'],
+    ['save', 'Keep this discovery, start a fresh one'],
+    ['discover', 'Your discoveries, or go back to one'],
+    ['opt', 'Whether others\' AI reads your messages'],
     ['help', 'What doremi.chat is, and every command'],
-    ['opt', 'Whether others\' /ai reads your messages'],
     ['tutorial', 'Practise every command, one at a time']
   ];
+  const SEATS = ['do', 're', 'mi', 'fa', 'sol', 'la', 'si'];
   let hints = {channels: [], contacts: [], requests: [], discovery: false};
   let quiet = false; // escape: none until the next keystroke
   let shownList = []; // the suggestions showing now
@@ -1122,7 +1135,7 @@
       n.className = 'tour-note' + (i === at ? ' on' : i < at ? ' done' : '');
     });
     document.getElementById('tour-count').textContent = t.note + ' · ' + (t.at + 1) + ' of ' + t.of;
-    tourCard.querySelectorAll('[data-ch]').forEach(function (c) { c.textContent = '#' + (t.channel || '4821'); });
+    tourCard.querySelectorAll('[data-ch]').forEach(function (c) { c.textContent = t.channel || 'jazz-guitar'; });
     // a step that only works outside a channel, while in one: step out first
     tourCard.querySelector('.tour-out').hidden = !(step.hasAttribute('data-outside') && inChannel());
     const was = tourCard.hidden;
@@ -1147,7 +1160,7 @@
       }
     });
     document.getElementById('tour-off').addEventListener('click', function () {
-      field.value = '/tutorial off';
+      field.value = 'Itutorial off';
       window.idealistic.submit(write);
     });
     // notifications: the bell's (site.js), on or a test one, with the bell open to say how it went
@@ -1268,37 +1281,23 @@
       (c.current ? ' · here now' : '');
   }
 
-  // in a channel now: # leaves it, @ lists who's in it
+  // in a channel now: Ileave leaves it, Iwho lists who's in it
   const inChannel = function () {
     return hints.channels.some(function (c) { return c.current; });
   };
-  const channelHints = function () {
-    return hints.channels.map(function (c) { return {text: '#' + c.name, about: people(c)}; })
-      .concat([{text: '#', about: inChannel() ? 'Leave this channel' : 'The channels you discovered'}]);
-  };
-  const contactHints = function () {
-    return hints.contacts.map(function (c) { return {text: '@' + c.handle, about: 'a contact'}; })
-      .concat([{text: '@', about: inChannel() ? 'Who\'s in this channel' : 'Your contacts and requests'}]);
+  // a contact's username, without the @ it may come with
+  const handleOf = function (c) {
+    return String(c.handle).replace(/^@/, '');
   };
   // a request's seat, with its channel when it isn't the one you're in
   const requestSeat = function (q) {
     const here = hints.channels.some(function (c) { return c.current && c.name === q.channel; });
-    return q.seat + (q.channel && !here ? ' #' + q.channel : '');
+    return q.seat + (q.channel && !here ? ' ' + q.channel : '');
   };
-  // @re accepts a request, like asking back
+  // Ire accepts a request, like asking back
   const acceptHints = function () {
-    return hints.requests.map(function (q) { return {text: '@' + requestSeat(q), about: 'asked to be your contact: accept', whole: true}; });
+    return hints.requests.map(function (q) { return {text: 'I' + requestSeat(q), about: 'asked to be your contact: accept', whole: true}; });
   };
-  // ! mutes and $ blocks, a contact by username: the same again undoes it
-  const markHints = function (mark, what, all) {
-    return hints.contacts.map(function (c) { return {text: mark + c.handle, about: what}; })
-      .concat([{text: mark, about: all}]);
-  };
-  // & saves a discovery, & list shows them
-  const DISCOVERIES = [
-    {text: '&', about: 'Save this one, start a new one'},
-    {text: '& list', about: 'your discoveries'}
-  ];
   // outside a channel, * says whether strangers can ask to be your contact, and changes it
   const REQUESTS = [
     {text: '*', about: 'Who can ask you now'},
@@ -1312,9 +1311,28 @@
     {text: '100%', about: 'Turn them back on'}
   ];
 
-  // what can follow a command
+  // what can follow a command: your channels, contacts or requests, each a whole line
   function argumentsOf(cmd) {
+    const contacts = function (what) {
+      return hints.contacts.map(function (c) { return {text: handleOf(c), about: what}; });
+    };
     switch (cmd) {
+      case 'join':
+        return hints.channels.map(function (c) { return {text: c.name, about: people(c)}; });
+      case 'leave':
+        return hints.channels.map(function (c) { return {text: c.name, about: c.current ? 'leave it, here now' : 'leave it, from here'}; });
+      case 'add':
+        return contacts('a contact');
+      case 'delete':
+        return contacts('remove this contact');
+      case 'mute':
+        return contacts('mute or unmute, everywhere');
+      case 'block':
+        return contacts('block or unblock');
+      case 'deny':
+        return hints.requests.map(function (q) { return {text: requestSeat(q), about: 'asked to be your contact: decline'}; });
+      case 'tutorial':
+        return [{text: 'off', about: 'Skip the rest of the tutorial'}];
       default:
         return [];
     }
@@ -1338,43 +1356,43 @@
     });
   }
 
-  // a whole command typed (/help): what it does in each of its forms, then what it can take
+  // a whole command typed (Ijoin): what it does alone, then what it can take
   const FORMS = {
-    help: [['', 'What doremi.chat is, and every command']],
-    opt: [['', 'Switch whether others\' /ai reads your messages']],
-    tutorial: [['', 'The step you\'re on, or start again'], ['off', 'Skip the rest of the tutorial']]
+    join: 'Your channels',
+    leave: 'Leave this channel',
+    who: 'Who\'s in this channel',
+    mute: 'Who you muted',
+    block: 'Who you blocked',
+    save: 'Keep this discovery, start a fresh one',
+    discover: 'Your discoveries',
+    opt: 'Switch whether others\' AI reads your messages',
+    help: 'What doremi.chat is, and every command',
+    tutorial: 'The step you\'re on, or start again'
   };
 
   function formsOf(cmd) {
-    const forms = (FORMS[cmd] || []).map(function (f) {
-      return {text: '/' + cmd + (f[0] ? ' ' + f[0] : ''), about: f[1], whole: true};
-    });
-    const taken = forms.map(function (f) { return f.text; });
-    return forms.concat(argumentsOf(cmd).map(function (a) {
-      return {text: '/' + cmd + ' ' + a.text, about: a.about, whole: true};
-    }).filter(function (f) { return taken.indexOf(f.text) === -1; }));
+    const alone = FORMS[cmd] ? [{text: 'I' + cmd, about: FORMS[cmd], whole: true}] : [];
+    return alone.concat(argumentsOf(cmd).map(function (a) {
+      return {text: 'I' + cmd + ' ' + a.text, about: a.about, whole: true};
+    }));
   }
 
-  // "/" and a sign: what it removes, and where its names come from
-  const REMOVES = {
-    '#': ['leave', function () { return channelHints(); }],
-    '@': ['remove, or decline', function () { return contactHints().concat(acceptHints()); }]
-  };
-  const REMOVE_STARTERS = [
-    {text: '/#', about: 'Leave a channel', open: true},
-    {text: '/@', about: 'Remove a contact, or decline', open: true}
-  ];
+  // I and the start of a word: every command it can be, your requests' seats first
+  function commandsFor(typed) {
+    const all = [{text: 'I', about: 'Your contacts, and the channel each is in', whole: true}]
+      .concat(acceptHints(), COMMANDS.map(function (c) { return {text: 'I' + c[0], about: c[1]}; }));
+    return typed.toLowerCase() === 'i' ? all : matches(all, typed, false);
+  }
 
   // nothing typed yet: where to start
   const STARTERS = [
-    {text: '/', about: 'Commands', open: true},
-    {text: '#', about: 'Your channels', open: true},
-    {text: '@', about: 'Your contacts', open: true},
-    {text: '*', about: 'Who can reach you', open: true},
-    {text: '&', about: 'Discoveries', open: true},
+    {text: 'Ijoin', about: 'Your channels', open: true},
+    {text: 'Iwho', about: 'Who\'s in this channel', whole: true},
+    {text: 'I', about: 'Your contacts, and every command', open: true},
+    {text: 'Ibot', about: 'Ask the AI helper', whole: true},
+    {text: 'Ihelp', about: 'Every command', whole: true},
     {text: '%', about: 'Notifications', open: true},
-    {text: '!', about: 'Mute', open: true},
-    {text: '$', about: 'Block', open: true}
+    {text: '*', about: 'Who can reach you', open: true}
   ];
 
   function suggestionsFor(text) {
@@ -1391,54 +1409,34 @@
     const second = m[2];
     const lead = first.charAt(0);
 
-    if (lead === '/' && REMOVES[first.charAt(1)]) {
-      // / and what: removes it. your channels and contacts (and requests), each after its /
-      const r = REMOVES[first.charAt(1)];
-      return matches(r[1]().filter(function (h) { return h.text.length > 1; }).map(function (h) {
-        return {text: '/' + h.text, about: r[0]};
-      }), text.replace(/ $/, ''), true);
-    }
-    if (lead === '/') {
-      const typed = first.slice(1).toLowerCase();
-      const whole = commandOf(typed);
+    if (lead === 'I' || lead === 'i') {
+      const word = first.slice(1).toLowerCase();
+      const whole = commandOf(word);
+      const seat = SEATS.indexOf(word) !== -1;
 
       if (second === undefined) {
         if (whole) {
           return formsOf(whole);
         }
-        return (typed ? [] : REMOVE_STARTERS).concat(COMMANDS.filter(function (c) {
-          return c[0].indexOf(typed) === 0;
-        }).map(function (c) {
-          return {text: '/' + c[0], about: c[1]};
-        }));
+        // Ire: the requests from re, to accept
+        return seat ? matches(acceptHints(), first, true) : commandsFor(first);
       }
-      return matches(argumentsOf(whole), second, true);
+      // Ire and the channel: a request from that seat there
+      if (seat) {
+        return matches(acceptHints(), text, false);
+      }
+      // a command and the start of what it acts on (Ijoin ja): the whole line, with its name
+      return whole ? matches(formsOf(whole).filter(function (f) { return f.text.indexOf(' ') !== -1; }), text, false) : [];
     }
     if (second !== undefined) {
-      // a channel's name and then a message: just a message
+      // anything else and a second word: just a message
       return [];
-    }
-    if (lead === '#') {
-      return matches(channelHints(), first, first !== '#');
-    }
-    if (lead === '@') {
-      // and the helper, always there: @bot and a question
-      return matches(acceptHints().concat(contactHints(), [{text: '@bot', about: 'AI helper: ask it anything, only you see it'}]), first, first !== '@');
-    }
-    if (lead === '!') {
-      return matches(markHints('!', 'mute or unmute, everywhere', 'Who you muted'), first, first !== '!');
-    }
-    if (lead === '$') {
-      return matches(markHints('$', 'block or unblock', 'Who you blocked'), first, first !== '$');
     }
     if (first === '%') {
       return PERCENT;
     }
     if (lead === '*') {
       return matches(REQUESTS, first, first !== '*');
-    }
-    if (lead === '&') {
-      return matches(DISCOVERIES, first, first !== '&');
     }
     return [];
   }
@@ -1481,17 +1479,13 @@
     drawTray();
   }
 
-  // a suggestion taken: a starter (/, #, . or @) goes in as it is and its list opens; a whole form replaces what's
-  // typed; anything else replaces the word being typed. a space after them, for what comes next
+  // a suggestion taken: a starter (Ijoin, I, % or *) goes in as it is and its list opens; anything else replaces
+  // what's typed, a space after it for what comes next
   function take(h) {
-    const m = /^(\S+) (\S*)$/.exec(field.value);
-
     if (h.open) {
       field.value = h.text;
-    } else if (h.whole) {
-      field.value = h.text + ' ';
     } else {
-      field.value = (m && m[1].charAt(0) === '/' ? m[1] + ' ' : '') + h.text + ' ';
+      field.value = h.text + ' ';
     }
     quiet = false;
     field.focus({preventScroll: true});

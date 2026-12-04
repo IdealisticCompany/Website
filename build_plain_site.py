@@ -158,15 +158,15 @@ MAIL_GLYPH = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" wi
 # (plan, character, pros in green, cons in red, what stays as free in gray)
 PLAN_PRICE = "4.99"
 PLAN_CHARACTERS = [
-    ("plus", "the collector", ["50 saved discoveries", "100 contacts"], ["No seat in a full channel", "1 channel at a time"], []),
-    ("vip", "the guest", ["A seat (la) in full channels", "2 channels at once"], ["Only 10 contacts"], ["5 saved discoveries"]),
-    ("red", "the explorer", ["4 channels at once", "Seats la and si in full channels"],
+    ("plus", "the collector", ["50 saved discoveries", "100 contacts", "Channels shape your discovery too"], ["No seat in a full channel", "1 channel at a time"], []),
+    ("vip", "the guest", ["A seat (la) in full channels", "2 channels at once", "Joins the channel a contact is in"], ["Only 10 contacts"], ["5 saved discoveries"]),
+    ("red", "the explorer", ["4 channels at once", "Seats la and si in full channels", "Joins any channel by its name"],
      ["Only 5 saved discoveries", "Messages from 60% close"], ["10 contacts"]),
     ("navy", "the priority", ["A seat in every full channel"], ["1 channel at a time"],
      ["Messages from 80% close", "5 saved discoveries, 10 contacts"]),
-    ("pro", "the thinker", ["1,000 /ai a month, with our advanced model"], ["No seat in a full channel"], ["Free limits otherwise"]),
+    ("pro", "the thinker", ["1,000 AI questions a month, on your own channels too"], ["No seat in a full channel"], ["Free limits otherwise"]),
     ("pink", "the open heart", ["More people reach you"], ["Messages from as low as 30% close", "1 channel at a time"], ["Free limits otherwise"]),
-    ("blue", "the keeper", ["Quiet channels stay open 4 weeks"], ["No seat in a full channel", "1 channel at a time"], ["Free limits otherwise"]),
+    ("blue", "the keeper", ["Quiet channels stay open 4 weeks", "Channels shape your discovery too"], ["No seat in a full channel", "1 channel at a time"], ["Free limits otherwise"]),
 ]
 # how close a message must be is the plan's: 70% or less counts against it (red), 90% or more for it (green), in
 # between neither (gray). 70% is everyone's unless said, so it's only said once, on FREE
@@ -180,9 +180,9 @@ FREE_LIMITS = "5 saved discoveries and 10 contacts, and messages reach you from 
 CHECKOUT = {}
 HINTS = {
     "50 saved discoveries": "A discovery is one search for people who share your interests, and the channels it "
-                            "found. Save it with & to keep it and start a new one. Free accounts save 5.",
-    "100 contacts": "People you add with @, like @re in a channel. You can write to contacts from anywhere, and you "
-                    "both see each other's username. Free accounts get 10.",
+                            "found. Isave keeps it and starts a new one. Free accounts save 5.",
+    "100 contacts": "People you add with Ire in a channel, or Iadd and their username. You can write to contacts from "
+                    "anywhere, and you both see each other's username. Free accounts get 10.",
     "A seat (la) in full channels": "A channel holds 5 people, named do, re, mi, fa and sol. When all 5 seats are "
                                     "taken, vip still gets you in, as la, the 6th seat.",
     "Seats la and si in full channels": "When all 5 seats are taken, red still gets you in, as la or si, the 6th and "
@@ -194,8 +194,16 @@ HINTS = {
     "A seat in every full channel": "When a channel is full, even la and si, navy still gets you in: the member who "
                                     "joined last without a plan gives up their seat for you, and is only told their "
                                     "channel changed.",
-    "1,000 /ai a month, with our advanced model": "Ask about your discoveries, channels and contacts, such as \u201cwhich of my "
-                                   "channels fits me best, and why?\u201d.",
+    "1,000 AI questions a month, on your own channels too": "Everyone can ask Ibot 10 questions a day. With pro, it also answers "
+                                                    "about your discoveries, channels and contacts, such as \u201cwhich "
+                                                    "of my channels fits me best, and why?\u201d.",
+    # everyone else joins only the channels their discovery found
+    "Joins any channel by its name": "Everyone else joins only the channels their discovery found. red joins any "
+                                     "channel by its name, like Ijoin jazz-guitar, found or not.",
+    "Joins the channel a contact is in": "Everyone else joins only the channels their discovery found. vip also joins "
+                                         "the channel a contact is in: I shows where each one is.",
+    "Channels shape your discovery too": "What you write in channels shapes your own discovery too, so what you find "
+                                         "keeps up with what you talk about.",
     "More people reach you": "pink lets messages from as low as 30% close reach you: more people, more surprises.",
     "Messages from as low as 30% close": "How close a message must be comes with your plan: 70% for most. At 30%, more "
                                          "of what reaches you isn't quite you.",
@@ -310,8 +318,8 @@ DOREMI_PRIVACY_LINES = [
      hint("Only the browser you turned them on in can read them. The services that deliver them can't.")),
     ('<path d="M12 3.5l1.8 5.2 5.2 1.8-5.2 1.8L12 17.5l-1.8-5.2L5 10.5l5.2-1.8z"/>',
      "AI only reads what you share.",
-     hint("/ai only reads messages you posted in channels you share with the person asking, "
-          "and you can turn even that off with /opt.")),
+     hint("Ibot only reads messages you posted in channels you share with the person asking, "
+          "and you can turn even that off with Iopt.")),
     ('<path d="M12 4v10M8 10l4 4 4-4"/><path d="M5 19h14"/>',
      "Your account: a copy of what you pick, or delete it all.",
      hint("Signed in here, Your account downloads a file with what you tick: your account, discoveries, devices, and "
@@ -328,13 +336,13 @@ FAQ = [
      'WhatsApp, Telegram, Messenger, Instagram and Discord, or on the web. You just chat, and it finds people and groups '
      'who match. <a href="/">More about doremi.chat</a>.'),
     ("How do I use doremi.chat?",
-     'Send it your email address, then click the link it emails you (or paste the link or its code), or sign in with your email at the bottom of <a href="/#chat">the chat on doremi.chat</a>. After that, write about what you love, and /help lists every command. '
+     'Send it your email address, then click the link it emails you (or paste the link or its code), or sign in with your email at the bottom of <a href="/#chat">the chat on doremi.chat</a>. After that, write about what you love, and <code>Ihelp</code> lists every command. '
      '<a href="/#chat">See how it works, step by step</a>.'),
     ("What are the plans?",
      f'doremi.chat is free, with {FREE_LIMITS}. Club\'s plans give you more: <a href="/idealistic.club/">see '
      f'the plans</a>.'),
     ("Does doremi.chat use AI?",
-     'Yes: to match people by interest, and for /ai with pro. <a href="/idealistic.ai/">AI in '
+     'Yes: to match people by interest, and for <code>Ibot</code>, the helper. <a href="/idealistic.ai/">AI in '
      'our products</a> explains both.'),
     ("What happens to my messages?",
      'They are kept for 30 days, in Cloudflare, where doremi.chat runs. <a href="/#privacy">How '
@@ -369,24 +377,25 @@ roles = [
     ("Email support", "Answer the people who write to us. Support is handled by humans, so clear, kind and careful writing in English matters most.",
      "Apply for email support", "I'd like to apply for email support."),
 ]
-# ai (idealistic.ai): the AI in our products, what it does and what it reads. doremi.chat's /ai for now;
+# ai (idealistic.ai): the AI in our products, what it does and what it reads. doremi.chat's Ibot for now;
 # future products add their own section here
 AI_PRODUCTS = [
     ("doremi-chat", "doremi.chat", "Ask about your own world.", [
-        ("@bot", "A helper, for everyone",
-         "Write @bot and a question: what to write to get a conversation going, what's happening in your channel, or "
-         "what a command does. It's an AI and says so, it only talks when you write @bot, only you see its answers, "
-         "and it's never in a seat or a contact. Free, 30 a day.",
+        ("Ibot", "A helper, for everyone",
+         "Write Ibot and a question: what to write to get a conversation going, what's happening in your channel, or "
+         "what a command does. It's an AI and says so, it only talks when you write Ibot, only you see its answers, "
+         "and it's never in a seat or a contact. Free, 10 a day.",
          (None, "/#chat")),
-        ("/ai", "Questions about your discoveries, channels and contacts",
-         "Type /ai and a question, such as “which of my channels talks most about jazz?”. Answers come in your "
-         "messaging app. It comes with pro, the thinker: 1,000 questions a month, answered by gpt-oss-120b (OpenAI's open-source model, run by Cloudflare), for bigger "
+        ("Ibot", "Questions about your discoveries, channels and contacts",
+         "Type Ibot and a question about your own channels, contacts and discoveries, such as “which of my "
+         "channels talks most about jazz?”. Answers come in your messaging app. It comes with pro, the thinker: 1,000 "
+         "questions a month, answered by gpt-oss-120b (OpenAI's open-source model, run by Cloudflare), for bigger "
          "questions too, such as “which of my channels fits me best, and why?”.",
          ("pro", "/idealistic.pro/")),
     ], [
         "It answers only about doremi.chat: your discoveries, channels and contacts.",
         "It reads at most the last 50 messages of each channel you share with the person asking. Anyone "
-        "can leave theirs out with /opt: they show as \u201c[withheld by its author]\u201d.",
+        "can leave theirs out with Iopt: they show as \u201c[withheld by its author]\u201d.",
         f"Matching people by interest uses {EMBEDDER}, for everyone, with or without a plan. It happens in "
         "Cloudflare, where doremi.chat runs.",
     ]),
@@ -820,7 +829,8 @@ code.promo {{ display: inline-block; padding: 2px 8px; border: 1px dashed #1a7f3
 .bubble img {{ display: inline-block; max-width: 180px; margin: 6px 4px 0 0; border-radius: {R_M}px; vertical-align: top; }}
 .card .bubble {{ background: #dbdbdb; }}
 .room-head {{ display: flex; flex-wrap: wrap; align-items: center; }}
-.room-head .who {{ flex: 0 1 auto; padding: 0 12px; }}
+.room-head .who {{ flex: 0 1 auto; padding: 0; }}
+.room-head .by {{ margin: 0; }}
 .room-head [data-signed-in] {{ margin-left: auto; }}
 .empty {{ text-align: center; padding: 40px 0; }}
 .composer {{ display: flex; align-items: flex-end; padding: 8px; border-radius: {R_XL}px; background: #d0d0d0; }}
@@ -1693,7 +1703,7 @@ def ai_section(slug, product, title, tools, notes):
 <a href="/legal/privacy_policy/#ai">More about your messages</a>"""))
 
 
-page("/idealistic.ai/", f"AI | {BRAND}", "The AI in our products: bot, the helper, and /ai in doremi.chat, what they answer and what they read.", "ai",
+page("/idealistic.ai/", f"AI | {BRAND}", "The AI in our products: Ibot, the helper in doremi.chat, what it answers and what it reads.", "ai",
      hero(None, "AI<br><span>In our products.</span>",
           "What our AI does, what it reads and who answers, product by product. doremi.chat first, more as we release them.")
      + "".join(ai_section(*p) for p in AI_PRODUCTS))
@@ -1864,11 +1874,12 @@ legal("terms_of_use", "/legal/terms_of_use/", "Terms of Use",
           "a person will look at it again.",
       ]),
        ("ai", "AI features", [
-          "With pro you can ask /ai about your discoveries, channels and contacts. "
+          "Everyone can ask <code>Ibot</code>, the helper, 10 questions a day. With pro you can ask it 1,000 a month, also about "
+          "your discoveries, channels and contacts. "
           "The answers are made by AI, so they can be wrong: do not rely on them for important "
           "decisions about a person.",
           "They only use messages posted in channels you share with that person, never those of people "
-          "who turned this off with /opt. They answer only questions about doremi.chat.",
+          "who turned this off with <code>Iopt</code>. They answer only questions about doremi.chat.",
           'What pro includes is listed on <a href="/idealistic.club/">idealistic.club</a>.',
       ]),
        ("plans", "Plans and payments", [
@@ -1926,7 +1937,7 @@ legal("terms_of_use", "/legal/terms_of_use/", "Terms of Use",
 
 # Privacy Policy: written from the doremi.chat spec and the backend (30-day message text, embeddings until /quit,
 # embeddinggemma on cloudflare workers ai, request logs and purchases in our postgresql at hetzner, AI reach
-# with the /opt opt-out, consent by confirming your email) and what the website really does (no analytics; the examples and the country in
+# with the Iopt opt-out, consent by confirming your email) and what the website really does (no analytics; the examples and the country in
 # the browser; Cloudflare and Turnstile; emails to us reach Gmail)
 legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
       [("Effective Date", "3rd of December 2026"), ("Company", e(COMPANY))],
@@ -1981,7 +1992,7 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
              "<strong>To match you by what you send</strong>, including anything sensitive you choose to share: your "
              "explicit consent, given by confirming your email.",
              "<strong>To let people you share a channel with ask AI about your messages there</strong>: our "
-             "legitimate interest in offering this feature, which you can turn off with /opt at any time.",
+             "legitimate interest in offering this feature, which you can turn off with <code>Iopt</code> at any time.",
              "<strong>To keep doremi.chat and our websites safe</strong>, stop abuse and handle reports: our legitimate "
              "interest, and our duties under the EU Digital Services Act.",
              "<strong>To find and fix what goes wrong</strong>, and to look back at what happened when something did: "
@@ -1999,15 +2010,16 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
           "to someone else's, either of you may be told, now and then, which channel the other is in: never who they "
           "are, at most a couple of times a day, and never while your notifications are paused. Cloudflare’s terms for "
           "Workers AI say that it does not use what we send it to train AI models.",
-          "/ai answers with gpt-oss-120b, an open-source model made by OpenAI and run by Cloudflare (Workers AI): OpenAI "
-          "does not receive your questions or messages. It gets the asker's question, their discoveries, the "
-          "usernames of their contacts and the channels they are in.",
-          "When someone uses /ai, the AI that answers only gets the messages that person may use: messages "
-          "posted in channels they share with you, at most the last 50 of each, and never those of "
-          "people who turned this off with /opt: theirs show as \u201c[withheld by its author]\u201d.",
-          "bot, the helper (@bot), uses the same model. It gets your question and, when you are in a channel, its "
-          "latest 20 messages (withheld for anyone who turned this off with /opt). Only you see its answers, every "
-          "one says it comes from an AI, and it never takes a seat or becomes anyone's contact.",
+          "<code>Ibot</code>, the helper, answers with gpt-oss-120b, an open-source model made by OpenAI and run by Cloudflare "
+          "(Workers AI): OpenAI does not receive your questions or messages. Anyone can ask it 10 questions a day. "
+          "It gets your question and, when you are in a channel, its latest 20 messages (withheld for anyone who "
+          "turned this off with <code>Iopt</code>). Only you see its answers, every one says it comes from an AI, and it never "
+          "takes a seat or becomes anyone's contact.",
+          "With pro, <code>Ibot</code> also answers about the asker's own discoveries, channels and contacts, 1,000 questions a "
+          "month. Then it also gets their discoveries, the usernames of their contacts and the channels they are in, "
+          "and only the messages that person may use: messages posted in channels they share with you, at most the "
+          "last 50 of each, and never those of people who turned this off with <code>Iopt</code>: theirs show as "
+          "\u201c[withheld by its author]\u201d.",
           "AI never makes decisions about you that have legal or similarly significant effects.",
       ]),
        ("who-sees-it", "Who can see your data", [
@@ -2019,7 +2031,7 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
           "runs on Cloudflare, and your account, messages, embeddings and photos are stored and processed there. "
           "Apart from Cloudflare, only these receive anything:",
           ul("Cloudflare: the doremi.chat backend and its storage (your account, messages, embeddings, and photos "
-             "sent in the chat on the web, which are stored only in the EU), turning messages into embeddings and answering /ai (Workers AI), the emails with your "
+             "sent in the chat on the web, which are stored only in the EU), turning messages into embeddings and answering <code>Ibot</code> (Workers AI), the emails with your "
              "sign-in codes and links and the release list's, spam protection (Turnstile) and the delivery of our websites.",
              "Hetzner: the servers our website and our own database run on, in the EU. The database keeps the "
              "request logs (for 30 days) and the records of your plans.",
@@ -2059,7 +2071,7 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
              '<strong>Delete</strong> it: on the <a href="/account/">Your account</a> page, or see <a href="/legal/user_data_deletion/">Data deletion</a>.',
              "<strong>Correct</strong> it: change your email by sending your current one, a space and the new "
              "one, or ask us.",
-             "<strong>Object:</strong> turn off AI use of your messages with /opt, or object to anything we do based on "
+             "<strong>Object:</strong> turn off AI use of your messages with <code>Iopt</code>, or object to anything we do based on "
              "our legitimate interest.",
              "<strong>Withdraw your consent:</strong> delete your account, on the <a href=\"/account/\">Your account</a> page. This does not affect what we did "
              "before.",
@@ -2149,8 +2161,11 @@ LIMITS = [
     ("Seats in a full channel", 0, 0, 1, 2, 2, 0, 0, 0),
     ("How close a message must be (%)", 70, 70, 70, 60, 80, 70, 30, 70),
     ("A seat even when those are taken", False, False, False, False, True, False, False, False),
-    ("/ai a month, with our advanced model", 0, 0, 0, 0, 0, 1000, 0, 0),
+    ("AI questions on your own channels, a month", 0, 0, 0, 0, 0, 1000, 0, 0),
     ("Quiet channels stay open 4 weeks, not 1", False, False, False, False, False, False, False, True),
+    ("Join any channel by its name", False, False, False, True, False, False, False, False),
+    ("Join the channel a contact is in", False, False, True, False, False, False, False, False),
+    ("Channels shape your discovery too", False, True, False, False, False, False, False, True),
 ]
 
 
@@ -2412,22 +2427,22 @@ ON_OFF = '<span class="badge on-off">on/off</span>'
 LESSONS = [
     ("welcome", "icon:doremi", "Hi, this is doremi.chat", "Meet people who love what you love. Write in the apps you already use, or right here. Start below, free, and this chat walks you through every command, one at a time.",
      "", "", [], "".join(WELCOME_ART)),
-    ("channels", "icon:join", "Channels", "Anything you write opens a channel, and reaches people into it. A channel's number joins it: <code>#4821</code>. <code>#</code> leaves the one you're in, or outside one lists yours. <code>&amp;</code> saves what you've written so far and starts fresh.",
+    ("channels", "icon:join", "Channels", "Anything you write opens a channel, and reaches people into it. A channel's name joins it: <code>Ijoin jazz-guitar</code>. <code>Ijoin</code> alone lists yours, <code>Ileave</code> leaves the one you're in. <code>Isave</code> keeps what you've written so far and starts fresh.",
      "You're in one at a time: joining another leaves the one you've been quiet in the longest.",
-     "", ["#", "&"], "".join(SEATS_ART)),
-    ("conversation", "icon:talk", "A conversation", "Someone's message close to yours reaches you as a notification. Join with its number, answer there, and anything else you write starts your own.",
+     "", ["Ijoin", "Isave"], "".join(SEATS_ART)),
+    ("conversation", "icon:talk", "A conversation", "Someone's message close to yours reaches you as a notification. Join with its name, answer there, and anything else you write starts your own.",
      "", "", ["scene"]),
     ("install", "icon:notify", "Get notified" + ON_OFF, "Messages close to what you love come to you as notifications, on each device you turn them on. <code>0%</code> pauses them, any other percentage turns them back on.",
      "How close a message must be comes with your plan, nothing to manage: 70% for most, 60% with red, 80% with navy, 30% with pink. Each device and browser turns them on by itself, with your link (send <code>%</code>).",
      this_device, ["%", "0%"], f'<details id="devices"><summary>How, on each device</summary>{device_cards}</details>'),
-    ("contacts", "@", "Meet people", "<code>@re</code> asks re to be your contact, or says yes if they asked first. <code>@</code> shows who's in the channel, or your contacts. <code>/@re</code> removes a contact, or declines them.",
+    ("contacts", "I", "Meet people", "<code>Ire</code> asks re to be your contact, or says yes if they asked first, and <code>Iadd alice</code> asks someone by username. <code>Iwho</code> shows who's in the channel, <code>I</code> your contacts. <code>Ideny re</code> declines them, <code>Idelete alice</code> removes a contact.",
      "In a channel everyone is a stranger, known only by seat. Once you're contacts, you see each other's username and can write from anywhere. <code>*nobody</code> stops strangers asking, <code>*all</code> lets them again.",
-     "", ["@re", "*nobody"]),
-    ("mute", "!", "Mute and block" + ON_OFF, "<code>!re</code> mutes re, and they never know. <code>$re</code> blocks re everywhere, contacts too. The same again undoes it, and <code>!</code> or <code>$</code> lists who.",
-     "A stranger muted by most of a channel is removed from it. Blocked, they stop being your contact and can't ask again. Each comes with a number, so <code>$12345678</code> unblocks them from anywhere.",
-     "", ["!re", "$re"]),
+     "", ["Ire", "*nobody"]),
+    ("mute", "I", "Mute and block" + ON_OFF, "<code>Imute re</code> mutes re, and they never know. <code>Iblock re</code> blocks re everywhere, contacts too. The same again undoes it, and <code>Imute</code> or <code>Iblock</code> alone lists who.",
+     "A stranger muted by most of a channel is removed from it. Blocked, they stop being your contact and can't ask again. Each comes with a number, so <code>Iblock 12345678</code> unblocks them from anywhere.",
+     "", ["Imute re", "Iblock re"]),
     ("privacy", "icon:privacy0", "Your messages are yours to delete.", "What's kept, for how long, and who can read it:",
-     "<code>/opt</code> keeps others' AI off your messages, <code>/opt</code> again lets it back.", privacy, []),
+     "<code>Iopt</code> keeps others' AI off your messages, <code>Iopt</code> again lets it back.", privacy, []),
 ]
 # the notes name the steps, do to si
 STEP_NOTES = ["do", "re", "mi", "fa", "sol", "la", "si"]
@@ -2525,36 +2540,36 @@ signed_out = (plain_bubble(lesson(0, *LESSONS[0])) + release_bubble + plain_bubb
 # ---------- the tutorial, once you've started: every command, practised on your own account ----------
 # the backend says which step they're on (the hints, src/tour.ts has the same steps); here each is a card above the
 # box you write in, with a picture where the apps get an emoji. the commands in it are tapped into the box
-CH = '<span data-ch>#4821</span>'
+CH = '<span data-ch>jazz-guitar</span>'
 NOTE_ART = (f'<div class="card plain note tour-note-art">{tile("doremi", "doremi", 28)}'
-            f'<span><b>#4821 · 82%</b><br>re: welcome! what camera do you use?</span></div>')
+            f'<span><b>film-cameras · 82%</b><br>re: welcome! what camera do you use?</span></div>')
 SEATS_SMALL = seats_piece(0, 5, "Five seats: do, re, mi, fa and sol")
 TOUR_CARDS = [
     ("write", False, SEATS_SMALL, "Write what you love, in a few words, like <i>film cameras and long walks</i>. It opens a channel, and reaches people who love it too."),
-    ("list", False, tile("join", "doc", 40), "Send <code>#</code>: your channels."),
-    ("enter", False, tile("join", "doc", 40), f"Send <code>{CH}</code>: a channel's number takes you in, and what you write goes to it."),
-    ("who", False, SEATS_SMALL, f"Send <code>@</code>: who's in {CH}, each by seat (do, re, mi, fa, sol). Once someone's there, <code>@re</code> asks re to be your contact."),
-    ("bot", False, tile("bot", "brand", 40), "Send <code>@bot hi</code>: bot, the helper, answers. It's an AI, always here, it only talks when you write @bot, and only you see it."),
-    ("leave", False, tile("t-/", "doc", 40), f"Send <code>#</code>: you leave {CH}. <code>/{CH}</code> leaves it by its number, from anywhere, and <code>/@re</code> removes a contact the same way."),
+    ("list", False, tile("join", "doc", 40), "Send <code>Ijoin</code>: your channels. Every command starts with I."),
+    ("enter", False, tile("join", "doc", 40), f"Send <code>Ijoin {CH}</code>: a channel's name takes you in, and what you write goes to it."),
+    ("who", False, SEATS_SMALL, f"Send <code>Iwho</code>: who's in {CH}, each by seat (do, re, mi, fa, sol). Once someone's there, <code>Ire</code> asks re to be your contact."),
+    ("bot", False, tile("bot", "brand", 40), "Send <code>Ibot hi</code>: bot, the helper, answers. It's an AI, always here, it only talks when you write <code>Ibot</code>, and only you see it."),
+    ("leave", False, tile("t-I", "doc", 40), f"Send <code>Ileave</code>: you leave {CH}. <code>Ileave {CH}</code> leaves it by its name, from anywhere."),
     ("how", True, NOTE_ART, "Send <code>%</code>: how close a message must be to reach you (your plan sets it). Notifications look like this: "
      + action("Send me a test notification", "soft", "s", "bell", ' id="tour-test"')),
     ("pause", True, NOTE_ART, "Send <code>0%</code>: notifications pause, everywhere."),
     ("resume", True, NOTE_ART, "Send <code>100%</code>: any other percentage turns them back on."),
     ("nobody", True, tile("t-*", "doc", 40), "Send <code>*nobody</code>: strangers can't ask to be your contact."),
     ("all", True, tile("t-*", "doc", 40), "Send <code>*all</code>: they can again."),
-    ("mute", False, tile("t-!", "doc", 40), "Send <code>!</code>: who you muted. In a channel, <code>!re</code> mutes re and they never know; the same again unmutes."),
-    ("block", False, tile("t-$", "doc", 40), "Send <code>$</code>: who you blocked. <code>$re</code> blocks re everywhere, contacts too; the same again unblocks."),
-    ("save", False, tile("t-&", "doc", 40), "Send <code>&amp;</code>: what you've written so far is saved as a discovery, and a fresh one starts."),
-    ("discoveries", False, tile("t-&", "doc", 40), "Send <code>&amp; list</code>: your discoveries. <code>&amp;1</code> goes back to one."),
-    ("ai-off", False, tile("t-/ai", "doc", 40), "Send <code>/opt</code>: others' AI can't read your messages."),
-    ("ai-on", False, tile("t-/ai", "doc", 40), "Send <code>/opt</code> again: it can, again. With pro, <code>/ai</code> and a question asks about your own channels, contacts and discoveries."),
-    ("help", False, tile("doremi", "doremi", 40), "Last one: send <code>/help</code>, every command in one place."),
+    ("mute", False, tile("t-I", "doc", 40), "Send <code>Imute</code>: who you muted. In a channel, <code>Imute re</code> mutes re and they never know; the same again unmutes."),
+    ("block", False, tile("t-I", "doc", 40), "Send <code>Iblock</code>: who you blocked. <code>Iblock re</code> blocks re everywhere, contacts too; the same again unblocks."),
+    ("save", False, tile("t-I", "doc", 40), "Send <code>Isave</code>: what you've written so far is kept as a discovery, and a fresh one starts."),
+    ("discoveries", False, tile("t-I", "doc", 40), "Send <code>Idiscover</code>: your discoveries. <code>Idiscover 1</code> goes back to one."),
+    ("ai-off", False, tile("ai", "doc", 40), "Send <code>Iopt</code>: others' AI can't read your messages."),
+    ("ai-on", False, tile("ai", "doc", 40), "Send <code>Iopt</code> again: it can, again. With pro, <code>Ibot</code> and a question also asks about your own channels, contacts and discoveries."),
+    ("help", False, tile("doremi", "doremi", 40), "Last one: send <code>Ihelp</code>, every command in one place."),
 ]
 tour_card = (f'''<div id="tour-card" class="tour-card" aria-live="polite" hidden>
 <div class="tour-top"><span class="tour-notes" aria-hidden="true">{"".join(f'<span class="tour-note" data-note="{n}">{n}</span>' for n in STEP_NOTES)}</span>
 <span class="muted small" id="tour-count"></span>
 {action("Skip the tutorial", "page", "s", None, ' id="tour-off"')}</div>
-<p class="tour-out small" hidden>First send <code>#</code> to step out of {CH}: in a channel this would be a message to it.</p>
+<p class="tour-out small" hidden>First send <code>Ileave</code> to step out of {CH}: in a channel this would be a message to it.</p>
 ''' + "".join(f'<div class="tour-step" data-step="{sid}"{" data-outside" if out else ""} hidden><span class="art">{art}</span><span class="words">{words}</span></div>'
                 for sid, out, art, words in TOUR_CARDS) + "</div>")
 
@@ -2590,11 +2605,10 @@ emoji_buttons = (f'<div class="emoji-tabs" role="toolbar" aria-label="Kinds">{em
                            for k, name, row in EMOJI_GROUPS) + "</div>")
 
 # signed out, the welcome message says who it is (no header saying it again above); signed in, the header says who you
-# are, and holds the bell
+# are, and holds the bell. no name or tile there: the page already says doremi.chat, and a phone needs the room
 chat = f"""<div id="chat" data-api="{API}">
 <div class="room-head" data-signed-in hidden>
-{tile("doremi", "doremi", 40)}
-<div class="who"><b class="big">doremi.chat</b>{BY}<br><span class="muted small" id="chat-who">Meet people who love what you love.</span></div>
+<div class="who">{BY}<br><span class="muted small" id="chat-who">Meet people who love what you love.</span></div>
 </div>
 <div class="sp-16" data-signed-in hidden></div>
 <div class="room" id="room">
@@ -2604,7 +2618,7 @@ chat = f"""<div id="chat" data-api="{API}">
 </div>
 <div id="sign-thread" aria-live="polite"></div>
 </div>
-<div id="chat-log" aria-live="polite" data-signed-in hidden><div class="empty" data-empty>{tile("talk", "doremi", 56)}<div class="sp-12"></div><span class="title">Say what you love.</span><span class="muted">Each message reaches people into it. <b>/help</b> lists every command.</span></div></div>
+<div id="chat-log" aria-live="polite" data-signed-in hidden><div class="empty" data-empty>{tile("talk", "doremi", 56)}<div class="sp-12"></div><span class="title">Say what you love.</span><span class="muted">Each message reaches people into it. <code>Ihelp</code> lists every command.</span></div></div>
 <div data-signed-in hidden>
 {tour_card}
 <div id="chat-emojis" class="emojis" role="group" aria-label="Emoji" hidden>{emoji_buttons}</div>
