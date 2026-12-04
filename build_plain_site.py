@@ -1252,6 +1252,7 @@ def bell() -> tuple[str, str]:
 <div id="bell-me" hidden>
 <span class="label">Your notifications</span>
 <p class="muted small">Everything doremi.chat sends you, whichever app you write in, on this browser.</p>
+<p class="small ink-green" id="bell-on" hidden><b>On in this browser.</b> Nothing to turn on: a test one shows what they look like.</p>
 <button type="button" class="btn s" id="bell-push">Turn on notifications</button>
 <p class="small" id="bell-status" role="status"></p>
 <a class="small" id="bell-how" href="/doremi.chat/notifications/" hidden>How, on your device</a>
@@ -2682,6 +2683,11 @@ browser_box = f"""<span class="title">This browser</span>
 <div id="you-out-confirm" hidden><div class="sp-10"></div><b>Sign out of this browser?</b> <span class="muted small">Your chat stays as it is.</span><div class="sp-8"></div>{action("Sign out", "solid", "s", None, ' id="you-out-yes"')} {action("Stay", "page", "s", None, ' id="you-out-no"')}</div>"""
 
 # ---------- notifications: how to turn them on, device by device, for when the bell can't simply do it ----------
+# the harder cases, each its own page below
+NOTE_TROUBLE = [("blocked", "privacy0", "Blocked", "Allow them again, browser by browser"),
+                ("iphone", "notify", "iPhone and iPad", "From the Home Screen, iOS 16.4 or later"),
+                ("browser", "globe", "This browser can't", "Apps' own browsers, private windows, Brave, old browsers"),
+                ("not-showing", "bell", "Didn't get it?", "Focus, system settings, battery saving")]
 page("/doremi.chat/notifications/", "Notifications | doremi.chat",
      "How to turn on doremi.chat's notifications on a phone, tablet or computer: the bell, the Home Screen on iPhone "
      "and iPad, and what to do when they're blocked.",
@@ -2698,7 +2704,60 @@ page("/doremi.chat/notifications/", "Notifications | doremi.chat",
      + section("apps", "From an app", "Writing in WhatsApp or Telegram?",
                card('<p>Send <code>%</code> to doremi.chat in the app: it answers with your own link. Open it on the '
                     'phone or computer you want notifications on, and turn them on there. Each device and browser '
-                    'turns them on by itself.</p>')))
+                    'turns them on by itself.</p>'))
+     + section("trouble", "When it doesn't work", "The bell says what went wrong, and links here.",
+               "".join(f'<a class="link-row" href="/doremi.chat/notifications/{slug}/">{tile(icon_, "doc", 40)}<span class="words">'
+                       f'<span class="title">{e(title)}</span><span class="muted small">{e(what)}</span></span></a>'
+                       for slug, icon_, title, what in NOTE_TROUBLE)))
+
+
+# the harder cases, a page each: what the bell links to when that's what went wrong
+NOTE_TROUBLE_PAGES = {
+    "blocked": ("Blocked<br><span>Allow them again.</span>",
+                "Said no when the browser asked, or blocked them later? The browser remembers it for this website "
+                "until you allow them again. Find yours, then tap the bell and Turn on notifications.",
+                [("Chrome on a computer", ["Click the icon left of the address (a slider or a lock).", "Turn on Notifications, or choose Allow next to it.", "Reload the page."]),
+                 ("Chrome on Android", ["Tap ⋮, then Settings, then Site settings, then Notifications.", "Find idealistic.enterprises and choose Allow.", "If it's still quiet: Android's Settings, Apps, Chrome, Notifications: on."]),
+                 ("Safari on a Mac", ["Safari, then Settings, then Websites, then Notifications.", "Find idealistic.enterprises and choose Allow."]),
+                 ("iPhone and iPad", ["Settings, then Notifications.", "Find doremi.chat (the one on your Home Screen) and turn on Allow Notifications."]),
+                 ("Firefox", ["Click the icon left of the address, then the cross next to Send notifications: Blocked.", "Reload the page."]),
+                 ("Edge", ["Click the icon left of the address, then Permissions for this site.", "Set Notifications to Allow, and reload."]),
+                 ("Samsung Internet", ["Tap ⋮, then Settings, then Sites and downloads, then Notifications.", "Find idealistic.enterprises and allow it."])]),
+    "iphone": ("iPhone and iPad<br><span>From the Home Screen.</span>",
+               "Apple lets websites send notifications only once they're on your Home Screen, from iOS and iPadOS "
+               "16.4 on. It takes a minute, once.",
+               [("Up to date", ["Settings, then General, then Software Update: 16.4 or later."]),
+                ("On your Home Screen", ["Open doremi.chat in Safari (or Chrome, Edge or Firefox, from iOS 17).", "Tap Share, then Add to Home Screen, then Add."]),
+                ("From there", ["Open doremi.chat from its icon on your Home Screen, and sign in: it's separate from the browser.", "Tap the bell at the top, then Turn on notifications, and Allow."]),
+                ("Later", ["To turn them off: Settings, then Notifications, then doremi.chat."])]),
+    "browser": ("This browser<br><span>Can't, or won't.</span>",
+                "Some browsers can't show notifications, and some are set not to. Which one is yours?",
+                [("Inside an app", ["Instagram, Facebook, TikTok, Telegram and other apps open links in a browser of their own, which can't show notifications.", "Tap ⋯ (or Share) and choose Open in Safari, or Open in Chrome."]),
+                 ("A private window", ["Private and incognito windows forget everything when they close, notifications too.", "Open doremi.chat in a normal window."]),
+                 ("Brave", ["Open Settings, then Privacy and security.", "Turn on Use Google services for push messaging, then restart Brave."]),
+                 ("Site data blocked", ["If the browser blocks cookies and site data for every website, it can't keep notifications either.", "Allow site data for idealistic.enterprises in the browser's settings."]),
+                 ("An old browser", ["Internet Explorer and old versions of others can't show them.", "Use a current Chrome, Edge, Firefox, Safari or Samsung Internet."])]),
+    "not-showing": ("Didn't get it?<br><span>Usually the system.</span>",
+                    "The test went out, but nothing showed up. Most of the time it's your phone or computer keeping "
+                    "quiet, not the browser. In a few seconds it should be there; if not:",
+                    [("Focus or Do Not Disturb", ["iPhone and Mac: Focus is on (the moon). Turn it off, or allow doremi.chat in it.", "Android: Do Not Disturb. Windows: Do not disturb, or Focus."]),
+                     ("The system has them off for the browser", ["Mac: System Settings, then Notifications, then your browser: Allow.", "Windows: Settings, then System, then Notifications, then your browser: on.", "Android: Settings, then Apps, then your browser, then Notifications: on."]),
+                     ("Battery saving", ["Android may hold notifications back to save battery: Settings, then Apps, then your browser, then Battery: Unrestricted."]),
+                     ("The browser is closed", ["On a computer, Chrome and Edge show them while they run: turn on Continue running background apps when closed, in their settings.", "Firefox shows them while it's open."]),
+                     ("Another browser", ["Each browser turns them on by itself: send % in an app to see which have them."])]),
+}
+
+for _slug, (_title, _intro, _parts) in NOTE_TROUBLE_PAGES.items():
+    page(f"/doremi.chat/notifications/{_slug}/", f"{re.sub('<[^>]+>', ' ', _title).split('  ')[0].strip()} · Notifications | doremi.chat",
+         re.sub("<[^>]+>", "", _intro)[:155], "doremi",
+         hero(None, _title, _intro, pill("All about notifications", "/doremi.chat/notifications/", "soft", "s", "bell"))
+         + section("how", "How", "Step by step.", cards([f"""<span class="title">{e(name)}</span>
+<ol>
+{NL.join(f"<li>{e(step)}</li>" for step in steps)}
+</ol>""" for name, steps in _parts], 260))
+         + section("still", "Still nothing", "Tell us.", card(
+             f'<p>Write to us with your device and browser, and what the bell said: we answer.</p>'
+             f'{pill("Write to us", "/idealistic.contact/?subject=" + quote("Notifications"), "soft", "s", "email")}')))
 
 
 page("/account/", f"Your account | {BRAND}",

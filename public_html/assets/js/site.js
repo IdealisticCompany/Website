@@ -755,7 +755,7 @@
       // the bell's own: the tap that opens it never reaches what closes it
       event.stopPropagation();
       document.getElementById('bell-me').hidden = !account();
-      pushState();
+      checkState();
       count();
       open(panel.hidden);
     });
@@ -797,15 +797,85 @@
 
     function pushState() {
       var on = pushOn();
+      var why = on ? null : (account() ? cannot() : null);
 
       bell.className = bell.className.replace(/\s*\bon\b/g, '') + (on ? ' on' : '');
       button.textContent = on ? 'Send a test notification' : 'Turn on notifications';
+      document.getElementById('bell-on').hidden = !on;
+      // can't here: said right away, with how to fix it, instead of a button that won't work
+      button.hidden = Boolean(why) && why[1] !== 'blocked';
+      if (why) {
+        say(why[0], why[1]);
+      }
     }
 
-    // what happened, and when it can't simply be turned on, the page that says how
+    // what happened, and when it can't simply be turned on, the page that says how (its own page for the harder cases)
+    var HOW = '/doremi.chat/notifications/';
+    var HOW_PAGES = {
+      blocked: HOW + 'blocked/', iphone: HOW + 'iphone/', browser: HOW + 'browser/', missing: HOW + 'not-showing/'
+    };
+
     function say(text, how) {
+      var link = document.getElementById('bell-how');
+
       document.getElementById('bell-status').textContent = text;
-      document.getElementById('bell-how').hidden = !how;
+      link.hidden = !how;
+      if (how) {
+        link.href = HOW_PAGES[how] || HOW;
+        link.textContent = how === 'missing' ? 'Didn\'t get it?' : 'How to fix it';
+      }
+    }
+
+    // why this browser can't, before even trying: an app's own browser, an iPhone outside the Home Screen or too old,
+    // a browser without notifications
+    var inApp = /FBAN|FBAV|Instagram|TikTok|musical_ly|Snapchat|Line\/|LinkedInApp|Twitter|Pinterest|Telegram|WhatsApp/.test(ua);
+    var iosVersion = /OS (\d+)_(\d+)/.exec(ua);
+
+    function cannot() {
+      if (inApp) {
+        return ['This app\'s own browser can\'t show notifications: open doremi.chat in Safari or Chrome instead.', 'browser'];
+      }
+      if (apple && iosVersion && (Number(iosVersion[1]) < 16 || (Number(iosVersion[1]) === 16 && Number(iosVersion[2]) < 4))) {
+        return ['Notifications need iOS 16.4 or later: update your iPhone or iPad first.', 'iphone'];
+      }
+      if (apple && !homeScreen) {
+        return ['On iPhone and iPad, notifications come from the Home Screen: add doremi.chat to it, open it from there, then come back to the bell.', 'iphone'];
+      }
+      if (!canPush) {
+        return ['This browser can\'t show notifications, or not in a private window.', 'browser'];
+      }
+      if (Notification.permission === 'denied') {
+        return ['Notifications are blocked for this website in this browser.', 'blocked'];
+      }
+      return null;
+    }
+
+    // what this browser really has: allowed, and subscribed. the bell says so, so nobody turns them on twice
+    function checkState() {
+      if (!canPush || Notification.permission !== 'granted' || !navigator.serviceWorker.getRegistration) {
+        setOn(false);
+        return;
+      }
+      navigator.serviceWorker.getRegistration('/doremi.chat/').then(function (reg) {
+        return reg ? reg.pushManager.getSubscription() : null;
+      }).then(function (sub) {
+        setOn(Boolean(sub));
+      }).catch(function () {
+        setOn(false);
+      });
+    }
+
+    function setOn(on) {
+      try {
+        if (on) {
+          window.localStorage.setItem(PUSHED, '1');
+        } else {
+          window.localStorage.removeItem(PUSHED);
+        }
+      } catch (error) {
+        // as it is
+      }
+      pushState();
     }
 
     function deviceId() {
@@ -873,8 +943,23 @@
       });
     }
 
+    // every way it can go wrong, said plainly, with the fix
     function failed(error) {
-      say(error && error.text ? error.text : 'That didn\'t work. Try again in a moment.', Boolean(error && error.how));
+      var name = error && error.name;
+
+      if (error && error.text) {
+        say(error.text, error.how || null);
+      } else if (name === 'NotAllowedError') {
+        say('Notifications are blocked for this website in this browser.', 'blocked');
+      } else if (name === 'AbortError') {
+        say('The browser\'s push service said no. In Brave, turn on "Use Google services for push messaging" in its settings; anywhere else, try again in a moment.', 'browser');
+      } else if (name === 'NotSupportedError' || name === 'SecurityError' || name === 'InvalidAccessError') {
+        say('This browser won\'t keep notifications for this website: it may block site data, or be in a private window.', 'browser');
+      } else if (name === 'TypeError' && !navigator.onLine) {
+        say('You seem to be offline. Try again once you\'re connected.');
+      } else {
+        say('That didn\'t work: our server may be busy. Try again in a moment.');
+      }
     }
 
     // a test one from our server to this browser: what your channels' messages look like when they come
@@ -884,7 +969,7 @@
       say('Sending a test notification…');
       post('/web/push-test', {inbox: s.inbox, token: s.token, device: deviceId()}).then(function (r) {
         if (r.status === 200) {
-          say('Sent: it shows up the way your channels\' messages will.');
+          say('Sent: it shows up the way your channels\' messages will, in a few seconds.', 'missing');
         } else if (r.status === 401) {
           say('You were signed out. Sign in again on doremi.chat.');
         } else {
@@ -904,23 +989,18 @@
       var s = account();
       var reg;
 
+      var why;
+
       if (!s) {
-        return;
-      }
-      if (apple && !homeScreen) {
-        say('On iPhone and iPad, notifications come from the Home Screen: add doremi.chat to it, open it from there, then come back to the bell.', true);
-        return;
-      }
-      if (!canPush) {
-        say('This browser can\'t show notifications.', true);
         return;
       }
       if (pushOn()) {
         testNote();
         return;
       }
-      if (Notification.permission === 'denied') {
-        say('Notifications are blocked for this website. Allow them in the browser\'s settings, then try again.', true);
+      why = cannot();
+      if (why) {
+        say(why[0], why[1]);
         return;
       }
       say('Turning notifications on…');
@@ -928,8 +1008,11 @@
         reg = r;
         return Notification.requestPermission();
       }).then(function (permission) {
+        if (permission === 'denied') {
+          throw {text: 'Notifications were blocked when the browser asked.', how: 'blocked'};
+        }
         if (permission !== 'granted') {
-          throw {text: 'Notifications weren\'t allowed here.', how: true};
+          throw {text: 'The browser\'s question was closed without an answer: tap Turn on notifications again and choose Allow.'};
         }
         return plainFetch.call(window, api + '/push/key');
       }).then(function (res) {
@@ -964,6 +1047,7 @@
 
     button.addEventListener('click', turnOn);
     pushState();
+    checkState();
     // the chat's tutorial asks for them too
     window.idealistic.notifications = turnOn;
     window.idealistic.notificationsOn = pushOn;
