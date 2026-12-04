@@ -801,6 +801,8 @@
 
       bell.className = bell.className.replace(/\s*\bon\b/g, '') + (on ? ' on' : '');
       button.textContent = on ? 'Send a test notification' : 'Turn on notifications';
+      // the dot: green on, red off, yellow when this browser can't (signed out: none, no notifications without an account)
+      state(!account() ? '' : on ? 'on' : why ? 'warn' : 'off');
       document.getElementById('bell-on').hidden = !on;
       // can't here: said right away, with how to fix it, instead of a button that won't work
       button.hidden = Boolean(why) && why[1] !== 'blocked';
@@ -943,9 +945,20 @@
       });
     }
 
+    function state(kind) {
+      var dot = document.getElementById('bell-state');
+      var words = {on: 'Notifications: on', off: 'Notifications: off', warn: 'Notifications: a problem, tap to see'};
+
+      dot.hidden = !kind;
+      dot.className = 'bell-state' + (kind ? ' ' + kind : '');
+      bell.setAttribute('aria-label', kind ? words[kind] : 'Notifications');
+    }
+
     // every way it can go wrong, said plainly, with the fix
     function failed(error) {
       var name = error && error.name;
+
+      state('warn');
 
       if (error && error.text) {
         say(error.text, error.how || null);

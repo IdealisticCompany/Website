@@ -522,6 +522,11 @@ button, input, select, textarea {{ font-family: inherit; }}
 .note-x {{ flex: none; width: 32px; height: 32px; margin: 0 0 0 4px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #4a4a4a; font-size: 20px; line-height: 32px; cursor: pointer; }}
 .note-x:hover, .note-x:focus {{ background: #d0d0d0; }}
 #bell-none {{ margin: 8px 0 0; }}
+/* signed in, a dot on the bell says how this browser's notifications are: green on, red off, yellow a problem */
+.bell-state {{ position: absolute; right: -5px; bottom: -3px; width: 10px; height: 10px; box-sizing: border-box; border: 2px solid #dbdbdb; border-radius: 50%; }}
+.bell-state.on {{ background: #1a7f37; }}
+.bell-state.off {{ background: #c81e1e; }}
+.bell-state.warn {{ background: #d4a20c; }}
 /* leaving for another of our pages: everything fades to the page's gray, but what you clicked (site.js) */
 #veil {{ position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 900; background: #dbdbdb; opacity: 0; pointer-events: none; transition: opacity 1.6s ease; }}
 .leaving #veil, .waiting #veil {{ opacity: 0.9; }}
@@ -1261,7 +1266,7 @@ def bell() -> tuple[str, str]:
         f'<button type="button" class="note-x" data-note-x aria-label="Got it: {e(text)}" title="Got it">&times;</button></div>'
         for key, text, href in NAV if key in BELL_NOTES)
     button = (f'<button type="button" class="round" id="bell" data-api="{API}" aria-label="Notifications" title="Notifications" aria-expanded="false" '
-              f'aria-controls="bell-panel"><span class="bell-glyph">{icon("bell")}<span class="bell-count" id="bell-count" hidden></span></span></button>')
+              f'aria-controls="bell-panel"><span class="bell-glyph">{icon("bell")}<span class="bell-count" id="bell-count" hidden></span><span class="bell-state" id="bell-state" hidden></span></span></button>')
     panel = f"""<div class="bell-panel" id="bell-panel" role="dialog" aria-label="Notifications" hidden>
 <div id="bell-me" hidden>
 <span class="label">Your notifications</span>
