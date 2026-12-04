@@ -1867,7 +1867,7 @@ legal("terms_of_use", "/legal/terms_of_use/", "Terms of Use",
           "WhatsApp. Add only people you trust.",
           "The people in a channel can read what you post there. Think before you share something personal: "
           "once others have read it, we cannot make them forget it.",
-          "A direct message (@ and a message) goes only to the person you write to, as a notification. Write to "
+          "A direct message (@ and a message) goes only to the person you write to. Write to "
           "strangers only to start a real conversation: they can refuse direct messages, mute or block you.",
           "In the chat on the web you can add up to 3 photos to a message. They go to the people in your channel, in "
           "whichever app they use, and are deleted after 30 days. Photos sent outside a channel go nowhere.",
@@ -1930,7 +1930,7 @@ legal("terms_of_use", "/legal/terms_of_use/", "Terms of Use",
           "You can delete your account at any time, on the <a href=\"/account/\">Your account</a> page. This also ends your plans, without a refund unless the "
           "law says otherwise.",
           "We may close your account if you seriously or repeatedly break these terms, or if the law requires it, "
-          "and we tell you why.",
+          "and we tell you why. An account nobody uses for two years is deleted; when it has an email, we write a month before.",
       ]),
        ("liability", "Liability", [
           "We are responsible for harm we cause on purpose or through gross negligence, and for anything the law does "
@@ -1955,7 +1955,7 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
       [f"This Privacy Policy explains what personal data {e(COMPANY)} collects when you use our websites, doremi.chat "
        "and the idealistic.club plans, why, and what you can do about it.",
        "In short: doremi.chat runs on Cloudflare, and your account, your messages and the numbers that describe "
-       "them are stored and processed there. An account without an email is deleted after 24 hours, with everything in it. Your messages are deleted after 30 days, direct messages (@) are delivered as a notification and not kept, and "
+       "them are stored and processed there. An account without an email is deleted after 24 hours, with everything in it. An account nobody uses for two years is deleted too, with an email a month before when it has one. Your messages are deleted after 30 days, direct messages (@) are delivered and not kept, and "
        "so is our log of the requests our servers receive, kept in our own database at Hetzner, in the EU. No one at "
        "Idealistic reads your conversations unless they are reported. We do not sell your data or show ads. Sign in "
        "on Your account (the person at the top of every page) for a copy of what we keep, or to delete it all."],
@@ -2442,9 +2442,9 @@ LESSONS = [
     ("channels", "icon:join", "Channels", "Anything you write opens a channel, and reaches people into it. A channel's name joins it: <code>Ijoin jazz-guitar</code>. <code>Ijoin</code> alone lists yours, <code>Ileave</code> leaves the one you're in. <code>Isave</code> saves your discovery as it is, <code>Irevert</code> comes back to that save, <code>Ireset</code> empties it.",
      "You're in one at a time: joining another leaves the one you've been quiet in the longest.",
      "", ["Ijoin", "Isave"], "".join(SEATS_ART)),
-    ("conversation", "icon:talk", "A conversation", "Someone's message close to yours reaches you as a notification. Join with its name, answer there, and anything else you write starts your own.",
+    ("conversation", "icon:talk", "A conversation", "Someone's message close to yours reaches you in your app. Join with its name, answer there, and anything else you write starts your own.",
      "", "", ["scene"]),
-    ("install", "icon:notify", "Get notified" + ON_OFF, "Messages close to what you love come to you as notifications, on each device you turn them on. A percentage says how many: <code>50%</code> gets you the closest half, <code>100%</code> all of them, <code>0%</code> pauses them.",
+    ("install", "icon:notify", "Get notified" + ON_OFF, "Messages close to what you love come to you in the app you last wrote in, and on the web too; when that app holds one back, as a notification on each device you turn them on. A percentage says how many: <code>50%</code> gets you the closest half, <code>100%</code> all of them, <code>0%</code> pauses them.",
      "Your plan sets where matching starts: 70% close for most, 60% with red, 80% with navy, 30% with pink. Your percentage takes that much of it, the closest first: 50% of 70 and up is 85 and up. Each device and browser turns them on by itself, with your link (send <code>%</code>).",
      this_device, ["%", "0%"], f'<details id="devices"><summary>How, on each device</summary>{device_cards}</details>'),
     ("contacts", "I", "Meet people", "<code>Ire</code> asks re to be your contact, or says yes if they asked first, and <code>Iadd alice</code> asks someone by username. <code>Iwho</code> shows who's in the channel, <code>I</code> your contacts. <code>Ideny re</code> declines them, <code>Idelete alice</code> removes a contact. <code>@re hi</code> writes to them alone.",
@@ -2515,7 +2515,7 @@ ACCOUNT_SECTIONS = [('account', 'Your account and plans'), ('apps', 'Connected a
 sections_ticks = " ".join(f'<label class="pick"><input type="checkbox" name="sections" value="{key}" checked> <code>{words}</code></label>'
                          for key, words in ACCOUNT_SECTIONS)
 username_box = f"""<span class="title">Your username</span>
-<p class="muted small">What your contacts see: <b id="name-now">…</b>. At first it's your email's first part.</p>
+<p class="muted small">What your contacts see: <b id="name-now">…</b>. At first it's your email's initials and a number, like jd4821. Choosing your own comes with any plan, and stays yours after it ends.</p>
 <form id="name-form" class="row">
 <label for="name-new" hidden>A new username</label>
 <input class="field" id="name-new" maxlength="30" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="newname">
@@ -2668,7 +2668,7 @@ chat = f"""<div id="chat" data-api="{API}">
 </div>"""
 
 page("/", f"doremi.chat | {BRAND}",
-     f"doremi.chat: meet people who share your interests. Write in WhatsApp, Telegram, Messenger, Instagram, Discord or on the web, and get replies as notifications. Made by {COMPANY}.",
+     f"doremi.chat: meet people who share your interests. Write in WhatsApp, Telegram, Messenger, Instagram, Discord or on the web, and get replies right there. Made by {COMPANY}.",
      "doremi", gap(8) + chat, extra=APP_HEAD, scripts=("chat", "install"), also=("/doremi.chat/",), look="chat-page")
 
 # ---------- your account: its own page, the person at the top ----------
@@ -2719,7 +2719,8 @@ page("/doremi.chat/notifications/", "Notifications | doremi.chat",
      "and iPad, and what to do when they're blocked.",
      "doremi",
      hero(None, "Notifications<br><span>On every device.</span>",
-          "Everything doremi.chat sends you, whichever app you write in, comes to your browser as a notification. "
+          "Everything doremi.chat sends you comes in the app you last wrote in, and on the web too. When that app holds a "
+          "message back, it comes to your browser as a notification instead. "
           "Most of the time it's one tap: sign in, tap the bell at the top, then Turn on notifications. When it isn't, "
           "here's how.")
      + section("devices", "Devices", "How, on yours.", device_cards)
