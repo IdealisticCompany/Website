@@ -155,9 +155,26 @@
 
   // ---------- signed in or out: what shows ----------
 
+  // what just came in comes softly, instead of all at once
+  function appear(el) {
+    el.classList.remove('appear');
+    void el.offsetWidth;
+    el.classList.add('appear');
+  }
+
   function signedView(on) {
-    view.querySelectorAll('[data-signed-in]').forEach(function (el) { el.hidden = !on; });
-    view.querySelectorAll('[data-signed-out]').forEach(function (el) { el.hidden = on; });
+    view.querySelectorAll('[data-signed-in]').forEach(function (el) {
+      if (on && el.hidden) {
+        appear(el);
+      }
+      el.hidden = !on;
+    });
+    view.querySelectorAll('[data-signed-out]').forEach(function (el) {
+      if (!on && el.hidden) {
+        appear(el);
+      }
+      el.hidden = on;
+    });
     // signed in, the conversation is the page: the footer goes, so its end is where you write
     if (footer) {
       footer.hidden = on;
@@ -466,9 +483,6 @@
   const write = document.getElementById('chat-write');
   const field = document.getElementById('chat-text');
   const roomStatus = document.getElementById('chat-status');
-  // the bell in the navigation: lit when this browser's notifications are on. its notes hold the button for them
-  const bell = document.getElementById('bell');
-  const pushButton = document.getElementById('bell-push');
   // while the bot's answering: a message of its own, three dots, always the last one in the chat
   const typing = document.createElement('div');
   typing.className = 'msg typing';
@@ -628,6 +642,7 @@
         }
       }
       log.insertBefore(row.tr, before || log.querySelector('[data-pending]'));
+      appear(row.tr);
 
       if (m.topics) {
         about(m.n, m.topics);
@@ -1096,6 +1111,10 @@
       tourCard.hidden = true;
       return;
     }
+    // a new step comes in softly
+    if (step.hidden) {
+      appear(step);
+    }
     tourCard.querySelectorAll('[data-step]').forEach(function (s) { s.hidden = s !== step; });
     const at = NOTES.indexOf(t.note);
     tourCard.querySelectorAll('[data-note]').forEach(function (n) {
@@ -1110,6 +1129,7 @@
     tourCard.hidden = false;
 
     if (was) {
+      appear(tourCard);
       toBottom();
     }
   }
@@ -1130,11 +1150,14 @@
       field.value = '/tutorial off';
       window.idealistic.submit(write);
     });
-    document.getElementById('tour-test').addEventListener('click', function () {
-      if (bellOn()) {
-        testNote();
-      } else {
-        pushButton.click();
+    // notifications: the bell's (site.js), on or a test one, with the bell open to say how it went
+    document.getElementById('tour-test').addEventListener('click', function (event) {
+      event.stopPropagation();
+      if (document.getElementById('bell-panel').hidden) {
+        document.getElementById('bell').click();
+      }
+      if (window.idealistic.notifications) {
+        window.idealistic.notifications();
       }
     });
   }
@@ -1578,147 +1601,12 @@
     }
   });
 
-  // ---------- notifications on this browser, signed in: the bell, no link needed ----------
-
-  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent)
-    || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-  const homeScreen = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
-  const canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-
-  function deviceId() {
-    let id = null;
-
-    try {
-      id = localStorage.getItem('idealistic-device');
-    } catch (error) {
-      id = null;
-    }
-    if (!id) {
-      id = Array.from(crypto.getRandomValues(new Uint8Array(12)), function (b) {
-        return b.toString(16).padStart(2, '0');
-      }).join('');
-      try {
-        localStorage.setItem('idealistic-device', id);
-      } catch (error) {
-        // a new id next time: it only adds another browser to %'s list
-      }
-    }
-    return id;
-  }
-
-  function key(text) {
-    const s = atob(text.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((text.length + 3) % 4));
-    return Uint8Array.from(s, function (c) { return c.charCodeAt(0); });
-  }
-
-  // the worker that shows notifications, running. it's registered for /doremi.chat/, so a page outside that (the chat
-  // at /) never gets navigator.serviceWorker.ready: wait for the registration's own worker instead
-  async function working(reg) {
-    const w = reg.installing || reg.waiting;
-
-    if (!reg.active && w) {
-      await new Promise(function (done) {
-        w.addEventListener('statechange', function () {
-          if (w.state === 'activated') {
-            done();
-          }
-        });
-      });
-    }
-    return reg;
-  }
-
-  function bellOn() {
-    return canPush && Notification.permission === 'granted' && Boolean(session && session.push);
-  }
-
-  function bellState() {
-    const on = bellOn();
-    bell.classList.toggle('on', on);
-    pushButton.textContent = on ? 'Send a test notification' : 'Turn on notifications';
-    bell.setAttribute('aria-label', on ? 'Notifications (on)' : 'Notifications');
-    bell.setAttribute('title', on ? 'Notifications (on)' : 'Notifications');
-  }
-
-  pushButton.addEventListener('click', async function () {
-    if (!session) {
-      return;
-    }
-    if (apple && !homeScreen) {
-      roomSay('On iPhone and iPad, notifications come from the Home Screen: tap Share, then Add to Home Screen, and open doremi.chat from there.');
-      return;
-    }
-    if (!canPush) {
-      roomSay('This browser can\'t show notifications.');
-      return;
-    }
-    // on already: a test one, to see what they look like
-    if (bellOn()) {
-      testNote();
-      return;
-    }
-    roomSay('Turning notifications on…');
-    try {
-      const reg = await working(await navigator.serviceWorker.register('/doremi.chat/sw.js', {scope: '/doremi.chat/'}));
-
-      if (await Notification.requestPermission() !== 'granted') {
-        roomSay('Notifications are blocked here. Allow them in the browser\'s settings and try again.');
-        return;
-      }
-      const res = await fetch(api + '/push/key');
-
-      if (!res.ok) {
-        throw new Error('key');
-      }
-      const old = await reg.pushManager.getSubscription();
-
-      if (old) {
-        await old.unsubscribe();
-      }
-      const sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: key(await res.text())});
-      const r = await post('/web/push', {inbox: session.inbox, token: session.token, sub: sub.toJSON(), device: deviceId(), label: label()});
-
-      if (r.status === 401) {
-        signedOut('You were signed out. Sign in again to carry on.');
-        return;
-      }
-      if (r.status !== 200) {
-        throw new Error('push');
-      }
-      keep(Object.assign({}, session, {push: true}));
-      bellState();
-      roomSay('Notifications are on. The first one is on its way: the bell has a test one any time.');
-    } catch (error) {
-      roomSay('That didn\'t work. Try again in a moment.');
-    }
-  });
-
-  // a test notification from the backend to this browser: what a channel's message looks like when it comes
-  function testNote() {
-    roomSay('Sending a test notification…');
-    post('/web/push-test', {inbox: session.inbox, token: session.token, device: deviceId()}).then(function (r) {
-      if (r.status === 200) {
-        roomSay('Sent: it shows up the way your channels\' messages will.');
-      } else if (r.status === 401) {
-        signedOut('You were signed out. Sign in again to carry on.');
-      } else {
-        // this browser's notifications are gone (turned off in its settings): turn them on again
-        keep(Object.assign({}, session, {push: false}));
-        bellState();
-        roomSay('Notifications aren\'t on in this browser any more. The bell turns them on again.');
-      }
-    }).catch(function () {
-      roomSay('That didn\'t work. Check your connection and try again.');
-    });
-  }
-
   // ---------- in and out ----------
 
   // signed in: the page is the conversation
   function enter() {
     signedView(true);
     who.textContent = session.email ? 'signed in as ' + session.email : 'signed in, no email yet';
-    bellState();
     connect();
     // the conversation so far, in one request (the socket brings the rest)
     post('/web/history', {inbox: session.inbox, token: session.token, after: last}).then(function (r) {
@@ -1738,11 +1626,6 @@
   // signed out (here, or the session ran out): the message box signs in again, saying why
   function signedOut(text) {
     keep(null);
-    // the bell goes back to its notes (site.js)
-    bell.classList.remove('on');
-    bell.setAttribute('aria-label', 'Notifications');
-    bell.setAttribute('title', 'Notifications');
-    pushButton.textContent = 'Turn on notifications';
 
     if (socket) {
       socket.onclose = null;

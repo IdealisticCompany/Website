@@ -40,6 +40,9 @@ button, input, select, textarea { font-family: inherit; }
 /* leaving for another of our pages: everything fades to the page's gray, but what you clicked (site.js) */
 #veil { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 900; background: #dbdbdb; opacity: 0; pointer-events: none; transition: opacity 1.6s ease; }
 .leaving #veil, .waiting #veil { opacity: 0.9; }
+/* what just came in (signed in, a new step of the tutorial, a message) comes softly, not all at once (chat.js) */
+@keyframes appear { 0% { opacity: 0; transform: translateY(6px); } 100% { opacity: 1; transform: translateY(0); } }
+.appear { animation: appear 0.6s ease; }
 /* meanwhile everything else holds still */
 .leaving *, .waiting * { animation-play-state: paused !important; }
 .chosen-up { z-index: 901 !important; }
@@ -51,6 +54,8 @@ button, input, select, textarea { font-family: inherit; }
 #bell * { pointer-events: none; }
 #bell-me { margin: 0 0 12px; padding: 0 0 12px; border-bottom: 1px solid #c6c6c6; }
 #bell-me p { margin: 2px 0 8px; }
+#bell-status { margin: 8px 0 0; }
+#bell-status:empty { display: none; }
 /* your account: a circle as tall as the places beside it (34 in one row of words, 51 as cells, 59 on the smallest
    phones, where every cell has room for two lines) */
 .top .ends .round { width: 34px; height: 34px; }

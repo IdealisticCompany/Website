@@ -213,13 +213,14 @@ VAT_HINT = ("Prices are without VAT or sales tax. Your country's is added at che
 INSTALL_DEVICES = [
     ("iphone", "iPhone and iPad", "Safari, Chrome, Firefox, Edge",
      ["Tap Share, then Add to Home Screen.",
-      "Open doremi.chat from your Home Screen and tap Turn on notifications."]),
+      "Open doremi.chat from your Home Screen and sign in.",
+      "Tap the bell at the top, then Turn on notifications, and allow them."]),
     ("android", "Android", "Chrome, Firefox, Edge, Samsung Internet",
-     ["Tap Turn on notifications and allow them."]),
+     ["Sign in on doremi.chat.", "Tap the bell at the top, then Turn on notifications, and allow them."]),
     ("mac", "Mac", "Safari, Chrome, Firefox, Edge",
-     ["Click Turn on notifications and allow them."]),
+     ["Sign in on doremi.chat.", "Click the bell at the top, then Turn on notifications, and allow them."]),
     ("windows", "Windows and Linux", "Chrome, Firefox, Edge",
-     ["Click Turn on notifications and allow them."]),
+     ["Sign in on doremi.chat.", "Click the bell at the top, then Turn on notifications, and allow them."]),
 ]
 
 
@@ -293,7 +294,7 @@ WEB_GLYPH = ('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12
 PLAN_LINKS = {f"{{{plan}}}": f'<a href="/idealistic.{plan}/">idealistic.{plan}</a>' for plan in PLANS}
 
 # who turns messages into numbers: workers ai, cloudflare's (the backend's src/embed.ts, EMBED_MODEL)
-EMBEDDER = "Google’s open EmbeddingGemma model, run by Cloudflare"
+EMBEDDER = "Google’s open-source EmbeddingGemma model, run by Cloudflare"
 # on the page: short lines, the full story in the hints and the Privacy Policy
 DOREMI_PRIVACY_LINES = [
     ('<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
@@ -511,6 +512,9 @@ button, input, select, textarea {{ font-family: inherit; }}
 /* leaving for another of our pages: everything fades to the page's gray, but what you clicked (site.js) */
 #veil {{ position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 900; background: #dbdbdb; opacity: 0; pointer-events: none; transition: opacity 1.6s ease; }}
 .leaving #veil, .waiting #veil {{ opacity: 0.9; }}
+/* what just came in (signed in, a new step of the tutorial, a message) comes softly, not all at once (chat.js) */
+@keyframes appear {{ 0% {{ opacity: 0; transform: translateY(6px); }} 100% {{ opacity: 1; transform: translateY(0); }} }}
+.appear {{ animation: appear 0.6s ease; }}
 /* meanwhile everything else holds still */
 .leaving *, .waiting * {{ animation-play-state: paused !important; }}
 .chosen-up {{ z-index: 901 !important; }}
@@ -522,6 +526,8 @@ button, input, select, textarea {{ font-family: inherit; }}
 #bell * {{ pointer-events: none; }}
 #bell-me {{ margin: 0 0 12px; padding: 0 0 12px; border-bottom: 1px solid #c6c6c6; }}
 #bell-me p {{ margin: 2px 0 8px; }}
+#bell-status {{ margin: 8px 0 0; }}
+#bell-status:empty {{ display: none; }}
 /* your account: a circle as tall as the places beside it (34 in one row of words, 51 as cells, 59 on the smallest
    phones, where every cell has room for two lines) */
 .top .ends .round {{ width: 34px; height: 34px; }}
@@ -1227,23 +1233,28 @@ def wrappable(text):
 BELL_NOTES = {"doremi": "Meet people who love what you love.", "sheer": "Coming soon.",
               "club": "Seven characters. One price, or none.", "shop": "A name of your own.", "news": "Straight from us.",
               "faq": "Questions and answers.", "ai": "In our products.", "click": "Make ripples."}
+# each place's version: a whole number from 0, raised by one whenever something's new there. everyone who saw an
+# older one gets its note again (site.js, by cookie, and with the account when signed in). 32 bits at most
+BELL_VERSIONS = {"doremi": 0, "sheer": 0, "club": 0, "shop": 0, "news": 0, "faq": 0, "ai": 0, "click": 0}
+assert all(isinstance(v, int) and 0 <= v <= 0xFFFFFFFF for v in BELL_VERSIONS.values())
 
 
 def bell() -> tuple[str, str]:
     """the bell beside your account, and its notes: in the header itself, so on phones they open below the places"""
     notes = "\n".join(
-        f'<div class="note" data-note="{e(href)}"><a href="{e(href)}"><span class="note-icon">{icon(key)}</span>'
+        f'<div class="note" data-note="{e(href)}" data-product="{key}" data-version="{BELL_VERSIONS[key]}"><a href="{e(href)}"><span class="note-icon">{icon(key)}</span>'
         f'<span class="words"><b>{e(text)}</b><br><span class="muted small">{e(BELL_NOTES[key])}</span></span></a>'
         f'<button type="button" class="note-x" data-note-x aria-label="Got it: {e(text)}" title="Got it">&times;</button></div>'
         for key, text, href in NAV if key in BELL_NOTES)
-    button = (f'<button type="button" class="round" id="bell" aria-label="Notifications" title="Notifications" aria-expanded="false" '
+    button = (f'<button type="button" class="round" id="bell" data-api="{API}" aria-label="Notifications" title="Notifications" aria-expanded="false" '
               f'aria-controls="bell-panel"><span class="bell-glyph">{icon("bell")}<span class="bell-count" id="bell-count" hidden></span></span></button>')
     panel = f"""<div class="bell-panel" id="bell-panel" role="dialog" aria-label="Notifications" hidden>
 <div id="bell-me" hidden>
 <span class="label">Your notifications</span>
-<p class="muted small">Messages from your channels, on this browser.</p>
+<p class="muted small">Everything doremi.chat sends you, whichever app you write in, on this browser.</p>
 <button type="button" class="btn s" id="bell-push">Turn on notifications</button>
-<a class="btn s" id="bell-go" href="/">Turn them on in doremi.chat</a>
+<p class="small" id="bell-status" role="status"></p>
+<a class="small" id="bell-how" href="/doremi.chat/notifications/" hidden>How, on your device</a>
 </div>
 <span class="label" id="bell-know">Getting to know us</span>
 {notes}
@@ -1983,7 +1994,9 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
           "To match you, what you send us is turned into embeddings: lists of numbers that describe what it is about. "
           "This happens in Cloudflare (Workers AI), with EmbeddingGemma, an open-source model made by Google and run by "
           "Cloudflare: Google does not receive your messages. We use the embeddings to find people and channels with "
-          "similar interests, keep them in Cloudflare, and never show them to anyone. Cloudflare’s terms for "
+          "similar interests, keep them in Cloudflare, and never show them to anyone. When your discoveries are close "
+          "to someone else's, either of you may be told, now and then, which channel the other is in: never who they "
+          "are, at most a couple of times a day, and never while your notifications are paused. Cloudflare’s terms for "
           "Workers AI say that it does not use what we send it to train AI models.",
           "/ai answers with gpt-oss-120b, an open-source model made by OpenAI and run by Cloudflare (Workers AI): OpenAI "
           "does not receive your questions or messages. It gets the asker's question, their discoveries, the "
@@ -2667,6 +2680,26 @@ browser_box = f"""<span class="title">This browser</span>
 <p class="muted small">Signed in here. Your chat is one click away.</p>
 {pill("Open the chat", "/doremi.chat/#chat", "solid", "s", "doremi")} {action("Sign out", "soft", "s", "out", ' id="you-out"')}
 <div id="you-out-confirm" hidden><div class="sp-10"></div><b>Sign out of this browser?</b> <span class="muted small">Your chat stays as it is.</span><div class="sp-8"></div>{action("Sign out", "solid", "s", None, ' id="you-out-yes"')} {action("Stay", "page", "s", None, ' id="you-out-no"')}</div>"""
+
+# ---------- notifications: how to turn them on, device by device, for when the bell can't simply do it ----------
+page("/doremi.chat/notifications/", "Notifications | doremi.chat",
+     "How to turn on doremi.chat's notifications on a phone, tablet or computer: the bell, the Home Screen on iPhone "
+     "and iPad, and what to do when they're blocked.",
+     "doremi",
+     hero(None, "Notifications<br><span>On every device.</span>",
+          "Everything doremi.chat sends you, whichever app you write in, comes to your browser as a notification. "
+          "Most of the time it's one tap: sign in, tap the bell at the top, then Turn on notifications. When it isn't, "
+          "here's how.")
+     + section("devices", "Devices", "How, on yours.", device_cards)
+     + section("blocked", "Blocked", "Said no before?",
+               card('<p>Then the browser blocks them for this website until you allow them again: tap the icon left of '
+                    'the address (a lock or a slider), find Notifications, choose Allow, and reload. Then tap the bell '
+                    'and Turn on notifications.</p>'))
+     + section("apps", "From an app", "Writing in WhatsApp or Telegram?",
+               card('<p>Send <code>%</code> to doremi.chat in the app: it answers with your own link. Open it on the '
+                    'phone or computer you want notifications on, and turn them on there. Each device and browser '
+                    'turns them on by itself.</p>')))
+
 
 page("/account/", f"Your account | {BRAND}",
      "Your doremi.chat account: sign in with your email or without one, and everything about the account in one place.",

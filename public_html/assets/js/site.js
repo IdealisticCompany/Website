@@ -619,54 +619,131 @@
   });
 
   // ---------- the bell, beside your account ----------
-  // a tap opens its notes: a note for each of our places, gone once you've been there or said got it (kept on this
-  // browser), with how many are left on the bell. signed in, your notifications come first: on doremi.chat the button
-  // turns them on or sends a test one (chat.js), anywhere else it takes you there
+  // a tap opens its notes. "getting to know us": a note for each of our places, each with its version (a whole number
+  // from 0, raised when something's new there). a note shows until you've seen that place at its version (been there,
+  // or said got it), and how many are left is on the bell. what you've seen is kept in a cookie and, signed in, with
+  // your account too, so it follows you. signed in, your notifications come first: turned on right here, on any page,
+  // for everything doremi.chat sends you, whichever app you use
+  var SEEN = 'idealistic-seen';
+  var PUSHED = 'idealistic-push';
+
+  function readSeen() {
+    var out = {};
+    var m = /(?:^|;\s*)idealistic-seen=([^;]*)/.exec(document.cookie);
+    var parts = m ? decodeURIComponent(m[1]).split('|') : [];
+    var i, kv;
+
+    for (i = 0; i < parts.length && i < 64; i++) {
+      kv = /^([a-z0-9.-]{1,32}):(\d{1,10})$/.exec(parts[i]);
+      if (kv && Number(kv[2]) <= 4294967295) {
+        out[kv[1]] = Number(kv[2]) >>> 0;
+      }
+    }
+    return out;
+  }
+
+  function writeSeen(seen) {
+    var parts = [];
+    var key;
+
+    for (key in seen) {
+      if (Object.prototype.hasOwnProperty.call(seen, key)) {
+        parts.push(key + ':' + (seen[key] >>> 0));
+      }
+    }
+    document.cookie = SEEN + '=' + encodeURIComponent(parts.join('|')) + '; max-age=31536000; path=/; samesite=lax' +
+      (window.location.protocol === 'https:' ? '; secure' : '');
+  }
+
+  function account() {
+    try {
+      var s = JSON.parse(window.localStorage.getItem('doremi-web') || 'null');
+      return s && s.inbox && s.token ? s : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     var bell = document.getElementById('bell');
     var panel = document.getElementById('bell-panel');
-    var SEEN = 'idealistic-seen';
-    var seen = [];
-    var notes, i;
+    var api = bell ? bell.getAttribute('data-api') || '' : '';
+    var seen = readSeen();
+    var notes, i, here;
 
     if (!bell || !panel) {
       return;
     }
-    try {
-      seen = JSON.parse(window.localStorage.getItem(SEEN) || '[]') || [];
-    } catch (error) {
-      seen = [];
-    }
-
-    function remember(path) {
-      if (seen.indexOf(path) !== -1) {
-        return;
-      }
-      seen.push(path);
-      try {
-        window.localStorage.setItem(SEEN, JSON.stringify(seen));
-      } catch (error) {
-        // kept for this page only
-      }
-    }
-
-    // this page: seen (doremi.chat is / and /doremi.chat/)
-    remember(window.location.pathname === '/doremi.chat/' ? '/' : window.location.pathname);
     notes = panel.querySelectorAll('[data-note]');
+
+    function post(path, body) {
+      return plainFetch.call(window, api + path, {
+        method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (data) { return {status: r.status, data: data}; });
+      });
+    }
 
     function count() {
       var left = 0;
       var badge = document.getElementById('bell-count');
+      var at;
 
       for (i = 0; i < notes.length; i++) {
-        notes[i].hidden = seen.indexOf(notes[i].getAttribute('data-note')) !== -1;
+        at = seen[notes[i].getAttribute('data-product')];
+        notes[i].hidden = at !== undefined && at >= Number(notes[i].getAttribute('data-version'));
         left += notes[i].hidden ? 0 : 1;
       }
       document.getElementById('bell-none').hidden = left > 0;
+      document.getElementById('bell-know').hidden = left === 0;
       badge.hidden = left === 0;
+      badge.textContent = String(left);
       // news: the bell rings now and then
       bell.className = bell.className.replace(/\s*\bnews\b/g, '') + (left ? ' news' : '');
-      badge.textContent = String(left);
+    }
+
+    // seen, at its version: kept here, and with the account when signed in
+    function remember(note) {
+      var key = note.getAttribute('data-product');
+      var version = Number(note.getAttribute('data-version')) >>> 0;
+      var add = {};
+      var s = account();
+
+      if (seen[key] !== undefined && seen[key] >= version) {
+        return;
+      }
+      seen[key] = version;
+      writeSeen(seen);
+      count();
+      add[key] = version;
+      if (s && window.fetch) {
+        post('/web/seen', {inbox: s.inbox, token: s.token, seen: add}).catch(function () {});
+      }
+    }
+
+    // this page: seen (doremi.chat is / and /doremi.chat/)
+    here = window.location.pathname === '/doremi.chat/' ? '/' : window.location.pathname;
+    for (i = 0; i < notes.length; i++) {
+      if (notes[i].getAttribute('data-note') === here) {
+        remember(notes[i]);
+      }
+    }
+    count();
+    // signed in: what the account has seen, with what this browser has (the higher of each), from now on in both
+    if (account() && window.fetch) {
+      post('/web/seen', {inbox: account().inbox, token: account().token, seen: seen}).then(function (r) {
+        var key;
+
+        if (r.status === 200 && r.data && r.data.seen) {
+          for (key in r.data.seen) {
+            if (Object.prototype.hasOwnProperty.call(r.data.seen, key) && /^[a-z0-9.-]{1,32}$/.test(key)) {
+              seen[key] = Math.max(seen[key] || 0, r.data.seen[key] >>> 0);
+            }
+          }
+          writeSeen(seen);
+          count();
+        }
+      }).catch(function () {});
     }
 
     function open(on) {
@@ -674,18 +751,11 @@
       bell.setAttribute('aria-expanded', String(on));
     }
 
-    function mine() {
-      var chat = Boolean(document.getElementById('chat'));
-      document.getElementById('bell-me').hidden = !signedIn();
-      document.getElementById('bell-push').hidden = !chat;
-      document.getElementById('bell-go').hidden = chat;
-    }
-
-    count();
     bell.addEventListener('click', function (event) {
       // the bell's own: the tap that opens it never reaches what closes it
       event.stopPropagation();
-      mine();
+      document.getElementById('bell-me').hidden = !account();
+      pushState();
       count();
       open(panel.hidden);
     });
@@ -693,8 +763,7 @@
       var x = up(event.target, function (el) { return el.hasAttribute('data-note-x'); });
 
       if (x) {
-        remember(x.parentNode.getAttribute('data-note'));
-        count();
+        remember(x.parentNode);
       }
     });
     // a tap anywhere else, or escape: it closes
@@ -709,5 +778,194 @@
         bell.focus();
       }
     });
+
+    // ---------- notifications on this browser, from the bell ----------
+    var ua = navigator.userAgent;
+    var apple = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var homeScreen = window.navigator.standalone === true ||
+      Boolean(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    var canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && Boolean(window.fetch);
+    var button = document.getElementById('bell-push');
+
+    function pushOn() {
+      try {
+        return canPush && Notification.permission === 'granted' && window.localStorage.getItem(PUSHED) === '1';
+      } catch (error) {
+        return false;
+      }
+    }
+
+    function pushState() {
+      var on = pushOn();
+
+      bell.className = bell.className.replace(/\s*\bon\b/g, '') + (on ? ' on' : '');
+      button.textContent = on ? 'Send a test notification' : 'Turn on notifications';
+    }
+
+    // what happened, and when it can't simply be turned on, the page that says how
+    function say(text, how) {
+      document.getElementById('bell-status').textContent = text;
+      document.getElementById('bell-how').hidden = !how;
+    }
+
+    function deviceId() {
+      var id = null;
+      var bytes, k;
+
+      try {
+        id = window.localStorage.getItem('idealistic-device');
+      } catch (error) {
+        id = null;
+      }
+      if (!id) {
+        bytes = window.crypto.getRandomValues(new Uint8Array(12));
+        id = '';
+        for (k = 0; k < bytes.length; k++) {
+          id += (bytes[k] < 16 ? '0' : '') + bytes[k].toString(16);
+        }
+        try {
+          window.localStorage.setItem('idealistic-device', id);
+        } catch (error) {
+          // a new id next time: it only adds another browser to %'s list
+        }
+      }
+      return id;
+    }
+
+    // which device and browser this is ("Safari on iPhone"), for %'s list
+    function deviceLabel() {
+      var ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      var device = ipad ? 'iPad' : /iPhone|iPod/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android'
+        : /CrOS/.test(ua) ? 'ChromeOS' : /Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows'
+          : /Linux/.test(ua) ? 'Linux' : 'this device';
+      var browser = /Edg(e|A|iOS)?\//.test(ua) ? 'Edge' : /SamsungBrowser/.test(ua) ? 'Samsung Internet'
+        : /OPR\/|Opera/.test(ua) ? 'Opera' : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /Chrome|CriOS/.test(ua) ? 'Chrome'
+          : /Safari/.test(ua) ? 'Safari' : 'Browser';
+
+      return browser + ' on ' + device;
+    }
+
+    function keyBytes(text) {
+      var raw = window.atob(text.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((text.length + 3) % 4));
+      var out = new Uint8Array(raw.length);
+      var k;
+
+      for (k = 0; k < raw.length; k++) {
+        out[k] = raw.charCodeAt(k);
+      }
+      return out;
+    }
+
+    // the worker that shows notifications, running (registered for /doremi.chat/: a page outside it never gets
+    // navigator.serviceWorker.ready, so wait for the registration's own worker)
+    function working(reg) {
+      var w = reg.installing || reg.waiting;
+
+      if (reg.active || !w) {
+        return reg;
+      }
+      return new Promise(function (done) {
+        w.addEventListener('statechange', function () {
+          if (w.state === 'activated') {
+            done(reg);
+          }
+        });
+      });
+    }
+
+    function failed(error) {
+      say(error && error.text ? error.text : 'That didn\'t work. Try again in a moment.', Boolean(error && error.how));
+    }
+
+    // a test one from our server to this browser: what your channels' messages look like when they come
+    function testNote() {
+      var s = account();
+
+      say('Sending a test notification…');
+      post('/web/push-test', {inbox: s.inbox, token: s.token, device: deviceId()}).then(function (r) {
+        if (r.status === 200) {
+          say('Sent: it shows up the way your channels\' messages will.');
+        } else if (r.status === 401) {
+          say('You were signed out. Sign in again on doremi.chat.');
+        } else {
+          // turned off in the browser's settings since: on again from here
+          try {
+            window.localStorage.removeItem(PUSHED);
+          } catch (error) {
+            // asked again next time
+          }
+          pushState();
+          say('Notifications aren\'t on in this browser any more. Turn on notifications brings them back.');
+        }
+      }).catch(failed);
+    }
+
+    function turnOn() {
+      var s = account();
+      var reg;
+
+      if (!s) {
+        return;
+      }
+      if (apple && !homeScreen) {
+        say('On iPhone and iPad, notifications come from the Home Screen: add doremi.chat to it, open it from there, then come back to the bell.', true);
+        return;
+      }
+      if (!canPush) {
+        say('This browser can\'t show notifications.', true);
+        return;
+      }
+      if (pushOn()) {
+        testNote();
+        return;
+      }
+      if (Notification.permission === 'denied') {
+        say('Notifications are blocked for this website. Allow them in the browser\'s settings, then try again.', true);
+        return;
+      }
+      say('Turning notifications on…');
+      navigator.serviceWorker.register('/doremi.chat/sw.js', {scope: '/doremi.chat/'}).then(working).then(function (r) {
+        reg = r;
+        return Notification.requestPermission();
+      }).then(function (permission) {
+        if (permission !== 'granted') {
+          throw {text: 'Notifications weren\'t allowed here.', how: true};
+        }
+        return plainFetch.call(window, api + '/push/key');
+      }).then(function (res) {
+        if (!res.ok) {
+          throw new Error('key');
+        }
+        return res.text();
+      }).then(function (key) {
+        return reg.pushManager.getSubscription().then(function (old) {
+          return old ? old.unsubscribe() : null;
+        }).then(function () {
+          return reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: keyBytes(key)});
+        });
+      }).then(function (sub) {
+        return post('/web/push', {inbox: s.inbox, token: s.token, sub: sub.toJSON(), device: deviceId(), label: deviceLabel()});
+      }).then(function (r) {
+        if (r.status === 401) {
+          throw {text: 'You were signed out. Sign in again on doremi.chat.'};
+        }
+        if (r.status !== 200) {
+          throw new Error('push');
+        }
+        try {
+          window.localStorage.setItem(PUSHED, '1');
+        } catch (error) {
+          // asked again next time
+        }
+        pushState();
+        say('Notifications are on. The first one is on its way: the bell has a test one any time.');
+      }).catch(failed);
+    }
+
+    button.addEventListener('click', turnOn);
+    pushState();
+    // the chat's tutorial asks for them too
+    window.idealistic.notifications = turnOn;
+    window.idealistic.notificationsOn = pushOn;
   });
 })();
