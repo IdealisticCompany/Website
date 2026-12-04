@@ -1029,6 +1029,9 @@
         }
         return plainFetch.call(window, api + '/push/key');
       }).then(function (res) {
+        if (res.status === 503) {
+          throw {text: 'Notifications aren\'t switched on at our end yet. We\'re on it: try again later.'};
+        }
         if (!res.ok) {
           throw new Error('key');
         }
