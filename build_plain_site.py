@@ -2051,6 +2051,18 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
           "your account; we keep only that it happened, the kind and when, never the message. You can always ask a "
           "person to look at it again: reply to our message or email us.",
       ]),
+       ("groups", "doremi.chat in a group", [
+          "An admin of a Telegram group or a Discord server can add doremi.chat to keep it on a topic they set "
+          "(<code>/topic</code>). Then every message in that group or channel is turned into an embedding (see Matching and AI) "
+          "and compared with the topic and with what’s never allowed. You don’t need a doremi.chat account for this, and "
+          "it happens only where an admin added it, which doremi.chat says in the group when it arrives.",
+          "We don’t keep the messages. We keep only the topic, its embedding, numbers for how close recent messages were, "
+          "and how many of each person’s messages were off the topic or not allowed, by their Telegram or Discord user id. "
+          "A message far from the topic may get a short reply that disappears, or, if the admin chose it, be taken out of "
+          "the group, and its writer told privately where it fits. Anything never allowed is taken out.",
+          "Admins can let doremi.chat point people to their group, with an invite link: then its topic is shown to "
+          "people whose interests are close to it. Removing doremi.chat from the group stops all of this.",
+      ]),
        ("who-sees-it", "Who can see your data", [
           "<strong>Other people:</strong> the people in a channel see what you post there, but not your phone "
           "number, username or email address. Once you and someone add each other as contacts, you both see each "
