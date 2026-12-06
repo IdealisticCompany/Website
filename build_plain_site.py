@@ -2017,6 +2017,9 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
              "contacts and plans): this is needed to provide the service you asked for.",
              "<strong>To match you by what you send</strong>, including anything sensitive you choose to share: your "
              "explicit consent, given by confirming your email.",
+             "<strong>To email you, at most once a day, about messages nothing else could bring you</strong> (your app "
+             "past its 24 hours, and no notifications in a browser): part of running the service you asked for. Turn it "
+             "off on the Your account page, or with the link in the email, no sign-in needed.",
              "<strong>To let people you share a channel with ask AI about your messages there</strong>: our "
              "legitimate interest in offering this feature, which you can turn off with <code>Iopt</code> at any time.",
              "<strong>To keep doremi.chat and our websites safe</strong>, stop abuse and handle reports: our legitimate "
@@ -2738,6 +2741,10 @@ email_box = f"""<span class="title">Your email</span>
 {action("Keep it", "solid", "s", None, ' data-submit')}
 </form>
 <p class="muted small" id="you-keep-status" role="status"></p>
+</div>
+<div id="you-mail" hidden>
+<label class="pick"><input type="checkbox" id="you-mail-on"> Email me now and then about messages nothing else could bring me</label>
+<p class="muted small">WhatsApp, Messenger and Instagram only let us write within 24 hours of your last message there. Past that, without notifications in a browser, at most one email a day says what came.</p>
 </div>"""
 browser_box = f"""<span class="title">This browser</span>
 <p class="muted small">Signed in here. Your chat is one click away.</p>

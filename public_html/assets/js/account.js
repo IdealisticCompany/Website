@@ -348,6 +348,7 @@
       fillLists(r.data);
       showName(r.data);
       showStanding(r.data.standing);
+      showMail(r.data);
       showAccounts(said);
     }).catch(function () {
       dataStatus.textContent = 'That didn\'t work. Check your connection and try again.';
@@ -467,6 +468,25 @@
       }
     }).catch(function () {
       nameStatus.textContent = 'That didn\'t work. Check your connection and try again.';
+    });
+  });
+
+  // ---------- emails about messages nothing else could bring (whatsapp's 24 hours, no notifications) ----------
+
+  const mailOn = $('you-mail-on');
+
+  function showMail(index) {
+    $('you-mail').hidden = !index.email;
+    mailOn.checked = Boolean(index.emailNotes);
+  }
+
+  mailOn.addEventListener('change', function () {
+    post('/web/email-notes', {inbox: session.inbox, token: session.token, on: mailOn.checked}).then(function (r) {
+      if (r.status === 200) {
+        mailOn.checked = Boolean(r.data.on);
+      }
+    }).catch(function () {
+      mailOn.checked = !mailOn.checked;
     });
   });
 
