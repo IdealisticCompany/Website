@@ -1321,7 +1321,7 @@ def plain_text(html: str) -> str:
 
 
 ORGANIZATION = {"@type": "Organization", "name": COMPANY, "alternateName": BRAND, "url": SITE + "/",
-                "logo": SITE + "/assets/img/icon-180.png", "email": SEND_EMAIL,
+                "logo": SITE + "/assets/img/icon-600.png", "email": SEND_EMAIL,
                 "address": {"@type": "PostalAddress", "streetAddress": "Järvevana tee 9", "addressLocality": "Tallinn",
                             "postalCode": "11314", "addressCountry": "EE"}}
 
@@ -1349,9 +1349,13 @@ def head(title: str, description: str, path: str, *, index=True, extra="", look=
     <meta property="og:url" content="{e(url)}">
     <meta property="og:title" content="{e(title)}">
     <meta property="og:description" content="{e(description)}">
-    <meta property="og:image" content="{SITE}/assets/img/icon-180.png">
+    <meta property="og:image" content="{SITE}/assets/img/icon-600.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="600">
+    <meta property="og:image:height" content="600">
     <meta property="og:image:alt" content="{BRAND}">
     <meta name="twitter:card" content="summary">
+    <meta name="twitter:image" content="{SITE}/assets/img/icon-600.png">
     <meta name="twitter:title" content="{e(title)}">
     <meta name="twitter:description" content="{e(description)}">
     <link rel="stylesheet" href="/assets/css/site.css">
@@ -1636,9 +1640,9 @@ for slug, date, title, summary, paragraphs in NEWS:
     body = "\n".join(f"<p>{text if isinstance(text, Raw) else e(text)}</p>" for text in paragraphs)
     article = ld({
         "@type": "NewsArticle", "headline": title, "description": summary, "datePublished": date, "dateModified": date,
-        "url": f"{SITE}/idealistic.news/{slug}/", "image": [SITE + "/assets/img/icon-180.png"],
+        "url": f"{SITE}/idealistic.news/{slug}/", "image": [SITE + "/assets/img/icon-600.png"],
         "author": {"@type": "Organization", "name": COMPANY, "url": SITE + "/"},
-        "publisher": {"@type": "Organization", "name": COMPANY, "logo": {"@type": "ImageObject", "url": SITE + "/assets/img/icon-180.png"}}})
+        "publisher": {"@type": "Organization", "name": COMPANY, "logo": {"@type": "ImageObject", "url": SITE + "/assets/img/icon-600.png"}}})
     page(f"/idealistic.news/{slug}/", f"{title} | {BRAND}", summary, "news",
          hero(f"{news_date(date)} · {read_time(title, summary, *paragraphs)}", e(title), e(summary)) + gap(16)
          + '<div class="prose wide">' + card(f'<div class="story">{body}</div>' + pill("All news", "/idealistic.news/", "page", "s", "news")) + "</div>",
