@@ -179,7 +179,7 @@ PLAN_CHARACTERS = [
      ["Only 10 saved discoveries", "Messages from 60% close"], ["20 contacts"]),
     ("navy", "the priority", ["A seat in every full channel"], ["1 channel at a time"],
      ["Messages from 80% close", "10 saved discoveries, 20 contacts"]),
-    ("pro", "the thinker", ["20 Ibot questions a day, on your own channels too"], ["No seat in a full channel"], ["Free limits otherwise"]),
+    ("pro", "the thinker", ["30 Ibot questions a day, on your own channels too"], ["No seat in a full channel"], ["Free limits otherwise"]),
     ("pink", "the open heart", ["More people reach you"], ["Messages from as low as 30% close", "1 channel at a time"], ["Free limits otherwise"]),
     ("blue", "the keeper", ["Quiet channels stay open 4 weeks", "Channels shape your discovery too"], ["No seat in a full channel", "1 channel at a time"], ["Free limits otherwise"]),
 ]
@@ -192,6 +192,7 @@ PLAN_NOTE = {"plus": "do", "vip": "re", "red": "mi", "navy": "fa", "pro": "sol",
 # pro adds its own 20)
 AI_PLAN = "150 AI answers a day about your messages"
 AI_BOT = "10 Ibot questions a day"
+AI_FULL = "5 Ibot questions a day on your own channels"
 FREE_LIMITS = "10 saved discoveries and 20 contacts, 50 AI answers a day about your messages, and messages reach you from 70% close"
 # Stripe Payment Links (Stripe Managed Payments is the merchant of record), 4.99 a month each, they load in the
 # whole window (data-top), never in the panel: Stripe's checkout refuses to load in a frame. none yet for the plans
@@ -217,9 +218,12 @@ HINTS = {
     AI_PLAN: "Outside a channel, each message you write gets a short AI answer about it and a question back, to "
              "help you say more. Free accounts get 50 a day, every plan 150. When they're used up, your messages go "
              "on as always, without it. Talking with people is never counted.",
+    AI_FULL: "Ibot also answers about your own discoveries, channels and contacts, such as \u201cwhich of my channels "
+             "talks most about jazz?\u201d: 5 a day with any plan, then the helper's 10. pro gives 30.",
     AI_BOT: "Ibot, the AI helper, answers questions about doremi.chat, only to you. Everyone gets 10 a day, whatever "
             "their plan.",
-    "20 Ibot questions a day, on your own channels too": "Everyone can ask Ibot 10 questions a day. With pro, 20 more a day also answer "
+    "30 Ibot questions a day, on your own channels too": "Everyone can ask Ibot 10 questions a day, and every plan 5 "
+                                                    "more that know your own channels. With pro, 30 a day, wherever you ask, also answer "
                                                     "about your discoveries, channels and contacts, such as \u201cwhich "
                                                     "of my channels fits me best, and why?\u201d.",
     # everyone else joins only the channels their discovery found
@@ -421,8 +425,8 @@ AI_PRODUCTS = [
          (None, "/#chat")),
         ("Ibot for pro", "Questions about your discoveries, channels and contacts",
          "Type Ibot and a question about your own channels, contacts and discoveries, such as “which of my "
-         "channels talks most about jazz?”. Answers come in your messaging app. It comes with pro, the thinker: 20 "
-         "questions a day, answered by gpt-oss-120b (OpenAI's open-source model, run by Cloudflare), for bigger "
+         "channels talks most about jazz?”. Answers come in your messaging app. Every plan gets 5 a day, and pro, the "
+         "thinker, 30, answered by Gemma 4 (Google's open-source model, run by Cloudflare), for bigger "
          "questions too, such as “which of my channels fits me best, and why?”.",
          ("pro", "/idealistic.pro/")),
     ], [
@@ -2101,8 +2105,8 @@ legal("terms_of_use", "/legal/terms_of_use/", "Terms of Use",
        ("ai", "AI features", [
           "Outside a channel, every message gets a short answer about it from an AI, 50 a day, or 150 with any plan; "
           "after that, messages go on without it. "
-          "Everyone can ask <code>Ibot</code>, the helper, 10 questions a day. With pro you can ask it 20 more a day, also about "
-          "your discoveries, channels and contacts. "
+          "Everyone can ask <code>Ibot</code>, the helper, 10 questions a day. Any plan adds 5 a day that also answer about "
+          "your discoveries, channels and contacts; pro gives 30 of those, and only those. "
           "The answers are made by AI, so they can be wrong: do not rely on them for important "
           "decisions about a person.",
           "They only use messages posted in channels you share with that person, never those of people "
@@ -2242,16 +2246,21 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
           "to someone else's, either of you may be told, now and then, which channel the other is in: never who they "
           "are, at most a couple of times a day, and never while your notifications are paused. Cloudflare’s terms for "
           "Workers AI say that it does not use what we send it to train AI models.",
-          "Outside a channel, the message you just wrote gets a short answer from the same model, gpt-oss-120b, run by "
-          "Cloudflare (Workers AI). It gets only that message and, from the last day, your few messages before it and "
-          "its own questions to them, which we keep at most a day.",
-          "<code>Ibot</code>, the helper, answers with gpt-oss-120b, an open-source model made by OpenAI and run by Cloudflare "
-          "(Workers AI): OpenAI does not receive your questions or messages. Anyone can ask it 10 questions a day. "
+          "Outside a channel, the message you just wrote gets a short answer from Gemma 4, an open-source model made "
+          "by Google, or Llama 4 Scout, made by Meta, when Gemma is busy, both run by Cloudflare (Workers AI): Google "
+          "and Meta do not receive your messages. It gets that message (and any you sent within a few seconds of it), "
+          "the channel it opened and how many people it reached, the topics your discovery is about, and, from the "
+          "last day, your few messages before it, its own questions to them and a short summary it wrote of your talk, "
+          "which we keep at most a day. On the web it also gets your day and time, from the time zone Cloudflare sees "
+          "for your connection.",
+          "<code>Ibot</code>, the helper, answers with Gemma 4, or gpt-oss-120b, made by OpenAI, when Gemma is busy, both "
+          "run by Cloudflare (Workers AI): Google and OpenAI do not receive your questions or messages. Anyone can ask "
+          "it 10 questions a day. "
           "It gets your question and, when you are in a channel, its latest 20 messages (withheld for anyone who "
           "turned this off with <code>Iopt</code>). Only you see its answers, every one says it comes from an AI, and it never "
           "takes a seat or becomes anyone's contact.",
-          "With pro, <code>Ibot</code> also answers about the asker's own discoveries, channels and contacts, 20 questions a "
-          "day. Then it also gets their discoveries, the usernames of their contacts and the channels they are in, "
+          "With any plan, <code>Ibot</code> also answers about the asker's own discoveries, channels and contacts, 5 "
+          "questions a day, or 30 with pro. Then it also gets their discoveries, the usernames of their contacts and the channels they are in, "
           "and only the messages that person may use: messages posted in channels they share with you, at most the "
           "last 50 of each, and never those of people who turned this off with <code>Iopt</code>: theirs show as "
           "\u201c[withheld by its author]\u201d.",
@@ -2412,8 +2421,8 @@ LIMITS = [
     ("Where matching starts (%)", 70, 70, 70, 60, 80, 70, 30, 70),
     ("A seat even when those are taken", False, False, False, False, True, False, False, False),
     ("AI answers about your messages, a day", 50, 150, 150, 150, 150, 150, 150, 150),
-    ("Ibot questions, a day", 10, 10, 10, 10, 10, 10, 10, 10),
-    ("Ibot on your own channels too, a day", 0, 0, 0, 0, 0, 20, 0, 0),
+    ("Ibot helper questions, a day", 10, 10, 10, 10, 10, 0, 10, 10),
+    ("Ibot on your own channels too, a day", 0, 5, 5, 5, 5, 30, 5, 5),
     ("Quiet channels stay open 4 weeks, not 1", False, False, False, False, False, False, False, True),
     ("Join any channel by its name", False, False, False, True, False, False, False, False),
     ("Join the channel a contact is in", False, False, True, False, False, False, False, False),
@@ -2425,7 +2434,7 @@ LIMITS = [
 def plan_card(slug, picked):
     who, pros, cons, same = CHARACTER[slug]
     # the ai on every plan: more answers about your messages than free (green), Ibot as everyone's (gray)
-    pros, same = pros + [AI_PLAN], [AI_BOT] + same
+    pros, same = pros + [AI_PLAN] + ([] if slug == "pro" else [AI_FULL]), ([] if slug == "pro" else [AI_BOT]) + same
     # good at in green, gives up in red, as free in gray
     rows = "\n".join(
         [f'<li><span class="tick pro" title="Good at">{icon("check")}</span>{e(x)}{hint(HINTS[x]) if x in HINTS else ""}</li>' for x in pros]
