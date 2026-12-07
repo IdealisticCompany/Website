@@ -688,6 +688,8 @@
       sides = sides.map(function (s) { return Math.max(28, s * k); });
     }
     const squares = make('div', 'squares');
+    // one by one, the biggest first, each as soon as it's there (they stand right to left: none moves for the next)
+    const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     shown.forEach(function (t, k) {
       const side = Math.floor(sides[k]);
       const box = make('span', 'square');
@@ -702,7 +704,12 @@
       if (side >= 40) {
         box.appendChild(make('span', null, t[0]));
       }
-      squares.appendChild(box);
+      setTimeout(function () {
+        squares.appendChild(box);
+        // drawn once hidden, then it comes in
+        void box.offsetWidth;
+        box.classList.add('in');
+      }, still ? 0 : k * 140);
     });
     const msg = row.querySelector('[data-text]').parentNode;
     msg.classList.add('squared');

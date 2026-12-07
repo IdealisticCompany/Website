@@ -179,7 +179,7 @@ PLAN_CHARACTERS = [
      ["Only 10 saved discoveries", "Messages from 60% close"], ["20 contacts"]),
     ("navy", "the priority", ["A seat in every full channel"], ["1 channel at a time"],
      ["Messages from 80% close", "10 saved discoveries, 20 contacts"]),
-    ("pro", "the thinker", ["1,000 AI questions a month, on your own channels too"], ["No seat in a full channel"], ["Free limits otherwise"]),
+    ("pro", "the thinker", ["20 Ibot questions a day, on your own channels too"], ["No seat in a full channel"], ["Free limits otherwise"]),
     ("pink", "the open heart", ["More people reach you"], ["Messages from as low as 30% close", "1 channel at a time"], ["Free limits otherwise"]),
     ("blue", "the keeper", ["Quiet channels stay open 4 weeks", "Channels shape your discovery too"], ["No seat in a full channel", "1 channel at a time"], ["Free limits otherwise"]),
 ]
@@ -188,7 +188,7 @@ PLAN_CHARACTERS = [
 CHARACTER = {slug: (who, pros, cons, same) for slug, who, pros, cons, same in PLAN_CHARACTERS}
 # seven plans, seven notes: each its own, do to si (FREE has none). only a name: seats in a channel stay as they are
 PLAN_NOTE = {"plus": "do", "vip": "re", "red": "mi", "navy": "fa", "pro": "sol", "pink": "la", "blue": "si"}
-FREE_LIMITS = "10 saved discoveries and 20 contacts, and messages reach you from 70% close"
+FREE_LIMITS = "10 saved discoveries and 20 contacts, 50 AI answers a day about your messages, and messages reach you from 70% close"
 # Stripe Payment Links (Stripe Managed Payments is the merchant of record), 4.99 a month each, they load in the
 # whole window (data-top), never in the panel: Stripe's checkout refuses to load in a frame. none yet for the plans
 # as they are now: their buttons say soon
@@ -210,7 +210,7 @@ HINTS = {
     "A seat in every full channel": "When a channel is full, even la and si, navy still gets you in: the member who "
                                     "joined last without a plan gives up their seat for you, and is only told their "
                                     "channel changed.",
-    "1,000 AI questions a month, on your own channels too": "Everyone can ask Ibot 10 questions a day. With pro, it also answers "
+    "20 Ibot questions a day, on your own channels too": "Everyone can ask Ibot 10 questions a day. With pro, 20 more a day also answer "
                                                     "about your discoveries, channels and contacts, such as \u201cwhich "
                                                     "of my channels fits me best, and why?\u201d.",
     # everyone else joins only the channels their discovery found
@@ -400,6 +400,11 @@ roles = [
 # future products add their own section here
 AI_PRODUCTS = [
     ("doremi-chat", "doremi.chat", "Ask about your own world.", [
+        ("Your message", "A word back, for everyone",
+         "Outside a channel, every message you write gets a short answer about it and one question back, so your next "
+         "message says more and finds people even closer to you. It only talks about that message and the few before "
+         "it today. 50 a day, 150 with any plan; after that, your messages go on without it.",
+         (None, "/#chat")),
         ("Ibot for all", "A helper, for everyone",
          "Write Ibot and a question: what to write to get a conversation going, what's happening in your channel, or "
          "what a command does. It's an AI and says so, it only talks when you write Ibot, only you see its answers, "
@@ -407,12 +412,13 @@ AI_PRODUCTS = [
          (None, "/#chat")),
         ("Ibot for pro", "Questions about your discoveries, channels and contacts",
          "Type Ibot and a question about your own channels, contacts and discoveries, such as “which of my "
-         "channels talks most about jazz?”. Answers come in your messaging app. It comes with pro, the thinker: 1,000 "
-         "questions a month, answered by gpt-oss-120b (OpenAI's open-source model, run by Cloudflare), for bigger "
+         "channels talks most about jazz?”. Answers come in your messaging app. It comes with pro, the thinker: 20 "
+         "questions a day, answered by gpt-oss-120b (OpenAI's open-source model, run by Cloudflare), for bigger "
          "questions too, such as “which of my channels fits me best, and why?”.",
          ("pro", "/idealistic.pro/")),
     ], [
-        "It answers only about doremi.chat: your discoveries, channels and contacts.",
+        "It answers only about doremi.chat: your messages, discoveries, channels and contacts.",
+        "Talking with people is never counted, in channels or anywhere else: only the AI's answers are.",
         "It reads at most the last 50 messages of each channel you share with the person asking. Anyone "
         "can leave theirs out with Iopt: they show as \u201c[withheld by its author]\u201d.",
         f"Matching people by interest uses {EMBEDDER}, for everyone, with or without a plan. It happens in "
@@ -967,6 +973,9 @@ code.promo {{ display: inline-block; padding: 2px 8px; border: 1px dashed #1a7f3
 #chat-log .squares {{ display: flex; flex-direction: row-reverse; align-items: flex-end; margin: -14px 0 0; }}
 #chat-log .square {{ display: flex; flex-direction: column; justify-content: flex-end; flex: none; box-sizing: border-box; margin: 0 0 0 10px; padding: 4px 5px; overflow: hidden; border-radius: {R_S}px; background: #c2c2c2; color: #1f1f1f; text-align: left; line-height: 1.15; }}
 #chat-log .square:first-child {{ margin-left: 0; }}
+/* each square comes in on its own: fades and grows from its foot */
+#chat-log .square {{ opacity: 0; transform: scale(0.6); transform-origin: 50% 100%; transition: opacity 0.3s ease, transform 0.3s ease; }}
+#chat-log .square.in {{ opacity: 1; transform: none; }}
 #chat-log .square b {{ display: block; font-weight: 700; white-space: nowrap; }}
 #chat-log .square span {{ display: block; overflow: hidden; font-size: 10px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }}
 /* the tutorial, compact: on a computer every step fits the chat without scrolling. more than one example: each its
@@ -2080,7 +2089,9 @@ legal("terms_of_use", "/legal/terms_of_use/", "Terms of Use",
           "a person will look at it again.",
       ]),
        ("ai", "AI features", [
-          "Everyone can ask <code>Ibot</code>, the helper, 10 questions a day. With pro you can ask it 1,000 a month, also about "
+          "Outside a channel, every message gets a short answer about it from an AI, 50 a day, or 150 with any plan; "
+          "after that, messages go on without it. "
+          "Everyone can ask <code>Ibot</code>, the helper, 10 questions a day. With pro you can ask it 20 more a day, also about "
           "your discoveries, channels and contacts. "
           "The answers are made by AI, so they can be wrong: do not rely on them for important "
           "decisions about a person.",
@@ -2221,13 +2232,16 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
           "to someone else's, either of you may be told, now and then, which channel the other is in: never who they "
           "are, at most a couple of times a day, and never while your notifications are paused. Cloudflare’s terms for "
           "Workers AI say that it does not use what we send it to train AI models.",
+          "Outside a channel, the message you just wrote gets a short answer from the same model, gpt-oss-120b, run by "
+          "Cloudflare (Workers AI). It gets only that message and, from the last day, your few messages before it and "
+          "its own questions to them, which we keep at most a day.",
           "<code>Ibot</code>, the helper, answers with gpt-oss-120b, an open-source model made by OpenAI and run by Cloudflare "
           "(Workers AI): OpenAI does not receive your questions or messages. Anyone can ask it 10 questions a day. "
           "It gets your question and, when you are in a channel, its latest 20 messages (withheld for anyone who "
           "turned this off with <code>Iopt</code>). Only you see its answers, every one says it comes from an AI, and it never "
           "takes a seat or becomes anyone's contact.",
-          "With pro, <code>Ibot</code> also answers about the asker's own discoveries, channels and contacts, 1,000 questions a "
-          "month. Then it also gets their discoveries, the usernames of their contacts and the channels they are in, "
+          "With pro, <code>Ibot</code> also answers about the asker's own discoveries, channels and contacts, 20 questions a "
+          "day. Then it also gets their discoveries, the usernames of their contacts and the channels they are in, "
           "and only the messages that person may use: messages posted in channels they share with you, at most the "
           "last 50 of each, and never those of people who turned this off with <code>Iopt</code>: theirs show as "
           "\u201c[withheld by its author]\u201d.",
@@ -2436,7 +2450,7 @@ def glance():
 # FREE: no plan at all, not a character, just free. it has its pros and cons too, and costs nothing
 FREE_CHARACTER = (None, ["Costs nothing", "Channels, contacts and notifications, all of it"],
                   ["Only 10 saved discoveries", "Only 20 contacts", "1 channel at a time", "No seat in a full channel",
-                   "Messages from 70% close"], [])
+                   "Messages from 70% close", "50 AI answers a day about your messages"], [])
 
 
 def free_card():
@@ -2477,7 +2491,8 @@ def club_page(path, picked=None):
          hero(None, "Seven characters.<br><span>One price, or none.</span>",
               f"Seven plans at {money(PLAN_PRICE)} a month, a note each, do to si, and FREE at nothing. Each has its own "
               "character: what it's great at, and what it gives up. None is perfect, that's why the plans cost the "
-              "same. One at a time: pick the one that fits you now, and switch whenever you like.",
+              "same. Every one gives you 150 AI answers a day about your messages, not 50. One at a time: pick the one that "
+              "fits you now, and switch whenever you like.",
               picker)
          + section("plans", "Plans", "Pick your character.",
                    f'<p class="discount-note">{DISCOUNT_NOTE}</p>' + gap(12)
