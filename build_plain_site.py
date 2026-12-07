@@ -1349,13 +1349,13 @@ def head(title: str, description: str, path: str, *, index=True, extra="", look=
     <meta property="og:url" content="{e(url)}">
     <meta property="og:title" content="{e(title)}">
     <meta property="og:description" content="{e(description)}">
-    <meta property="og:image" content="{SITE}/assets/img/icon-600.png">
+    <meta property="og:image" content="{SITE}/assets/img/share.png">
     <meta property="og:image:type" content="image/png">
-    <meta property="og:image:width" content="600">
-    <meta property="og:image:height" content="600">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="{BRAND}">
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:image" content="{SITE}/assets/img/icon-600.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="{SITE}/assets/img/share.png">
     <meta name="twitter:title" content="{e(title)}">
     <meta name="twitter:description" content="{e(description)}">
     <link rel="stylesheet" href="/assets/css/site.css">
