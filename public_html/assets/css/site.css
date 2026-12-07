@@ -432,16 +432,16 @@ code.promo { display: inline-block; padding: 2px 8px; border: 1px dashed #1a7f37
 @keyframes shine { 0% { left: -60%; } 100% { left: 110%; } }
 /* the ripples: drawn on a canvas over the water (click.js), carried the way you move, squashed along it */
 /* the page you came from, a part at a time, in the water under the ripples: slowly in, a while to think, slowly out */
-/* a step's words: in the middle of a space as tall as the tallest step so far (it grows, smoothly, never shrinks),
-   as much room above them as below */
-.pond-words { position: absolute; top: 50%; left: 0; right: 0; box-sizing: border-box; height: 0; margin-top: 0; padding: 24px 32px; display: -ms-flexbox; display: flex; -ms-flex-direction: column; flex-direction: column; -ms-flex-pack: center; justify-content: center; text-align: center; color: #ffffff; pointer-events: none; opacity: 0; transition: opacity 1.6s ease, height 0.8s ease, margin-top 0.8s ease; text-shadow: 0 1px 8px rgba(0, 20, 80, 0.45); }
-.pond-inner { display: block; -ms-flex: none; flex: none; }
-.pond-words.shown { opacity: 0.92; }
-.pond-text + .pond-head { margin-top: 22px; }
-.pond-head { display: block; max-width: 760px; margin: 0 auto 10px; font-size: 26px; line-height: 1.2; font-weight: 800; letter-spacing: -0.4px; }
-.pond-text { display: block; max-width: 680px; margin: 0 auto; font-size: 18px; line-height: 1.55; }
-.pond-count { display: block; margin: 14px 0 0; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
-@media (max-width: 699px) { .pond-words { padding: 24px 18px; } .pond-head { font-size: 20px; } .pond-text { font-size: 16px; } }
+/* a step's words crawl up the water and away into the distance, the way a film's opening crawl does: a tilted plane,
+   the words sliding up it, fading out near the end. still (for anyone who asked for less motion): in the middle */
+.pond-words { position: absolute; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden; perspective: 420px; perspective-origin: 50% 20%; color: #ffe81f; pointer-events: none; text-shadow: 0 1px 6px rgba(0, 20, 80, 0.6); }
+.pond-crawl { position: absolute; left: 50%; bottom: 0; width: 620px; margin-left: -310px; text-align: justify; transform-origin: 50% 100%; transform: rotateX(28deg) translateY(100%); }
+.pond-head { display: block; margin: 0 0 14px; text-align: center; font-size: 30px; line-height: 1.2; font-weight: 800; letter-spacing: 0.02em; }
+.pond-text { display: block; font-size: 22px; line-height: 1.5; font-weight: 700; }
+.pond-text + .pond-head { margin-top: 30px; }
+.pond-count { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; color: #ffffff; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
+.pond-words.still .pond-crawl { top: 50%; bottom: auto; text-align: center; transform: none; transition: opacity 0.6s ease; }
+@media (max-width: 699px) { .pond-crawl { width: 88%; margin-left: -44%; } .pond-head { font-size: 22px; } .pond-text { font-size: 17px; } }
 .click-back { margin: 0 0 12px; }
 /* a step back, a step forward (only to one already shown) */
 .click-steps { margin: -2px 0 14px; text-align: center; }

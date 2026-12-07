@@ -232,10 +232,8 @@
   var parts = from.parts || [];
   var words = document.getElementById('pond-words');
   var inner = document.getElementById('pond-inner');
+  var count = document.getElementById('pond-count');
   var on = 0;
-  // the space the words sit in: as tall as the tallest step so far, never smaller again, the words in its middle
-  var tall = 0;
-  var PAD = 24;
 
   if (!parts.length) {
     return;
@@ -265,15 +263,22 @@
     next.disabled = on >= reached;
   }
 
-  // fade the step out, then show step i (sooner when asked for)
-  function turn(i, asked) {
+  // the crawl's place on its tilted plane: below the water's foot (y = its own height), or far up and away
+  function place(y, ms, fade) {
+    var t = 'rotateX(28deg) translateY(' + y + 'px)';
+
+    inner.style.transition = ms ? 'transform ' + ms + 'ms linear, opacity 1500ms ease ' + Math.max(0, ms - 1500) + 'ms' : 'none';
+    inner.style.transform = t;
+    inner.style.msTransform = t;
+    inner.style.opacity = fade ? '0' : '1';
+  }
+
+  // show step i (now, when asked for; else as the last one ends)
+  function turn(i) {
     clearTimeout(timer);
-    words.className = 'pond-words';
-    timer = setTimeout(function () {
-      on = i;
-      reached = Math.max(reached, on);
-      show();
-    }, still ? (asked ? 0 : 200) : (asked ? 500 : 1700));
+    on = i;
+    reached = Math.max(reached, on);
+    show();
   }
 
   function show() {
@@ -287,36 +292,40 @@
       span('pond-text', items[k].t);
       n += (items[k].h + ' ' + items[k].t).split(/\s+/).length;
     }
-    span('pond-count', (on + 1) + ' of ' + parts.length);
-    var need = inner.offsetHeight + PAD * 2;
-
-    if (need > tall) {
-      tall = need;
-      words.style.height = tall + 'px';
-      words.style.marginTop = -Math.round(tall / 2) + 'px';
-    }
-    words.className = 'pond-words shown';
+    count.textContent = (on + 1) + ' of ' + parts.length;
     buttons();
     // long enough for the slowest readers: 100 words a minute (0.6 seconds a word), and 5 seconds more to think it
     // over, 10 at the least. after the last step, back to the page it came from
+    var ms = Math.max(10000, n * 600 + 5000);
+
+    if (still) {
+      words.className = 'pond-words still';
+      inner.style.marginTop = -Math.round(inner.offsetHeight / 2) + 'px';
+      inner.style.opacity = '1';
+    } else {
+      // from just under the water's foot, up the plane until it's small and far, fading at the end
+      words.className = 'pond-words';
+      place(inner.offsetHeight, 0, false);
+      void inner.offsetHeight;
+      place(-(inner.offsetHeight + words.offsetHeight * 2.2), ms, true);
+    }
     timer = setTimeout(function () {
       if (on + 1 < parts.length) {
         turn(on + 1);
         return;
       }
-      words.className = 'pond-words';
-      timer = setTimeout(function () { location.href = from.url; }, still ? 200 : 1700);
-    }, Math.max(10000, n * 600 + 5000));
+      location.href = from.url;
+    }, ms + (still ? 0 : 300));
   }
 
   prev.onclick = function () {
     if (on > 0) {
-      turn(on - 1, true);
+      turn(on - 1);
     }
   };
   next.onclick = function () {
     if (on < reached) {
-      turn(on + 1, true);
+      turn(on + 1);
     }
   };
   show();
