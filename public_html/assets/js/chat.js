@@ -685,19 +685,44 @@
     }
   }
 
-  // what your message is about, under it: its high topics in % (90 and up green)
+  // what your message is about: it sits on a few grey squares, one a topic (up to 9, named in its language), each
+  // smaller as its % is, the biggest under the bubble's tail
   function about(n, topics) {
     const row = log.querySelector('[data-n="' + n + '"]');
 
-    if (!row || row.querySelector('.topics') || !topics.length) {
+    if (!row || row.querySelector('.squares') || !topics.length) {
       return;
     }
-    const chips = make('div', 'topics');
-    topics.forEach(function (t) {
-      chips.appendChild(make('span', 'topic' + (t[1] >= 90 ? ' high' : ''), t[0] + ' ' + t[1] + '%'));
-      chips.appendChild(document.createTextNode(' '));
+    const shown = topics.slice(0, 9);
+    const top = shown[0][1] || 1;
+    // the whole width under it, if it takes that: a little bubble can stand on a long row
+    const room = Math.max(160, log.clientWidth - 8);
+    let sides = shown.map(function (t) { return 34 + 58 * Math.sqrt(t[1] / top); });
+    const wide = sides.reduce(function (a, b) { return a + b + 6; }, -6);
+    if (wide > room) {
+      const k = (room - 6 * (sides.length - 1)) / (wide - 6 * (sides.length - 1));
+      sides = sides.map(function (s) { return Math.max(28, s * k); });
+    }
+    const squares = make('div', 'squares');
+    shown.forEach(function (t, k) {
+      const side = Math.floor(sides[k]);
+      const box = make('span', 'square');
+      // the biggest the darkest grey, the smallest the lightest
+      const grey = Math.round(194 + (212 - 194) * (shown.length > 1 ? k / (shown.length - 1) : 0));
+      box.style.width = box.style.height = side + 'px';
+      box.style.background = 'rgb(' + grey + ',' + grey + ',' + grey + ')';
+      box.title = t[1] + '% ' + t[0];
+      const pct = make('b', null, t[1] + '%');
+      pct.style.fontSize = Math.max(9, Math.round(side * 0.22)) + 'px';
+      box.appendChild(pct);
+      if (side >= 40) {
+        box.appendChild(make('span', null, t[0]));
+      }
+      squares.appendChild(box);
     });
-    row.querySelector('[data-text]').parentNode.appendChild(chips);
+    const msg = row.querySelector('[data-text]').parentNode;
+    msg.classList.add('squared');
+    msg.appendChild(squares);
   }
 
   function roomSay(text) {

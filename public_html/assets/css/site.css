@@ -511,9 +511,14 @@ a.chat-card, a.chat-card:visited { color: #0a0a0a; }
 .tour-clock { position: absolute; left: 14px; right: 14px; bottom: 3px; height: 3px; border-radius: 999px; background: #cbcbcb; overflow: hidden; }
 .tour-clock span { display: block; width: 0; height: 100%; background: #4f46e5; }
 /* what your message is about, under it: the high topics in % */
-#chat-log .topics { margin: 4px 0 0; text-align: right; }
-#chat-log .topic { display: inline-block; margin: 0 0 2px 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; line-height: 16px; font-weight: 600; background: #d0d0d0; color: #1f1f1f; }
-#chat-log .topic.high { background: #ccddd0; color: #1a7f37; }
+/* your message on its topics: grey squares under it, the biggest under the bubble's tail, each smaller as its % is.
+   the bubble sits over their tops, their words at their feet */
+#chat-log .squared .bubble { position: relative; z-index: 1; }
+#chat-log .squares { display: flex; flex-direction: row-reverse; align-items: flex-end; margin: -14px 0 0; }
+#chat-log .square { display: flex; flex-direction: column; justify-content: flex-end; flex: none; box-sizing: border-box; margin: 0 0 0 6px; padding: 4px 5px; overflow: hidden; border-radius: 8px; background: #c2c2c2; color: #1f1f1f; text-align: left; line-height: 1.15; }
+#chat-log .square:first-child { margin-left: 0; }
+#chat-log .square b { display: block; font-weight: 700; white-space: nowrap; }
+#chat-log .square span { display: block; overflow: hidden; font-size: 10px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
 /* the tutorial, compact: on a computer every step fits the chat without scrolling. more than one example: each its
    own little chat, side by side there, a line between them */
 #lessons .msg { margin: 0 0 6px; }
