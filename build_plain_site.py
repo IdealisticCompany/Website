@@ -188,6 +188,10 @@ PLAN_CHARACTERS = [
 CHARACTER = {slug: (who, pros, cons, same) for slug, who, pros, cons, same in PLAN_CHARACTERS}
 # seven plans, seven notes: each its own, do to si (FREE has none). only a name: seats in a channel stay as they are
 PLAN_NOTE = {"plus": "do", "vip": "re", "red": "mi", "navy": "fa", "pro": "sol", "pink": "la", "blue": "si"}
+# the ai, per feature, on every plan: a word back on each message (more with any plan), and Ibot (the same for all;
+# pro adds its own 20)
+AI_PLAN = "150 AI answers a day about your messages"
+AI_BOT = "10 Ibot questions a day"
 FREE_LIMITS = "10 saved discoveries and 20 contacts, 50 AI answers a day about your messages, and messages reach you from 70% close"
 # Stripe Payment Links (Stripe Managed Payments is the merchant of record), 4.99 a month each, they load in the
 # whole window (data-top), never in the panel: Stripe's checkout refuses to load in a frame. none yet for the plans
@@ -210,6 +214,11 @@ HINTS = {
     "A seat in every full channel": "When a channel is full, even la and si, navy still gets you in: the member who "
                                     "joined last without a plan gives up their seat for you, and is only told their "
                                     "channel changed.",
+    AI_PLAN: "Outside a channel, each message you write gets a short AI answer about it and a question back, to "
+             "help you say more. Free accounts get 50 a day, every plan 150. When they're used up, your messages go "
+             "on as always, without it. Talking with people is never counted.",
+    AI_BOT: "Ibot, the AI helper, answers questions about doremi.chat, only to you. Everyone gets 10 a day, whatever "
+            "their plan.",
     "20 Ibot questions a day, on your own channels too": "Everyone can ask Ibot 10 questions a day. With pro, 20 more a day also answer "
                                                     "about your discoveries, channels and contacts, such as \u201cwhich "
                                                     "of my channels fits me best, and why?\u201d.",
@@ -2402,7 +2411,9 @@ LIMITS = [
     ("Seats in a full channel", 0, 0, 1, 2, 2, 0, 0, 0),
     ("Where matching starts (%)", 70, 70, 70, 60, 80, 70, 30, 70),
     ("A seat even when those are taken", False, False, False, False, True, False, False, False),
-    ("AI questions on your own channels, a month", 0, 0, 0, 0, 0, 1000, 0, 0),
+    ("AI answers about your messages, a day", 50, 150, 150, 150, 150, 150, 150, 150),
+    ("Ibot questions, a day", 10, 10, 10, 10, 10, 10, 10, 10),
+    ("Ibot on your own channels too, a day", 0, 0, 0, 0, 0, 20, 0, 0),
     ("Quiet channels stay open 4 weeks, not 1", False, False, False, False, False, False, False, True),
     ("Join any channel by its name", False, False, False, True, False, False, False, False),
     ("Join the channel a contact is in", False, False, True, False, False, False, False, False),
@@ -2413,6 +2424,8 @@ LIMITS = [
 
 def plan_card(slug, picked):
     who, pros, cons, same = CHARACTER[slug]
+    # the ai on every plan: more answers about your messages than free (green), Ibot as everyone's (gray)
+    pros, same = pros + [AI_PLAN], [AI_BOT] + same
     # good at in green, gives up in red, as free in gray
     rows = "\n".join(
         [f'<li><span class="tick pro" title="Good at">{icon("check")}</span>{e(x)}{hint(HINTS[x]) if x in HINTS else ""}</li>' for x in pros]
@@ -2451,7 +2464,7 @@ def glance():
 # FREE: no plan at all, not a character, just free. it has its pros and cons too, and costs nothing
 FREE_CHARACTER = (None, ["Costs nothing", "Channels, contacts and notifications, all of it"],
                   ["Only 10 saved discoveries", "Only 20 contacts", "1 channel at a time", "No seat in a full channel",
-                   "Messages from 70% close", "50 AI answers a day about your messages"], [])
+                   "Messages from 70% close", "50 AI answers a day about your messages"], [AI_BOT])
 
 
 def free_card():
