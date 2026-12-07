@@ -347,22 +347,32 @@
 
   function pageParts() {
     var main = document.getElementById('main') || document.body;
-    var found = main.querySelectorAll('h1, h2, h3, .title, .plan-name, summary, .lead, p, li, dt, dd, .more-text');
+    var WHAT = 'h1, h2, h3, .title, .plan-name, summary, .lead, p, li, dt, dd, .more-text';
+    // the page, and the latest news under it (it's on every page, above the footer)
+    var latest = document.getElementById('latest');
     var picked = [];
     var parts = [];
     var part = null;
     var seen = {};
     var i;
+    var from = [main];
 
-    for (i = 0; i < found.length; i++) {
-      picked.push(found[i]);
+    if (latest && !main.contains(latest)) {
+      from.push(latest);
+    }
+    for (var r = 0; r < from.length; r++) {
+      var found = from[r].querySelectorAll(WHAT);
+
+      for (i = 0; i < found.length; i++) {
+        picked.push(found[i]);
+      }
     }
     for (i = 0; i < picked.length; i++) {
       var el = picked[i];
       var text = words(el);
 
       // said once is enough: the same words again (a hint every plan has) aren't shown again
-      if (!text || text.length < 2 || insideOne(el, main, picked) || seen['_' + text]) {
+      if (!text || text.length < 2 || insideOne(el, latest && latest.contains(el) ? latest : main, picked) || seen['_' + text]) {
         continue;
       }
       seen['_' + text] = true;
@@ -394,7 +404,34 @@
       }
       out.push({h: parts[i].h, t: piece.replace(/\s+$/, '').slice(0, PART * 2)});
     }
-    return out.slice(0, 80);
+    // a step with little to read shares its turn with the ones after it, up to a part's length (the same heading
+    // once, its words together)
+    var steps = [];
+    var sizeOf = function (step) {
+      var n = 0;
+
+      for (var k = 0; k < step.items.length; k++) {
+        n += step.items[k].h.length + step.items[k].t.length;
+      }
+      return n;
+    };
+
+    for (i = 0; i < out.length; i++) {
+      var last = steps[steps.length - 1];
+
+      if (last && sizeOf(last) < PART * 0.6 && sizeOf(last) + out[i].h.length + out[i].t.length <= PART) {
+        var tail = last.items[last.items.length - 1];
+
+        if (tail.h === out[i].h) {
+          tail.t += ' ' + out[i].t;
+        } else {
+          last.items.push({h: out[i].h, t: out[i].t});
+        }
+      } else {
+        steps.push({items: [{h: out[i].h, t: out[i].t}]});
+      }
+    }
+    return steps.slice(0, 80);
   }
 
   document.addEventListener('click', function (event) {
@@ -403,9 +440,26 @@
     if (!a) {
       return;
     }
+    // the water starts at the step of the part it was clicked in: its heading's, the first when it has none (the top)
+    var parts = pageParts();
+    var start = 0;
+    var heading = up(a, function (el) { return /^H[1-3]$/.test(el.tagName); });
+
+    if (heading) {
+      var said = words(heading);
+
+      for (var k = 0; k < parts.length && !start; k++) {
+        for (var m = 0; m < parts[k].items.length; m++) {
+          if (parts[k].items[m].h === said) {
+            start = k;
+            break;
+          }
+        }
+      }
+    }
     try {
       sessionStorage.setItem('idealistic-click', JSON.stringify({url: location.href, title: pageName(),
-        parts: pageParts()}));
+        parts: parts, start: start}));
     } catch (e) {
       // no storage (a private window, full): the water, without the page
     }

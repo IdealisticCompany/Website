@@ -226,39 +226,98 @@
 
   go.href = from.url;
   go.lastChild.textContent = 'Back to ' + (from.title || 'the page');
-  document.getElementById('click-from').textContent = 'Its words are in the water now, a part at a time.';
+  document.getElementById('click-from').textContent = 'Its words are in the water now, a part at a time. After the last, you go back to it.';
   back.hidden = false;
 
   var parts = from.parts || [];
   var words = document.getElementById('pond-words');
-  var head = document.getElementById('pond-head');
-  var text = document.getElementById('pond-text');
-  var count = document.getElementById('pond-count');
+  var inner = document.getElementById('pond-inner');
   var on = 0;
+  // the space the words sit in: as tall as the tallest step so far, never smaller again, the words in its middle
+  var tall = 0;
+  var PAD = 24;
 
   if (!parts.length) {
     return;
   }
   words.hidden = false;
 
+  function span(cls, said) {
+    var el = document.createElement('span');
+
+    el.className = cls;
+    el.textContent = said;
+    inner.appendChild(el);
+  }
+
+  // back a step whenever; forward only to a step already shown (one waited for), never past it
+  var prev = document.getElementById('step-prev');
+  var next = document.getElementById('step-next');
+  var reached = 0;
+  var timer = null;
+
+  on = Math.min(parts.length - 1, Math.max(0, from.start || 0));
+  reached = on;
+  document.getElementById('click-steps').hidden = false;
+
+  function buttons() {
+    prev.disabled = on === 0;
+    next.disabled = on >= reached;
+  }
+
+  // fade the step out, then show step i (sooner when asked for)
+  function turn(i, asked) {
+    clearTimeout(timer);
+    words.className = 'pond-words';
+    timer = setTimeout(function () {
+      on = i;
+      reached = Math.max(reached, on);
+      show();
+    }, still ? (asked ? 0 : 200) : (asked ? 500 : 1700));
+  }
+
   function show() {
     var part = parts[on];
-    var n = (part.h + ' ' + part.t).split(/\s+/).length;
+    var items = part.items || [part];
+    var n = 0;
 
-    head.textContent = part.h;
-    text.textContent = part.t;
-    count.textContent = (on + 1) + ' of ' + parts.length;
+    inner.innerHTML = '';
+    for (var k = 0; k < items.length; k++) {
+      span('pond-head', items[k].h);
+      span('pond-text', items[k].t);
+      n += (items[k].h + ' ' + items[k].t).split(/\s+/).length;
+    }
+    span('pond-count', (on + 1) + ' of ' + parts.length);
+    var need = inner.offsetHeight + PAD * 2;
+
+    if (need > tall) {
+      tall = need;
+      words.style.height = tall + 'px';
+      words.style.marginTop = -Math.round(tall / 2) + 'px';
+    }
     words.className = 'pond-words shown';
+    buttons();
     // long enough for the slowest readers: 100 words a minute (0.6 seconds a word), and 5 seconds more to think it
-    // over, 10 at the least
-    setTimeout(function () {
+    // over, 10 at the least. after the last step, back to the page it came from
+    timer = setTimeout(function () {
+      if (on + 1 < parts.length) {
+        turn(on + 1);
+        return;
+      }
       words.className = 'pond-words';
-      setTimeout(function () {
-        on = (on + 1) % parts.length;
-        show();
-      }, still ? 200 : 1700);
+      timer = setTimeout(function () { location.href = from.url; }, still ? 200 : 1700);
     }, Math.max(10000, n * 600 + 5000));
   }
 
+  prev.onclick = function () {
+    if (on > 0) {
+      turn(on - 1, true);
+    }
+  };
+  next.onclick = function () {
+    if (on < reached) {
+      turn(on + 1, true);
+    }
+  };
   show();
 })();

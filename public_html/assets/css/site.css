@@ -432,13 +432,20 @@ code.promo { display: inline-block; padding: 2px 8px; border: 1px dashed #1a7f37
 @keyframes shine { 0% { left: -60%; } 100% { left: 110%; } }
 /* the ripples: drawn on a canvas over the water (click.js), carried the way you move, squashed along it */
 /* the page you came from, a part at a time, in the water under the ripples: slowly in, a while to think, slowly out */
-.pond-words { position: absolute; top: 50%; left: 0; right: 0; margin-top: -90px; padding: 0 32px; text-align: center; color: #ffffff; pointer-events: none; opacity: 0; transition: opacity 1.6s ease; text-shadow: 0 1px 8px rgba(0, 20, 80, 0.45); }
+/* a step's words: in the middle of a space as tall as the tallest step so far (it grows, smoothly, never shrinks),
+   as much room above them as below */
+.pond-words { position: absolute; top: 50%; left: 0; right: 0; box-sizing: border-box; height: 0; margin-top: 0; padding: 24px 32px; display: -ms-flexbox; display: flex; -ms-flex-direction: column; flex-direction: column; -ms-flex-pack: center; justify-content: center; text-align: center; color: #ffffff; pointer-events: none; opacity: 0; transition: opacity 1.6s ease, height 0.8s ease, margin-top 0.8s ease; text-shadow: 0 1px 8px rgba(0, 20, 80, 0.45); }
+.pond-inner { display: block; -ms-flex: none; flex: none; }
 .pond-words.shown { opacity: 0.92; }
+.pond-text + .pond-head { margin-top: 22px; }
 .pond-head { display: block; max-width: 760px; margin: 0 auto 10px; font-size: 26px; line-height: 1.2; font-weight: 800; letter-spacing: -0.4px; }
 .pond-text { display: block; max-width: 680px; margin: 0 auto; font-size: 18px; line-height: 1.55; }
 .pond-count { display: block; margin: 14px 0 0; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
-@media (max-width: 699px) { .pond-words { padding: 0 18px; } .pond-head { font-size: 20px; } .pond-text { font-size: 16px; } }
+@media (max-width: 699px) { .pond-words { padding: 24px 18px; } .pond-head { font-size: 20px; } .pond-text { font-size: 16px; } }
 .click-back { margin: 0 0 12px; }
+/* a step back, a step forward (only to one already shown) */
+.click-steps { margin: -2px 0 14px; text-align: center; }
+.click-steps .btn[disabled] { opacity: 0.45; cursor: default; }
 /* click's icon, a small circle at the end of a page's introduction and of each heading */
 .click-spot { display: inline-block; width: 30px; height: 30px; margin: 0 0 0 6px; border-radius: 50%; background: #d0d0d0; color: #1e64c8; text-align: center; vertical-align: middle; text-decoration: none; transition: background-color 0.15s ease, transform 0.15s ease; }
 .click-spot svg { display: block; width: 18px; height: 18px; margin: 6px auto; }
@@ -467,11 +474,6 @@ code.promo { display: inline-block; padding: 2px 8px; border: 1px dashed #1a7f37
 .msg.mine .bubble { border-radius: 20px 20px 8px 20px; color: #ffffff; background: #0a50d8; background: linear-gradient(180deg, #2b6cf0, #0a50d8); }
 .msg.pending .bubble { opacity: 0.7; }
 /* a card under an answer (a channel, the commands): its title and what it says, a tap opens it */
-.chat-card { display: block; margin: 0; padding: 8px 12px; border-left: 4px solid #4f46e5; border-radius: 12px; background: #d0d0d0; color: #0a0a0a; text-decoration: none; line-height: 1.35; }
-a.chat-card, a.chat-card:visited { color: #0a0a0a; }
-.chat-card b { display: block; margin: 0 0 2px; }
-.chat-card span { display: block; font-size: 13px; color: #343434; }
-.chat-card:hover { background: #c6c6c6; }
 .bubble img { display: inline-block; max-width: 180px; margin: 6px 4px 0 0; border-radius: 12px; vertical-align: top; }
 .card .bubble { background: #dbdbdb; }
 .room-head { display: flex; flex-wrap: wrap; align-items: center; }
@@ -515,7 +517,7 @@ a.chat-card, a.chat-card:visited { color: #0a0a0a; }
    the bubble sits over their tops, their words at their feet */
 #chat-log .squared .bubble { position: relative; z-index: 1; }
 #chat-log .squares { display: flex; flex-direction: row-reverse; align-items: flex-end; margin: -14px 0 0; }
-#chat-log .square { display: flex; flex-direction: column; justify-content: flex-end; flex: none; box-sizing: border-box; margin: 0 0 0 6px; padding: 4px 5px; overflow: hidden; border-radius: 8px; background: #c2c2c2; color: #1f1f1f; text-align: left; line-height: 1.15; }
+#chat-log .square { display: flex; flex-direction: column; justify-content: flex-end; flex: none; box-sizing: border-box; margin: 0 0 0 10px; padding: 4px 5px; overflow: hidden; border-radius: 8px; background: #c2c2c2; color: #1f1f1f; text-align: left; line-height: 1.15; }
 #chat-log .square:first-child { margin-left: 0; }
 #chat-log .square b { display: block; font-weight: 700; white-space: nowrap; }
 #chat-log .square span { display: block; overflow: hidden; font-size: 10px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }

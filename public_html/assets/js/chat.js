@@ -518,14 +518,9 @@
   function safe(html, into) {
     const doc = new DOMParser().parseFromString('<body>' + html + '</body>', 'text/html');
 
-    // a card (the backend's /c/<code> link, its title and what it says on two lines in it)
-    function cardOf(node) {
-      const href = node.getAttribute('href') || '';
-      const lines = (node.textContent || '').split('\n');
-      if (!/\/c\/[A-Za-z0-9_-]{8}$/.test(href) || lines.length < 2) {
-        return null;
-      }
-      return {t: lines[0], d: lines.slice(1).join(' '), href: href};
+    // a card's link (the backend's /c/<code>): it's for the apps' previews, and here it would only lead back here
+    function isCard(node) {
+      return /\/c\/[A-Za-z0-9_-]{8}$/.test(node.getAttribute('href') || '');
     }
 
     (function copy(from, to) {
@@ -547,19 +542,8 @@
 
         if (tag === 'b' || tag === 'strong' || tag === 'i' || tag === 'em' || tag === 'code') {
           el = document.createElement(tag);
-        } else if (tag === 'a' && cardOf(node)) {
-          // a card (its link at the foot of an answer): a little box with its title and what it says
-          const card = cardOf(node);
-          el = document.createElement('a');
-          el.className = 'chat-card';
-          el.href = card.href;
-          const title = document.createElement('b');
-          title.textContent = card.t || '';
-          const says = document.createElement('span');
-          says.textContent = card.d || '';
-          el.appendChild(title);
-          el.appendChild(says);
-          to.appendChild(el);
+        } else if (tag === 'a' && isCard(node)) {
+          // a card (in an answer kept from before): not shown here
           return;
         } else if (tag === 'a' && /^https?:\/\//i.test(node.getAttribute('href') || '')) {
           el = document.createElement('a');
@@ -698,9 +682,9 @@
     // the whole width under it, if it takes that: a little bubble can stand on a long row
     const room = Math.max(160, log.clientWidth - 8);
     let sides = shown.map(function (t) { return 34 + 58 * Math.sqrt(t[1] / top); });
-    const wide = sides.reduce(function (a, b) { return a + b + 6; }, -6);
+    const wide = sides.reduce(function (a, b) { return a + b + 10; }, -10);
     if (wide > room) {
-      const k = (room - 6 * (sides.length - 1)) / (wide - 6 * (sides.length - 1));
+      const k = (room - 10 * (sides.length - 1)) / (wide - 10 * (sides.length - 1));
       sides = sides.map(function (s) { return Math.max(28, s * k); });
     }
     const squares = make('div', 'squares');
