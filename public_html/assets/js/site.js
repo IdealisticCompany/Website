@@ -296,6 +296,121 @@
 
   document.addEventListener('DOMContentLoaded', currency);
 
+  // ---------- click's icon: the page you're on goes with you to the water, a part at a time ----------
+  // each heading starts a part, the words under it follow; a long part is cut at a sentence, so every part can be
+  // read at once. click.js shows them one after another, and its back button brings you here again
+  var PART = 300;
+
+  // an element's words as you read them: a space where a line breaks or a box ends, and none of the little things
+  // that aren't words (the ⓘ buttons, a plan's note, ticks, icons)
+  var SKIP = /\b(more|plan-note|tick|click-spot|tile|sprite|bell-count)\b/;
+
+  function wordsOf(el, out) {
+    for (var n = el.firstChild; n; n = n.nextSibling) {
+      if (n.nodeType === 3) {
+        out.push(n.nodeValue);
+      } else if (n.nodeType === 1) {
+        if (/^(SVG|svg|BUTTON|SCRIPT|STYLE|INPUT|SELECT|TEXTAREA)$/.test(n.tagName)
+          || (typeof n.className === 'string' && SKIP.test(n.className))) {
+          continue;
+        }
+        if (n.tagName === 'BR') {
+          out.push(' ');
+          continue;
+        }
+        wordsOf(n, out);
+        out.push(/^(A|B|I|EM|STRONG|CODE|TT|KBD|SPAN|TIME|WBR)$/.test(n.tagName) ? '' : ' ');
+      }
+    }
+    return out;
+  }
+
+  function words(el) {
+    return wordsOf(el, []).join('').replace(/\s+/g, ' ').replace(/\s+([.,:;!?])/g, '$1').replace(/^\s+|\s+$/g, '');
+  }
+
+  function insideOne(el, main, picked) {
+    for (var x = el.parentNode; x && x !== main; x = x.parentNode) {
+      if (picked.indexOf(x) >= 0 || /^(NAV|FORM|SCRIPT|STYLE|BUTTON|SELECT|TEXTAREA)$/.test(x.tagName)
+        || (x.className && typeof x.className === 'string' && /\b(click-spot|sprite|tabs)\b/.test(x.className))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // the page's own name (every tab just says iDEALISTIC®): its share title, before " | "
+  function pageName() {
+    var og = document.querySelector('meta[property="og:title"]');
+    return ((og && og.getAttribute('content')) || document.title).split(' | ')[0];
+  }
+
+  function pageParts() {
+    var main = document.getElementById('main') || document.body;
+    var found = main.querySelectorAll('h1, h2, h3, .title, .plan-name, summary, .lead, p, li, dt, dd, .more-text');
+    var picked = [];
+    var parts = [];
+    var part = null;
+    var seen = {};
+    var i;
+
+    for (i = 0; i < found.length; i++) {
+      picked.push(found[i]);
+    }
+    for (i = 0; i < picked.length; i++) {
+      var el = picked[i];
+      var text = words(el);
+
+      // said once is enough: the same words again (a hint every plan has) aren't shown again
+      if (!text || text.length < 2 || insideOne(el, main, picked) || seen['_' + text]) {
+        continue;
+      }
+      seen['_' + text] = true;
+      if (/^(H1|H2|H3|SUMMARY)$/.test(el.tagName) || /\b(title|plan-name)\b/.test(el.className)) {
+        part = {h: text, t: []};
+        parts.push(part);
+      } else {
+        if (!part) {
+          part = {h: pageName(), t: []};
+          parts.push(part);
+        }
+        // a list's items read as sentences
+        part.t.push(/[.!?:]$/.test(text) ? text : text + '.');
+      }
+    }
+    // each part at most PART long: cut at the end of a sentence, the heading again on each piece
+    var out = [];
+
+    for (i = 0; i < parts.length; i++) {
+      var sentences = parts[i].t.join(' ').match(/[^.!?]+[.!?]*\s*/g) || [''];
+      var piece = '';
+
+      for (var j = 0; j < sentences.length; j++) {
+        if (piece && (piece + sentences[j]).length > PART) {
+          out.push({h: parts[i].h, t: piece.replace(/\s+$/, '')});
+          piece = '';
+        }
+        piece += sentences[j];
+      }
+      out.push({h: parts[i].h, t: piece.replace(/\s+$/, '').slice(0, PART * 2)});
+    }
+    return out.slice(0, 80);
+  }
+
+  document.addEventListener('click', function (event) {
+    var a = up(event.target, function (el) { return el.tagName === 'A' && /\bclick-spot\b/.test(el.className); });
+
+    if (!a) {
+      return;
+    }
+    try {
+      sessionStorage.setItem('idealistic-click', JSON.stringify({url: location.href, title: pageName(),
+        parts: pageParts()}));
+    } catch (e) {
+      // no storage (a private window, full): the water, without the page
+    }
+  }, true);
+
   // ---------- leaving for another of our pages ----------
   // pointing at (or touching) a link of ours fetches its page ahead; clicking it, everything slowly fades to gray but
   // what you clicked, until the next page is there

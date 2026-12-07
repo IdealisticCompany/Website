@@ -518,6 +518,25 @@
   function safe(html, into) {
     const doc = new DOMParser().parseFromString('<body>' + html + '</body>', 'text/html');
 
+    // a card's link (the backend's /l/<what it says>.<signature>): what it says, read from the link itself
+    function cardOf(href) {
+      const m = /\/l\/([A-Za-z0-9_-]+)\.[A-Za-z0-9_-]+$/.exec(href);
+      if (!m) {
+        return null;
+      }
+      try {
+        const bin = atob(m[1].replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((m[1].length + 3) % 4));
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) {
+          bytes[i] = bin.charCodeAt(i);
+        }
+        const card = JSON.parse(new TextDecoder().decode(bytes));
+        return typeof card.t === 'string' ? card : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
     (function copy(from, to) {
       from.childNodes.forEach(function (node) {
         if (node.nodeType === 3) {
@@ -536,7 +555,21 @@
         let el = null;
 
         if (tag === 'b' || tag === 'strong' || tag === 'i' || tag === 'em' || tag === 'code') {
-          el = document.createElement(tag === 'code' ? 'tt' : tag);
+          el = document.createElement(tag);
+        } else if (tag === 'a' && cardOf(node.getAttribute('href') || '')) {
+          // a card (its link at the foot of an answer): a little box with its title and what it says
+          const card = cardOf(node.getAttribute('href'));
+          el = document.createElement('a');
+          el.className = 'chat-card';
+          el.href = card.u || '/';
+          const title = document.createElement('b');
+          title.textContent = card.t || '';
+          const says = document.createElement('span');
+          says.textContent = card.d || '';
+          el.appendChild(title);
+          el.appendChild(says);
+          to.appendChild(el);
+          return;
         } else if (tag === 'a' && /^https?:\/\//i.test(node.getAttribute('href') || '')) {
           el = document.createElement('a');
           el.href = node.getAttribute('href');

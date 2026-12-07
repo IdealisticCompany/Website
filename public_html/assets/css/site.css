@@ -92,15 +92,22 @@ button, input, select, textarea { font-family: inherit; }
 .standing { border-left: 4px solid #d4a20c; }
 .standing.bad { border-left-color: #c81e1e; }
 /* the account page's clock: what an account without an email has left */
+/* the account page: a name you rent, its addresses, and what you can ask for under them */
+.name-row { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; background: #dbdbdb; }
+.name-row .title { margin: 0 0 2px; font-size: 17px; }
+.name-row .name-end { margin: 8px -2px -3px; }
 .you-clock { font-size: 44px; line-height: 52px; font-weight: 800; letter-spacing: 2px; color: #c81e1e; }
 #you-page .row .field { margin-bottom: 8px; }
+/* signing in and keeping it: the form ends the card, its status (once there is one) just under it */
+#you-sign, #you-keep { margin-bottom: 0; }
+#you-sign-status:not(:empty), #you-keep-status:not(:empty) { margin: 8px 0 0; }
 .nav { flex: 1 1 auto; padding: 0 8px 0 0; }
-/* narrower than one row of words: the places become cells, each an icon with its name under it (twelve across from
-   1000px, six under that, four on phones), your account beside them */
+/* narrower than one row of words: the places become cells, each an icon with its name under it (all five across
+   from 700px, three and two on phones), help, the bell and your account beside them */
 @media (max-width: 1439px) {
   .top { align-items: flex-start; }
   .nav { display: flex; flex-wrap: wrap; }
-  .top .nav .btn { display: block; box-sizing: border-box; width: 11.5%; margin: 0 0.5% 6px; padding: 8px 2px 7px; border-radius: 12px; box-shadow: none; white-space: normal; text-align: center; }
+  .top .nav .btn { display: block; box-sizing: border-box; width: 19%; margin: 0 0.5% 6px; padding: 8px 2px 7px; border-radius: 12px; box-shadow: none; white-space: normal; text-align: center; }
   .top .nav .btn .i { display: block; margin: 0 auto 4px; }
   .nav .nav-word { display: block; font-size: 12px; line-height: 14px; font-weight: 600; word-wrap: break-word; }
   .top .nav .btn { height: 51px; }
@@ -108,17 +115,18 @@ button, input, select, textarea { font-family: inherit; }
   .top .ends .round svg { margin: 13px auto; }
   .top .ends #bell .bell-glyph { margin: 13px auto; }
 }
-@media (max-width: 899px) {
-  .top .nav .btn { width: 24%; }
-}
 @media (max-width: 699px) {
   .top { display: block; position: relative; }
   .top .ends { position: absolute; top: 16px; right: 0; }
   .nav { padding: 0 59px 0 0; }
-  .top .nav .btn { width: 24%; }
-  /* one circle above the other (inline blocks, so each icon's margins stay inside its circle) */
+  .top .nav .btn { width: 32.33%; }
+  /* three, then two that share the row */
+  .top .nav .btn:nth-child(n+4) { width: 49%; }
+  /* one above the other, the three as tall as the two rows of places (inline blocks, so each icon's margins stay
+     inside its circle) */
   .top .ends { width: 51px; white-space: normal; font-size: 0; line-height: 0; }
-  .top .ends .round { display: inline-block; vertical-align: top; margin: 0 0 6px; }
+  .top .ends .round { display: inline-block; vertical-align: top; height: 34px; margin: 0 0 3px; }
+  .top .ends .round svg, .top .ends #bell .bell-glyph { margin: 5px auto; }
   /* the notes open below the places, as wide as the page */
   .bell-panel { left: 0; right: 0; width: auto; }
 }
@@ -129,9 +137,8 @@ button, input, select, textarea { font-family: inherit; }
   .top .nav .btn { height: 63px; padding: 8px 1px 7px; }
   .nav { padding-right: 71px; }
   .top .ends { width: 63px; }
-  .top .ends .round { width: 63px; height: 63px; margin-left: 0; }
-  .top .ends .round svg { margin: 19px auto; }
-  .top .ends #bell .bell-glyph { margin: 19px auto; }
+  .top .ends .round { width: 63px; height: 42px; margin-left: 0; }
+  .top .ends .round svg, .top .ends #bell .bell-glyph { margin: 9px auto; }
 }
 
 /* icons */
@@ -150,12 +157,16 @@ button, input, select, textarea { font-family: inherit; }
 a.btn, a.btn:visited { color: #ffffff; }
 .btn.soft, a.btn.soft { background: #d0d0d0; color: #0a0a0a; box-shadow: none; }
 .btn.soft:hover { background: #c6c6c6; transform: none; }
+/* in a card (the same gray as a soft button) a soft button stands out the way a plain one does */
+.card .btn.soft, .card a.btn.soft { background: #dbdbdb; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+.card .btn.soft:hover { background: #e3e3e3; }
 .btn.plain, a.btn.plain { background: #dbdbdb; color: #0a0a0a; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
 .round { display: inline-block; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; vertical-align: middle; cursor: pointer; background: #d0d0d0; color: #0a0a0a; transition: background-color 0.15s ease; }
 .round svg { display: block; width: 20px; height: 20px; margin: 10px auto; }
 .round.plain { background: #dbdbdb; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
 .round.solid, .round.on { color: #ffffff; background: #9333ea; background: linear-gradient(135deg, #000080, #4f46e5, #9333ea); }
 .chip { display: inline-block; border: 0; border-radius: 999px; padding: 7px 13px; margin: 3px 2px; font-size: 14px; line-height: 20px; white-space: nowrap; text-decoration: none; cursor: pointer; background: #d0d0d0; color: #0a0a0a; }
+.chip code, .btn code, .forms code { display: inline; padding: 0; margin: 0; border: 0; background: transparent; color: inherit; font-size: inherit; line-height: inherit; }
 .chip code { font-weight: 700; }
 .chip .about { color: #343434; margin-left: 6px; }
 .chip.on { color: #ffffff; background: #9333ea; background: linear-gradient(135deg, #000080, #4f46e5, #9333ea); }
@@ -263,8 +274,24 @@ tt { font-size: 0.95em; }
 /* surfaces */
 .card { box-sizing: border-box; background: #d0d0d0; border-radius: 20px; padding: 24px; }
 @media (min-width: 1100px) { .card { padding: 28px; } }
-.card.raised { background: #d0d0d0; border-radius: 20px; padding: 16px 18px; }
+.card.raised { background: #d0d0d0; border-radius: 20px; }
 .card.plain { background: #dbdbdb; border-radius: 20px; padding: 12px 16px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
+/* a box is as far from its words at the foot as at the top: what's last in it adds no space of its own */
+.card > :last-child, .card > :last-child > :last-child, .card > :last-child > :last-child > :last-child,
+.bubble > :last-child, .bubble > :last-child > :last-child, .link-row :last-child { margin-bottom: 0; }
+.card > .grid:last-child, .card > :last-child > .grid:last-child { margin-bottom: -10px; }
+.ticks li:last-child { padding-bottom: 0; }
+/* a line that says nothing yet (a status) takes no room */
+p:empty { margin: 0; }
+/* the buttons a card ends with: at its foot, in a row of cards each at the same height */
+.card.ends { display: flex; flex-direction: column; }
+.card.ends > .card-body { flex: 1 0 auto; }
+.card-end { flex: none; margin: 16px -2px -3px; }
+/* a button has no air above its words the way a line of text does: a little more under it, so the card looks the
+   same at its top and its foot */
+.card.ends { padding-bottom: 28px; }
+@media (min-width: 1100px) { .card.ends { padding-bottom: 32px; } }
+.bubble .release:last-child { margin-bottom: -3px; }
 
 /* columns: as many as the screen holds. in rows (each card as tall as its neighbours), or like a newspaper */
 .grid { display: flex; flex-wrap: wrap; margin: -10px; }
@@ -279,18 +306,29 @@ tt { font-size: 0.95em; }
 @media (min-width: 1100px) { .g4w > .cell { width: 25%; } }
 .columns { column-width: 330px; column-gap: 20px; }
 .columns.narrow { column-width: 240px; }
+.columns.wide { column-width: 460px; }
 .columns > * { display: block; width: 100%; box-sizing: border-box; margin: 0 0 20px; break-inside: avoid; page-break-inside: avoid; }
 .columns.narrow > * { margin: 0 0 6px; }
 
 /* the apps, as a dock */
 
 /* the footer: plain, small, serious, in its grey box */
-.foot { margin-top: 72px; font-size: 13px; line-height: 1.6; color: #343434; }
+.foot { margin-top: 56px; font-size: 13px; line-height: 1.6; color: #343434; }
 .foot p { margin: 0 0 4px; max-width: 900px; }
 .foot a { color: #0a0a0a; text-decoration: none; }
 .foot a:hover { text-decoration: underline; }
 .foot-links { margin: 0 0 10px; font-weight: 600; }
 .foot-links a { white-space: nowrap; }
+/* narrower: two lists side by side, a link a line */
+.foot-list { display: inline-block; box-sizing: border-box; width: 50%; margin: 0; padding: 0 12px 0 0; list-style: none; vertical-align: top; }
+.foot-list li { margin: 0 0 4px; }
+/* where they fit, one row, a dot between each */
+@media (min-width: 1000px) {
+  .foot-list { display: inline; width: auto; padding: 0; }
+  .foot-list li { display: inline; margin: 0; }
+  .foot-list li:before { content: "\00b7"; margin: 0 8px; color: #b0b0b5; }
+  .foot-list:first-child li:first-child:before { content: none; margin: 0; }
+}
 .foot .sep { margin: 0 6px; color: #b0b0b5; }
 /* the footer's box: a shade apart from the page's other boxes */
 .foot .card { background: #cbcbcb; }
@@ -331,6 +369,7 @@ textarea.field { min-height: 200px; resize: vertical; }
 .badge.on { color: #ffffff; }
 .bars { width: 100%; border-collapse: collapse; }
 .bars td { padding: 4px 0; font-size: 13px; font-weight: 700; }
+.bars tr:last-child td { padding-bottom: 0; }
 .bars .name { width: 44px; }
 .bars .value { width: 56px; text-align: right; }
 .bar { height: 10px; border-radius: 999px; background: #d0d0d0; overflow: hidden; }
@@ -364,11 +403,16 @@ details[open] summary { margin-bottom: 10px; }
 #tour-next { min-width: 104px; }
 .tour .page-num.on { color: #ffffff; background: #9333ea; background: linear-gradient(135deg, #000080, #4f46e5, #9333ea); }
 .msg .lesson-card { display: block; max-width: 92%; }
-.lesson-card .beside { margin: 0 0 6px; }
+.lesson-card .beside { margin: 0 0 8px; }
+.lesson-card .beside .by { margin: 0; }
+/* the chat's first words are the page's heading: as big as every step's title */
+.lesson-card h1.big { display: inline; margin: 0; font-size: 18px; font-weight: 700; line-height: inherit; letter-spacing: 0; }
+#lessons .lesson-card h1.big { font-size: 17px; }
 .lesson-card > .muted { display: block; margin: 6px 0 0; }
 .lesson + .lesson { margin-top: 18px; }
-/* what you type, each in a little box of its own */
-.lesson-card code, .more-text code { display: inline-block; padding: 0 5px; margin: 1px 0; border: 1px solid #bbbbbb; border-radius: 8px; background: #dbdbdb; color: #0a0a0a; font-size: 0.92em; line-height: 1.45; white-space: nowrap; }
+/* what you type (a command, anywhere: the pages, the chat, the bot's answers), each in a little box of its own,
+   never bold */
+code { display: inline-block; padding: 0 5px; margin: 1px 0; border: 1px solid #bbbbbb; border-radius: 8px; background: #dbdbdb; color: #0a0a0a; font-size: 0.92em; line-height: 1.45; white-space: nowrap; }
 .badge.on-off { margin-left: 8px; vertical-align: 2px; }
 /* what a step holds besides its words: this device */
 .step-more { margin: 10px 0 0; }
@@ -387,9 +431,22 @@ code.promo { display: inline-block; padding: 2px 8px; border: 1px dashed #1a7f37
 .pond .shine { position: absolute; top: 0; left: -60%; width: 60%; height: 100%; background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0)); animation: shine 7s ease-in-out infinite; }
 @keyframes shine { 0% { left: -60%; } 100% { left: 110%; } }
 /* the ripples: drawn on a canvas over the water (click.js), carried the way you move, squashed along it */
+/* the page you came from, a part at a time, in the water under the ripples: slowly in, a while to think, slowly out */
+.pond-words { position: absolute; top: 50%; left: 0; right: 0; margin-top: -90px; padding: 0 32px; text-align: center; color: #ffffff; pointer-events: none; opacity: 0; transition: opacity 1.6s ease; text-shadow: 0 1px 8px rgba(0, 20, 80, 0.45); }
+.pond-words.shown { opacity: 0.92; }
+.pond-head { display: block; max-width: 760px; margin: 0 auto 10px; font-size: 26px; line-height: 1.2; font-weight: 800; letter-spacing: -0.4px; }
+.pond-text { display: block; max-width: 680px; margin: 0 auto; font-size: 18px; line-height: 1.55; }
+.pond-count { display: block; margin: 14px 0 0; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
+@media (max-width: 699px) { .pond-words { padding: 0 18px; } .pond-head { font-size: 20px; } .pond-text { font-size: 16px; } }
+.click-back { margin: 0 0 12px; }
+/* click's icon, a small circle at the end of a page's introduction and of each heading */
+.click-spot { display: inline-block; width: 30px; height: 30px; margin: 0 0 0 6px; border-radius: 50%; background: #d0d0d0; color: #1e64c8; text-align: center; vertical-align: middle; text-decoration: none; transition: background-color 0.15s ease, transform 0.15s ease; }
+.click-spot svg { display: block; width: 18px; height: 18px; margin: 6px auto; }
+.click-spot:hover, .click-spot:focus { background: #c6c6c6; transform: scale(1.08); }
+.center .click-spot { margin-right: -36px; }
 .pond canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
 @media (max-width: 699px) { .pond { height: 360px; } }
-.typer { font-family: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; font-size: 28px; font-weight: 700; color: #4ade80; }
+.typer { font-family: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; font-size: 28px; font-weight: 700; color: #1a7f37; }
 .dots span { display: inline-block; width: 8px; height: 8px; margin: 0 2px; border-radius: 50%; background: #444444; animation: blink 1.2s infinite; }
 .dots span + span { animation-delay: 0.2s; }
 .dots span + span + span { animation-delay: 0.4s; }
@@ -409,6 +466,12 @@ code.promo { display: inline-block; padding: 2px 8px; border: 1px dashed #1a7f37
 .bubble { display: inline-block; max-width: 80%; box-sizing: border-box; padding: 10px 15px; border-radius: 20px 20px 20px 8px; background: #d0d0d0; text-align: left; line-height: 1.45; word-wrap: break-word; }
 .msg.mine .bubble { border-radius: 20px 20px 8px 20px; color: #ffffff; background: #0a50d8; background: linear-gradient(180deg, #2b6cf0, #0a50d8); }
 .msg.pending .bubble { opacity: 0.7; }
+/* a card under an answer (a channel, the commands): its title and what it says, a tap opens it */
+.chat-card { display: block; margin: 0; padding: 8px 12px; border-left: 4px solid #4f46e5; border-radius: 12px; background: #d0d0d0; color: #0a0a0a; text-decoration: none; line-height: 1.35; }
+a.chat-card, a.chat-card:visited { color: #0a0a0a; }
+.chat-card b { display: block; margin: 0 0 2px; }
+.chat-card span { display: block; font-size: 13px; color: #343434; }
+.chat-card:hover { background: #c6c6c6; }
 .bubble img { display: inline-block; max-width: 180px; margin: 6px 4px 0 0; border-radius: 12px; vertical-align: top; }
 .card .bubble { background: #dbdbdb; }
 .room-head { display: flex; flex-wrap: wrap; align-items: center; }
@@ -517,7 +580,7 @@ body.chat-page { background: #c6ccdf; }
 }
 /* the release list's form: an email and its button, on one line where there's room */
 .release { display: flex; flex-wrap: wrap; align-items: center; }
-.release .field { flex: 1 1 200px; max-width: 320px; height: 40px; margin: 0 8px 4px 0; padding: 8px 12px; }
+.release .field { flex: 1 1 200px; max-width: 320px; height: 40px; margin: 3px 8px 3px 0; padding: 8px 12px; }
 .release .release-said { flex: 1 1 100%; margin: 4px 0 0; }
 /* the emoji beside send: a panel above the box */
 .emojis { margin: 0 0 8px; padding: 6px; border-radius: 20px; background: #dbdbdb; }

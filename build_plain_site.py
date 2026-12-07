@@ -3,7 +3,7 @@
 import json as _json
 import re
 import sys
-from html import escape
+from html import escape, unescape
 from pathlib import Path
 from urllib.parse import quote
 
@@ -45,6 +45,9 @@ NAV = [
     ("ai", "AI", "/idealistic.ai/"),
     ("click", "Click", "/idealistic.click/"),
 ]
+# not in the row at the top: news is above every page's footer (the latest three), click is its icon, here and there
+# on every page, and help is a small icon between the bell and your account
+OFF_NAV = {"news", "click", "faq"}
 LEGAL_NAV = [
     ("terms_of_use", "Terms of Use", "/legal/terms_of_use/"),
     ("privacy_policy", "Privacy Policy", "/legal/privacy_policy/"),
@@ -80,8 +83,11 @@ OWNED_DOMAINS = sorted({path.strip("/") for _, _, path in NAV + LEGAL_NAV if re.
 
 
 def owned_line(domain):
+    """a domain of ours, as a link: to its page here, or to the domain itself when it has none"""
     note = " (coming soon)" if domain in COMING_SOON else f" (leads to {LEADS_TO[domain]})" if domain in LEADS_TO else ""
-    return domain + note + (f", and {API_HOST}, its backend" if domain == "doremi.chat" else "")
+    href = "/" if domain == "doremi.chat" else f"/{domain}/" if domain not in OTHER_DOMAINS or domain == "idealistic.legal" else f"https://{domain}"
+    out = f'<a href="{href}"{NOOPENER if href.startswith("http") else ""}>{domain}</a>'
+    return out + note + (f", and {API_HOST}, its backend" if domain == "doremi.chat" else "")
 
 def e(value: str) -> str:
     return escape(value, quote=True)
@@ -103,6 +109,15 @@ class Raw(str):
 
 
 NEWS = [
+    ("shop-launching-soon", "2026-12-07", "Shop is launching soon",
+     "Rent a name of your own on one of our domains: a website, a page and an email address, for one small price.",
+     [f"Shop is our next launch: a name of your own on one of our domains, {', '.join(RENTALS[:-1])} or {RENTALS[-1]}.",
+      f"A name is three things at once. Pick alice on {RENTALS[0]}, and you get alice.{RENTALS[0]}, your subdomain, "
+      f"{RENTALS[0]}/alice, your page address, and alice@{RENTALS[0]}, forwarded to your own email if you want it.",
+      f"Each name is €{RENT_PRICE} a month + VAT, for all three. There are up to {RENT_CAP:,} names on each domain, first come.",
+      "Renting one starts with an email to us with your name in it. We check it and confirm by email, with how to pay. "
+      "Once it's yours, it shows on your account page, under Your names.",
+      "We will announce the launch date here soon."]),
     ("doremi-chat-launching-soon", "2026-11-26", "doremi.chat is launching soon",
      "Meet people who share your interests, right in the messaging apps you already use. The launch date comes soon.",
      ["doremi.chat is our next product, and it is almost ready. It helps you meet people who share your interests, "
@@ -127,7 +142,7 @@ NEWS = [
           'rewrite on GitHub in <a href="https://github.com/Vagdedes/Spartan-AntiCheat-Rewritten">Spartan AntiCheat '
           'Rewritten</a>, and the version before it stays available as '
           '<a href="https://github.com/Vagdedes/Spartan-AntiCheat-Legacy">Spartan AntiCheat Legacy</a>.'),
-      "We will share more about the new version, and when it is ready, here and on spartan.report."]),
+      "We will share more about the new version, and when it is ready, here and on vagdedes.com."]),
 ]
 import os as _os
 if _os.environ.get("NEWS_SAMPLE"):  # only for local testing: never set when building the real site
@@ -429,6 +444,7 @@ ICONS.update({
     "check": '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
     "lock": '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
     "arrow": '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    "back": '<path d="M19 12H5M11 6l-6 6 6 6"/>',
     "stop": '<rect x="7" y="7" width="10" height="10" rx="2"/>',
 })
 ICONS["sheer"] = '<path d="M12 3.5 4.5 7.5l7.5 4 7.5-4z"/><path d="m4.5 12 7.5 4 7.5-4"/><path d="m4.5 16.5 7.5 4 7.5-4"/>'
@@ -577,15 +593,22 @@ button, input, select, textarea {{ font-family: inherit; }}
 .standing {{ border-left: 4px solid #d4a20c; }}
 .standing.bad {{ border-left-color: #c81e1e; }}
 /* the account page's clock: what an account without an email has left */
+/* the account page: a name you rent, its addresses, and what you can ask for under them */
+.name-row {{ margin: 0 0 12px; padding: 12px 14px; border-radius: {R_M}px; background: #dbdbdb; }}
+.name-row .title {{ margin: 0 0 2px; font-size: 17px; }}
+.name-row .name-end {{ margin: 8px -2px -3px; }}
 .you-clock {{ font-size: 44px; line-height: 52px; font-weight: 800; letter-spacing: 2px; color: #c81e1e; }}
 #you-page .row .field {{ margin-bottom: 8px; }}
+/* signing in and keeping it: the form ends the card, its status (once there is one) just under it */
+#you-sign, #you-keep {{ margin-bottom: 0; }}
+#you-sign-status:not(:empty), #you-keep-status:not(:empty) {{ margin: 8px 0 0; }}
 .nav {{ flex: 1 1 auto; padding: 0 8px 0 0; }}
-/* narrower than one row of words: the places become cells, each an icon with its name under it (twelve across from
-   1000px, six under that, four on phones), your account beside them */
+/* narrower than one row of words: the places become cells, each an icon with its name under it (all five across
+   from 700px, three and two on phones), help, the bell and your account beside them */
 @media (max-width: 1439px) {{
   .top {{ align-items: flex-start; }}
   .nav {{ display: flex; flex-wrap: wrap; }}
-  .top .nav .btn {{ display: block; box-sizing: border-box; width: 11.5%; margin: 0 0.5% 6px; padding: 8px 2px 7px; border-radius: {R_M}px; box-shadow: none; white-space: normal; text-align: center; }}
+  .top .nav .btn {{ display: block; box-sizing: border-box; width: 19%; margin: 0 0.5% 6px; padding: 8px 2px 7px; border-radius: {R_M}px; box-shadow: none; white-space: normal; text-align: center; }}
   .top .nav .btn .i {{ display: block; margin: 0 auto 4px; }}
   .nav .nav-word {{ display: block; font-size: 12px; line-height: 14px; font-weight: 600; word-wrap: break-word; }}
   .top .nav .btn {{ height: 51px; }}
@@ -593,17 +616,18 @@ button, input, select, textarea {{ font-family: inherit; }}
   .top .ends .round svg {{ margin: 13px auto; }}
   .top .ends #bell .bell-glyph {{ margin: 13px auto; }}
 }}
-@media (max-width: 899px) {{
-  .top .nav .btn {{ width: 24%; }}
-}}
 @media (max-width: 699px) {{
   .top {{ display: block; position: relative; }}
   .top .ends {{ position: absolute; top: 16px; right: 0; }}
   .nav {{ padding: 0 59px 0 0; }}
-  .top .nav .btn {{ width: 24%; }}
-  /* one circle above the other (inline blocks, so each icon's margins stay inside its circle) */
+  .top .nav .btn {{ width: 32.33%; }}
+  /* three, then two that share the row */
+  .top .nav .btn:nth-child(n+4) {{ width: 49%; }}
+  /* one above the other, the three as tall as the two rows of places (inline blocks, so each icon's margins stay
+     inside its circle) */
   .top .ends {{ width: 51px; white-space: normal; font-size: 0; line-height: 0; }}
-  .top .ends .round {{ display: inline-block; vertical-align: top; margin: 0 0 6px; }}
+  .top .ends .round {{ display: inline-block; vertical-align: top; height: 34px; margin: 0 0 3px; }}
+  .top .ends .round svg, .top .ends #bell .bell-glyph {{ margin: 5px auto; }}
   /* the notes open below the places, as wide as the page */
   .bell-panel {{ left: 0; right: 0; width: auto; }}
 }}
@@ -614,9 +638,8 @@ button, input, select, textarea {{ font-family: inherit; }}
   .top .nav .btn {{ height: 63px; padding: 8px 1px 7px; }}
   .nav {{ padding-right: 71px; }}
   .top .ends {{ width: 63px; }}
-  .top .ends .round {{ width: 63px; height: 63px; margin-left: 0; }}
-  .top .ends .round svg {{ margin: 19px auto; }}
-  .top .ends #bell .bell-glyph {{ margin: 19px auto; }}
+  .top .ends .round {{ width: 63px; height: 42px; margin-left: 0; }}
+  .top .ends .round svg, .top .ends #bell .bell-glyph {{ margin: 9px auto; }}
 }}
 
 /* icons */
@@ -635,12 +658,16 @@ button, input, select, textarea {{ font-family: inherit; }}
 a.btn, a.btn:visited {{ color: #ffffff; }}
 .btn.soft, a.btn.soft {{ background: #d0d0d0; color: #0a0a0a; box-shadow: none; }}
 .btn.soft:hover {{ background: #c6c6c6; transform: none; }}
+/* in a card (the same gray as a soft button) a soft button stands out the way a plain one does */
+.card .btn.soft, .card a.btn.soft {{ background: #dbdbdb; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }}
+.card .btn.soft:hover {{ background: #e3e3e3; }}
 .btn.plain, a.btn.plain {{ background: #dbdbdb; color: #0a0a0a; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }}
 .round {{ display: inline-block; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; vertical-align: middle; cursor: pointer; background: #d0d0d0; color: #0a0a0a; transition: background-color 0.15s ease; }}
 .round svg {{ display: block; width: 20px; height: 20px; margin: 10px auto; }}
 .round.plain {{ background: #dbdbdb; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }}
 .round.solid, .round.on {{ color: #ffffff; {gradient(GRADS["brand"], "135deg")} }}
 .chip {{ display: inline-block; border: 0; border-radius: 999px; padding: 7px 13px; margin: 3px 2px; font-size: 14px; line-height: 20px; white-space: nowrap; text-decoration: none; cursor: pointer; background: #d0d0d0; color: #0a0a0a; }}
+.chip code, .btn code, .forms code {{ display: inline; padding: 0; margin: 0; border: 0; background: transparent; color: inherit; font-size: inherit; line-height: inherit; }}
 .chip code {{ font-weight: 700; }}
 .chip .about {{ color: #343434; margin-left: 6px; }}
 .chip.on {{ color: #ffffff; {gradient(GRADS["brand"], "135deg")} }}
@@ -695,8 +722,24 @@ tt {{ font-size: 0.95em; }}
 /* surfaces */
 .card {{ box-sizing: border-box; background: #d0d0d0; border-radius: {R_L}px; padding: 24px; }}
 @media (min-width: 1100px) {{ .card {{ padding: 28px; }} }}
-.card.raised {{ background: #d0d0d0; border-radius: {R_L}px; padding: 16px 18px; }}
+.card.raised {{ background: #d0d0d0; border-radius: {R_L}px; }}
 .card.plain {{ background: #dbdbdb; border-radius: {R_L}px; padding: 12px 16px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }}
+/* a box is as far from its words at the foot as at the top: what's last in it adds no space of its own */
+.card > :last-child, .card > :last-child > :last-child, .card > :last-child > :last-child > :last-child,
+.bubble > :last-child, .bubble > :last-child > :last-child, .link-row :last-child {{ margin-bottom: 0; }}
+.card > .grid:last-child, .card > :last-child > .grid:last-child {{ margin-bottom: -10px; }}
+.ticks li:last-child {{ padding-bottom: 0; }}
+/* a line that says nothing yet (a status) takes no room */
+p:empty {{ margin: 0; }}
+/* the buttons a card ends with: at its foot, in a row of cards each at the same height */
+.card.ends {{ display: flex; flex-direction: column; }}
+.card.ends > .card-body {{ flex: 1 0 auto; }}
+.card-end {{ flex: none; margin: 16px -2px -3px; }}
+/* a button has no air above its words the way a line of text does: a little more under it, so the card looks the
+   same at its top and its foot */
+.card.ends {{ padding-bottom: 28px; }}
+@media (min-width: 1100px) {{ .card.ends {{ padding-bottom: 32px; }} }}
+.bubble .release:last-child {{ margin-bottom: -3px; }}
 
 /* columns: as many as the screen holds. in rows (each card as tall as its neighbours), or like a newspaper */
 .grid {{ display: flex; flex-wrap: wrap; margin: -10px; }}
@@ -711,18 +754,29 @@ tt {{ font-size: 0.95em; }}
 @media (min-width: 1100px) {{ .g4w > .cell {{ width: 25%; }} }}
 .columns {{ column-width: 330px; column-gap: 20px; }}
 .columns.narrow {{ column-width: 240px; }}
+.columns.wide {{ column-width: 460px; }}
 .columns > * {{ display: block; width: 100%; box-sizing: border-box; margin: 0 0 20px; break-inside: avoid; page-break-inside: avoid; }}
 .columns.narrow > * {{ margin: 0 0 6px; }}
 
 /* the apps, as a dock */
 
 /* the footer: plain, small, serious, in its grey box */
-.foot {{ margin-top: 72px; font-size: 13px; line-height: 1.6; color: #343434; }}
+.foot {{ margin-top: 56px; font-size: 13px; line-height: 1.6; color: #343434; }}
 .foot p {{ margin: 0 0 4px; max-width: 900px; }}
 .foot a {{ color: #0a0a0a; text-decoration: none; }}
 .foot a:hover {{ text-decoration: underline; }}
 .foot-links {{ margin: 0 0 10px; font-weight: 600; }}
 .foot-links a {{ white-space: nowrap; }}
+/* narrower: two lists side by side, a link a line */
+.foot-list {{ display: inline-block; box-sizing: border-box; width: 50%; margin: 0; padding: 0 12px 0 0; list-style: none; vertical-align: top; }}
+.foot-list li {{ margin: 0 0 4px; }}
+/* where they fit, one row, a dot between each */
+@media (min-width: 1000px) {{
+  .foot-list {{ display: inline; width: auto; padding: 0; }}
+  .foot-list li {{ display: inline; margin: 0; }}
+  .foot-list li:before {{ content: "\\00b7"; margin: 0 8px; color: #b0b0b5; }}
+  .foot-list:first-child li:first-child:before {{ content: none; margin: 0; }}
+}}
 .foot .sep {{ margin: 0 6px; color: #b0b0b5; }}
 /* the footer's box: a shade apart from the page's other boxes */
 .foot .card {{ background: #cbcbcb; }}
@@ -763,6 +817,7 @@ textarea.field {{ min-height: 200px; resize: vertical; }}
 .badge.on {{ color: #ffffff; }}
 .bars {{ width: 100%; border-collapse: collapse; }}
 .bars td {{ padding: 4px 0; font-size: 13px; font-weight: 700; }}
+.bars tr:last-child td {{ padding-bottom: 0; }}
 .bars .name {{ width: 44px; }}
 .bars .value {{ width: 56px; text-align: right; }}
 .bar {{ height: 10px; border-radius: 999px; background: #d0d0d0; overflow: hidden; }}
@@ -796,11 +851,16 @@ details[open] summary {{ margin-bottom: 10px; }}
 #tour-next {{ min-width: 104px; }}
 .tour .page-num.on {{ color: #ffffff; {gradient(GRADS["brand"], "135deg")} }}
 .msg .lesson-card {{ display: block; max-width: 92%; }}
-.lesson-card .beside {{ margin: 0 0 6px; }}
+.lesson-card .beside {{ margin: 0 0 8px; }}
+.lesson-card .beside .by {{ margin: 0; }}
+/* the chat's first words are the page's heading: as big as every step's title */
+.lesson-card h1.big {{ display: inline; margin: 0; font-size: 18px; font-weight: 700; line-height: inherit; letter-spacing: 0; }}
+#lessons .lesson-card h1.big {{ font-size: 17px; }}
 .lesson-card > .muted {{ display: block; margin: 6px 0 0; }}
 .lesson + .lesson {{ margin-top: 18px; }}
-/* what you type, each in a little box of its own */
-.lesson-card code, .more-text code {{ display: inline-block; padding: 0 5px; margin: 1px 0; border: 1px solid #bbbbbb; border-radius: {R_S}px; background: #dbdbdb; color: #0a0a0a; font-size: 0.92em; line-height: 1.45; white-space: nowrap; }}
+/* what you type (a command, anywhere: the pages, the chat, the bot's answers), each in a little box of its own,
+   never bold */
+code {{ display: inline-block; padding: 0 5px; margin: 1px 0; border: 1px solid #bbbbbb; border-radius: {R_S}px; background: #dbdbdb; color: #0a0a0a; font-size: 0.92em; line-height: 1.45; white-space: nowrap; }}
 .badge.on-off {{ margin-left: 8px; vertical-align: 2px; }}
 /* what a step holds besides its words: this device */
 .step-more {{ margin: 10px 0 0; }}
@@ -819,9 +879,22 @@ code.promo {{ display: inline-block; padding: 2px 8px; border: 1px dashed #1a7f3
 .pond .shine {{ position: absolute; top: 0; left: -60%; width: 60%; height: 100%; background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0)); animation: shine 7s ease-in-out infinite; }}
 @keyframes shine {{ 0% {{ left: -60%; }} 100% {{ left: 110%; }} }}
 /* the ripples: drawn on a canvas over the water (click.js), carried the way you move, squashed along it */
+/* the page you came from, a part at a time, in the water under the ripples: slowly in, a while to think, slowly out */
+.pond-words {{ position: absolute; top: 50%; left: 0; right: 0; margin-top: -90px; padding: 0 32px; text-align: center; color: #ffffff; pointer-events: none; opacity: 0; transition: opacity 1.6s ease; text-shadow: 0 1px 8px rgba(0, 20, 80, 0.45); }}
+.pond-words.shown {{ opacity: 0.92; }}
+.pond-head {{ display: block; max-width: 760px; margin: 0 auto 10px; font-size: 26px; line-height: 1.2; font-weight: 800; letter-spacing: -0.4px; }}
+.pond-text {{ display: block; max-width: 680px; margin: 0 auto; font-size: 18px; line-height: 1.55; }}
+.pond-count {{ display: block; margin: 14px 0 0; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }}
+@media (max-width: 699px) {{ .pond-words {{ padding: 0 18px; }} .pond-head {{ font-size: 20px; }} .pond-text {{ font-size: 16px; }} }}
+.click-back {{ margin: 0 0 12px; }}
+/* click's icon, a small circle at the end of a page's introduction and of each heading */
+.click-spot {{ display: inline-block; width: 30px; height: 30px; margin: 0 0 0 6px; border-radius: 50%; background: #d0d0d0; color: #1e64c8; text-align: center; vertical-align: middle; text-decoration: none; transition: background-color 0.15s ease, transform 0.15s ease; }}
+.click-spot svg {{ display: block; width: 18px; height: 18px; margin: 6px auto; }}
+.click-spot:hover, .click-spot:focus {{ background: #c6c6c6; transform: scale(1.08); }}
+.center .click-spot {{ margin-right: -36px; }}
 .pond canvas {{ position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }}
 @media (max-width: 699px) {{ .pond {{ height: 360px; }} }}
-.typer {{ font-family: {MONO_FONT}; font-size: 28px; font-weight: 700; color: #4ade80; }}
+.typer {{ font-family: {MONO_FONT}; font-size: 28px; font-weight: 700; color: #1a7f37; }}
 .dots span {{ display: inline-block; width: 8px; height: 8px; margin: 0 2px; border-radius: 50%; background: #444444; animation: blink 1.2s infinite; }}
 .dots span + span {{ animation-delay: 0.2s; }}
 .dots span + span + span {{ animation-delay: 0.4s; }}
@@ -841,6 +914,12 @@ code.promo {{ display: inline-block; padding: 2px 8px; border: 1px dashed #1a7f3
 .bubble {{ display: inline-block; max-width: 80%; box-sizing: border-box; padding: 10px 15px; border-radius: {R_L}px {R_L}px {R_L}px {R_S}px; background: #d0d0d0; text-align: left; line-height: 1.45; word-wrap: break-word; }}
 .msg.mine .bubble {{ border-radius: {R_L}px {R_L}px {R_S}px {R_L}px; color: #ffffff; {gradient(GRADS["mine"])} }}
 .msg.pending .bubble {{ opacity: 0.7; }}
+/* a card under an answer (a channel, the commands): its title and what it says, a tap opens it */
+.chat-card {{ display: block; margin: 0; padding: 8px 12px; border-left: 4px solid #4f46e5; border-radius: {R_M}px; background: #d0d0d0; color: #0a0a0a; text-decoration: none; line-height: 1.35; }}
+a.chat-card, a.chat-card:visited {{ color: #0a0a0a; }}
+.chat-card b {{ display: block; margin: 0 0 2px; }}
+.chat-card span {{ display: block; font-size: 13px; color: #343434; }}
+.chat-card:hover {{ background: #c6c6c6; }}
 .bubble img {{ display: inline-block; max-width: 180px; margin: 6px 4px 0 0; border-radius: {R_M}px; vertical-align: top; }}
 .card .bubble {{ background: #dbdbdb; }}
 .room-head {{ display: flex; flex-wrap: wrap; align-items: center; }}
@@ -949,7 +1028,7 @@ body.chat-page {{ background: #c6ccdf; }}
 }}
 /* the release list's form: an email and its button, on one line where there's room */
 .release {{ display: flex; flex-wrap: wrap; align-items: center; }}
-.release .field {{ flex: 1 1 200px; max-width: 320px; height: 40px; margin: 0 8px 4px 0; padding: 8px 12px; }}
+.release .field {{ flex: 1 1 200px; max-width: 320px; height: 40px; margin: 3px 8px 3px 0; padding: 8px 12px; }}
 .release .release-said {{ flex: 1 1 100%; margin: 4px 0 0; }}
 /* the emoji beside send: a panel above the box */
 .emojis {{ margin: 0 0 8px; padding: 6px; border-radius: {R_L}px; background: #dbdbdb; }}
@@ -1154,7 +1233,16 @@ def badge(text, on=None) -> str:
     return f'<span class="{cls}">{e(text)}</span>'
 
 
+# the buttons a card ends with: kept together at its foot, however tall its neighbours make it
+_CARD_END = re.compile(r'((?:\s*(?:<div class="sp-\d+"></div>)?\s*<(a|button|span)\b[^>]*\bclass="btn[^"]*"[^>]*>(?:(?!</?\2[ >]).)*</\2>)+)\s*$', re.S)
+
+
 def card(content, kind="", attrs="") -> str:
+    m = _CARD_END.search(content)
+    if m and m.start() > 0:
+        buttons = re.sub(r'^\s*(<div class="sp-\d+"></div>)?\s*', "", m.group(1))
+        content = f'<div class="card-body">{content[:m.start()]}</div>\n<div class="card-end">{buttons}</div>'
+        kind = (kind + " ends").strip()
     return f'<div class="card{" " + kind if kind else ""}"{attrs}>\n{content}\n</div>'
 
 
@@ -1177,7 +1265,8 @@ def cards(items, least=300, kind="", g=None):
 
 
 def columns(items, least=330):
-    return f'<div class="columns{" narrow" if least < 300 else ""}">\n' + "\n".join(items) + "\n</div>"
+    kind = " narrow" if least < 300 else " wide" if least >= 420 else ""
+    return f'<div class="columns{kind}">\n' + "\n".join(items) + "\n</div>"
 
 
 def label(text, muted_=False) -> str:
@@ -1192,6 +1281,12 @@ def muted(html, small=False) -> str:
 BY = f'<a class="by" href="/idealistic.company/">by <b>{BRAND}</b></a>'
 
 
+# click, here and there on every page: its icon, a tap away from the water. the page you were on comes with you,
+# a part at a time under the ripples, to think it over, and a button takes you back (site.js, click.js)
+CLICK_SPOT = (f'<a class="click-spot" href="/idealistic.click/" aria-label="Think it over by the water, on Click" '
+              f'title="Think it over by the water">{{CLICK_ICON}}</a>')
+
+
 def hero(eyebrow, h1: str, lead: str, actions: str = "", center=False) -> str:
     h1 = h1.replace("<br><span>", '<br><span class="accent">')
     top = BY + "\n" + (label(eyebrow) + "\n" if eyebrow else "")
@@ -1199,7 +1294,7 @@ def hero(eyebrow, h1: str, lead: str, actions: str = "", center=False) -> str:
     return f"""<div class="hero{" center" if center else ""}">
 {top}<hgroup>
 <h1 class="display">{h1}</h1>
-<p class="lead">{lead}</p>
+<p class="lead">{lead} {CLICK_SPOT}</p>
 </hgroup>{more}
 </div>"""
 
@@ -1209,10 +1304,26 @@ def section(sid, lab, title, body, lead=None):
     return f"""
 <section class="section" id="{sid}">
 {label(lab)}
-<h2>{title}</h2>{intro}
+<h2>{title} {CLICK_SPOT}</h2>{intro}
 {body}
 </section>
 """
+
+
+def ld(data) -> str:
+    """what a page is, for search engines (schema.org, as json-ld)"""
+    text = _json.dumps({"@context": "https://schema.org", **data}, ensure_ascii=False).replace("</", "<\\/")
+    return f'    <script type="application/ld+json">{text}</script>\n'
+
+
+def plain_text(html: str) -> str:
+    return re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", " ", html))).strip()
+
+
+ORGANIZATION = {"@type": "Organization", "name": COMPANY, "alternateName": BRAND, "url": SITE + "/",
+                "logo": SITE + "/assets/img/icon-180.png", "email": SEND_EMAIL,
+                "address": {"@type": "PostalAddress", "streetAddress": "Järvevana tee 9", "addressLocality": "Tallinn",
+                            "postalCode": "11314", "addressCountry": "EE"}}
 
 
 def head(title: str, description: str, path: str, *, index=True, extra="", look="") -> str:
@@ -1238,7 +1349,11 @@ def head(title: str, description: str, path: str, *, index=True, extra="", look=
     <meta property="og:url" content="{e(url)}">
     <meta property="og:title" content="{e(title)}">
     <meta property="og:description" content="{e(description)}">
+    <meta property="og:image" content="{SITE}/assets/img/icon-180.png">
+    <meta property="og:image:alt" content="{BRAND}">
     <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="{e(title)}">
+    <meta name="twitter:description" content="{e(description)}">
     <link rel="stylesheet" href="/assets/css/site.css">
     <script src="/assets/js/site.js"></script>
 </head>
@@ -1292,11 +1407,11 @@ def bell() -> tuple[str, str]:
 def nav(current: str = "") -> str:
     """one row: the places, then the bell and your account (narrower, cells: icons named underneath)"""
     links = "".join(f'<a class="btn s soft" href="{e(href)}"{CURRENT if key == current else ""}>'
-                     f'{icon(key)}<span class="nav-word">{wrappable(text)}</span></a>' for key, text, href in NAV)
+                     f'{icon(key)}<span class="nav-word">{wrappable(text)}</span></a>' for key, text, href in NAV if key not in OFF_NAV)
     ring, notes = bell()
     return f"""<header class="top">
 <nav class="nav" aria-label="Main">{links}</nav>
-<span class="ends">{ring}<a class="round{" on" if current == "account" else ""}" id="you" href="/account/" aria-label="Your account" title="Your account"{CURRENT if current == "account" else ""}>{icon("user")}</a></span>
+<span class="ends">{ring}<a class="round" id="help" href="/idealistic.help/" aria-label="Help" title="Help"{CURRENT if current == "faq" else ""}>{icon("faq")}</a><a class="round{" on" if current == "account" else ""}" id="you" href="/account/" aria-label="Your account" title="Your account"{CURRENT if current == "account" else ""}>{icon("user")}</a></span>
 {notes}
 </header>
 """
@@ -1309,21 +1424,31 @@ LEGAL_ICONS = {"terms_of_use": ("doc", "doc"), "privacy_policy": ("doc", "doc"),
 # spartan anticheat, kept in tribute to our creator, and warren buffett, lost on the 1st of december 2026, in memory,
 # for good
 # contact, sales, discounts and work: in the footer, before the legal pages (lit on their own page)
-FOOT_NAV = [("email", "Contact", "/idealistic.contact/"), ("sales", "Sales", "/idealistic.sale/"),
+FOOT_NAV = [("faq", "Help", "/idealistic.help/"), ("email", "Contact", "/idealistic.contact/"), ("sales", "Sales", "/idealistic.sale/"),
             ("discounts", "Discounts", "/idealistic.discount/"), ("work", "Work", "/idealistic.work/")]
 
 
-def footer(scripts=(), current="") -> str:
-    legal_links = ' <span class="sep" aria-hidden="true">&middot;</span> '.join(
-        f'<a href="{e(href)}"{CURRENT if key == current else ""}>{e(text)}</a>' for key, text, href in FOOT_NAV + LEGAL_NAV)
+def latest_news(path=""):
+    """the three newest stories, above every page's footer: not on news itself (it lists them all), and a story shows
+    the others"""
+    if path == "/idealistic.news/":
+        return ""
+    picks = [s for s in NEWS if f"/idealistic.news/{s[0]}/" != path][:3]
+    return section("latest", "News", "The latest from us.", cards([story(*s) for s in picks], 340)) if picks else ""
+
+
+def footer(scripts=(), current="", path="") -> str:
+    # two lists, us and the legal pages: in one row where it fits, side by side, one under the other, where it doesn't
+    def links(items):
+        return "".join(f'<li><a href="{e(href)}"{CURRENT if key == current else ""}>{e(text)}</a></li>' for key, text, href in items)
     tags = "".join(f'<script src="/assets/js/{name}.js" defer></script>\n' for name in scripts)
-    return f"""
+    return f"""{latest_news(path)}
 <footer class="foot" id="footer">
 <div class="card">
-<nav class="foot-links" aria-label="More">{legal_links}</nav>
+<nav class="foot-links" aria-label="More"><ul class="foot-list">{links(FOOT_NAV)}</ul><ul class="foot-list">{links(LEGAL_NAV)}</ul></nav>
 <p>&copy; {YEAR} {e(COMPANY)}, a private limited company registered in Estonia under registry code {REGISTRY_CODE}, {e(ADDRESS)}. All rights reserved.</p>
 <p>{BRAND} is a trademark of {e(COMPANY)}, registered with the European Union Intellectual Property Office under no. {TRADEMARK_NUMBER}.</p>
-<p>In tribute to our creator: <a href="https://spartan.report"{NOOPENER}>Spartan AntiCheat</a>.</p>
+<p>In tribute to our creator: <a href="https://vagdedes.com"{NOOPENER}>Spartan AntiCheat</a>.</p>
 <div class="memory">
 <p><b>In memory of Warren Buffett, always: lost on the 1st of December 2026.</b></p>
 <p>I went to Warren Buffett’s website to see if it was still plain HTML, because I was making a similar choice: plain CSS, so this website works even in the oldest browsers. I made a huge decision for my company based on him, on the very day he died, without knowing it at all. When I found out, a deep sense of loss came over me, for a man I never met, yet who reached so far that I felt his death as pain. To him, the trajectory always mattered more than the speed.</p>
@@ -1376,7 +1501,8 @@ for _, _, _href in NAV + FOOT_NAV + LEGAL_NAV + [("legal", "Legal", "/idealistic
         MENTIONS.append((r"(?<![\w.@/-])" + re.escape(_href.strip("/")) + r"(?![\w-])", _href))
 MENTIONS.append((r"\bData deletion\b", "/legal/user_data_deletion/"))
 # our creator's anti-cheat, by its name; and your account's page (never from the chat: it has no account link)
-MENTIONS.append((r"\bSpartan AntiCheat\b", "https://spartan.report"))
+MENTIONS.append((r"\bSpartan AntiCheat\b", "https://vagdedes.com"))
+MENTIONS.append((r"(?<![\w.@/-])vagdedes\.com(?![\w-])", "https://vagdedes.com"))
 MENTIONS.append((r"\bYour account\b", "/account/"))
 NOT_FROM = {"/account/": {"/"}}
 for _plan in PLANS:
@@ -1418,9 +1544,43 @@ def link_mentions(html: str, path: str) -> str:
     return "".join(out)
 
 
+# a command in words is in its little box, like in the chat: Ijoin, Ibot, /topic... (the same ones the bot boxes)
+_COMMAND = re.compile(r"(?<![\w@#/&;.-])(I(?:discover|switch)(?: (?:new|\d+))?|I(?:add|join|leave|deny|delete|mute|block)"
+                      r"(?: (?:[a-z]+(?:-[a-z]+)+|do|re|mi|fa|sol|la|si|alice))?|I(?:do|re|mi|fa|sol|la|si|who|opt|help|tutorial|bot"
+                      r"|save|revert|reset)|/topic)(?![\w-])")
+_NO_BOX = {"a", "button", "title", "script", "style", "svg", "head", "code", "textarea", "option", "select", "kbd", "tt",
+           "h1", "h2", "h3", "summary", "label"}
+
+
+def box_commands(html: str) -> str:
+    out, inside = [], []
+    for part in re.split(r"(<[^>]+>)", html):
+        if part.startswith("<"):
+            m = re.match(r"<(/?)([a-zA-Z0-9]+)", part)
+            if m and not part.endswith("/>"):
+                tag = m.group(2).lower()
+                # the ai page's typed titles (Ibot for all) are a command already, typed out
+                if not m.group(1) and tag == "span" and 'class="typer' in part:
+                    inside.append("typer")
+                elif m.group(1) and tag == "span" and inside and inside[-1] == "typer":
+                    inside.pop()
+                elif tag in _NO_BOX:
+                    if m.group(1):
+                        if inside and inside[-1] == tag:
+                            inside.pop()
+                    else:
+                        inside.append(tag)
+            out.append(part)
+            continue
+        out.append(part if inside else _COMMAND.sub(r"<code>\1</code>", part))
+    return "".join(out)
+
+
 def write(path: str, html: str) -> None:
     html = re.sub("\x00(.*?)\x01", _reveal, html, flags=re.S)
+    html = html.replace(" " + CLICK_SPOT, "").replace(CLICK_SPOT, "") if path == "/idealistic.click/" else html.replace("{CLICK_ICON}", icon("click"))
     html = link_mentions(html, path)
+    html = box_commands(html)
     # what the page loads once it's open, so a first visit can wait in gray for it (site.js): your account (the chat and
     # the account page, signed in) and the prices in your currency
     loads = [w for w, there in (("account", 'id="chat"' in html or 'id="you-page"' in html), ("prices", 'class="money"' in html)) if there]
@@ -1443,7 +1603,7 @@ SITEMAP = []
 
 def page(path, title, description, current, body, *, index=True, extra="", scripts=(), also=(), look=""):
     html = (head(title, description, path, index=index, extra=extra, look=look) + nav(current)
-            + '<main id="main">\n' + body + "\n</main>\n" + footer(scripts, current))
+            + '<main id="main">\n' + body + "\n</main>\n" + footer(scripts, current, path))
     write(path, html)
     # the same page at another address too (doremi.chat is / and /doremi.chat/), its canonical address says which
     for other in also:
@@ -1460,12 +1620,10 @@ def read_time(*parts):
 
 
 def story(slug, date, title, summary, paragraphs=()):
-    return f"""<article>
-<span class="muted small"><time datetime="{e(date)}">{e(news_date(date))}</time> · {read_time(title, summary, *paragraphs)}</span>
+    return f"""<span class="muted small"><time datetime="{e(date)}">{e(news_date(date))}</time> · {read_time(title, summary, *paragraphs)}</span>
 <span class="title"><a href="/idealistic.news/{e(slug)}/">{e(title)}</a></span>
 <p class="muted">{e(summary)}</p>
-{pill("Read the story", f"/idealistic.news/{slug}/", "page", "s", "arrow")}
-</article>"""
+{pill("Read the story", f"/idealistic.news/{slug}/", "page", "s", "arrow")}"""
 
 
 # ---------- News ----------
@@ -1476,9 +1634,15 @@ page("/idealistic.news/", f"News | {BRAND}", f"News and announcements from {BRAN
 
 for slug, date, title, summary, paragraphs in NEWS:
     body = "\n".join(f"<p>{text if isinstance(text, Raw) else e(text)}</p>" for text in paragraphs)
+    article = ld({
+        "@type": "NewsArticle", "headline": title, "description": summary, "datePublished": date, "dateModified": date,
+        "url": f"{SITE}/idealistic.news/{slug}/", "image": [SITE + "/assets/img/icon-180.png"],
+        "author": {"@type": "Organization", "name": COMPANY, "url": SITE + "/"},
+        "publisher": {"@type": "Organization", "name": COMPANY, "logo": {"@type": "ImageObject", "url": SITE + "/assets/img/icon-180.png"}}})
     page(f"/idealistic.news/{slug}/", f"{title} | {BRAND}", summary, "news",
          hero(f"{news_date(date)} · {read_time(title, summary, *paragraphs)}", e(title), e(summary)) + gap(16)
-         + '<div class="prose wide">' + card(f'<div class="story">{body}</div>' + pill("All news", "/idealistic.news/", "page", "s", "news")) + "</div>")
+         + '<div class="prose wide">' + card(f'<div class="story">{body}</div>' + pill("All news", "/idealistic.news/", "page", "s", "news")) + "</div>",
+         extra=article)
 
 for code, h1, lead in [
     ("401", "Sign-in<br><span>required.</span>", "You need to be signed in to read this story."),
@@ -1575,8 +1739,10 @@ page("/idealistic.click/", f"Click | {BRAND}",
      hero(None, "Click<br><span>Make ripples.</span>",
           "This water helped our creator deal with his ADHD. Click or tap anywhere in it, as much as you like, and "
           "watch the ripples spread and fade. Move across it and they follow you.")
-     + f"""<div class="pond" id="pond" tabindex="0" role="button" aria-label="Water: click, tap or press Enter to make ripples">
+     + f"""<div class="click-back" id="click-back" hidden>{pill("Back", "/", "soft", "s", "back", ' id="click-back-go"')} <span class="muted small" id="click-from"></span></div>
+<div class="pond" id="pond" tabindex="0" role="button" aria-label="Water: click, tap or press Enter to make ripples">
 <span class="shine" aria-hidden="true"></span>
+<div class="pond-words" id="pond-words" aria-live="polite" hidden><span class="pond-head" id="pond-head"></span><span class="pond-text" id="pond-text"></span><span class="pond-count" id="pond-count"></span></div>
 </div>""",
      scripts=("click",))
 
@@ -1688,7 +1854,8 @@ page("/idealistic.help/", f"Frequently Asked Questions (FAQ) | {BRAND}",
      hero(None, "Questions<br><span>and answers.</span>",
           f"Quick answers about {BRAND}, doremi.chat and our plans. Something missing? Email us from the Contact page.",
           pill("Contact us", "/idealistic.contact/", "soft", icon_name="email"))
-     + gap(32) + faq_items)
+     + gap(32) + faq_items,
+     extra=ld({"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": plain_text(a)}} for q, a in FAQ]}))
 
 # ---------- Work ----------
 page("/idealistic.work/", f"Work at {BRAND}",
@@ -1732,12 +1899,14 @@ def legal_tabs(key):
 
 
 def legal_page(key, path, h1, lead, body, description):
-    write(path, head(BRAND, description, path) + nav("legal") + f"""<main id="main">
+    # the records go by their names (Company, Trademark), the rest by their heading's first line
+    plain_h1 = {"company": "Company", "trademark": "Trademark"}.get(key) or re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", h1.split("<br>")[0])).strip()
+    write(path, head(f"{plain_h1} | {BRAND}", description, path) + nav("legal") + f"""<main id="main">
 <div class="tabs">{legal_tabs(key)}</div>
 {hero("Legal", h1, lead)}
 {body}
 </main>
-""" + footer())
+""" + footer(path=path))
     SITEMAP.append(path)
 
 
@@ -1761,8 +1930,9 @@ def legal(key: str, path: str, title: str, meta: list, intro: list, sections: li
     meta_html = " ".join(badge(f"{k}: {re.sub('<[^>]+>', '', v)}") for k, v in meta)
     intro_html = "\n".join(f'<p class="big">{p}</p>' for p in intro)
     contents = columns([f'<a href="#{sid}">{i + 1}. {e(heading)}</a>' for i, (sid, heading, _) in enumerate(sections)], 240)
-    body = cards([f"""<h2 class="title" id="{sid}">{e(heading)}</h2>
-{NL.join(p if p.startswith(("<ul", "<h3")) else f"<p>{p}</p>" for p in paragraphs)}""" for sid, heading, paragraphs in sections], 460)
+    # like a newspaper: each section as long as it is, none stretched to its neighbour's height
+    body = columns([card(f"""<h2 class="title" id="{sid}">{e(heading)}</h2>
+{NL.join(p if p.startswith(("<ul", "<h3")) else f"<p>{p}</p>" for p in paragraphs)}""") for sid, heading, paragraphs in sections], 460)
     legal_page(key, path, e(title), meta_html, f"""<div class="prose wide">{intro_html}</div>
 {gap(16)}
 {card(f'<details open><summary>Contents</summary>{contents}</details>')}
@@ -2281,9 +2451,16 @@ DISCOUNT_NOTE = (f'Student, teacher, non-profit, open-source, creator, or the pr
 def club_page(path, picked=None):
     picker = " ".join(pill(f"idealistic.{s}", f"/idealistic.{s}/", "solid" if s == picked else "soft", "s",
                            grad=f"g-{s}") for s in PLANS)
-    page(path, f"Club | {BRAND}",
-         "idealistic.club: seven plans for doremi.chat, " + f"€{PLAN_PRICE} a month each, each with its own character: "
-         + ", ".join(f"{s} ({CHARACTER[s][0]})" for s in PLANS) + ". Prices without VAT.",
+    if picked:
+        who, pros, cons, _ = CHARACTER[picked]
+        title = f"idealistic.{picked}, {who} | Club | {BRAND}"
+        description = (f"idealistic.{picked}, {who}: a doremi.chat plan at €{PLAN_PRICE} a month + VAT. Good at: "
+                       + ", ".join(x.lower() for x in pros) + ". Gives up: " + ", ".join(x.lower() for x in cons) + ".")
+    else:
+        title = f"Club | {BRAND}"
+        description = ("idealistic.club: seven plans for doremi.chat, " + f"€{PLAN_PRICE} a month each, each with its own character: "
+                       + ", ".join(f"{s} ({CHARACTER[s][0]})" for s in PLANS) + ". Prices without VAT.")
+    page(path, title, description,
          "club",
          hero(None, "Seven characters.<br><span>One price, or none.</span>",
               f"Seven plans at {money(PLAN_PRICE)} a month, a note each, do to si, and FREE at nothing. Each has its own "
@@ -2528,7 +2705,7 @@ def lesson(n, lid, sign, title, text, more, extra, examples, art=""):
     hide = " hidden" if n else ""
     also = f' data-also="{STEP_ALSO[lid]}"' if lid in STEP_ALSO else ""
     return f"""<div class="lesson" id="{lid}" data-lesson="{n}" data-note="{STEP_NOTES[n]}" data-read="{seconds}"{also}{hide}>
-<div class="msg"><span class="meta">doremi.chat · {STEP_NOTES[n]} · {seconds} seconds</span><div class="bubble lesson-card"><div class="beside top">{mark}<div class="words"><b class="big">{title}</b>{f" {BY}" if lid == "welcome" else ""}{badge}<br>{text}{WELCOME_APPS if lid == "welcome" else ""}</div></div>{f'<div class="lesson-more">{more}{extra}</div>' if (more or extra) else ""}</div></div>
+<div class="msg"><span class="meta">doremi.chat · {STEP_NOTES[n]} · {seconds} seconds</span><div class="bubble lesson-card"><div class="beside">{mark}<div class="words">{f'<h1 class="big">{title}</h1>' if lid == "welcome" else f'<b class="big">{title}</b>'}{f" {BY}" if lid == "welcome" else ""}{badge}</div></div><div class="lesson-text">{text}{WELCOME_APPS if lid == "welcome" else ""}</div>{f'<div class="lesson-more">{more}{extra}</div>' if (more or extra) else ""}</div></div>
 {f'<div class="msg">{weigh}</div>' if weigh else ""}
 {f'<div class="lesson-art">{art}</div>' if art else ""}
 <div class="examples" data-examples="{e(_json.dumps(examples))}"></div>
@@ -2561,6 +2738,11 @@ accounts_box = f"""<span class="title">Your accounts</span>
 <p class="muted small">Up to 7 under one email, each with its own username, number and plan, kept apart, and never two in the same channel. Every extra one needs a plan of its own: without one it's paused, then deleted after 30 days. One new account a day.</p>
 <div id="acc-list"></div>
 <div class="row">{action("New account", "solid", "s", None, ' id="acc-new"')} <span class="muted small" id="acc-status" role="status"></span></div>"""
+# the names you rent in the shop: each as all three of its addresses, and what you can ask for (we do it by hand)
+names_box = f"""<span class="title">Your names</span>
+<p class="muted small">The names you rent on our domains, on this email. Each is a website, a page and an email address. Changes and endings go through us, by email.</p>
+<div id="names-list"><p class="muted small" id="names-none">None yet. A name on {", ".join(RENTALS[:-1])} or {RENTALS[-1]} is &euro;{RENT_PRICE} a month + VAT.</p></div>
+{pill("Rent a name", "/idealistic.shop/", "soft", "s", "arrow")}"""
 data_box = f"""<span class="title">Your data</span>
 <p class="muted small">Tick what goes in the file. One download an hour.</p>
 <form id="data-pick">
@@ -2708,7 +2890,8 @@ chat = f"""<div id="chat" data-api="{API}">
 
 page("/", f"doremi.chat | {BRAND}",
      f"doremi.chat: meet people who share your interests. Write in WhatsApp, Telegram, Messenger, Instagram, Discord or on the web, and get replies right there. Made by {COMPANY}.",
-     "doremi", gap(8) + chat, extra=APP_HEAD, scripts=("chat", "install"), also=("/doremi.chat/",), look="chat-page")
+     "doremi", gap(8) + chat, extra=APP_HEAD + ld({"@graph": [ORGANIZATION, {"@type": "WebSite", "name": "doremi.chat", "url": SITE + "/", "publisher": {"@type": "Organization", "name": COMPANY}}]}),
+     scripts=("chat", "install"), also=("/doremi.chat/",), look="chat-page")
 
 # ---------- your account: its own page, the person at the top ----------
 # signed out, it signs you in (your email, or none: then the account is deleted after 24 hours, and it counts down).
@@ -2766,7 +2949,7 @@ page("/doremi.chat/notifications/", "Notifications | doremi.chat",
           "message back, it comes to your browser as a notification instead. "
           "Most of the time it's one tap: sign in, tap the bell at the top, then Turn on notifications. When it isn't, "
           "here's how.")
-     + section("devices", "Devices", "How, on yours.", device_cards)
+     + section("each-device", "Devices", "How, on yours.", device_cards)
      + section("blocked", "Blocked", "Said no before?",
                card('<p>Then the browser blocks them for this website until you allow them again: tap the icon left of '
                     'the address (a lock or a slider), find Notifications, choose Allow, and reload. Then tap the bell '
@@ -2839,14 +3022,14 @@ page("/account/", f"Your account | {BRAND}",
           "Sign in, see your account, choose your username, add and switch accounts, download your data, sign out or delete it all.")
      + f"""<div id="you-page" data-api="{API}">
 <div data-out>{cards([sign_box, guest_box], 420, "raised")}
-<div class="sp-8"></div>
+<div class="sp-12"></div>
 <p class="muted small">By signing in, you agree to the <a href="/legal/terms_of_use/">Terms of Use</a> and <a href="/legal/privacy_policy/">Privacy Policy</a>, and that what you write is used to match you, including anything sensitive you choose to share.</p>
 {CAPTCHA}</div>
-<div data-in hidden><div id="you-standing" hidden>{cards([standing_box], 420, "raised standing")}<div class="sp-16"></div></div>
+<div data-in hidden><div id="you-standing" hidden>{cards([standing_box], 420, "raised standing")}<div class="sp-20"></div></div>
 {cards([email_box, username_box, browser_box], 340, "raised")}
-<div class="sp-16"></div>
-{cards([accounts_box], 420, "raised")}
-<div class="sp-16"></div>
+<div class="sp-20"></div>
+{cards([accounts_box, names_box], 420, "raised")}
+<div class="sp-20"></div>
 {cards([data_box, delete_box], 420, "raised")}</div>
 </div>""", scripts=("account",), index=False)
 

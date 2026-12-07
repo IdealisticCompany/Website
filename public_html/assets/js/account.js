@@ -349,6 +349,7 @@
       showName(r.data);
       showStanding(r.data.standing);
       showMail(r.data);
+      showNames(r.data.rentals || []);
       showAccounts(said);
     }).catch(function () {
       dataStatus.textContent = 'That didn\'t work. Check your connection and try again.';
@@ -489,6 +490,57 @@
       mailOn.checked = !mailOn.checked;
     });
   });
+
+  // ---------- the names you rent in the shop: their addresses, and asking us to change or end one ----------
+
+  function ask(subject, body) {
+    return '/idealistic.contact/?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  }
+
+  function button(text, href) {
+    const a = document.createElement('a');
+    a.className = 'btn s soft';
+    a.href = href;
+    a.textContent = text;
+    return a;
+  }
+
+  function showNames(list) {
+    const box = $('names-list');
+    const none = $('names-none');
+
+    Array.prototype.slice.call(box.querySelectorAll('.name-row')).forEach(function (row) {
+      box.removeChild(row);
+    });
+    none.hidden = list.length > 0;
+    list.forEach(function (r) {
+      const site = r.name + '.' + r.domain;
+      const row = document.createElement('div');
+      row.className = 'name-row';
+      const title = document.createElement('a');
+      title.className = 'title';
+      title.href = 'https://' + site;
+      title.rel = 'noopener';
+      title.textContent = site;
+      const more = document.createElement('p');
+      more.className = 'muted small';
+      more.textContent = r.domain + '/' + r.name + ' · ' + r.name + '@' + r.domain
+        + (r.forward ? ', forwarded to your email' : ', not forwarded') + ' · since '
+        + new Date(r.since).toLocaleDateString(undefined, {day: 'numeric', month: 'long', year: 'numeric'});
+      const end = document.createElement('div');
+      end.className = 'name-end';
+      end.appendChild(button(r.forward ? 'Stop forwarding' : 'Forward its emails',
+        ask((r.forward ? 'Stop forwarding ' : 'Forward ') + r.name + '@' + r.domain,
+          'Please ' + (r.forward ? 'stop forwarding' : 'forward') + ' ' + r.name + '@' + r.domain + (r.forward ? '.' : ' to my email.'))));
+      end.appendChild(document.createTextNode(' '));
+      end.appendChild(button('Stop renting', ask('Stop renting ' + site,
+        'Please stop renting ' + site + ' at the end of this month.')));
+      row.appendChild(title);
+      row.appendChild(more);
+      row.appendChild(end);
+      box.appendChild(row);
+    });
+  }
 
   // ---------- how the account stands: why the dot on the person isn't green ----------
 

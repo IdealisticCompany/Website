@@ -205,4 +205,60 @@
       event.preventDefault();
     }
   });
+
+  // ---------- the page you came from (its click icon, site.js): a part at a time under the ripples, and back ----------
+  // each part stays long enough to read it and think it over, then fades into the next, all of them, round again
+  var from = null;
+
+  try {
+    from = JSON.parse(sessionStorage.getItem('idealistic-click') || 'null');
+  } catch (e) {
+    from = null;
+  }
+  // only when you came here from that page just now (the bell's link, or an old tab, is the water alone)
+  var came = (document.referrer || '').split('#')[0];
+
+  if (!from || !from.url || from.url.split('#')[0] !== came || from.url.indexOf(location.protocol + '//' + location.host + '/') !== 0) {
+    return;
+  }
+  var back = document.getElementById('click-back');
+  var go = document.getElementById('click-back-go');
+
+  go.href = from.url;
+  go.lastChild.textContent = 'Back to ' + (from.title || 'the page');
+  document.getElementById('click-from').textContent = 'Its words are in the water now, a part at a time.';
+  back.hidden = false;
+
+  var parts = from.parts || [];
+  var words = document.getElementById('pond-words');
+  var head = document.getElementById('pond-head');
+  var text = document.getElementById('pond-text');
+  var count = document.getElementById('pond-count');
+  var on = 0;
+
+  if (!parts.length) {
+    return;
+  }
+  words.hidden = false;
+
+  function show() {
+    var part = parts[on];
+    var n = (part.h + ' ' + part.t).split(/\s+/).length;
+
+    head.textContent = part.h;
+    text.textContent = part.t;
+    count.textContent = (on + 1) + ' of ' + parts.length;
+    words.className = 'pond-words shown';
+    // long enough for the slowest readers: 100 words a minute (0.6 seconds a word), and 5 seconds more to think it
+    // over, 10 at the least
+    setTimeout(function () {
+      words.className = 'pond-words';
+      setTimeout(function () {
+        on = (on + 1) % parts.length;
+        show();
+      }, still ? 200 : 1700);
+    }, Math.max(10000, n * 600 + 5000));
+  }
+
+  show();
 })();
