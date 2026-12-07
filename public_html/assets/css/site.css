@@ -518,7 +518,8 @@ code.promo { display: inline-block; padding: 2px 8px; border: 1px dashed #1a7f37
 #chat-log .squared .bubble { position: relative; z-index: 1; }
 #chat-log .squares { display: flex; flex-direction: row-reverse; align-items: flex-end; margin: -14px 0 0; }
 #chat-log .square { display: flex; flex-direction: column; justify-content: flex-end; flex: none; box-sizing: border-box; margin: 0 0 0 10px; padding: 4px 5px; overflow: hidden; border-radius: 8px; background: #c2c2c2; color: #1f1f1f; text-align: left; line-height: 1.15; }
-#chat-log .square:first-child { margin-left: 0; }
+/* they stand right to left: each one's gap is on its left, towards the next, none after the last */
+#chat-log .square:last-child { margin-left: 0; }
 /* each square comes in on its own: fades and grows from its foot */
 #chat-log .square { opacity: 0; transform: scale(0.6); transform-origin: 50% 100%; transition: opacity 0.3s ease, transform 0.3s ease; }
 #chat-log .square.in { opacity: 1; transform: none; }
