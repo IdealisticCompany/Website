@@ -925,6 +925,8 @@ code.promo {{ display: inline-block; padding: 2px 8px; border: 1px dashed #1a7f3
 .status-state.down:before {{ background: #e5262f; }}
 /* the warning on every page when something's down (site.js) */
 .status-warn {{ margin: 12px 0 0; padding: 10px 16px; border-radius: {R_M}px; background: #f3dcae; color: #3d2600; font-size: 14px; }}
+.status-warn p {{ margin: 0; }}
+.status-warn p + p {{ margin-top: 4px; }}
 .status-warn a {{ color: #3d2600; font-weight: 700; }}
 /* sign in with google and the rest: their logos in small round buttons, kept together on one line */
 .sign-with {{ margin: 2px 0 8px; }}
@@ -2967,6 +2969,12 @@ sign_with = ('<div class="sign-with"><span class="muted small">Or continue with<
              + "".join(f'<a class="round" href="{API}/auth/{p}/start" data-signin="{p}" aria-label="Continue with {name}" '
                        f'title="Continue with {name}">{icon("b-" + p)}</a>' for p, name in SIGN_WITH_ALL)
              + "</span></div>")
+# keeping an account without an email: the same, but the email they confirm becomes this account's (account.js posts
+# its sign-in). telegram confirms no email, so it isn't here
+keep_with = ('<div class="sign-with"><span class="muted small">Or keep it with</span> <span class="sign-logos">'
+             + "".join(f'<a class="round" href="{API}/auth/{p}/start" data-keep-with="{p}" aria-label="Keep it with {name}" '
+                       f'title="Keep it with {name}">{icon("b-" + p)}</a>' for p, name in SIGN_WITH_ALL if p != "telegram")
+             + "</span></div>")
 
 # signed out, the welcome message says who it is (no header saying it again above); signed in, the header says who you
 # are, and holds the bell. no name or tile there: the page already says doremi.chat, and a phone needs the room
@@ -3057,6 +3065,7 @@ email_box = f"""<span class="title">Your email</span>
 <input class="field" id="you-keep-code" autocomplete="one-time-code" maxlength="600" placeholder="The link or code from your email" hidden>
 {action("Keep it", "solid", "s", None, ' data-submit')}
 </form>
+{keep_with}
 <p class="muted small" id="you-keep-status" role="status"></p>
 </div>
 <div id="you-mail" hidden>

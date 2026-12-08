@@ -455,6 +455,8 @@ code.promo { display: inline-block; padding: 2px 8px; border: 1px dashed #1a7f37
 .status-state.down:before { background: #e5262f; }
 /* the warning on every page when something's down (site.js) */
 .status-warn { margin: 12px 0 0; padding: 10px 16px; border-radius: 12px; background: #f3dcae; color: #3d2600; font-size: 14px; }
+.status-warn p { margin: 0; }
+.status-warn p + p { margin-top: 4px; }
 .status-warn a { color: #3d2600; font-weight: 700; }
 /* sign in with google and the rest: their logos in small round buttons, kept together on one line */
 .sign-with { margin: 2px 0 8px; }

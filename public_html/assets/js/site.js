@@ -305,35 +305,84 @@
 
   // ---------- something's down (the status page's checks): a line at the top of every page says so ----------
   // asked once every 5 minutes at most (kept for the visit), quietly, and never on the status page (it says it all)
-  var STATUS_NAMES = {
-    matching: 'Matching people', ai: 'Ibot and AI answers', plans: 'Plans', email: 'Emails', captcha: 'The spam check',
-    whatsapp: 'WhatsApp', telegram: 'Telegram', messenger: 'Messenger', instagram: 'Instagram', discord: 'Discord',
-    'signin-google': 'Signing in with Google', 'signin-microsoft': 'Signing in with Microsoft',
-    'signin-apple': 'Signing in with Apple', 'signin-discord': 'Signing in with Discord', 'signin-telegram': 'Signing in with Telegram'
+  // what each one down means for you, and what still works. apps and ways to sign in, a line for all of them
+  var STATUS_SAYS = {
+    api: 'doremi.chat can\'t be reached right now: the chat, signing in and your account wait on it.',
+    matching: 'Matching people isn\'t working right now, so new messages can\'t reach anyone yet. Try again in a little while.',
+    ai: 'Ibot and AI answers aren\'t working right now. Try them again in a little while.',
+    plans: 'We can\'t check plans right now: yours stays as it was, and buying one may take a while to show.',
+    captcha: 'The spam check isn\'t loading right now, so signing in may not work while it\'s busy.'
+  };
+  var STATUS_APPS = {whatsapp: 'WhatsApp', telegram: 'Telegram', messenger: 'Messenger', instagram: 'Instagram', discord: 'Discord'};
+  var STATUS_SIGNIN = {
+    'signin-google': 'Google', 'signin-microsoft': 'Microsoft', 'signin-apple': 'Apple', 'signin-discord': 'Discord',
+    'signin-telegram': 'Telegram'
   };
 
+  function and(names) {
+    return names.length === 1 ? names[0] : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
+  }
+
+  // the lines for what's down (keys from the checks)
+  function statusLines(down) {
+    var lines = [];
+    var apps = [];
+    var signin = [];
+    var i;
+
+    for (i = 0; i < down.length; i++) {
+      if (STATUS_SAYS[down[i]]) {
+        lines.push(STATUS_SAYS[down[i]]);
+      } else if (STATUS_APPS[down[i]]) {
+        apps.push(STATUS_APPS[down[i]]);
+      } else if (STATUS_SIGNIN[down[i]]) {
+        signin.push(STATUS_SIGNIN[down[i]]);
+      }
+    }
+    if (apps.length) {
+      lines.push('Replies in ' + and(apps) + ' aren\'t getting through right now. You can write to doremi.chat here on the web meanwhile.');
+    }
+    if (signin.length) {
+      lines.push('Signing in with ' + and(signin) + ' isn\'t working right now. Use your email instead.');
+    }
+    return lines;
+  }
+
+  // one warning at most on a page, whatever asks for it: a new one takes the old one's place
   function statusWarn(down) {
     var main = document.getElementById('main');
+    var lines = statusLines(down || []);
+    var old = document.querySelectorAll('.status-warn');
+    var box;
     var line;
     var link;
+    var i;
 
-    if (!main || !down.length) {
+    for (i = 0; i < old.length; i++) {
+      old[i].parentNode.removeChild(old[i]);
+    }
+    if (!main || !lines.length) {
       return;
     }
-    line = document.createElement('p');
-    line.className = 'status-warn';
-    line.setAttribute('role', 'status');
-    line.appendChild(document.createTextNode((down.length === 1 ? down[0] + ' isn\'t' : down.slice(0, -1).join(', ') + ' and ' + down[down.length - 1] + ' aren\'t')
-      + ' working right now. We\'re on it. '));
-    link = document.createElement('a');
-    link.href = '/idealistic.status/';
-    link.textContent = 'Status';
-    line.appendChild(link);
-    main.insertBefore(line, main.firstChild);
+    box = document.createElement('div');
+    box.className = 'status-warn';
+    box.setAttribute('role', 'status');
+    for (i = 0; i < lines.length; i++) {
+      line = document.createElement('p');
+      line.appendChild(document.createTextNode(lines[i] + (i === lines.length - 1 ? ' ' : '')));
+      if (i === lines.length - 1) {
+        link = document.createElement('a');
+        link.href = '/idealistic.status/';
+        link.textContent = 'Status';
+        line.appendChild(link);
+      }
+      box.appendChild(line);
+    }
+    main.insertBefore(box, main.firstChild);
   }
 
   function statusCheck() {
-    var KEY = 'idealistic-status';
+    var KEY = 'idealistic-status-2';
     var kept = null;
 
     if (location.pathname === '/idealistic.status/' || !plainFetch || navigator.onLine === false) {
@@ -359,8 +408,8 @@
       var i;
 
       for (i = 0; i < (body.checks || []).length; i++) {
-        if (body.checks[i].state === 'down' && STATUS_NAMES[body.checks[i].key]) {
-          down.push(STATUS_NAMES[body.checks[i].key]);
+        if (body.checks[i].state === 'down' && body.checks[i].key !== 'site') {
+          down.push(body.checks[i].key);
         }
       }
       return down;
@@ -370,7 +419,7 @@
       return plainFetch.apply(window, limited(['https://api.doremi.chat/status', {mode: 'no-cors'}])).then(function () {
         return [];
       }, function () {
-        return navigator.onLine === false ? [] : ['doremi.chat'];
+        return navigator.onLine === false ? [] : ['api'];
       });
     }).then(function (down) {
       try {

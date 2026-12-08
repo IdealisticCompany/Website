@@ -930,6 +930,7 @@
     email: 'That account has no confirmed email. Sign in with your email instead.',
     cancelled: 'Signing in was cancelled.',
     closed: 'That account can\'t sign in.',
+    has: 'This account has an email already.',
     again: 'That didn\'t work. Try again, or sign in with your email.'
   };
 
@@ -966,6 +967,30 @@
     showSigned(false);
   }
   fromProvider(function (text) {
-    signStatus.textContent = text;
+    (session ? keepStatus : signStatus).textContent = text;
+  });
+
+  // keeping it with google and the rest: this sign-in goes with it in a form (never in an address), and the email
+  // they confirm there becomes this account's
+  Array.prototype.slice.call(document.querySelectorAll('a[data-keep-with]')).forEach(function (a) {
+    a.onclick = function (event) {
+      if (!session) {
+        return;
+      }
+      event.preventDefault();
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = a.href.split('?')[0];
+      form.hidden = true;
+      [['inbox', session.inbox], ['token', session.token], ['back', location.protocol + '//' + location.host + location.pathname]].forEach(function (f) {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = f[0];
+        input.value = f[1];
+        form.appendChild(input);
+      });
+      document.body.appendChild(form);
+      form.submit();
+    };
   });
 })();
