@@ -983,6 +983,17 @@ code.promo {{ display: inline-block; padding: 2px 8px; border: 1px dashed #1a7f3
 /* your message on its topics: grey squares under it, the biggest under the bubble's tail, each smaller as its % is.
    the bubble sits over their tops, their words at their feet */
 #chat-log .squared .bubble {{ position: relative; z-index: 1; }}
+/* a discovery or a channel as a whole: its topics in squares, each with what the last message moved */
+.drift {{ flex: none; margin: 0 0 8px; }}
+.drift-head {{ margin: 0 0 6px; font-size: 12px; font-weight: 600; color: #556173; }}
+.drift-row {{ display: flex; flex-wrap: wrap; align-items: flex-end; }}
+.drift-row .square {{ display: flex; flex-direction: column; justify-content: flex-end; flex: none; box-sizing: border-box; margin: 0 8px 8px 0; padding: 4px 5px; overflow: hidden; border-radius: {R_S}px; background: #c2c2c2; color: #1f1f1f; text-align: left; line-height: 1.15; transition: width 0.4s ease, height 0.4s ease; }}
+.drift-row .square b {{ display: block; font-weight: 700; white-space: nowrap; }}
+.drift-row .square span {{ display: block; overflow: hidden; font-size: 10px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }}
+.drift-row .square i {{ display: block; font-size: 10px; font-style: normal; font-weight: 700; white-space: nowrap; }}
+.drift-row .up {{ color: #1f6b3a; }}
+.drift-row .down {{ color: #a3261e; }}
+.saved-row {{ margin: 0 0 14px; }}
 #chat-log .squares {{ display: flex; flex-direction: row-reverse; align-items: flex-end; margin: -14px 0 0; }}
 #chat-log .square {{ display: flex; flex-direction: column; justify-content: flex-end; flex: none; box-sizing: border-box; margin: 0 0 0 10px; padding: 4px 5px; overflow: hidden; border-radius: {R_S}px; background: #c2c2c2; color: #1f1f1f; text-align: left; line-height: 1.15; }}
 /* they stand right to left: each one's gap is on its left, towards the next, none after the last */
@@ -2789,6 +2800,9 @@ accounts_box = f"""<span class="title">Your accounts</span>
 <div id="acc-list"></div>
 <div class="row">{action("New account", "solid", "s", None, ' id="acc-new"')} <span class="muted small" id="acc-status" role="status"></span></div>"""
 # the names you rent in the shop: each as all three of its addresses, and what you can ask for (we do it by hand)
+saved_box = """<span class="title">Your discoveries</span>
+<p class="muted small">The one you're in and the ones you saved: what each is about as a whole, and how far it moved since you saved it.</p>
+<div id="saved-list"><p class="muted small" id="saved-none">None yet. Write a message and your first discovery starts.</p></div>"""
 names_box = f"""<span class="title">Your names</span>
 <p class="muted small">The names you rent on our domains, on this email. Each is a website, a page and an email address. Changes and endings go through us, by email.</p>
 <div id="names-list"><p class="muted small" id="names-none">None yet. A name on {", ".join(RENTALS[:-1])} or {RENTALS[-1]} is &euro;{RENT_PRICE} a month + VAT.</p></div>
@@ -2901,6 +2915,7 @@ chat = f"""<div id="chat" data-api="{API}">
 </div>
 <div id="sign-thread" aria-live="polite"></div>
 </div>
+<div id="chat-drift" class="drift" aria-live="off" hidden></div>
 <div id="chat-log" aria-live="polite" data-signed-in hidden><div class="empty" data-empty>{tile("talk", "doremi", 56)}<div class="sp-12"></div><span class="title">Say what you love.</span><span class="muted">Each message reaches people into it. <code>Ihelp</code> lists every command.</span></div></div>
 <div data-signed-in hidden>
 {tour_card}
@@ -3079,6 +3094,8 @@ page("/account/", f"Your account | {BRAND}",
 {cards([email_box, username_box, browser_box], 340, "raised")}
 <div class="sp-20"></div>
 {cards([accounts_box, names_box], 420, "raised")}
+<div class="sp-20"></div>
+{cards([saved_box], 420, "raised")}
 <div class="sp-20"></div>
 {cards([data_box, delete_box], 420, "raised")}</div>
 </div>""", scripts=("account",), index=False)

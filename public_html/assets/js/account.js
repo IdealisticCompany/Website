@@ -350,6 +350,7 @@
       showStanding(r.data.standing);
       showMail(r.data);
       showNames(r.data.rentals || []);
+      showSaved(r.data.saved || []);
       showAccounts(said);
     }).catch(function () {
       dataStatus.textContent = 'That didn\'t work. Check your connection and try again.';
@@ -503,6 +504,63 @@
     a.href = href;
     a.textContent = text;
     return a;
+  }
+
+  // ---------- their discoveries: each one's topics as a whole, and how far it moved since it was saved ----------
+
+  function showSaved(list) {
+    const box = $('saved-list');
+    const none = $('saved-none');
+
+    if (!box) {
+      return;
+    }
+    Array.prototype.slice.call(box.querySelectorAll('.saved-row')).forEach(function (row) {
+      box.removeChild(row);
+    });
+    list = list.filter(function (d) { return d.drift && d.drift.length; });
+    none.hidden = list.length > 0;
+    list.forEach(function (d) {
+      const row = document.createElement('div');
+      row.className = 'saved-row';
+      const title = document.createElement('p');
+      title.className = 'small';
+      const name = document.createElement('b');
+      name.textContent = d.name || ('Discovery ' + d.id);
+      title.appendChild(name);
+      title.appendChild(document.createTextNode([d.active ? ' \u00b7 the one you\'re in' : '', d.saved ? ' \u00b7 saved' : ''].join('')));
+      row.appendChild(title);
+      const squares = document.createElement('div');
+      squares.className = 'drift-row';
+      const top = d.drift[0][1] || 1;
+      d.drift.slice(0, 6).forEach(function (t, k) {
+        const sq = document.createElement('span');
+        sq.className = 'square';
+        const side = Math.round(30 + 34 * Math.sqrt(t[1] / top));
+        const grey = Math.round(194 + (212 - 194) * (d.drift.length > 1 ? k / (Math.min(6, d.drift.length) - 1 || 1) : 0));
+        sq.style.width = sq.style.height = side + 'px';
+        sq.style.background = 'rgb(' + grey + ',' + grey + ',' + grey + ')';
+        sq.title = t[1] + '% ' + t[0] + (t[3] ? (t[3] > 0 ? ', up ' : ', down ') + Math.abs(t[3]) + ' since you saved it' : '');
+        const pct = document.createElement('b');
+        pct.textContent = t[1] + '%';
+        pct.style.fontSize = Math.max(9, Math.round(side * 0.22)) + 'px';
+        sq.appendChild(pct);
+        if (side >= 44) {
+          const word = document.createElement('span');
+          word.textContent = t[0];
+          sq.appendChild(word);
+        }
+        if (t[3] >= 1 || t[3] <= -1) {
+          const moved = document.createElement('i');
+          moved.className = t[3] > 0 ? 'up' : 'down';
+          moved.textContent = (t[3] > 0 ? '\u2191' : '\u2193') + Math.abs(t[3]);
+          sq.appendChild(moved);
+        }
+        squares.appendChild(sq);
+      });
+      row.appendChild(squares);
+      box.appendChild(row);
+    });
   }
 
   function showNames(list) {

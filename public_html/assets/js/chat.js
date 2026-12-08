@@ -1147,7 +1147,71 @@
       };
       suggest();
       useTour(h.tour);
+      useDrift(h.drift);
     }
+  }
+
+  // ---------- their discovery as a whole, above the chat: its topics, what the last message moved, and where it's
+  // heading today. each square keeps its place and grows or shrinks as it moves ----------
+  const driftBox = document.getElementById('chat-drift');
+
+  function drawDrift(row, list, sinceWord) {
+    const top = (list[0] && list[0][1]) || 1;
+    const old = {};
+    Array.prototype.slice.call(row.children).forEach(function (el) { old[el.getAttribute('data-topic')] = el; });
+    row.textContent = '';
+    list.forEach(function (t, k) {
+      const box = old[t[0]] || make('span', 'square');
+      const side = Math.round(30 + 34 * Math.sqrt(t[1] / top));
+      const grey = Math.round(194 + (212 - 194) * (list.length > 1 ? k / (list.length - 1) : 0));
+      box.setAttribute('data-topic', t[0]);
+      box.style.width = box.style.height = side + 'px';
+      box.style.background = 'rgb(' + grey + ',' + grey + ',' + grey + ')';
+      box.textContent = '';
+      const moved = sinceWord ? t[3] : t[2];
+      box.title = t[1] + '% ' + t[0] + (moved ? (moved > 0 ? ', up ' : ', down ') + Math.abs(moved) + (sinceWord ? ' ' + sinceWord : ' with your last message') : '');
+      const pct = make('b', null, t[1] + '%');
+      pct.style.fontSize = Math.max(9, Math.round(side * 0.22)) + 'px';
+      box.appendChild(pct);
+      if (side >= 44) {
+        box.appendChild(make('span', null, t[0]));
+      }
+      if (moved >= 1 || moved <= -1) {
+        box.appendChild(make('i', moved > 0 ? 'up' : 'down', (moved > 0 ? '\u2191' : '\u2193') + Math.abs(moved)));
+      }
+      row.appendChild(box);
+    });
+  }
+
+  function heading(list) {
+    let up = null, down = null;
+    list.forEach(function (t) {
+      if (t[3] >= 3 && (!up || t[3] > up[3])) { up = t; }
+      if (t[3] <= -3 && (!down || t[3] < down[3])) { down = t; }
+    });
+    const parts = [];
+    if (up) { parts.push('more ' + up[0]); }
+    if (down) { parts.push('less ' + down[0]); }
+    return parts.length ? ' \u00b7 today: ' + parts.join(', ') : '';
+  }
+
+  function useDrift(list) {
+    if (!driftBox) {
+      return;
+    }
+    list = (list || []).slice(0, 6);
+    driftBox.hidden = !list.length || !session;
+    if (driftBox.hidden) {
+      return;
+    }
+    let head = driftBox.querySelector('.drift-head');
+    let row = driftBox.querySelector('.drift-row');
+    if (!head) {
+      head = driftBox.appendChild(make('div', 'drift-head'));
+      row = driftBox.appendChild(make('div', 'drift-row'));
+    }
+    head.textContent = 'Your discovery' + heading(list);
+    drawDrift(row, list, '');
   }
 
   // ---------- the tutorial: the step they're on (the backend keeps it), as a card above the box ----------
@@ -1665,6 +1729,9 @@
   // signed out (here, or the session ran out): the message box signs in again, saying why. elsewhere: it was another
   // page or tab, which has already changed what's kept
   function signedOut(text, elsewhere) {
+    if (driftBox) {
+      driftBox.hidden = true;
+    }
     if (elsewhere) {
       session = null;
     } else {

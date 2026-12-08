@@ -516,6 +516,17 @@ code.promo { display: inline-block; padding: 2px 8px; border: 1px dashed #1a7f37
 /* your message on its topics: grey squares under it, the biggest under the bubble's tail, each smaller as its % is.
    the bubble sits over their tops, their words at their feet */
 #chat-log .squared .bubble { position: relative; z-index: 1; }
+/* a discovery or a channel as a whole: its topics in squares, each with what the last message moved */
+.drift { flex: none; margin: 0 0 8px; }
+.drift-head { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: #556173; }
+.drift-row { display: flex; flex-wrap: wrap; align-items: flex-end; }
+.drift-row .square { display: flex; flex-direction: column; justify-content: flex-end; flex: none; box-sizing: border-box; margin: 0 8px 8px 0; padding: 4px 5px; overflow: hidden; border-radius: 8px; background: #c2c2c2; color: #1f1f1f; text-align: left; line-height: 1.15; transition: width 0.4s ease, height 0.4s ease; }
+.drift-row .square b { display: block; font-weight: 700; white-space: nowrap; }
+.drift-row .square span { display: block; overflow: hidden; font-size: 10px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+.drift-row .square i { display: block; font-size: 10px; font-style: normal; font-weight: 700; white-space: nowrap; }
+.drift-row .up { color: #1f6b3a; }
+.drift-row .down { color: #a3261e; }
+.saved-row { margin: 0 0 14px; }
 #chat-log .squares { display: flex; flex-direction: row-reverse; align-items: flex-end; margin: -14px 0 0; }
 #chat-log .square { display: flex; flex-direction: column; justify-content: flex-end; flex: none; box-sizing: border-box; margin: 0 0 0 10px; padding: 4px 5px; overflow: hidden; border-radius: 8px; background: #c2c2c2; color: #1f1f1f; text-align: left; line-height: 1.15; }
 /* they stand right to left: each one's gap is on its left, towards the next, none after the last */
