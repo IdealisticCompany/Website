@@ -506,7 +506,7 @@
     document.head.appendChild(hint);
     // and its scripts and stylesheets, so the next page has them all when it comes in
     if (window.fetch && plainFetch) {
-      plainFetch.call(window, a.href, {credentials: 'same-origin'}).then(function (res) {
+      plainFetch.apply(window, limited([a.href, {credentials: 'same-origin'}])).then(function (res) {
         return res.ok ? res.text() : '';
       }).then(function (html) {
         var found = /<script[^>]+src="([^"]+)"|<link[^>]+rel="stylesheet"[^>]+href="([^"]+)"/g;
@@ -715,11 +715,42 @@
     }, 250);
   }
 
+  // no page waits long on a server (ours, or anyone's): past this a call fails like a lost connection, and the page
+  // says so. sending messages and photos, and a download of your data, get longer
+  var WAIT = 20000;
+  var WAIT_LONG = 60000;
+
+  function waitFor(url) {
+    return /\/web\/(say|image|export)\b/.test(String(url)) ? WAIT_LONG : WAIT;
+  }
+
+  function limited(args) {
+    var init = args[1] || {};
+    var copy = {};
+    var stop;
+    var k;
+
+    if (!window.AbortController || init.signal) {
+      return args;
+    }
+    stop = new AbortController();
+    setTimeout(function () {
+      stop.abort();
+    }, waitFor(args[0] && args[0].url ? args[0].url : args[0]));
+    for (k in init) {
+      if (Object.prototype.hasOwnProperty.call(init, k)) {
+        copy[k] = init[k];
+      }
+    }
+    copy.signal = stop.signal;
+    return [args[0], copy];
+  }
+
   var plainFetch = window.fetch || null;
 
   if (window.fetch) {
     window.fetch = function () {
-      var args = arguments;
+      var args = limited(arguments);
       var counted = begin();
       var settled = arrivingRequest();
       var answer;
@@ -748,6 +779,18 @@
     var request = this;
     var args = arguments;
     var settled = arrivingRequest();
+
+    // the same wait for these, and running out of it is the same as no connection
+    try {
+      if (!this.timeout) {
+        this.timeout = WAIT;
+      }
+    } catch (error) {
+      // a request that waits in place can't have one
+    }
+    if (!this.ontimeout && this.onerror) {
+      this.ontimeout = this.onerror;
+    }
 
     if (settled) {
       this.addEventListener('loadend', settled);
@@ -888,9 +931,9 @@
     notes = panel.querySelectorAll('[data-note]');
 
     function post(path, body) {
-      return plainFetch.call(window, api + path, {
+      return plainFetch.apply(window, limited([api + path, {
         method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)
-      }).then(function (r) {
+      }])).then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (data) { return {status: r.status, data: data}; });
       });
     }

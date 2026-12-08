@@ -84,15 +84,31 @@
     const holder = where.querySelector('[data-turnstile]');
 
     if (!turnstileLoading) {
+      // cloudflare's check, only when it's needed. it can't come from us (cloudflare serves it), so when it doesn't
+      // load in 15 seconds the page says so, and the next try loads it again
       turnstileLoading = new Promise(function (resolve) {
-        window.onYouTurnstile = resolve;
+        window.onYouTurnstile = function () {
+          resolve(true);
+        };
         const script = document.createElement('script');
         script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onYouTurnstile';
         script.async = true;
+        script.onerror = function () {
+          resolve(false);
+        };
+        setTimeout(function () {
+          resolve(false);
+        }, 15000);
         document.head.appendChild(script);
       });
     }
-    return turnstileLoading.then(function () {
+    return turnstileLoading.then(function (loaded) {
+      if (!loaded || !window.turnstile) {
+        turnstileLoading = null;
+        where.hidden = false;
+        holder.textContent = 'The check didn\'t load. Check your connection and try again in a moment.';
+        return '';
+      }
       return new Promise(function (resolve) {
         where.hidden = false;
         holder.textContent = '';
