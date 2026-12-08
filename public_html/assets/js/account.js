@@ -508,6 +508,31 @@
 
   // ---------- their discoveries: each one's topics as a whole, and how far it moved since it was saved ----------
 
+  // what your messages moved since the page opened: asked for again, this box alone, no reload
+  const savedRefresh = $('saved-refresh');
+
+  if (savedRefresh) {
+    savedRefresh.onclick = function () {
+      if (!session || savedRefresh.disabled) {
+        return;
+      }
+      savedRefresh.disabled = true;
+      $('saved-status').textContent = 'Looking…';
+      post('/web/data', {inbox: session.inbox, token: session.token}).then(function (r) {
+        savedRefresh.disabled = false;
+        if (r.status === 401) {
+          signedOut('You were signed out. Sign in again to see your account.');
+          return;
+        }
+        $('saved-status').textContent = '';
+        showSaved(r.data.saved || []);
+      }).catch(function () {
+        savedRefresh.disabled = false;
+        $('saved-status').textContent = 'That didn\'t work. Check your connection and try again.';
+      });
+    };
+  }
+
   function showSaved(list) {
     const box = $('saved-list');
     const none = $('saved-none');

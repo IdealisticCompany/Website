@@ -206,8 +206,8 @@
     }
   });
 
-  // ---------- the page you came from (its click icon, site.js): a part at a time under the ripples, and back ----------
-  // each part stays long enough to read it and think it over, then fades into the next, all of them, round again
+  // ---------- the page you came from (its click icon, site.js): its words crawl up the water and away, from the part
+  // you clicked in to the end, in one go, then back to it ----------
   var from = null;
 
   try {
@@ -226,14 +226,16 @@
 
   go.href = from.url;
   go.lastChild.textContent = 'Back to ' + (from.title || 'the page');
-  document.getElementById('click-from').textContent = 'Its words are in the water now, a part at a time. After the last, you go back to it.';
+  document.getElementById('click-from').textContent = 'Its words are in the water now. After the last, you go back to it.';
   back.hidden = false;
 
   var parts = from.parts || [];
   var words = document.getElementById('pond-words');
   var inner = document.getElementById('pond-inner');
-  var count = document.getElementById('pond-count');
-  var on = 0;
+  var n = 0;
+  var i;
+  var k;
+  var items;
 
   if (!parts.length) {
     return;
@@ -248,21 +250,6 @@
     inner.appendChild(el);
   }
 
-  // back a step whenever; forward only to a step already shown (one waited for), never past it
-  var prev = document.getElementById('step-prev');
-  var next = document.getElementById('step-next');
-  var reached = 0;
-  var timer = null;
-
-  on = Math.min(parts.length - 1, Math.max(0, from.start || 0));
-  reached = on;
-  document.getElementById('click-steps').hidden = false;
-
-  function buttons() {
-    prev.disabled = on === 0;
-    next.disabled = on >= reached;
-  }
-
   // the crawl's place on its tilted plane: below the water's foot (y = its own height), or far up and away
   function place(y, ms, fade) {
     var t = 'rotateX(28deg) translateY(' + y + 'px)';
@@ -273,60 +260,28 @@
     inner.style.opacity = fade ? '0' : '1';
   }
 
-  // show step i (now, when asked for; else as the last one ends)
-  function turn(i) {
-    clearTimeout(timer);
-    on = i;
-    reached = Math.max(reached, on);
-    show();
-  }
-
-  function show() {
-    var part = parts[on];
-    var items = part.items || [part];
-    var n = 0;
-
-    inner.innerHTML = '';
-    for (var k = 0; k < items.length; k++) {
+  for (i = Math.min(parts.length - 1, Math.max(0, from.start || 0)); i < parts.length; i++) {
+    items = parts[i].items || [parts[i]];
+    for (k = 0; k < items.length; k++) {
       span('pond-head', items[k].h);
       span('pond-text', items[k].t);
       n += (items[k].h + ' ' + items[k].t).split(/\s+/).length;
     }
-    count.textContent = (on + 1) + ' of ' + parts.length;
-    buttons();
-    // long enough for the slowest readers: 100 words a minute (0.6 seconds a word), and 5 seconds more to think it
-    // over, 10 at the least. after the last step, back to the page it came from
-    var ms = Math.max(10000, n * 600 + 5000);
-
-    if (still) {
-      words.className = 'pond-words still';
-      inner.style.marginTop = -Math.round(inner.offsetHeight / 2) + 'px';
-      inner.style.opacity = '1';
-    } else {
-      // from just under the water's foot, up the plane until it's small and far, fading at the end
-      words.className = 'pond-words';
-      place(inner.offsetHeight, 0, false);
-      void inner.offsetHeight;
-      place(-(inner.offsetHeight + words.offsetHeight * 2.2), ms, true);
-    }
-    timer = setTimeout(function () {
-      if (on + 1 < parts.length) {
-        turn(on + 1);
-        return;
-      }
-      location.href = from.url;
-    }, ms + (still ? 0 : 300));
   }
+  // long enough for the slowest readers: 100 words a minute (0.6 seconds a word), and 5 seconds more to think it
+  // over, 10 at the least. then back to the page it came from
+  var ms = Math.max(10000, n * 600 + 5000);
 
-  prev.onclick = function () {
-    if (on > 0) {
-      turn(on - 1);
-    }
-  };
-  next.onclick = function () {
-    if (on < reached) {
-      turn(on + 1);
-    }
-  };
-  show();
+  if (still) {
+    // no motion: all of it at once, to scroll through
+    words.className = 'pond-words still';
+  } else {
+    // from just under the water's foot, up the plane until it's small and far, fading at the end
+    place(inner.offsetHeight, 0, false);
+    void inner.offsetHeight;
+    place(-(inner.offsetHeight + words.offsetHeight * 2.2), ms, true);
+  }
+  setTimeout(function () {
+    location.href = from.url;
+  }, ms + (still ? 0 : 300));
 })();

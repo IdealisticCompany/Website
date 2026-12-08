@@ -908,6 +908,10 @@
       queue.splice(0, sent);
       show(r.data.said);
       useHints(r.data.hints);
+      // and once more in a moment: what a message moved (its discovery's squares) can come just after its answer
+      if (sent) {
+        refreshHints();
+      }
 
       if (r.status === 429 && r.data.captcha) {
         roomSay('One quick check, then your messages go.');
@@ -1820,6 +1824,9 @@
         const frame = JSON.parse(event.data);
         show(frame.said);
         (frame.tags || []).forEach(function (tag) { about(tag.n, tag.topics); });
+        if (frame.drift) {
+          useDrift(frame.drift);
+        }
         (frame.opens || []).forEach(function (o) {
           shareable(log.querySelector('[data-n="' + o.n + '"]'), {n: o.n, mine: true, opened: o.ch});
         });

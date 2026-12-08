@@ -296,7 +296,7 @@
 
   document.addEventListener('DOMContentLoaded', currency);
 
-  // ---------- click's icon: the page you're on goes with you to the water, a part at a time ----------
+  // ---------- click's icon: the page you're on goes with you to the water ----------
   // each heading starts a part, the words under it follow; a long part is cut at a sentence, so every part can be
   // read at once. click.js shows them one after another, and its back button brings you here again
   var PART = 300;

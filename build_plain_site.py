@@ -474,6 +474,7 @@ ICONS["argument"] = ('<path d="M3.5 6.5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v5a2 2 0 0 
 ICONS["bot"] = '<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4.5V8"/><circle cx="12" cy="4" r="1"/><path d="M9.5 13v.2M14.5 13v.2"/><path d="M10 16.2h4"/><path d="M3.5 12.5v2M20.5 12.5v2"/>'
 # the emoji beside send
 ICONS["smile"] = '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.2c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><path d="M9.2 9.6v.2M14.8 9.6v.2"/>'
+ICONS["refresh"] = '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/>'
 ICONS["user"] = '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-3.8 4-5.8 7.5-5.8s6.3 2 7.5 5.8"/>'
 ICONS["shop"] = '<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>'
 for _i, (_icon, _, _) in enumerate(DOREMI_PRIVACY_LINES):
@@ -898,21 +899,18 @@ code.promo {{ display: inline-block; padding: 2px 8px; border: 1px dashed #1a7f3
 .pond .shine {{ position: absolute; top: 0; left: -60%; width: 60%; height: 100%; background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0)); animation: shine 7s ease-in-out infinite; }}
 @keyframes shine {{ 0% {{ left: -60%; }} 100% {{ left: 110%; }} }}
 /* the ripples: drawn on a canvas over the water (click.js), carried the way you move, squashed along it */
-/* the page you came from, a part at a time, in the water under the ripples: slowly in, a while to think, slowly out */
-/* a step's words crawl up the water and away into the distance, the way a film's opening crawl does: a tilted plane,
-   the words sliding up it, fading out near the end. still (for anyone who asked for less motion): in the middle */
-.pond-words {{ position: absolute; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden; perspective: 420px; perspective-origin: 50% 20%; color: #ffe81f; pointer-events: none; text-shadow: 0 1px 6px rgba(0, 20, 80, 0.6); }}
+/* the page you came from, in the water under the ripples: its words crawl up the water and away into the distance,
+   the way a film's opening crawl does: a tilted plane, the words sliding up it, fading out near the end. white, like
+   the rings. still (for anyone who asked for less motion): all of it at once, to scroll through */
+.pond-words {{ position: absolute; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden; perspective: 420px; perspective-origin: 50% 20%; color: #ffffff; pointer-events: none; text-shadow: 0 1px 2px rgba(0, 20, 80, 0.45), 0 2px 14px rgba(0, 20, 80, 0.5); }}
 .pond-crawl {{ position: absolute; left: 50%; bottom: 0; width: 620px; margin-left: -310px; text-align: justify; transform-origin: 50% 100%; transform: rotateX(28deg) translateY(100%); }}
 .pond-head {{ display: block; margin: 0 0 14px; text-align: center; font-size: 30px; line-height: 1.2; font-weight: 800; letter-spacing: 0.02em; }}
 .pond-text {{ display: block; font-size: 22px; line-height: 1.5; font-weight: 700; }}
 .pond-text + .pond-head {{ margin-top: 30px; }}
-.pond-count {{ position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; color: #ffffff; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }}
-.pond-words.still .pond-crawl {{ top: 50%; bottom: auto; text-align: center; transform: none; transition: opacity 0.6s ease; }}
+.pond-words.still {{ overflow-y: auto; pointer-events: auto; }}
+.pond-words.still .pond-crawl {{ position: static; margin: 0 auto; padding: 24px 0; text-align: center; transform: none; }}
 @media (max-width: 699px) {{ .pond-crawl {{ width: 88%; margin-left: -44%; }} .pond-head {{ font-size: 22px; }} .pond-text {{ font-size: 17px; }} }}
 .click-back {{ margin: 0 0 12px; }}
-/* a step back, a step forward (only to one already shown) */
-.click-steps {{ margin: -2px 0 14px; text-align: center; }}
-.click-steps .btn[disabled] {{ opacity: 0.45; cursor: default; }}
 /* click's icon, a small circle at the end of a page's introduction and of each heading */
 .click-spot {{ display: inline-block; width: 30px; height: 30px; margin: 0 0 0 6px; border-radius: 50%; background: #d0d0d0; color: #1e64c8; text-align: center; vertical-align: middle; text-decoration: none; transition: background-color 0.15s ease, transform 0.15s ease; }}
 .click-spot svg {{ display: block; width: 18px; height: 18px; margin: 6px auto; }}
@@ -1331,7 +1329,7 @@ BY = f'<a class="by" href="/idealistic.company/">by <b>{BRAND}</b></a>'
 
 
 # click, here and there on every page: its icon, a tap away from the water. the page you were on comes with you,
-# a part at a time under the ripples, to think it over, and a button takes you back (site.js, click.js)
+# its words crawling up under the ripples, to think it over, and a button takes you back (site.js, click.js)
 CLICK_SPOT = (f'<a class="click-spot" href="/idealistic.click/" aria-label="Think it over by the water, on Click" '
               f'title="Think it over by the water">{{CLICK_ICON}}</a>')
 
@@ -1795,9 +1793,8 @@ page("/idealistic.click/", f"Click | {BRAND}",
      + f"""<div class="click-back" id="click-back" hidden>{pill("Back", "/", "soft", "s", "back", ' id="click-back-go"')} <span class="muted small" id="click-from"></span></div>
 <div class="pond" id="pond" tabindex="0" role="button" aria-label="Water: click, tap or press Enter to make ripples">
 <span class="shine" aria-hidden="true"></span>
-<div class="pond-words" id="pond-words" aria-live="polite" hidden><div class="pond-crawl" id="pond-inner"></div><span class="pond-count" id="pond-count"></span></div>
-</div>
-<div class="click-steps" id="click-steps" hidden>{action("Back a step", "soft", "s", "back", ' id="step-prev"')} {action("Next step", "soft", "s", "arrow", ' id="step-next"')}</div>""",
+<div class="pond-words" id="pond-words" aria-live="polite" hidden><div class="pond-crawl" id="pond-inner"></div></div>
+</div>""",
      scripts=("click",))
 
 
@@ -2810,9 +2807,10 @@ accounts_box = f"""<span class="title">Your accounts</span>
 <div id="acc-list"></div>
 <div class="row">{action("New account", "solid", "s", None, ' id="acc-new"')} <span class="muted small" id="acc-status" role="status"></span></div>"""
 # the names you rent in the shop: each as all three of its addresses, and what you can ask for (we do it by hand)
-saved_box = """<span class="title">Your discoveries</span>
+saved_box = f"""<span class="title">Your discoveries</span>
 <p class="muted small">The one you're in and the ones you saved: what each is about as a whole, and how far it moved since you saved it.</p>
-<div id="saved-list"><p class="muted small" id="saved-none">None yet. Write a message and your first discovery starts.</p></div>"""
+<div id="saved-list"><p class="muted small" id="saved-none">None yet. Write a message and your first discovery starts.</p></div>
+<div class="sp-8"></div>{action("Refresh", "soft", "s", "refresh", ' id="saved-refresh"')} <span class="muted small" id="saved-status" role="status"></span>"""
 names_box = f"""<span class="title">Your names</span>
 <p class="muted small">The names you rent on our domains, on this email. Each is a website, a page and an email address. Changes and endings go through us, by email.</p>
 <div id="names-list"><p class="muted small" id="names-none">None yet. A name on {", ".join(RENTALS[:-1])} or {RENTALS[-1]} is &euro;{RENT_PRICE} a month + VAT.</p></div>
