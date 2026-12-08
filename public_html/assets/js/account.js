@@ -981,15 +981,14 @@
 
   // keeping it with google and the rest: this sign-in goes with it in a form (never in an address), and the email
   // they confirm there becomes this account's
-  Array.prototype.slice.call(document.querySelectorAll('a[data-keep-with]')).forEach(function (a) {
-    a.onclick = function (event) {
+  Array.prototype.slice.call(document.querySelectorAll('[data-keep-with]')).forEach(function (button) {
+    button.onclick = function () {
       if (!session) {
         return;
       }
-      event.preventDefault();
       const form = document.createElement('form');
       form.method = 'POST';
-      form.action = a.href.split('?')[0];
+      form.action = api + '/auth/' + button.getAttribute('data-keep-with') + '/start';
       form.hidden = true;
       [['inbox', session.inbox], ['token', session.token], ['back', location.protocol + '//' + location.host + location.pathname]].forEach(function (f) {
         const input = document.createElement('input');

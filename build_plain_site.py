@@ -2971,10 +2971,11 @@ sign_with = ('<div class="sign-with"><span class="muted small">Or continue with<
                        f'title="Continue with {name}">{icon("b-" + p)}</a>' for p, name in SIGN_WITH_ALL)
              + "</span></div>")
 # keeping an account without an email: the same, but the email they confirm becomes this account's (account.js posts
-# its sign-in). telegram confirms no email, so it isn't here
+# its sign-in). buttons, not links: a link opened in a new tab would sign in instead, and lose this account. telegram
+# confirms no email, so it isn't here
 keep_with = ('<div class="sign-with"><span class="muted small">Or keep it with</span> <span class="sign-logos">'
-             + "".join(f'<a class="round" href="{API}/auth/{p}/start" data-keep-with="{p}" aria-label="Keep it with {name}" '
-                       f'title="Keep it with {name}">{icon("b-" + p)}</a>' for p, name in SIGN_WITH_ALL if p != "telegram")
+             + "".join(f'<button type="button" class="round" data-keep-with="{p}" aria-label="Keep it with {name}" '
+                       f'title="Keep it with {name}">{icon("b-" + p)}</button>' for p, name in SIGN_WITH_ALL if p != "telegram")
              + "</span></div>")
 
 # signed out, the welcome message says who it is (no header saying it again above); signed in, the header says who you
