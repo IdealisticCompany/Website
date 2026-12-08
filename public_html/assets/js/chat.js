@@ -623,10 +623,11 @@
 
     list.forEach(function (m) {
       if (shown.has(m.n)) {
-        // shown already: what it's about may have come since
+        // shown already: what it's about, and the channel it opened, may have come since
         if (m.topics) {
           about(m.n, m.topics);
         }
+        shareable(log.querySelector('[data-n="' + m.n + '"]'), m);
         return;
       }
       shown.add(m.n);
@@ -655,6 +656,7 @@
       }
       log.insertBefore(row.tr, before || log.querySelector('[data-pending]'));
       appear(row.tr);
+      shareable(row.tr, m);
 
       if (m.topics) {
         about(m.n, m.topics);
@@ -713,7 +715,153 @@
     });
     const msg = row.querySelector('[data-text]').parentNode;
     msg.classList.add('squared');
-    msg.appendChild(squares);
+    msg.insertBefore(squares, msg.querySelector('.share-line'));
+  }
+
+  // ---------- sharing: your message with its channel's card, or a channel a message came in, as an invite ----------
+  // (never anyone else's words). on phones the system's share sheet, on computers a menu of places to post it
+  const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+
+  function shareable(row, m) {
+    if (!row || row.querySelector('.share') || row.hasAttribute('data-pending')) {
+      return;
+    }
+    const ch = m.mine ? (m.opened || m.channel) : m.channel;
+    const said = (row.querySelector('[data-text]') || {}).textContent || '';
+
+    if (!ch || (m.mine && isCommand(said))) {
+      return;
+    }
+    const button = make('button', 'share', m.mine ? 'Share' : 'Invite to #' + ch);
+    button.type = 'button';
+    button.title = m.mine ? 'Share your message: whoever opens the link can join #' + ch : 'Share #' + ch + ': whoever opens the link can join it';
+    button.addEventListener('click', function () {
+      share(m.mine ? {n: m.n} : {channel: ch}, button);
+    });
+    // on a line of its own under the message (its menu opens under it)
+    const line = make('div', 'share-line');
+    line.appendChild(button);
+    row.appendChild(line);
+  }
+
+  // a command (Ijoin, Iwho, I alone, #jazz, @re hi...) isn't something to share
+  function isCommand(t) {
+    t = t.trim();
+    if (/^[\/#@!*&%$.]/.test(t) || t === 'I') {
+      return true;
+    }
+    const w = /^I([a-z]+)(\s|$)/.exec(t);
+    return Boolean(w) && COMMANDS.some(function (c) { return c[0] === w[1]; });
+  }
+
+  const PLACES = [
+    ['X', function (d) { return 'https://x.com/intent/post?text=' + encodeURIComponent(d.text) + '&url=' + encodeURIComponent(d.url); }],
+    ['Bluesky', function (d) { return 'https://bsky.app/intent/compose?text=' + encodeURIComponent(d.text + ' ' + d.url); }],
+    ['Threads', function (d) { return 'https://www.threads.net/intent/post?text=' + encodeURIComponent(d.text + ' ' + d.url); }],
+    ['Facebook', function (d) { return 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(d.url); }],
+    ['LinkedIn', function (d) { return 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(d.url); }],
+    ['Reddit', function (d) { return 'https://www.reddit.com/submit?url=' + encodeURIComponent(d.url) + '&title=' + encodeURIComponent(d.text); }],
+    ['WhatsApp', function (d) { return 'https://wa.me/?text=' + encodeURIComponent(d.text + ' ' + d.url); }],
+    ['Telegram', function (d) { return 'https://t.me/share/url?url=' + encodeURIComponent(d.url) + '&text=' + encodeURIComponent(d.text); }]
+  ];
+
+  function share(what, button) {
+    if (!session) {
+      return;
+    }
+    const was = button.textContent;
+    button.disabled = true;
+    post('/web/share', Object.assign({inbox: session.inbox, token: session.token}, what)).then(function (r) {
+      button.disabled = false;
+
+      if (r.status !== 200 || !r.data.url) {
+        button.textContent = 'Nothing to share yet';
+        setTimeout(function () { button.textContent = was; }, 2500);
+        return;
+      }
+      if (coarse && navigator.share) {
+        navigator.share({text: r.data.text, url: r.data.url}).catch(function () {});
+        return;
+      }
+      places(button, r.data);
+    }).catch(function () {
+      button.disabled = false;
+    });
+  }
+
+  function places(button, d) {
+    const open = button.parentNode.querySelector('.share-menu');
+
+    if (open) {
+      open.remove();
+      return;
+    }
+    const menu = make('div', 'share-menu');
+    menu.setAttribute('role', 'group');
+    menu.setAttribute('aria-label', 'Share on');
+    PLACES.forEach(function (p) {
+      const a = make('a', null, p[0]);
+      a.href = p[1](d);
+      a.target = '_blank';
+      a.rel = 'noopener';
+      menu.appendChild(a);
+    });
+    const copy = make('button', null, 'Copy link');
+    copy.type = 'button';
+    copy.addEventListener('click', function () {
+      const done = function () { copy.textContent = 'Copied'; };
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(d.url).then(done).catch(function () { prompt('Copy the link:', d.url); });
+      } else {
+        prompt('Copy the link:', d.url);
+      }
+    });
+    menu.appendChild(copy);
+    button.parentNode.insertBefore(menu, button.nextSibling);
+  }
+
+  // ---------- an invite: a shared link brought them (?invite=), kept until they're signed in, then used once ----------
+  function pendingInvite() {
+    const m = /[?&]invite=([^&#]+)/.exec(location.search);
+    try {
+      if (m) {
+        sessionStorage.setItem('doremi-invite', decodeURIComponent(m[1]));
+        history.replaceState(null, '', location.pathname + location.hash);
+      }
+      return sessionStorage.getItem('doremi-invite');
+    } catch (error) {
+      return m ? decodeURIComponent(m[1]) : null;
+    }
+  }
+
+  function useInvite() {
+    const invite = pendingInvite();
+
+    if (!invite || !session) {
+      return;
+    }
+    try {
+      sessionStorage.removeItem('doremi-invite');
+    } catch (error) {
+      // kept for this page only
+    }
+    const note = document.getElementById('invite-note');
+    if (note) {
+      note.remove();
+    }
+    post('/web/invite', {inbox: session.inbox, token: session.token, invite: invite}).catch(function () {});
+  }
+
+  function inviteNote() {
+    const invite = pendingInvite();
+    const intro = document.getElementById('intro');
+
+    if (!invite || !intro || document.getElementById('invite-note')) {
+      return;
+    }
+    const note = make('p', 'invite-note', 'You\'re invited to #' + invite.split('~')[0] + '. Sign in, or start without an email, and you\'re in.');
+    note.id = 'invite-note';
+    intro.insertBefore(note, intro.firstChild);
   }
 
   function roomSay(text) {
@@ -1672,6 +1820,9 @@
         const frame = JSON.parse(event.data);
         show(frame.said);
         (frame.tags || []).forEach(function (tag) { about(tag.n, tag.topics); });
+        (frame.opens || []).forEach(function (o) {
+          shareable(log.querySelector('[data-n="' + o.n + '"]'), {n: o.n, mine: true, opened: o.ch});
+        });
         refreshHints();
       } catch (error) {
         // not ours
@@ -1721,6 +1872,7 @@
       useHints(r.data.hints);
 
       toBottom();
+      useInvite();
     }).catch(function () {
       // the socket catches up when it connects
     });
@@ -1840,6 +1992,7 @@
     enter();
   } else {
     signedView(false);
+    inviteNote();
   }
   if (!fromLink()) {
     if (/[?&]u=/.test(location.search)) {

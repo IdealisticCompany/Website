@@ -994,6 +994,14 @@ code.promo {{ display: inline-block; padding: 2px 8px; border: 1px dashed #1a7f3
 .drift-row .up {{ color: #1f6b3a; }}
 .drift-row .down {{ color: #a3261e; }}
 .saved-row {{ margin: 0 0 14px; }}
+/* sharing: under a message, and the places to post it */
+.share-line {{ display: block; }}
+.msg .share {{ display: inline-block; margin: 4px 8px 0; padding: 2px 8px; border: 0; border-radius: {R_S}px; background: transparent; color: #4f46e5; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }}
+.msg .share:hover, .msg .share:focus {{ background: #e6e6f2; }}
+.share-menu {{ display: block; margin: 6px 8px 0; }}
+.share-menu a, .share-menu button {{ display: inline-block; margin: 0 0 6px 6px; padding: 5px 10px; border: 0; border-radius: {R_S}px; background: #e6e6f2; color: #1f1f1f; font: inherit; font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer; }}
+.share-menu a:hover, .share-menu button:hover {{ background: #d6d6ea; }}
+.invite-note {{ margin: 0 0 12px; padding: 10px 12px; border-radius: {R_M}px; background: #e6e6f2; font-size: 14px; font-weight: 600; }}
 #chat-log .squares {{ display: flex; flex-direction: row-reverse; align-items: flex-end; margin: -14px 0 0; }}
 #chat-log .square {{ display: flex; flex-direction: column; justify-content: flex-end; flex: none; box-sizing: border-box; margin: 0 0 0 10px; padding: 4px 5px; overflow: hidden; border-radius: {R_S}px; background: #c2c2c2; color: #1f1f1f; text-align: left; line-height: 1.15; }}
 /* they stand right to left: each one's gap is on its left, towards the next, none after the last */
@@ -1919,10 +1927,12 @@ page("/idealistic.work/", f"Work at {BRAND}",
 
 # ---------- AI ----------
 def ai_section(slug, product, title, tools, notes):
-    tool_cards = cards([f"""<span class="typer ink-seat">{e(cmd)}</span>
+    items = [f"""<span class="typer ink-seat">{e(cmd)}</span>
 <span class="title">{e(what)}</span>
 <p class="muted">{e(text)}</p>
-{pill(f"idealistic.{plan}", href, "solid", "s", grad=f"g-{plan}") if plan else pill("Try it in the chat", href, "solid", "s", "doremi")}""" for cmd, what, text, (plan, href) in tools], 420)
+{pill(f"idealistic.{plan}", href, "solid", "s", grad=f"g-{plan}") if plan else pill("Try it in the chat", href, "solid", "s", "doremi")}""" for cmd, what, text, (plan, href) in tools]
+    # two a row: an odd last one takes the whole row, no empty space beside it
+    tool_cards = (cards(items[:-1], 420) + gap(20) + card(items[-1])) if len(items) % 2 and len(items) > 1 else cards(items, 420)
     lines = "\n".join(f'<li>{tile("check", "ai", 28)}{e(n)}</li>' for n in notes)
     return section(slug, product, e(title), tool_cards + gap(20) + card(f"""<span class="title">What it reads, and where it runs.</span>
 <ul class="ticks tiles">
