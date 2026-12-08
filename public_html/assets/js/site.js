@@ -311,7 +311,8 @@
     matching: 'Matching people isn\'t working right now, so new messages can\'t reach anyone yet. Try again in a little while.',
     ai: 'Ibot and AI answers aren\'t working right now. Try them again in a little while.',
     plans: 'We can\'t check plans right now: yours stays as it was, and buying one may take a while to show.',
-    captcha: 'The spam check isn\'t loading right now, so signing in may not work while it\'s busy.'
+    captcha: 'The spam check isn\'t loading right now, so signing in may not work while it\'s busy.',
+    email: 'Emails aren\'t going out right now, so sign-in codes may not arrive. Try again in a little while.'
   };
   var STATUS_APPS = {whatsapp: 'WhatsApp', telegram: 'Telegram', messenger: 'Messenger', instagram: 'Instagram', discord: 'Discord'};
   var STATUS_SIGNIN = {
@@ -328,8 +329,12 @@
     var lines = [];
     var apps = [];
     var signin = [];
+    var has = {};
     var i;
 
+    for (i = 0; i < down.length; i++) {
+      has[down[i]] = true;
+    }
     for (i = 0; i < down.length; i++) {
       if (STATUS_SAYS[down[i]]) {
         lines.push(STATUS_SAYS[down[i]]);
@@ -340,10 +345,14 @@
       }
     }
     if (apps.length) {
-      lines.push('Replies in ' + and(apps) + ' aren\'t getting through right now. You can write to doremi.chat here on the web meanwhile.');
+      // the web only helps when matching and the backend work
+      lines.push('Replies in ' + and(apps) + ' aren\'t getting through right now.'
+        + (has.matching || has.api ? '' : ' You can write to doremi.chat here on the web meanwhile.'));
     }
     if (signin.length) {
-      lines.push('Signing in with ' + and(signin) + ' isn\'t working right now. Use your email instead.');
+      // and email only helps when it's going out and the spam check loads
+      lines.push('Signing in with ' + and(signin) + ' isn\'t working right now.'
+        + (has.email || has.captcha || has.api ? '' : ' Use your email instead.'));
     }
     return lines;
   }
@@ -400,7 +409,7 @@
     plainFetch.apply(window, limited(['https://api.doremi.chat/status'])).then(function (res) {
       // a server error is our backend down; anything else that isn't the checks (not there yet) says nothing
       if (res.status >= 500) {
-        throw new Error('down');
+        return {checks: [{key: 'api', state: 'down'}]};
       }
       return res.json().catch(function () { return {}; });
     }).then(function (body) {

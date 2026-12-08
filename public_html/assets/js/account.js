@@ -930,7 +930,6 @@
     email: 'That account has no confirmed email. Sign in with your email instead.',
     cancelled: 'Signing in was cancelled.',
     closed: 'That account can\'t sign in.',
-    has: 'This account has an email already.',
     again: 'That didn\'t work. Try again, or sign in with your email.'
   };
 
@@ -942,7 +941,7 @@
     }
     history.replaceState(null, '', location.pathname + location.search.replace(/[?&]signin(_error)?=[^&#]+/, '').replace(/^&/, '?') + location.hash);
     if (q[1]) {
-      tell(PROVIDER_SAYS[q[2]] || PROVIDER_SAYS.again);
+      tell(PROVIDER_SAYS[q[2]] || PROVIDER_SAYS.again, q[2]);
       return true;
     }
     post('/web/oauth', {code: q[2]}).then(function (r) {
@@ -953,10 +952,10 @@
           done();
         }
       } else {
-        tell(PROVIDER_SAYS.again);
+        tell(PROVIDER_SAYS.again, 'again');
       }
     }).catch(function () {
-      tell(PROVIDER_SAYS.again);
+      tell(PROVIDER_SAYS.again, 'again');
     });
     return true;
   }
@@ -966,8 +965,18 @@
   } else {
     showSigned(false);
   }
-  fromProvider(function (text) {
-    (session ? keepStatus : signStatus).textContent = text;
+  // signed in, it was keeping the account: its own words. "has" (an email came meanwhile) needs none: the page shows it
+  const KEEP_SAYS = {
+    email: 'That account has no confirmed email. Keep it with your email instead.',
+    again: 'That didn\'t work. Try again, or keep it with your email.'
+  };
+
+  fromProvider(function (text, code) {
+    if (!session) {
+      signStatus.textContent = text;
+    } else if (code !== 'has') {
+      keepStatus.textContent = KEEP_SAYS[code] || text;
+    }
   });
 
   // keeping it with google and the rest: this sign-in goes with it in a form (never in an address), and the email

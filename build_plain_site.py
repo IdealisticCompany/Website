@@ -2630,7 +2630,8 @@ page("/idealistic.contact/", f"Contact | {BRAND}", f"Write to {COMPANY}: signed 
 
 
 # ---------- status: is everything we rely on working. checked when the page opens (status.js asks the backend's
-# /status, which checks at most once a minute), not watched live. the names here are site.js's too, for its warning ----------
+# /status, which checks at most once a minute), not watched live. site.js's warning uses the same keys (with its own
+# words for each): a new check needs a line there too ----------
 STATUS_GROUPS = [
     ("doremi.chat", "What it runs on.", [("api", "The backend"), ("site", "Our website"), ("matching", "Matching people"),
                                          ("ai", "Ibot and AI answers"), ("plans", "Plans"), ("email", "Emails"),
