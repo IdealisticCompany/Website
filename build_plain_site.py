@@ -481,9 +481,11 @@ for _i, (_icon, _, _) in enumerate(DOREMI_PRIVACY_LINES):
     ICONS[f"privacy{_i}"] = _icon
 # the apps' own logos (simple icons, cc0), filled: #b-<name>
 BRAND_ICONS = {}
-for _slug in ["whatsapp", "telegram", "messenger", "instagram", "discord"]:
+for _slug in ["whatsapp", "telegram", "messenger", "instagram", "discord", "google", "apple"]:
     _src = (ROOT / "assets/img/brands" / f"{_slug}.svg").read_text()
     BRAND_ICONS[_slug] = "".join(f'<path d="{d}"/>' for d in re.findall(r' d="([^"]+)"', _src))
+# microsoft's four squares (not in simple icons)
+BRAND_ICONS["microsoft"] = '<path d="M2 2h9.5v9.5H2zM12.5 2H22v9.5h-9.5zM2 12.5h9.5V22H2zM12.5 12.5H22V22h-9.5z"/>'
 
 # gradients: the brand's (navy, indigo, violet), each app's tile, each plan. css classes bg-<name>
 GRADS = {
@@ -911,9 +913,13 @@ code.promo {{ display: inline-block; padding: 2px 8px; border: 1px dashed #1a7f3
 .pond-words.still .pond-crawl {{ position: static; margin: 0 auto; padding: 24px 0; text-align: center; transform: none; }}
 @media (max-width: 699px) {{ .pond-crawl {{ width: 88%; margin-left: -44%; }} .pond-head {{ font-size: 22px; }} .pond-text {{ font-size: 17px; }} }}
 .click-back {{ margin: 0 0 12px; }}
-/* sign in with google and the rest: a row of small buttons that wraps */
-.sign-with {{ margin: 4px 0 10px; line-height: 2.6; }}
-.sign-with .muted {{ margin-right: 4px; }}
+/* sign in with google and the rest: their logos in small round buttons, kept together on one line */
+.sign-with {{ margin: 2px 0 8px; }}
+.sign-with .muted {{ display: inline-block; margin: 0 4px 0 0; vertical-align: middle; line-height: 32px; }}
+.sign-logos {{ display: inline-block; white-space: nowrap; vertical-align: middle; }}
+.sign-logos .round {{ width: 32px; height: 32px; margin: 0 4px 0 0; background: #e2e2e2; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14); }}
+.sign-logos .round:hover {{ background: #ececec; }}
+.sign-logos .round svg {{ width: 16px; height: 16px; margin: 8px auto; }}
 /* click's icon, a small circle at the end of a page's introduction and of each heading */
 .click-spot {{ display: inline-block; width: 30px; height: 30px; margin: 0 0 0 6px; border-radius: 50%; background: #d0d0d0; color: #1e64c8; text-align: center; vertical-align: middle; text-decoration: none; transition: background-color 0.15s ease, transform 0.15s ease; }}
 .click-spot svg {{ display: block; width: 18px; height: 18px; margin: 6px auto; }}
@@ -2919,9 +2925,11 @@ emoji_buttons = (f'<div class="emoji-tabs" role="toolbar" aria-label="Kinds">{em
 # signing in with another account: each confirms an email (telegram: who you are there) and that's your account, a new
 # one made at once. site.js points each at the page you're on, to come back to it
 SIGN_WITH_ALL = [("google", "Google"), ("microsoft", "Microsoft"), ("apple", "Apple"), ("discord", "Discord"), ("telegram", "Telegram")]
-sign_with = ('<div class="sign-with"><span class="muted small">Or continue with</span> '
-             + " ".join(pill(name, f"{API}/auth/{p}/start", "soft", "s", None, f' data-signin="{p}"') for p, name in SIGN_WITH_ALL)
-             + "</div>")
+# each a round button with its logo: one short line, and on a narrow screen the logos go under the words together
+sign_with = ('<div class="sign-with"><span class="muted small">Or continue with</span> <span class="sign-logos">'
+             + "".join(f'<a class="round" href="{API}/auth/{p}/start" data-signin="{p}" aria-label="Continue with {name}" '
+                       f'title="Continue with {name}">{icon("b-" + p)}</a>' for p, name in SIGN_WITH_ALL)
+             + "</span></div>")
 
 # signed out, the welcome message says who it is (no header saying it again above); signed in, the header says who you
 # are, and holds the bell. no name or tile there: the page already says doremi.chat, and a phone needs the room
