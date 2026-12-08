@@ -303,6 +303,87 @@
     });
   });
 
+  // ---------- something's down (the status page's checks): a line at the top of every page says so ----------
+  // asked once every 5 minutes at most (kept for the visit), quietly, and never on the status page (it says it all)
+  var STATUS_NAMES = {
+    matching: 'Matching people', ai: 'Ibot and AI answers', plans: 'Plans', email: 'Emails', captcha: 'The spam check',
+    whatsapp: 'WhatsApp', telegram: 'Telegram', messenger: 'Messenger', instagram: 'Instagram', discord: 'Discord',
+    'signin-google': 'Signing in with Google', 'signin-microsoft': 'Signing in with Microsoft',
+    'signin-apple': 'Signing in with Apple', 'signin-discord': 'Signing in with Discord', 'signin-telegram': 'Signing in with Telegram'
+  };
+
+  function statusWarn(down) {
+    var main = document.getElementById('main');
+    var line;
+    var link;
+
+    if (!main || !down.length) {
+      return;
+    }
+    line = document.createElement('p');
+    line.className = 'status-warn';
+    line.setAttribute('role', 'status');
+    line.appendChild(document.createTextNode((down.length === 1 ? down[0] + ' isn\'t' : down.slice(0, -1).join(', ') + ' and ' + down[down.length - 1] + ' aren\'t')
+      + ' working right now. We\'re on it. '));
+    link = document.createElement('a');
+    link.href = '/idealistic.status/';
+    link.textContent = 'Status';
+    line.appendChild(link);
+    main.insertBefore(line, main.firstChild);
+  }
+
+  function statusCheck() {
+    var KEY = 'idealistic-status';
+    var kept = null;
+
+    if (location.pathname === '/idealistic.status/' || !plainFetch || navigator.onLine === false) {
+      return;
+    }
+    try {
+      kept = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+    } catch (error) {
+      kept = null;
+    }
+    if (kept && new Date().getTime() - kept.at < 5 * 60 * 1000) {
+      statusWarn(kept.down);
+      return;
+    }
+    plainFetch.apply(window, limited(['https://api.doremi.chat/status'])).then(function (res) {
+      // a server error is our backend down; anything else that isn't the checks (not there yet) says nothing
+      if (res.status >= 500) {
+        throw new Error('down');
+      }
+      return res.json().catch(function () { return {}; });
+    }).then(function (body) {
+      var down = [];
+      var i;
+
+      for (i = 0; i < (body.checks || []).length; i++) {
+        if (body.checks[i].state === 'down' && STATUS_NAMES[body.checks[i].key]) {
+          down.push(STATUS_NAMES[body.checks[i].key]);
+        }
+      }
+      return down;
+    }, function () {
+      // no answer we may read: ask once more without reading it. if it answers at all it's there (an older backend
+      // without these checks); if not, everything in doremi.chat waits on it
+      return plainFetch.apply(window, limited(['https://api.doremi.chat/status', {mode: 'no-cors'}])).then(function () {
+        return [];
+      }, function () {
+        return navigator.onLine === false ? [] : ['doremi.chat'];
+      });
+    }).then(function (down) {
+      try {
+        sessionStorage.setItem(KEY, JSON.stringify({at: new Date().getTime(), down: down}));
+      } catch (error) {
+        // asked again on the next page
+      }
+      statusWarn(down);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', statusCheck);
+
   // ---------- click's icon: the page you're on goes with you to the water ----------
   // each heading starts a part, the words under it follow; a long part is cut at a sentence, so every part can be
   // read at once. click.js shows them one after another, and its back button brings you here again

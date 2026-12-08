@@ -913,6 +913,19 @@ code.promo {{ display: inline-block; padding: 2px 8px; border: 1px dashed #1a7f3
 .pond-words.still .pond-crawl {{ position: static; margin: 0 auto; padding: 24px 0; text-align: center; transform: none; }}
 @media (max-width: 699px) {{ .pond-crawl {{ width: 88%; margin-left: -44%; }} .pond-head {{ font-size: 22px; }} .pond-text {{ font-size: 17px; }} }}
 .click-back {{ margin: 0 0 12px; }}
+/* status: a row each, its state on the right with a dot (green working, red down, gray not set up or not known) */
+.status-list {{ margin: 8px 0 0; padding: 0; list-style: none; }}
+.status-list li {{ overflow: hidden; padding: 8px 0; border-top: 1px solid #c4c4c4; font-size: 15px; }}
+.status-list li:first-child {{ border-top: 0; }}
+.status-state {{ float: right; color: #6e6e73; font-size: 14px; }}
+.status-state:before {{ content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 6px 1px 0; border-radius: 50%; background: #a3a3a3; }}
+.status-state.up {{ color: #116b2e; }}
+.status-state.up:before {{ background: #1fae4b; }}
+.status-state.down {{ color: #a11616; font-weight: 700; }}
+.status-state.down:before {{ background: #e5262f; }}
+/* the warning on every page when something's down (site.js) */
+.status-warn {{ margin: 12px 0 0; padding: 10px 16px; border-radius: {R_M}px; background: #f3dcae; color: #3d2600; font-size: 14px; }}
+.status-warn a {{ color: #3d2600; font-weight: 700; }}
 /* sign in with google and the rest: their logos in small round buttons, kept together on one line */
 .sign-with {{ margin: 2px 0 8px; }}
 .sign-with .muted {{ display: inline-block; margin: 0 4px 0 0; vertical-align: middle; line-height: 32px; }}
@@ -1485,7 +1498,8 @@ LEGAL_ICONS = {"terms_of_use": ("doc", "doc"), "privacy_policy": ("doc", "doc"),
 # for good
 # contact, sales, discounts and work: in the footer, before the legal pages (lit on their own page)
 FOOT_NAV = [("faq", "Help", "/idealistic.help/"), ("email", "Contact", "/idealistic.contact/"), ("sales", "Sales", "/idealistic.sale/"),
-            ("discounts", "Discounts", "/idealistic.discount/"), ("work", "Work", "/idealistic.work/")]
+            ("discounts", "Discounts", "/idealistic.discount/"), ("work", "Work", "/idealistic.work/"),
+            ("status", "Status", "/idealistic.status/")]
 
 
 def latest_news(path=""):
@@ -2612,6 +2626,29 @@ page("/idealistic.contact/", f"Contact | {BRAND}", f"Write to {COMPANY}: signed 
      + gap(24) + grid([card(email_main), card(email_side)], 420),
      scripts=("email",))
 
+
+# ---------- status: is everything we rely on working. checked when the page opens (status.js asks the backend's
+# /status, which checks at most once a minute), not watched live. the names here are site.js's too, for its warning ----------
+STATUS_GROUPS = [
+    ("doremi.chat", "What it runs on.", [("api", "The backend"), ("site", "Our website"), ("matching", "Matching people"),
+                                         ("ai", "Ibot and AI answers"), ("plans", "Plans"), ("email", "Emails"),
+                                         ("captcha", "The spam check")]),
+    ("Apps", "Where you write to doremi.chat.", [("whatsapp", "WhatsApp"), ("telegram", "Telegram"), ("messenger", "Messenger"),
+                                                ("instagram", "Instagram"), ("discord", "Discord")]),
+    ("Signing in", "With another account.", [("signin-google", "Google"), ("signin-microsoft", "Microsoft"), ("signin-apple", "Apple"),
+                                             ("signin-discord", "Discord"), ("signin-telegram", "Telegram")]),
+]
+status_cards = [f"""<span class="title">{e(name)}</span>
+<p class="muted small">{e(lead)}</p>
+<ul class="status-list">{"".join(f'<li data-check="{k}"><span>{e(label)}</span> <span class="status-state">Checking…</span></li>' for k, label in rows)}</ul>"""
+                for name, lead, rows in STATUS_GROUPS]
+page("/idealistic.status/", f"Status | {BRAND}", "Status: whether doremi.chat and everything it relies on is working right now.", "status",
+     hero(None, "Status<br><span>Is it working?</span>",
+          "Everything doremi.chat relies on, checked when you open this page. Not set up yet means it isn't on yet, "
+          "so nothing's wrong.")
+     + gap(24) + cards(status_cards, 340) + gap(8)
+     + '<p class="muted small" id="status-at" role="status"></p>',
+     scripts=("status",))
 
 # ---------- doremi.chat: the first page. one chat, with the guide inside it as boxes from the bot ----------
 # signed out, the message box signs you in (your email, then its code); signed in, it's the chat. the boxes above the
