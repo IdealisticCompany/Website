@@ -296,6 +296,13 @@
 
   document.addEventListener('DOMContentLoaded', currency);
 
+  // ---------- signing in with google and the rest: back to the page you're on (its address, nothing after it) ----------
+  document.addEventListener('DOMContentLoaded', function () {
+    Array.prototype.slice.call(document.querySelectorAll('a[data-signin]')).forEach(function (a) {
+      a.href = a.href.split('?')[0] + '?back=' + encodeURIComponent(location.protocol + '//' + location.host + location.pathname);
+    });
+  });
+
   // ---------- click's icon: the page you're on goes with you to the water ----------
   // each heading starts a part, the words under it follow; a long part is cut at a sentence, so every part can be
   // read at once. click.js shows them one after another, and its back button brings you here again

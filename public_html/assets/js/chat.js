@@ -1993,6 +1993,42 @@
     }
   });
 
+  // back from google, microsoft, apple, discord or telegram: a one-time code becomes this browser's sign-in
+  const PROVIDER_SAYS = {
+    soon: 'Signing in that way isn\'t ready yet. Use your email for now.',
+    email: 'That account has no confirmed email. Sign in with your email instead.',
+    cancelled: 'Signing in was cancelled.',
+    closed: 'That account can\'t sign in.',
+    again: 'That didn\'t work. Try again, or sign in with your email.'
+  };
+
+  function fromProvider(tell, done) {
+    const q = /[?&]signin(_error)?=([^&#]+)/.exec(location.search);
+
+    if (!q) {
+      return false;
+    }
+    history.replaceState(null, '', location.pathname + location.search.replace(/[?&]signin(_error)?=[^&#]+/, '').replace(/^&/, '?') + location.hash);
+    if (q[1]) {
+      tell(PROVIDER_SAYS[q[2]] || PROVIDER_SAYS.again);
+      return true;
+    }
+    post('/web/oauth', {code: q[2]}).then(function (r) {
+      if (r.status === 200) {
+        keep({inbox: r.data.inbox, token: r.data.token, email: r.data.email});
+        enter();
+        if (done) {
+          done();
+        }
+      } else {
+        tell(PROVIDER_SAYS.again);
+      }
+    }).catch(function () {
+      tell(PROVIDER_SAYS.again);
+    });
+    return true;
+  }
+
   // ---------- where it starts ----------
 
   if (session) {
@@ -2001,6 +2037,12 @@
     signedView(false);
     inviteNote();
   }
+  fromProvider(function (text) {
+    select('chat', false);
+    say(false, text);
+  }, function () {
+    select('chat', true);
+  });
   if (!fromLink()) {
     if (/[?&]u=/.test(location.search)) {
       // an install link from %: its box, open

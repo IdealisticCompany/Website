@@ -443,6 +443,9 @@ code.promo { display: inline-block; padding: 2px 8px; border: 1px dashed #1a7f37
 .pond-words.still .pond-crawl { position: static; margin: 0 auto; padding: 24px 0; text-align: center; transform: none; }
 @media (max-width: 699px) { .pond-crawl { width: 88%; margin-left: -44%; } .pond-head { font-size: 22px; } .pond-text { font-size: 17px; } }
 .click-back { margin: 0 0 12px; }
+/* sign in with google and the rest: a row of small buttons that wraps */
+.sign-with { margin: 4px 0 10px; line-height: 2.6; }
+.sign-with .muted { margin-right: 4px; }
 /* click's icon, a small circle at the end of a page's introduction and of each heading */
 .click-spot { display: inline-block; width: 30px; height: 30px; margin: 0 0 0 6px; border-radius: 50%; background: #d0d0d0; color: #1e64c8; text-align: center; vertical-align: middle; text-decoration: none; transition: background-color 0.15s ease, transform 0.15s ease; }
 .click-spot svg { display: block; width: 18px; height: 18px; margin: 6px auto; }

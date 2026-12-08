@@ -911,6 +911,9 @@ code.promo {{ display: inline-block; padding: 2px 8px; border: 1px dashed #1a7f3
 .pond-words.still .pond-crawl {{ position: static; margin: 0 auto; padding: 24px 0; text-align: center; transform: none; }}
 @media (max-width: 699px) {{ .pond-crawl {{ width: 88%; margin-left: -44%; }} .pond-head {{ font-size: 22px; }} .pond-text {{ font-size: 17px; }} }}
 .click-back {{ margin: 0 0 12px; }}
+/* sign in with google and the rest: a row of small buttons that wraps */
+.sign-with {{ margin: 4px 0 10px; line-height: 2.6; }}
+.sign-with .muted {{ margin-right: 4px; }}
 /* click's icon, a small circle at the end of a page's introduction and of each heading */
 .click-spot {{ display: inline-block; width: 30px; height: 30px; margin: 0 0 0 6px; border-radius: 50%; background: #d0d0d0; color: #1e64c8; text-align: center; vertical-align: middle; text-decoration: none; transition: background-color 0.15s ease, transform 0.15s ease; }}
 .click-spot svg {{ display: block; width: 18px; height: 18px; margin: 6px auto; }}
@@ -2314,7 +2317,10 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
              "request logs (for 30 days) and the records of your plans.",
              "Stripe: payments, as merchant of record. Stripe is also responsible for the payment data it collects, "
              "and tells our database which plans you bought.",
-             "Google: Gmail, where emails to us arrive and our replies are sent from."),
+             "Google: Gmail, where emails to us arrive and our replies are sent from.",
+             "Google, Microsoft, Apple, Discord and Telegram, only if you sign in with one of them: it tells us your "
+             "email address and that it confirmed it (Telegram: your Telegram account, no email). We ask for nothing "
+             "else, and tell them nothing about you."),
           "<strong>Messaging apps:</strong> the app you use doremi.chat in carries your messages to us and back, "
           "under its own privacy policy: Telegram now, and WhatsApp, Messenger and Instagram (Meta) and Discord "
           "when doremi.chat comes to them.",
@@ -2368,7 +2374,8 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
        ("cookies", "Cookies and your browser", [
           "Our websites keep the doremi.chat examples they show in your browser’s storage, and, for one visit, your "
           "country, for prices. That stays on your device. When you sign in to the chat on the web, your browser also keeps your sign-in there (a random key, "
-          "never your email’s code) until you sign out, or for 30 days without use. We use no tracking or advertising cookies. Cloudflare may set cookies needed for security, and the "
+          "never your email’s code) until you sign out, or for 30 days without use. Signing in with Google, Microsoft, Apple or Discord sets one cookie for 10 minutes, to "
+          "check it’s you coming back from them. We use no tracking or advertising cookies. Cloudflare may set cookies needed for security, and the "
           "spam check on our forms (Cloudflare Turnstile) looks at your browser to tell people from bots.",
       ]),
        ("changes", "Changes", [
@@ -2909,6 +2916,13 @@ emoji_buttons = (f'<div class="emoji-tabs" role="toolbar" aria-label="Kinds">{em
                            + "".join(f'<button type="button" class="emoji" data-emoji="{x}" aria-label="{x}">{x}</button>' for x in row.split())
                            for k, name, row in EMOJI_GROUPS) + "</div>")
 
+# signing in with another account: each confirms an email (telegram: who you are there) and that's your account, a new
+# one made at once. site.js points each at the page you're on, to come back to it
+SIGN_WITH_ALL = [("google", "Google"), ("microsoft", "Microsoft"), ("apple", "Apple"), ("discord", "Discord"), ("telegram", "Telegram")]
+sign_with = ('<div class="sign-with"><span class="muted small">Or continue with</span> '
+             + " ".join(pill(name, f"{API}/auth/{p}/start", "soft", "s", None, f' data-signin="{p}"') for p, name in SIGN_WITH_ALL)
+             + "</div>")
+
 # signed out, the welcome message says who it is (no header saying it again above); signed in, the header says who you
 # are, and holds the bell. no name or tile there: the page already says doremi.chat, and a phone needs the room
 chat = f"""<div id="chat" data-api="{API}">
@@ -2955,6 +2969,7 @@ chat = f"""<div id="chat" data-api="{API}">
 </div>
 <div class="sp-8"></div>
 <div id="chat-again" hidden>{action("Use another email, or send a new code", "soft", "s")}</div>
+{sign_with}
 <p class="muted small">Without an email, the account is deleted after 24 hours, unless you add your email. By signing in, you agree to the <a href="/legal/terms_of_use/">Terms of Use</a> and <a href="/legal/privacy_policy/">Privacy Policy</a>, and that what you write is used to match you, including anything sensitive you choose to share.</p>
 </form>
 </div>
@@ -2979,6 +2994,7 @@ sign_box = f"""<span class="title">Sign in</span>
 {action("Send", "solid", "s", None, ' data-submit')}
 </form>
 <div id="you-again" hidden><div class="sp-8"></div>{action("Use another email, or send a new code", "soft", "s")}</div>
+{sign_with}
 <p class="muted small" id="you-sign-status" role="status"></p>"""
 guest_box = f"""<span class="title">Or without an email</span>
 <p class="muted small">An account right away, deleted after 24 hours with everything in it. Add your email any time before then to keep it.</p>
