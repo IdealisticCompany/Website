@@ -120,11 +120,11 @@ class Raw(str):
 
 NEWS = [
     ("idealistic-chat-launching-soon", "2026-12-09", "idealistic.chat is launching soon",
-     "Keeps your Telegram groups and Discord channels on their topic. Free for 1,000 messages a day.",
+     "Keeps your Telegram groups and Discord channels on their topic. Free for 5,000 messages a day.",
      ["idealistic.chat is our next product: it keeps your Telegram groups and Discord channels on their topic.",
       "An admin writes /topic and a few words, like /topic jazz guitar. Off the topic? A short nudge, the message "
       "moved out, or a private report to you. You choose.",
-      "It's free for 1,000 messages a day in each group, and it keeps none of your messages.",
+      "It's free for 5,000 messages a day in each group, and it keeps none of your messages.",
       "Not to be confused with doremi.chat, where you meet people who love what you love.",
       Raw('More on <a href="/idealistic.chat/">idealistic.chat</a>. We will announce the launch date here soon.')]),
     ("shop-launching-soon", "2026-12-07", "Shop is launching soon",
@@ -2433,14 +2433,14 @@ def keeper_page():
     steps = [f'<span class="typer ink-seat">{e(cmd)}</span>\n<span class="title">{e(title)}</span>\n<p class="muted">{e(text)}</p>'
              for cmd, title, text in KEEPER_STEPS]
     add = pill("Add to Telegram", TG_ADD, "solid") + " " + pill("Add to Discord", DC_ADD, "soft")
-    more = ('<p class="muted small">It keeps none of your messages. Past 1,000 a day, a <a href="/idealistic.club/">Club</a> '
+    more = ('<p class="muted small">It keeps none of your messages. Past 5,000 a day, a <a href="/idealistic.club/">Club</a> '
             'plan. <a href="/legal/privacy_policy/#groups">Privacy Policy</a> · <a href="/idealistic.ai/#ai-and-statistics">'
             'AI and statistics</a></p>')
     page("/idealistic.chat/", f"idealistic.chat | {BRAND}",
          "idealistic.chat, the topic keeper for Telegram groups and Discord channels: set a topic, and it keeps them on it. Free.",
          "keeper",
          hero(None, "idealistic.chat<br><span>Keeps your groups on their topic.</span>",
-              "For Telegram groups and Discord channels. Free for 1,000 messages a day.", add, art=tile("keeper", "keeper", 88))
+              "For Telegram groups and Discord channels. Free for 5,000 messages a day.", add, art=tile("keeper", "keeper", 88))
          + '<p class="muted small">Not to be confused with <a href="/">doremi.chat</a>, where you meet people who love what you love.</p>\n'
          + section("how", "How it works", "Set a topic, and it's kept.", cards(steps, 340) + '<div class="sp-16"></div>' + more))
 
