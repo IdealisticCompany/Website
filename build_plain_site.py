@@ -162,6 +162,8 @@ NEWS = [
       "is added on top of it, so a browser that doesn't understand it keeps the plain one, and nothing breaks.",
       "To him, the trajectory always mattered more than the speed. So nothing goes in that leaves an old browser "
       "behind, even when it would be quicker.",
+      Raw('And plain HTML, the way his website was, is a look of its own here: Plain HTML, under Look in '
+          '<a href="/account/">your account</a>, beside Plain CSS.'),
       Raw("<b>In memory of Warren Buffett, always.</b>")]),
 ]
 import os as _os
@@ -1555,7 +1557,7 @@ SYSTEM_DETECT = """(function () {
   var SQUARE = /^(ios|ios26|ios18|ios7|ios6|android|android12|android5|android4|oneui|harmony|blackberry|palm|kindle|windows8|chromeos)$/;
   var WIDE = /^(mac|mac26|mac11|mac10|macaqua|mac9|system7|windows|windows10|windows8|windows7|vista|windowsxp|windows98|windows95|chromeos|gnome|gnome3|ubuntu|fedora|kde|mint|elementary|xfce|tvos|googletv|tizen|lgtv|playstation|xbox|switch)$/;
   function fits(look) {
-    if (!look || look === 'plain' || look === era) return true;
+    if (!look || look === 'plain' || look === 'html' || look === era) return true;
     if (!RETRO.test(look) && !modern) return false;
     return (form === 'phone' ? TALL : form === 'tablet' ? SQUARE : WIDE).test(look);
   }
@@ -1581,6 +1583,22 @@ SYSTEM_DETECT = """(function () {
       d.style.setProperty('--fold-b', Math.round((fold === 'book' ? segs[1].left : segs[1].top) / z) + 'px');
     }
   }
+  // plain html, in memory of warren buffett: no style at all, the pages as the oldest browsers get them (the one
+  // line that keeps what's hidden hidden stays). what's still loading is caught as it comes
+  var watching = null;
+  function bare() {
+    var on = d.getAttribute('data-html') !== null, all = document.querySelectorAll ? document.querySelectorAll('link[rel="stylesheet"], style') : [], i;
+    for (i = 0; i < all.length; i++) if (!all[i].hasAttribute('data-keep')) all[i].disabled = on;
+  }
+  function plainHtml(on) {
+    if (on) d.setAttribute('data-html', ''); else d.removeAttribute('data-html');
+    bare();
+    if (on && !watching && window.MutationObserver && document.readyState === 'loading') {
+      watching = new MutationObserver(bare);
+      watching.observe(d, {childList: true, subtree: true});
+      document.addEventListener('DOMContentLoaded', function () { watching.disconnect(); watching = null; bare(); });
+    }
+  }
   // the look picked on this device (beside the bell, and in your account): another system's or era's, the plain
   // one, or none, which is always the device's own. the screen's shape stays the device's whichever it is
   function apply(look) {
@@ -1589,7 +1607,8 @@ SYSTEM_DETECT = """(function () {
     look = look && fits(look) ? look : era;
     for (i = 0; i < names.length; i++) d.removeAttribute(names[i]);
     d.style.colorScheme = '';
-    if (look !== 'plain' && (RETRO.test(look) || modern)) {
+    plainHtml(look === 'html');
+    if (look !== 'plain' && look !== 'html' && (RETRO.test(look) || modern)) {
       d.setAttribute(RETRO.test(look) ? 'data-retro' : 'data-os', RETRO.test(look) ? look : familyOf(look));
       if (!RETRO.test(look)) { d.setAttribute('data-era', look); d.style.colorScheme = 'light dark'; }
       d.setAttribute('data-form', form);
@@ -1729,7 +1748,7 @@ def head(title: str, description: str, path: str, *, index=True, extra="", look=
     <meta name="twitter:image" content="{SITE}/assets/img/share.png">
     <meta name="twitter:title" content="{e(title)}">
     <meta name="twitter:description" content="{e(description)}">
-    <style>[hidden], .sys-side, .sys-tabs, .sys-window, .sys-home, #looks {{ display: none; }}</style>
+    <style data-keep>[hidden], .sys-side, .sys-tabs, .sys-window, .sys-home, #looks {{ display: none; }} html[data-html] svg {{ width: 1.25em; height: 1.25em; vertical-align: middle; }}</style>
     <link rel="stylesheet" href="/assets/css/site.css" media="only all">
     {SYSTEM_HEAD.replace('__PLACES__', _json.dumps([place[3] for place in SYS_PLACES]))}
 {app_css(path)}
@@ -1828,7 +1847,8 @@ LOOKS = [("Automatic", [("", "Automatic", "This device's own.")]),
          ("TVs and consoles", [("tvos", "Apple TV", ""), ("googletv", "Google TV", ""), ("tizen", "Samsung TV", ""), ("lgtv", "LG TV", ""),
                                ("playstation", "PlayStation", ""), ("xbox", "Xbox", ""), ("switch", "Nintendo Switch", "")]),
          ("E-readers", [("kindle", "Kindle and e-ink", "")]),
-         ("Plain", [("plain", "Plain", "The one that works everywhere, even in the oldest browsers.")])]
+         ("Plain", [("plain", "Plain CSS", "The one that works everywhere, even in the oldest browsers."),
+                    ("html", "Plain HTML", "No style at all, in memory of Warren Buffett: his website was always plain HTML.")])]
 
 
 def look_row(key, name, says, group="look"):
