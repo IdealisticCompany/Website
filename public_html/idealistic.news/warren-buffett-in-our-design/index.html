@@ -144,6 +144,7 @@
   if (uad && uad.getHighEntropyValues && /^(android|mac|windows)/.test(family) && !/CrOS/.test(u)) {
     uad.getHighEntropyValues(['platformVersion', 'model']).then(function (h) {
       if (!folding && FOLDS.test(h.model || '')) { folding = true; shape(); apply(picked()); }
+      if (!h.platformVersion) return;
       var n = parseFloat(h.platformVersion || '0'), minor = parseFloat((h.platformVersion || '').split('.')[1] || '0'), was = era;
       if (family === 'windows') era = n >= 13 ? 'windows' : n >= 1 || n >= 0.2 ? 'windows10' : 'windows7';
       else if (family === 'mac') era = n >= 26 ? 'mac' : n >= 11 ? 'mac11' : minor <= 9 ? 'macaqua' : 'mac10';
@@ -176,7 +177,9 @@
   });
 })();</script>
     <link rel="stylesheet" href="/assets/css/retro.css?v=f8346b17c4" media="only all">
-    <link rel="stylesheet" href="/assets/css/system.css?v=981c305dd7" media="(prefers-color-scheme: light), (prefers-color-scheme: dark)">
+    <link rel="stylesheet" href="/assets/css/system.css?v=7818f8b78b" media="(prefers-color-scheme: light), (prefers-color-scheme: dark)">
+    <link rel="stylesheet" href="/assets/css/apps/news.css?v=ecceede9e6" media="only all">
+
     <script data-cfasync="false" src="/assets/js/site.js?v=1169680766"></script>
 </head>
 <body>

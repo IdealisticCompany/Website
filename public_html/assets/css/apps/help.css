@@ -1,0 +1,37 @@
+/* Help, as each system's help: tips on iphone and mac (its yellow), google's help, windows' get help and tips,
+   gnome's help (yelp); before them help viewer, help and support's navy
+   only on this app's pages, after system.css and retro.css. the newer looks by their variables (light and dark),
+   the older eras plainly, so their own browsers draw them too */
+
+/* tips: white, the yellow it's known by on what stands out */
+html[data-os="ios"] { --bg: #ffffff; --surface: #f2f2f7; --tonal: rgba(255, 204, 0, 0.22); --on-tonal: #8a6d00; }
+@media (prefers-color-scheme: dark) { html[data-os="ios"] { --bg: #000000; --surface: #1c1c1e; --tonal: rgba(255, 214, 10, 0.2); --on-tonal: #ffd60a; } }
+
+html[data-os="mac"] { --bg: #ffffff; --surface: #f5f5f7; --tonal: rgba(255, 204, 0, 0.22); --on-tonal: #8a6d00; }
+@media (prefers-color-scheme: dark) { html[data-os="mac"] { --bg: #1e1e1e; --surface: #2a2a2a; --tonal: rgba(255, 214, 10, 0.2); --on-tonal: #ffd60a; } }
+
+html[data-os="ios"] .hero .accent, html[data-os="mac"] .hero .accent { color: #f5a300; -webkit-text-fill-color: #f5a300; }
+/* google help: white, plain blue links */
+html[data-os="android"] { --bg: #ffffff; --surface: #f8f9fa; --accent: #1a73e8; --link: #1a73e8; }
+@media (prefers-color-scheme: dark) { html[data-os="android"] { --bg: #131314; --surface: #1e1f20; --accent: #8ab4f8; --link: #8ab4f8; --on-accent: #062e6f; } }
+
+/* get help: windows' accent, the cards in rows */
+html[data-os="windows"] { --bg: #f3f3f3; }
+@media (prefers-color-scheme: dark) { html[data-os="windows"] { --bg: #202020; } }
+
+/* yelp: white like a page of a book */
+html[data-os="gnome"] { --bg: #ffffff; --surface: #f6f5f4; }
+@media (prefers-color-scheme: dark) { html[data-os="gnome"] { --bg: #1e1e1e; --surface: #2a2a2a; } }
+
+/* the older helps */
+html[data-retro="ios7"] body { background: #ffffff; }
+html[data-retro="android5"] body:before { content: "Help"; background: #4285f4; color: #ffffff; }
+html[data-retro="android5"] .sys-tabs a[aria-current], html[data-retro="android5"] .sys-side a[aria-current] svg { color: #4285f4; }
+
+html[data-retro="android4"] body:before { content: "Help"; background: #222222; color: #ffffff; border-bottom-color: #33b5e5; }
+html[data-retro="android4"] .sys-tabs a[aria-current], html[data-retro="android4"] .sys-side a[aria-current] svg { color: #33b5e5; }
+html[data-retro="android4"] .sys-tabs a[aria-current] { color: #ffffff; border-bottom-color: #33b5e5; }
+
+html[data-retro="mac10"] body, html[data-retro="macaqua"] body { background: #ffffff; }
+html[data-retro="windows7"] body { background: #ffffff; background-image: linear-gradient(to bottom, #cfe0f4 0, #ffffff 140px); }
+html[data-retro="windowsxp"] body { background: #ffffff; } html[data-retro="windowsxp"] body:before { content: ""; position: fixed; z-index: 1; top: 0; left: 0; right: 0; height: 8px; background: #003399; }

@@ -1,0 +1,27 @@
+/* Club, as each system's page of subscriptions: apple one, google one, microsoft 365, and the store's own before
+   them. the plans' colours stay theirs
+   only on this app's pages, after system.css and retro.css. the newer looks by their variables (light and dark),
+   the older eras plainly, so their own browsers draw them too */
+
+/* apple: white cards on the settings gray, the bold plan names */
+html[data-os="ios"] { --bg: #f2f2f7; --surface: #ffffff; }
+@media (prefers-color-scheme: dark) { html[data-os="ios"] { --bg: #000000; --surface: #1c1c1e; } }
+
+html[data-os="mac"] { --bg: #f5f5f7; --surface: #ffffff; }
+@media (prefers-color-scheme: dark) { html[data-os="mac"] { --bg: #1e1e1e; --surface: #2a2a2a; } }
+
+/* google one: its blue, the light tonal cards */
+html[data-os="android"] { --accent: #1a73e8; --link: #1a73e8; --tonal: #e8f0fe; --on-tonal: #174ea6; --soft: #e8f0fe; --on-soft: #174ea6; }
+@media (prefers-color-scheme: dark) { html[data-os="android"] { --accent: #8ab4f8; --link: #8ab4f8; --on-accent: #062e6f; --tonal: #1e3a5f; --on-tonal: #d2e3fc; --soft: #1e3a5f; --on-soft: #d2e3fc; } }
+
+/* microsoft 365: windows' accent on mica, the cards a touch whiter */
+html[data-os="windows"] { --surface: rgba(255, 255, 255, 0.85); }
+@media (prefers-color-scheme: dark) { html[data-os="windows"] { --surface: rgba(255, 255, 255, 0.06); } }
+
+html[data-os] .card .plan-name, html[data-os] .card .title { letter-spacing: 0; }
+html[data-retro="android5"] body:before { content: "Club"; background: #1a73e8; color: #ffffff; }
+html[data-retro="android5"] .sys-tabs a[aria-current], html[data-retro="android5"] .sys-side a[aria-current] svg { color: #1a73e8; }
+
+html[data-retro="android4"] body:before { content: "Club"; background: #222222; color: #ffffff; border-bottom-color: #33b5e5; }
+html[data-retro="android4"] .sys-tabs a[aria-current], html[data-retro="android4"] .sys-side a[aria-current] svg { color: #33b5e5; }
+html[data-retro="android4"] .sys-tabs a[aria-current] { color: #ffffff; border-bottom-color: #33b5e5; }

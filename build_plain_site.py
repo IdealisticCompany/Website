@@ -1530,6 +1530,7 @@ SYSTEM_DETECT = """(function () {
   if (uad && uad.getHighEntropyValues && /^(android|mac|windows)/.test(family) && !/CrOS/.test(u)) {
     uad.getHighEntropyValues(['platformVersion', 'model']).then(function (h) {
       if (!folding && FOLDS.test(h.model || '')) { folding = true; shape(); apply(picked()); }
+      if (!h.platformVersion) return;
       var n = parseFloat(h.platformVersion || '0'), minor = parseFloat((h.platformVersion || '').split('.')[1] || '0'), was = era;
       if (family === 'windows') era = n >= 13 ? 'windows' : n >= 1 || n >= 0.2 ? 'windows10' : 'windows7';
       else if (family === 'mac') era = n >= 26 ? 'mac' : n >= 11 ? 'mac11' : minor <= 9 ? 'macaqua' : 'mac10';
@@ -1569,6 +1570,19 @@ SYSTEM_HEAD = (f'<script>{SYSTEM_DETECT}</script>\n'
 # the oldest of the oldest browsers (no media queries: internet explorer 8 and before, and their kind) get the pages
 # as plain html: every stylesheet says "only all", which they don't understand, so they skip it. the one line of
 # style they do read keeps what's hidden hidden and the looks' extra ways around out of the way
+# each app its own stylesheet (assets/css/apps): how each system, and each of its eras, makes that kind of app. the
+# chat like its messages, the shop like its store, your account like its settings, and so on
+APP_CSS = [("/doremi.chat/", "chat"), ("/sheer.wtf/", "sheer"), ("/idealistic.club/", "club"), ("/idealistic.discount/", "club"),
+           ("/idealistic.sale/", "club"), ("/idealistic.shop/", "shop"), ("/shop/", "shop"), ("/idealistic.ai/", "ai"),
+           ("/idealistic.news/", "news"), ("/idealistic.help/", "help"), ("/idealistic.contact/", "help"),
+           ("/idealistic.status/", "help"), ("/idealistic.work/", "help"), ("/idealistic.click/", "click"), ("/account/", "account")]
+
+
+def app_css(path: str) -> str:
+    name = "chat" if path == "/" else next((n for start, n in APP_CSS if path.startswith(start)), "")
+    return f'    <link rel="stylesheet" href="/assets/css/apps/{name}.css" media="only all">\n' if name else ""
+
+
 def head(title: str, description: str, path: str, *, index=True, extra="", look="") -> str:
     url = SITE + path
     robots = "index, follow" if index else "noindex, nofollow"
@@ -1604,6 +1618,7 @@ def head(title: str, description: str, path: str, *, index=True, extra="", look=
     <style>[hidden], .sys-side, .sys-tabs, .sys-dock, #looks {{ display: none; }}</style>
     <link rel="stylesheet" href="/assets/css/site.css" media="only all">
     {SYSTEM_HEAD.replace('__PLACES__', _json.dumps([place[3] for place in SYS_PLACES]))}
+{app_css(path)}
     <script src="/assets/js/site.js"></script>
 </head>
 <body{f' class="{look}"' if look else ""}>

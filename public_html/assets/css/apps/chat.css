@@ -1,0 +1,48 @@
+/* doremi.chat, as each system's messaging app: messages on iphone, ipad and mac, google messages on android,
+   phone link on windows, chatty on gnome; and before them sms on ios 6, ichat, messenger on windows 7 and xp
+   only on this app's pages, after system.css and retro.css. the newer looks by their variables (light and dark),
+   the older eras plainly, so their own browsers draw them too */
+
+/* the newer ones: a white room, not the settings gray, the sent bubbles in the system's own colour */
+html[data-os="ios"] { --bg: #ffffff; --surface: #ffffff; --out: #007aff; --on-out: #ffffff; }
+@media (prefers-color-scheme: dark) { html[data-os="ios"] { --bg: #000000; --surface: #000000; --out: #0a84ff; --on-out: #ffffff; } }
+
+html[data-os="mac"] { --bg: #ffffff; --surface: #ffffff; --out: #007aff; }
+@media (prefers-color-scheme: dark) { html[data-os="mac"] { --bg: #1e1e1e; --surface: #1e1e1e; --out: #0a84ff; } }
+
+html[data-os="android"] { --bg: #ffffff; --surface: #ffffff; --out: #d3e3fd; --on-out: #041e49; }
+@media (prefers-color-scheme: dark) { html[data-os="android"] { --bg: #131314; --surface: #131314; --out: #0842a0; --on-out: #d3e3fd; } }
+
+html[data-era="android12"] { --bg: #fffbfe; --out: #e8def8; --on-out: #1d192b; }
+@media (prefers-color-scheme: dark) { html[data-era="android12"] { --bg: #1c1b1f; --out: #4a4458; --on-out: #e8def8; } }
+
+html[data-os="windows"] { --out: #005fb8; --on-out: #ffffff; }
+@media (prefers-color-scheme: dark) { html[data-os="windows"] { --out: #4cc2ff; --on-out: #000000; } }
+
+html[data-os="gnome"] { --out: #3584e4; --on-out: #ffffff; }
+@media (prefers-color-scheme: dark) { html[data-os="gnome"] { --out: #3584e4; --on-out: #ffffff; } }
+
+html[data-era="ubuntu"] { --out: #e95420; --on-out: #ffffff; }
+@media (prefers-color-scheme: dark) { html[data-era="ubuntu"] { --out: #e95420; --on-out: #ffffff; } }
+
+/* ios 7 to 12: messages, white, the blue (green for a text) */
+html[data-retro="ios7"] body { background: #ffffff; }
+/* ios 6: sms, the pale blue paper behind the glossy bubbles */
+html[data-retro="ios6"] body { background-color: #dbe2ed; background-image: none; }
+/* android 5 to 11: messenger's blue bar; android 4: messaging, light under the dark bar */
+html[data-retro="android5"] body:before { content: "doremi.chat"; background: #0288d1; color: #ffffff; }
+html[data-retro="android5"] .sys-tabs a[aria-current], html[data-retro="android5"] .sys-side a[aria-current] svg { color: #0288d1; }
+
+html[data-retro="android5"] .msg.mine .bubble { background: #b3e5fc; }
+html[data-retro="android4"] body:before { content: "doremi.chat"; background: #222222; color: #ffffff; border-bottom-color: #33b5e5; }
+html[data-retro="android4"] .sys-tabs a[aria-current], html[data-retro="android4"] .sys-side a[aria-current] svg { color: #33b5e5; }
+html[data-retro="android4"] .sys-tabs a[aria-current] { color: #ffffff; border-bottom-color: #33b5e5; }
+
+html[data-retro="android4"] body { background: #f3f3f3; color: #222222; } html[data-retro="android4"] .hero h1, html[data-retro="android4"] .title { color: #222222; }
+html[data-retro="android4"] .card, html[data-retro="android4"] .card.raised, html[data-retro="android4"] .card.plain { background: #ffffff; color: #222222; border-top-color: #d9d9d9; }
+html[data-retro="android4"] .room { background: #ffffff; border-color: #d9d9d9; } html[data-retro="android4"] .bubble { background: #ececec; color: #222222; }
+/* aqua: ichat's graphite window */
+html[data-retro="macaqua"] body { background: #d6d6d6; background-image: linear-gradient(to bottom, #e9e9e9 0, #c9c9c9 100%); }
+/* windows 7 and xp: messenger's sky blue */
+html[data-retro="windows7"] body { background: #dbe9f6; background-image: linear-gradient(to bottom, #ffffff 0, #dbe9f6 320px); }
+html[data-retro="windowsxp"] body { background: #e9f1fb; } html[data-retro="windowsxp"] .room { border-color: #7a96df; }

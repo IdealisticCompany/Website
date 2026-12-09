@@ -1,0 +1,43 @@
+/* Shop, as each system's store: the app store, google play, the microsoft store, gnome software and ubuntu's
+   snap store; before them the app store of ios 6 and 7, the play store's green, the mac app store's gray, windows
+   marketplace
+   only on this app's pages, after system.css and retro.css. the newer looks by their variables (light and dark),
+   the older eras plainly, so their own browsers draw them too */
+
+/* app store: white, the bold large title, the gray pill with the blue word */
+html[data-os="ios"] { --bg: #ffffff; --surface: #ffffff; --soft: #eff0f5; --on-soft: #007aff; }
+@media (prefers-color-scheme: dark) { html[data-os="ios"] { --bg: #000000; --surface: #1c1c1e; --soft: #2c2c2e; --on-soft: #0a84ff; } }
+
+html[data-os="mac"] { --bg: #ffffff; --surface: #f5f5f7; --soft: #e8e8ed; --on-soft: #007aff; }
+@media (prefers-color-scheme: dark) { html[data-os="mac"] { --bg: #1e1e1e; --surface: #2a2a2a; --soft: #3a3a3c; --on-soft: #0a84ff; } }
+
+html[data-os="ios"] .card .btn, html[data-os="mac"] .card .btn { min-width: 74px; font-weight: 700; }
+/* google play: its green */
+html[data-os="android"] { --accent: #01875f; --link: #01875f; --tonal: #c4eed0; --on-tonal: #072711; --soft: #c4eed0; --on-soft: #072711; --bg: #ffffff; --surface: #f8faf8; }
+@media (prefers-color-scheme: dark) { html[data-os="android"] { --accent: #7ad6a0; --link: #7ad6a0; --on-accent: #003920; --tonal: #0f5132; --on-tonal: #c4eed0; --soft: #0f5132; --on-soft: #c4eed0; --bg: #131314; --surface: #1e1f20; } }
+
+html[data-era="android12"] { --accent: #01875f; --link: #01875f; --tonal: #c4eed0; --on-tonal: #072711; }
+@media (prefers-color-scheme: dark) { html[data-era="android12"] { --accent: #7ad6a0; --link: #7ad6a0; --tonal: #0f5132; --on-tonal: #c4eed0; } }
+
+/* microsoft store: the soft blue wash behind the cards */
+html[data-os="windows"] { --bg: #eef3f9; }
+@media (prefers-color-scheme: dark) { html[data-os="windows"] { --bg: #1b1f27; } }
+
+html[data-era="windows10"] { --bg: #f2f2f2; }
+@media (prefers-color-scheme: dark) { html[data-era="windows10"] { --bg: #1f1f1f; } }
+
+/* snap store: ubuntu's orange, already the look's */
+/* the older stores */
+html[data-retro="ios7"] body { background: #ffffff; } html[data-retro="ios7"] .card .btn { text-transform: uppercase; font-size: 13px; }
+html[data-retro="ios6"] .card .btn { text-transform: uppercase; }
+html[data-retro="android5"] body:before { content: "Shop"; background: #689f38; color: #ffffff; }
+html[data-retro="android5"] .sys-tabs a[aria-current], html[data-retro="android5"] .sys-side a[aria-current] svg { color: #689f38; }
+
+html[data-retro="android5"] .btn, html[data-retro="android5"] a.btn { background: #689f38; } html[data-retro="android5"] .btn.soft, html[data-retro="android5"] .btn.plain, html[data-retro="android5"] a { color: #558b2f; background: transparent; }
+html[data-retro="android4"] body:before { content: "Shop"; background: #222222; color: #ffffff; border-bottom-color: #99cc00; }
+html[data-retro="android4"] .sys-tabs a[aria-current], html[data-retro="android4"] .sys-side a[aria-current] svg { color: #99cc00; }
+html[data-retro="android4"] .sys-tabs a[aria-current] { color: #ffffff; border-bottom-color: #99cc00; }
+
+html[data-retro="android4"] .btn:active, html[data-retro="android4"] .round.solid { background: #99cc00; } html[data-retro="android4"] a, html[data-retro="android4"] .hero h1 span { color: #99cc00; -webkit-text-fill-color: #99cc00; }
+html[data-retro="mac10"] body, html[data-retro="macaqua"] body { background: #ffffff; }
+html[data-retro="windows7"] body { background: #ffffff; background-image: linear-gradient(to bottom, #e6eef8 0, #ffffff 260px); }

@@ -1,0 +1,28 @@
+/* sheer.wtf, as each system's place for pictures: photos on apple, google photos, the photos app on windows,
+   gnome's image viewer; black or white, the picture first
+   only on this app's pages, after system.css and retro.css. the newer looks by their variables (light and dark),
+   the older eras plainly, so their own browsers draw them too */
+
+html[data-os="ios"] { --bg: #ffffff; }
+@media (prefers-color-scheme: dark) { html[data-os="ios"] { --bg: #000000; } }
+
+html[data-os="mac"] { --bg: #ffffff; }
+@media (prefers-color-scheme: dark) { html[data-os="mac"] { --bg: #1e1e1e; } }
+
+html[data-os="android"] { --bg: #ffffff; --accent: #1a73e8; --link: #1a73e8; }
+@media (prefers-color-scheme: dark) { html[data-os="android"] { --bg: #131314; --accent: #8ab4f8; --link: #8ab4f8; --on-accent: #062e6f; } }
+
+html[data-os="windows"] { --bg: #f9f9f9; }
+@media (prefers-color-scheme: dark) { html[data-os="windows"] { --bg: #1c1c1c; } }
+
+html[data-os="gnome"] { --bg: #ffffff; }
+@media (prefers-color-scheme: dark) { html[data-os="gnome"] { --bg: #1e1e1e; } }
+
+html[data-retro="android5"] body:before { content: "sheer.wtf"; background: #212121; color: #ffffff; }
+
+html[data-retro="android4"] body:before { content: "sheer.wtf"; background: #000000; color: #ffffff; border-bottom-color: #33b5e5; }
+html[data-retro="android4"] .sys-tabs a[aria-current], html[data-retro="android4"] .sys-side a[aria-current] svg { color: #33b5e5; }
+html[data-retro="android4"] .sys-tabs a[aria-current] { color: #ffffff; border-bottom-color: #33b5e5; }
+
+html[data-retro="ios7"] body, html[data-retro="mac10"] body, html[data-retro="windows7"] body { background: #ffffff; background-image: none; }
+html[data-retro="ios6"] body, html[data-retro="macaqua"] body { background: #000000; background-image: none; color: #ffffff; } html[data-retro="ios6"] .hero h1, html[data-retro="macaqua"] .hero h1, html[data-retro="ios6"] .lead, html[data-retro="macaqua"] .lead { color: #ffffff; text-shadow: none; }

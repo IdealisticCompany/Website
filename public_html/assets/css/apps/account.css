@@ -1,0 +1,44 @@
+/* Your account, as each system's settings: settings on iphone and ipad, system settings on mac (system
+   preferences before), android's settings, windows' settings (the control panel on 7 and xp), gnome's settings
+   only on this app's pages, after system.css and retro.css. the newer looks by their variables (light and dark),
+   the older eras plainly, so their own browsers draw them too */
+
+/* settings: the gray, rows on white cards in groups, the gray headings over them */
+html[data-os="ios"] { --bg: #f2f2f7; --surface: #ffffff; }
+@media (prefers-color-scheme: dark) { html[data-os="ios"] { --bg: #000000; --surface: #1c1c1e; } }
+
+html[data-os="mac"] { --bg: #ececec; --surface: #ffffff; }
+@media (prefers-color-scheme: dark) { html[data-os="mac"] { --bg: #1e1e1e; --surface: #2a2a2a; } }
+
+html[data-era="mac11"] { --bg: #ececec; --surface: #ffffff; }
+@media (prefers-color-scheme: dark) { html[data-era="mac11"] { --bg: #1e1e1e; --surface: #2a2a2a; } }
+
+html[data-os="ios"] .section > .label, html[data-os="mac"] .section > .label { text-transform: uppercase; font-size: 13px; font-weight: 400; color: var(--label2); }
+/* android's settings: the tonal background, white rows in round groups */
+html[data-os="android"] { --bg: #f0f4f9; --surface: #ffffff; }
+@media (prefers-color-scheme: dark) { html[data-os="android"] { --bg: #131314; --surface: #1e1f20; } }
+
+/* windows' settings: mica, the rows as cards */
+html[data-os="windows"] { --bg: #f3f3f3; --surface: rgba(255, 255, 255, 0.7); }
+@media (prefers-color-scheme: dark) { html[data-os="windows"] { --bg: #202020; --surface: rgba(255, 255, 255, 0.05); } }
+
+html[data-era="windows10"] { --bg: #ffffff; --surface: #f2f2f2; }
+@media (prefers-color-scheme: dark) { html[data-era="windows10"] { --bg: #000000; --surface: #1f1f1f; } }
+
+/* gnome's settings */
+html[data-os="gnome"] { --bg: #fafafb; --surface: #ffffff; }
+@media (prefers-color-scheme: dark) { html[data-os="gnome"] { --bg: #222226; --surface: #2e2e32; } }
+
+/* the older ones: settings' gray on ios, its pinstripes on 6, android's settings, system preferences' gray,
+   the control panel */
+html[data-retro="android5"] body:before { content: "Settings"; background: #009688; color: #ffffff; }
+html[data-retro="android5"] .sys-tabs a[aria-current], html[data-retro="android5"] .sys-side a[aria-current] svg { color: #009688; }
+
+html[data-retro="android5"] .btn, html[data-retro="android5"] a.btn { background: #009688; } html[data-retro="android5"] a, html[data-retro="android5"] .btn.soft, html[data-retro="android5"] .btn.plain { color: #00796b; background: transparent; }
+html[data-retro="android4"] body:before { content: "Settings"; background: #222222; color: #ffffff; border-bottom-color: #33b5e5; }
+html[data-retro="android4"] .sys-tabs a[aria-current], html[data-retro="android4"] .sys-side a[aria-current] svg { color: #33b5e5; }
+html[data-retro="android4"] .sys-tabs a[aria-current] { color: #ffffff; border-bottom-color: #33b5e5; }
+
+html[data-retro="mac10"] body { background: #ececec; } html[data-retro="macaqua"] body { background: #e8e8e8; }
+html[data-retro="windows7"] body { background: #ffffff; background-image: linear-gradient(to right, #ffffff 0, #ffffff 100%); }
+html[data-retro="windowsxp"] body { background: #ffffff; }

@@ -1,0 +1,24 @@
+/* Click, the pond, as each system's own little game would be: game center's dark on apple, play games' green
+   on android, the xbox green on windows, gnome's games plainly; and the old ones' felt and blue
+   only on this app's pages, after system.css and retro.css. the newer looks by their variables (light and dark),
+   the older eras plainly, so their own browsers draw them too */
+
+html[data-os="ios"] { --bg: #ffffff; }
+@media (prefers-color-scheme: dark) { html[data-os="ios"] { --bg: #000000; } }
+
+html[data-os="android"] { --accent: #01875f; --link: #01875f; --tonal: #c4eed0; --on-tonal: #072711; --soft: #c4eed0; --on-soft: #072711; }
+@media (prefers-color-scheme: dark) { html[data-os="android"] { --accent: #7ad6a0; --link: #7ad6a0; --on-accent: #003920; --tonal: #0f5132; --on-tonal: #c4eed0; --soft: #0f5132; --on-soft: #c4eed0; } }
+
+html[data-os="windows"] { --accent: #107c10; --link: #107c10; --tonal: rgba(16, 124, 16, 0.1); --on-tonal: #107c10; --soft: rgba(16, 124, 16, 0.1); --on-soft: #107c10; }
+@media (prefers-color-scheme: dark) { html[data-os="windows"] { --accent: #6ccb5f; --link: #6ccb5f; --on-accent: #002400; --tonal: rgba(108, 203, 95, 0.14); --on-tonal: #9ee493; --soft: rgba(108, 203, 95, 0.14); --on-soft: #9ee493; } }
+
+html[data-retro="android5"] body:before { content: "Click"; background: #01875f; color: #ffffff; }
+html[data-retro="android5"] .sys-tabs a[aria-current], html[data-retro="android5"] .sys-side a[aria-current] svg { color: #01875f; }
+
+html[data-retro="android4"] body:before { content: "Click"; background: #222222; color: #ffffff; border-bottom-color: #99cc00; }
+html[data-retro="android4"] .sys-tabs a[aria-current], html[data-retro="android4"] .sys-side a[aria-current] svg { color: #99cc00; }
+html[data-retro="android4"] .sys-tabs a[aria-current] { color: #ffffff; border-bottom-color: #99cc00; }
+
+html[data-retro="ios6"] body { background-color: #1d5e2f; background-image: radial-gradient(circle at 50% 30%, #2f8a47 0, #1d5e2f 70%); } html[data-retro="ios6"] .hero h1, html[data-retro="ios6"] .lead { color: #ffffff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+html[data-retro="windowsxp"] body, html[data-retro="windows7"] body { background: #007f00; background-image: linear-gradient(to bottom, #008a00 0, #006d00 100%); color: #ffffff; }
+html[data-retro="windowsxp"] .hero h1, html[data-retro="windows7"] .hero h1, html[data-retro="windowsxp"] .lead, html[data-retro="windows7"] .lead { color: #ffffff; } html[data-retro="windowsxp"] .hero h1 span, html[data-retro="windows7"] .hero h1 span { color: #fff59d; -webkit-text-fill-color: #fff59d; }
