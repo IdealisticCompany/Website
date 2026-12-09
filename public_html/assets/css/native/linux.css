@@ -72,7 +72,7 @@ html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era=
 html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"], [data-era="kde"], [data-era="mint"], [data-era="elementary"], [data-era="xfce"])[data-form="desktop"] .chat-page .win-title { top: var(--lx-tb); left: var(--lx-side); height: var(--lx-hb); line-height: var(--lx-hb); background: var(--lx-head); box-shadow: 0 1px 0 var(--lx-shade); overflow: hidden; text-overflow: ellipsis; }
 html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"], [data-era="kde"], [data-era="mint"], [data-era="elementary"], [data-era="xfce"])[data-form="desktop"] .chat-page .room { padding-top: calc(var(--lx-tb) + var(--lx-hb) + 9px); }
 /* the window's own close: the minimise that can't be used here greyed, as a desktop greys what it can't do */
-html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"], [data-era="kde"], [data-era="mint"], [data-era="elementary"], [data-era="xfce"]) .win-controls .win-min:disabled { opacity: 0.35; pointer-events: none; }
+html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"], [data-era="kde"], [data-era="mint"], [data-era="elementary"], [data-era="xfce"]) .win-controls .win-min:disabled, html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"], [data-era="kde"], [data-era="mint"], [data-era="elementary"], [data-era="xfce"]) .win-controls .win-close[aria-disabled="true"] { opacity: 0.35; pointer-events: none; }
 html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"], [data-era="kde"], [data-era="mint"], [data-era="elementary"], [data-era="xfce"]) .win-controls :is(.win-close, .win-min, .win-max) { transition: background-color 0.1s ease; }
 
 /* the way back (pages below a place): the header bar's back button at its start */
@@ -409,3 +409,34 @@ html[data-era="xfce"] .sys-alert-buttons button { border-radius: 3px; height: 30
    on a tv: the cards two across, wide enough to read from the sofa
    ==================================================================================================================== */
 html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"], [data-era="kde"], [data-era="mint"], [data-era="elementary"], [data-era="xfce"])[data-form="tv"] :is(.g3, .g4, .g4w, .g6) > .cell { width: 50%; }
+
+/* ---------- spacing as each desktop's: libadwaita's 12 margins narrow and 24 wide, its groups 24 apart, 12 between
+   cards and 6 between a list's rows; kde's 18 and 6 (kirigami's), mint's and xfce's tighter 12 and 8,
+   elementary's roomier 24 and 12 ---------- */
+html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"])[data-form="phone"] .page { padding-left: 12px; padding-right: 12px; }
+html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"]):not([data-form="phone"]) .page { padding-left: 24px; padding-right: 24px; }
+html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"]) .section { padding-top: 24px; }
+html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"]) .section h2 { margin-bottom: 12px; }
+html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"]) .grid { margin: -6px; }
+html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"]) .grid > .cell { padding: 6px; }
+html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"]) .link-row { margin-bottom: 6px; }
+html[data-era="kde"]:not([data-form="phone"]) .page { padding-left: 18px; padding-right: 18px; }
+html[data-era="kde"] .section { padding-top: 18px; }
+html[data-era="kde"] .grid { margin: -3px; }
+html[data-era="kde"] .grid > .cell { padding: 3px; }
+html[data-era="kde"] .link-row { margin-bottom: 4px; }
+html:is([data-era="mint"], [data-era="xfce"]):not([data-form="phone"]) .page { padding-left: 12px; padding-right: 12px; }
+html:is([data-era="mint"], [data-era="xfce"]) .section { padding-top: 18px; }
+html:is([data-era="mint"], [data-era="xfce"]) .section h2 { margin-bottom: 8px; }
+html:is([data-era="mint"], [data-era="xfce"]) .grid { margin: -4px; }
+html:is([data-era="mint"], [data-era="xfce"]) .grid > .cell { padding: 4px; }
+html:is([data-era="mint"], [data-era="xfce"]) .link-row { margin-bottom: 4px; }
+html[data-era="elementary"]:not([data-form="phone"]) .page { padding-left: 24px; padding-right: 24px; }
+html[data-era="elementary"] .section { padding-top: 30px; }
+html[data-era="elementary"] .grid { margin: -6px; }
+html[data-era="elementary"] .grid > .cell { padding: 6px; }
+html[data-era="elementary"] .link-row { margin-bottom: 6px; }
+
+/* the title in the header bar, the line under it a description, as an adwaita status page's or a preferences
+   page's: not a second, bigger title answering the first */
+html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"], [data-era="kde"], [data-era="mint"], [data-era="elementary"], [data-era="xfce"])[data-form="desktop"][data-mode="page"] .hero h1.display .accent { margin: 0; font-size: 15px; line-height: 21px; font-weight: 400; letter-spacing: 0; color: var(--label2); -webkit-text-fill-color: var(--label2); }

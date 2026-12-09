@@ -456,3 +456,18 @@ html[data-era="windows10"] .composer textarea, html[data-era="windows10"] .compo
 html[data-era="windows10"] .composer .btn { height: 32px; min-height: 32px; line-height: 32px; }
 html[data-era="windows10"] .composer .round { width: 32px; height: 32px; border-radius: 0; }
 html[data-era="windows10"] .composer .round svg { width: 16px; height: 16px; margin: 8px auto; }
+
+/* ---------- spacing as windows': windows 11's 36 page margins, its cards 4 apart in a list (settings') and 12 in a
+   grid, its groups' headers 28 above them; windows 10's 24, its cards 8 apart ---------- */
+html[data-era="windows"]:not([data-form="phone"]) .page { padding-left: 36px; padding-right: 36px; }
+html[data-era="windows"] .section { padding-top: 28px; }
+html[data-era="windows"] .section h2 { margin-bottom: 8px; }
+html[data-era="windows"] .grid { margin: -6px; }
+html[data-era="windows"] .grid > .cell { padding: 6px; }
+html[data-era="windows"] .link-row { margin-bottom: 4px; }
+html[data-era="windows10"]:not([data-form="phone"]) .page { padding-left: 24px; padding-right: 24px; }
+html[data-era="windows10"] .section { padding-top: 24px; }
+html[data-era="windows10"] .section h2 { margin-bottom: 8px; }
+html[data-era="windows10"] .grid { margin: -4px; }
+html[data-era="windows10"] .grid > .cell { padding: 4px; }
+html[data-era="windows10"] .link-row { margin-bottom: 4px; }

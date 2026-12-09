@@ -260,10 +260,10 @@ html[data-era="mac11"] .sys-side a[aria-current] { background: rgba(0, 0, 0, 0.1
 }
 
 /* ---------- the window's lights: minimise that can't be used is a gray light, and no sign on it ---------- */
-html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .win-controls .win-min:disabled { background: #d4d4d4 !important; box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.1); }
-html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .win-controls:hover .win-min:disabled:after { content: none; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .win-controls .win-min:disabled, html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .win-controls .win-close[aria-disabled="true"] { background: #d4d4d4 !important; box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.1); }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .win-controls:hover .win-min:disabled:after, html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .win-controls:hover .win-close[aria-disabled="true"]:after { content: none; }
 @media (prefers-color-scheme: dark) {
-  html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .win-controls .win-min:disabled { background: #4d4d4d !important; box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.08); }
+  html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .win-controls .win-min:disabled, html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .win-controls .win-close[aria-disabled="true"] { background: #4d4d4d !important; box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.08); }
 }
 
 /* ---------- the bell's list and the looks: a popover under the toolbar's button, its arrow pointing at it, on the
@@ -353,3 +353,25 @@ html[data-era="ios18"]:not([data-form="desktop"]) .hero > .by:first-child { marg
 
 /* ios 18's unpicked tabs a step deeper, so they read */
 html[data-era="ios18"] .sys-tabs a { color: #7d7d7d; }
+
+/* ---------- spacing as apple's: ios' layout margins (16, 20 on the bigger phones and the ipad), its grouped
+   sections 35 apart with their header just above, 16 between cards. the mac's 20 inside the window, 20 between
+   groups, 12 between cards and 6 between rows ---------- */
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"])[data-form="phone"] .page { padding-left: 16px; padding-right: 16px; }
+@media (min-width: 414px) { html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"])[data-form="phone"] .page { padding-left: 20px; padding-right: 20px; } }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .section { padding-top: 35px; }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .section h2 { margin-bottom: 10px; }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .section .label { margin-bottom: 6px; }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .grid { margin: -8px; }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .grid > .cell { padding: 8px; }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .link-row { margin-bottom: 10px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]):not([data-form="phone"]) .page { padding-left: 20px; padding-right: 20px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .section { padding-top: 24px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .grid { margin: -6px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .grid > .cell { padding: 6px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .link-row { margin-bottom: 6px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .foot { margin-top: 32px; }
+
+/* the title in the toolbar, the line under it a description under it, as a mac app's pane says what it is: not a
+   second, bigger title answering the first */
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"])[data-form="desktop"][data-mode="page"] .hero h1.display .accent { margin: 0; font-size: 15px; line-height: 20px; font-weight: 400; letter-spacing: 0; color: var(--label2); -webkit-text-fill-color: var(--label2); }

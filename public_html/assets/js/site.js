@@ -663,11 +663,36 @@
     }
   }
 
+  // help beside the bell only where help isn't already on the screen (the sidebar's, the tab bar's, the nav's)
+  function oneHelp() {
+    var button = document.getElementById('help');
+
+    if (!button) {
+      return;
+    }
+    var links = document.querySelectorAll('.sys-side a[href="/idealistic.help/"], .sys-tabs a[href="/idealistic.help/"], .top .nav a[href="/idealistic.help/"]');
+    var shown = false;
+
+    for (var i = 0; i < links.length && !shown; i++) {
+      var box = links[i].getBoundingClientRect();
+      var style = window.getComputedStyle(links[i]);
+
+      shown = box.width > 0 && box.height > 0 && box.right > 0 && box.left < window.innerWidth && style.visibility !== 'hidden';
+    }
+    button.style.display = shown ? 'none' : '';
+  }
+
+  function ready() {
+    keepName();
+    oneHelp();
+    window.addEventListener('resize', oneHelp);
+  }
+
   // once the page is there (this file runs before it)
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', keepName);
+    document.addEventListener('DOMContentLoaded', ready);
   } else {
-    keepName();
+    ready();
   }
 
   // close: this place closes, and the chat is what's left (its link). on the chat, the window itself, where the

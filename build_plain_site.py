@@ -1856,7 +1856,7 @@ def nav(current: str = "", path: str = "") -> str:
     # up, named after where it goes (ios' "‹ news", the others' arrow)
     app_name = next((name for key, name, short, href, grad, dock in SYS_PLACES if key == current), "About" if current == "about" else BRAND)
     up = parent_of(path)
-    window = (f'<div class="sys-window"><span class="win-controls"><a class="win-close" href="/" data-close aria-label="Close" title="Close"></a>'
+    window = (f'<div class="sys-window"><span class="win-controls"><a class="win-close" aria-disabled="true" aria-label="Close" title="Close"></a>'
               f'<button type="button" class="win-min" disabled aria-label="Minimise" title="Minimise"></button>'
               f'<button type="button" class="win-max" aria-label="Full screen" title="Full screen"></button></span>'
               f'<span class="win-title">{e(app_name)}</span></div>\n')

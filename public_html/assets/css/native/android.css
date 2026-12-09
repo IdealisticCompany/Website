@@ -308,7 +308,7 @@ html[data-era="chromeos"][data-form="desktop"] .win-close:after { content: "\271
 html[data-era="chromeos"][data-form="desktop"] .win-min:after { content: "\2013"; }
 html[data-era="chromeos"][data-form="desktop"] .win-max:after { content: "\25a1"; font-size: 17px !important; }
 /* minimise can't be done from a page: there, greyed */
-html[data-era="chromeos"][data-form="desktop"] .win-controls .win-min:disabled, html[data-era="chromeos"][data-form="desktop"] .win-controls .win-min[aria-disabled="true"] { opacity: 0.38; cursor: default; }
+html[data-era="chromeos"][data-form="desktop"] .win-controls .win-min:disabled, html[data-era="chromeos"][data-form="desktop"] .win-controls .win-min[aria-disabled="true"], html[data-era="chromeos"][data-form="desktop"] .win-controls .win-close[aria-disabled="true"], html[data-era="chromeos"][data-form="desktop"] .win-controls .win-close[aria-disabled="true"] { opacity: 0.38; cursor: default; }
 /* below the frame: the side navigation, the toolbar's buttons, the page */
 html[data-era="chromeos"][data-form="desktop"] .sys-side { top: 36px; padding-top: 12px; background: var(--bg); box-shadow: none; }
 html[data-era="chromeos"][data-form="desktop"] .top { top: 44px; right: 16px; }
@@ -370,3 +370,29 @@ html[data-era="chromeos"][data-form="tablet"] { padding-top: env(safe-area-inset
 html[data-era="chromeos"][data-form="tablet"] .top, html[data-era="chromeos"][data-form="tablet"] .sys-home,
 html[data-era="chromeos"][data-form="tablet"] .sys-window, html[data-era="chromeos"][data-form="tablet"] .sys-side .sys-brand { margin-top: env(safe-area-inset-top); }
 html[data-era="chromeos"][data-form="tablet"] .sys-side > :last-child { margin-bottom: env(safe-area-inset-bottom); }
+
+/* ---------- spacing as each android's: material's 16 margins on a phone and 24 wider, 24 between sections, 8
+   between cards on a phone and 16 wider, its list's items 2 apart (android 16's settings); one ui's and
+   harmonyos' 12 margins, their cards 12 apart; chromeos' 24 and 16 ---------- */
+html:is([data-era="android"], [data-era="android12"])[data-form="phone"] .page { padding-left: 16px; padding-right: 16px; }
+html:is([data-era="android"], [data-era="android12"]):not([data-form="phone"]) .page { padding-left: 24px; padding-right: 24px; }
+html:is([data-era="android"], [data-era="android12"]) .section { padding-top: 24px; }
+html:is([data-era="android"], [data-era="android12"]) .section h2 { margin-bottom: 12px; }
+html:is([data-era="android"], [data-era="android12"]) .grid { margin: -4px; }
+html:is([data-era="android"], [data-era="android12"]) .grid > .cell { padding: 4px; }
+@media (min-width: 600px) { html:is([data-era="android"], [data-era="android12"]) .grid { margin: -8px; } html:is([data-era="android"], [data-era="android12"]) .grid > .cell { padding: 8px; } }
+html[data-era="android"] .link-row { margin-bottom: 2px; border-radius: 4px; }
+html[data-era="android"] .link-row:first-child, html[data-era="android"] :not(.link-row) + .link-row { border-top-left-radius: 20px; border-top-right-radius: 20px; }
+html[data-era="android"] .link-row:last-child, html[data-era="android"] .link-row:not(:has(+ .link-row)) { border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; margin-bottom: 12px; }
+html[data-era="android12"] .link-row { margin-bottom: 8px; }
+html:is([data-era="oneui"], [data-era="harmony"])[data-form="phone"] .page { padding-left: 12px; padding-right: 12px; }
+html:is([data-era="oneui"], [data-era="harmony"]) .section { padding-top: 28px; }
+html:is([data-era="oneui"], [data-era="harmony"]) .section h2 { margin-bottom: 10px; }
+html:is([data-era="oneui"], [data-era="harmony"]) .grid { margin: -6px; }
+html:is([data-era="oneui"], [data-era="harmony"]) .grid > .cell { padding: 6px; }
+html:is([data-era="oneui"], [data-era="harmony"]) .link-row { margin-bottom: 12px; }
+html[data-era="chromeos"]:not([data-form="phone"]) .page { padding-left: 24px; padding-right: 24px; }
+html[data-era="chromeos"] .section { padding-top: 28px; }
+html[data-era="chromeos"] .grid { margin: -8px; }
+html[data-era="chromeos"] .grid > .cell { padding: 8px; }
+html[data-era="chromeos"] .link-row { margin-bottom: 8px; }

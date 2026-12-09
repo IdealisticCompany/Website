@@ -1241,10 +1241,10 @@ html[data-era="mac26"][data-form="desktop"][data-mode="page"] .hero .h-title, ht
 }
 
 /* minimise has nowhere to go: drawn off, as each system draws one it can't use */
-html[data-os] .win-min[disabled] { cursor: default; }
-html[data-os="mac"] .win-min[disabled] { background: #d4d4d4 !important; }
-html[data-os="mac"] .win-controls:hover .win-min[disabled]:after { content: none; }
-html[data-os="windows"] .win-min[disabled], html[data-os="gnome"] .win-min[disabled] { opacity: 0.35; background: none !important; }
+html[data-os] .win-min[disabled], html[data-os] .win-close[aria-disabled="true"] { cursor: default; }
+html[data-os="mac"] .win-min[disabled], html[data-os="mac"] .win-close[aria-disabled="true"] { background: #d4d4d4 !important; }
+html[data-os="mac"] .win-controls:hover .win-min[disabled]:after, html[data-os="mac"] .win-controls:hover .win-close[aria-disabled="true"]:after { content: none; }
+html[data-os="windows"] .win-min[disabled], html[data-os="gnome"] .win-min[disabled], html[data-os="windows"] .win-close[aria-disabled="true"], html[data-os="gnome"] .win-close[aria-disabled="true"] { opacity: 0.35; background: none !important; }
 
 /* dark: the rows that aren't in a plan, and the status words, in the system's own greys and green */
 @media (prefers-color-scheme: dark) {
@@ -1432,3 +1432,6 @@ html:is([data-era="googletv"], [data-era="tizen"], [data-era="lgtv"]) .tile { bo
 html[data-era="playstation"] .tile { border-radius: 10%; }
 html[data-era="xbox"] .tile { border-radius: 0; }
 html[data-era="switch"] .tile { border-radius: 16%; }
+
+/* close drawn off: back goes where it would have, so nothing to close here */
+html[data-os] .win-close[aria-disabled="true"] { pointer-events: none; cursor: default; }

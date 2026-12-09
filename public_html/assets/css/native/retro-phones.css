@@ -822,3 +822,48 @@ html[data-retro="ios7"] .card a.btn.soft, html[data-retro="ios7"] .card .btn.sof
 html[data-retro="ios7"] .link-row { background: #ffffff; box-shadow: none; }
 /* windows phone: the small words in its accent's bubbles white, so they read on the blue */
 html[data-retro="winphone"] .bubble .muted, html[data-retro="winphone"] .bubble .by, html[data-retro="winphone"] .bubble .app-note, html[data-retro="winphone"] .bubble .app-why, html[data-retro="winphone"] .bubble .small { color: rgba(255, 255, 255, 0.9); }
+
+/* ---------- spacing as each older phone's: ios 7's 15 (its lines' inset), ios 6's grouped tables 10 from the edge and
+   20 apart, holo's and lollipop's 16 and 8, windows phone's 24 on the left and 12 on the right with its tiles 12
+   apart, blackberry's 12 and 8, symbian's and palm's tight 6 and 4, the kindle's reading margins ---------- */
+html[data-retro="ios7"][data-form="phone"] .page { padding-left: 15px; padding-right: 15px; }
+html[data-retro="ios7"] .section { padding-top: 35px; }
+html[data-retro="ios7"] .grid { margin: -7px; }
+html[data-retro="ios7"] .grid > .cell { padding: 7px; }
+html[data-retro="ios6"][data-form="phone"] .page { padding-left: 10px; padding-right: 10px; }
+html[data-retro="ios6"] .section { padding-top: 20px; }
+html[data-retro="ios6"] .grid { margin: -5px; }
+html[data-retro="ios6"] .grid > .cell { padding: 5px; }
+html[data-retro="ios6"] .link-row { margin-bottom: 10px; }
+html[data-retro="android4"][data-form="phone"] .page, html[data-retro="android5"][data-form="phone"] .page { padding-left: 16px; padding-right: 16px; }
+html[data-retro="android4"] .section, html[data-retro="android5"] .section { padding-top: 24px; }
+html[data-retro="android4"] .grid, html[data-retro="android5"] .grid { margin: -4px; }
+html[data-retro="android4"] .grid > .cell, html[data-retro="android5"] .grid > .cell { padding: 4px; }
+html[data-retro="android4"] .link-row { margin-bottom: 1px; }
+html[data-retro="android5"] .link-row { margin-bottom: 8px; }
+html[data-retro="winphone"][data-form="phone"] .page { padding-left: 24px; padding-right: 12px; }
+html[data-retro="winphone"] .section { padding-top: 28px; }
+html[data-retro="winphone"] .grid { margin: -6px; }
+html[data-retro="winphone"] .grid > .cell { padding: 6px; }
+html[data-retro="winphone"] .link-row { margin-bottom: 12px; }
+html[data-retro="blackberry"][data-form="phone"] .page { padding-left: 12px; padding-right: 12px; }
+html[data-retro="blackberry"] .section { padding-top: 20px; }
+html[data-retro="blackberry"] .grid { margin: -4px; }
+html[data-retro="blackberry"] .grid > .cell { padding: 4px; }
+html[data-retro="blackberry"] .link-row { margin-bottom: 2px; }
+html[data-retro="symbian"][data-form="phone"] .page, html[data-retro="palm"][data-form="phone"] .page { padding-left: 6px; padding-right: 6px; }
+html[data-retro="symbian"] .section, html[data-retro="palm"] .section { padding-top: 14px; }
+html[data-retro="symbian"] .section h2, html[data-retro="palm"] .section h2 { margin-bottom: 8px; }
+html[data-retro="symbian"] .grid, html[data-retro="palm"] .grid { margin: -2px; }
+html[data-retro="symbian"] .grid > .cell, html[data-retro="palm"] .grid > .cell { padding: 2px; }
+html[data-retro="symbian"] .link-row, html[data-retro="palm"] .link-row { margin-bottom: 2px; }
+html[data-retro="kindle"] .page { padding-left: 32px; padding-right: 32px; }
+html[data-retro="kindle"] .section { padding-top: 40px; }
+html[data-retro="kindle"] .grid { margin: -10px; }
+html[data-retro="kindle"] .grid > .cell { padding: 10px; }
+
+/* the title in the bar, the line under it a plain description under it: not a second, bigger title */
+html[data-retro="ios7"][data-form="phone"] .hero h1.display .accent, html[data-retro="ios6"][data-form="phone"] .hero h1.display .accent { margin: 0; font-size: 15px; line-height: 20px; font-weight: normal; letter-spacing: 0; }
+html[data-retro="ios7"][data-form="phone"] .hero h1.display .accent { color: #6d6d72; }
+html[data-retro="ios6"][data-form="phone"] .hero h1.display .accent { color: #4c566c; text-shadow: 0 1px 0 #ffffff; }
+html[data-retro="blackberry"][data-form="phone"] .hero h1.display .accent, html[data-retro="symbian"][data-form="phone"] .hero h1.display .accent { margin: 0; font-size: 14px; line-height: 19px; font-weight: normal; letter-spacing: 0; }

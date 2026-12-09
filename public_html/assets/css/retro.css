@@ -986,9 +986,9 @@ html[data-retro] .composer .compose-input { min-width: 96px; }
 /* symbian: in its white bubbles the quieter words dark, not the pale blue they are on the blue */
 html[data-retro="symbian"] .chat-page .bubble .muted, html[data-retro="symbian"] .chat-page .bubble .by, html[data-retro="symbian"] .chat-page .bubble .by b { color: #5a6b80; }
 /* minimise has nowhere to go: drawn off, as each era drew one it couldn't use */
-html[data-retro] .win-min[disabled] { cursor: default; }
-html[data-retro="macaqua"] .win-min[disabled], html[data-retro="mac10"] .win-min[disabled] { background: #c8c8c8 !important; background-image: none !important; }
-html[data-retro^="windows"] .win-min[disabled]:after, html[data-retro="vista"] .win-min[disabled]:after { color: #808080; text-shadow: 1px 1px 0 #ffffff; }
+html[data-retro] .win-min[disabled], html[data-retro] .win-close[aria-disabled="true"] { cursor: default; }
+html[data-retro="macaqua"] .win-min[disabled], html[data-retro="mac10"] .win-min[disabled], html[data-retro="macaqua"] .win-close[aria-disabled="true"], html[data-retro="mac10"] .win-close[aria-disabled="true"] { background: #c8c8c8 !important; background-image: none !important; }
+html[data-retro^="windows"] .win-min[disabled]:after, html[data-retro="vista"] .win-min[disabled]:after, html[data-retro^="windows"] .win-close[aria-disabled="true"]:after, html[data-retro="vista"] .win-close[aria-disabled="true"]:after { color: #808080; text-shadow: 1px 1px 0 #ffffff; }
 /* mac os 9 and system 7: the menu bar's items on its line, and the bar above the window, as the menu bar always was */
 html[data-retro="mac9"] .sys-side a, html[data-retro="system7"] .sys-side a, html[data-retro="mac9"] .sys-side .sys-brand, html[data-retro="system7"] .sys-side .sys-brand { vertical-align: top; height: 22px; }
 html[data-retro="mac9"][data-mode="page"] .sys-side, html[data-retro="system7"][data-mode="page"] .sys-side { z-index: 55; }
@@ -1080,3 +1080,6 @@ html[data-retro="blackberry"] .tile { border-radius: 16%; box-shadow: none; }
 html[data-retro="symbian"] .tile { border-radius: 20%; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 10px 8px -6px rgba(255, 255, 255, 0.35); }
 html[data-retro="palm"] .tile { border-radius: 20%; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
 html[data-retro="kindle"] .tile { border-radius: 12%; box-shadow: none; -webkit-filter: grayscale(1) contrast(1.2); filter: grayscale(1) contrast(1.2); }
+
+/* close drawn off: back goes where it would have */
+html[data-retro] .win-close[aria-disabled="true"] { cursor: default; }

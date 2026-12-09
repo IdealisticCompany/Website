@@ -421,3 +421,35 @@ html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era=
 html[data-era="playstation"] .card .muted { color: rgba(255, 255, 255, 0.85); }
 /* the xbox guide: acrylic over what's behind it */
 html[data-era="xbox"][data-form] .top .bell-panel { background: rgba(31, 31, 31, 0.86); -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); }
+
+/* ---------- spacing as each tv's, from across the room: inside the screen's safe area (tvos' 90 and 60, google
+   tv's, tizen's and webos' 5%, the consoles' own), tvos' focus room of 40 between things, google tv's 16,
+   samsung's and lg's 24, the playstation's 16, the xbox's tiles 8 apart, the switch's 12. on a phone the phone's
+   margins ---------- */
+html[data-era="tvos"][data-form="tv"] .page { padding-left: 90px; padding-right: 90px; }
+html:is([data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"])[data-form="tv"] .page { padding-left: 5vw; padding-right: 5vw; }
+html[data-era="switch"][data-form="tv"] .page { padding-left: 48px; padding-right: 48px; }
+html[data-era="tvos"] .section { padding-top: 48px; }
+html[data-era="tvos"] .grid { margin: -20px; }
+html[data-era="tvos"] .grid > .cell { padding: 20px; }
+html[data-era="tvos"] .link-row { margin-bottom: 20px; }
+html[data-era="googletv"] .section { padding-top: 32px; }
+html[data-era="googletv"] .grid { margin: -8px; }
+html[data-era="googletv"] .grid > .cell { padding: 8px; }
+html[data-era="googletv"] .link-row { margin-bottom: 8px; }
+html:is([data-era="tizen"], [data-era="lgtv"]) .section { padding-top: 36px; }
+html:is([data-era="tizen"], [data-era="lgtv"]) .grid { margin: -12px; }
+html:is([data-era="tizen"], [data-era="lgtv"]) .grid > .cell { padding: 12px; }
+html:is([data-era="tizen"], [data-era="lgtv"]) .link-row { margin-bottom: 12px; }
+html[data-era="playstation"] .section { padding-top: 40px; }
+html[data-era="playstation"] .grid { margin: -8px; }
+html[data-era="playstation"] .grid > .cell { padding: 8px; }
+html[data-era="playstation"] .link-row { margin-bottom: 8px; }
+html[data-era="xbox"] .section { padding-top: 32px; }
+html[data-era="xbox"] .grid { margin: -4px; }
+html[data-era="xbox"] .grid > .cell { padding: 4px; }
+html[data-era="xbox"] .link-row { margin-bottom: 4px; }
+html[data-era="switch"] .section { padding-top: 28px; }
+html[data-era="switch"] .grid { margin: -6px; }
+html[data-era="switch"] .grid > .cell { padding: 6px; }
+html[data-era="switch"] .link-row { margin-bottom: 8px; }
