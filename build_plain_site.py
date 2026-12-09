@@ -579,6 +579,9 @@ button, input, select, textarea {{ font-family: inherit; }}
 .look-only {{ display: none; }}
 html[data-looks] .look-only {{ display: block; }}
 html[data-looks] .top .ends #looks {{ display: inline-block; }}
+/* not on phones: too much beside the bell. the look is picked in your account there */
+html[data-looks][data-form="phone"] .top .ends #looks {{ display: none; }}
+@media (max-width: 600px) {{ html[data-looks] .top .ends #looks {{ display: none; }} }}
 .look-panel {{ max-height: 480px; overflow-y: auto; }}
 .look-group {{ display: block; margin: 14px 0 2px; font-size: 13px; font-weight: 700; color: #343434; }}
 .look-fold > summary {{ cursor: pointer; }}
@@ -1098,6 +1101,8 @@ html .status-warn a, html .status-warn a:visited, html[data-os] .status-warn a {
 /* the tutorial, compact: on a computer every step fits the chat without scrolling. more than one example: each its
    own little chat, side by side there, a line between them */
 #lessons .msg {{ margin: 0 0 6px; }}
+.choices {{ margin: 6px 0 2px; }}
+.choices .btn {{ margin: 0 6px 6px 0; }}
 #lessons .msg .meta {{ margin: 0 6px 2px; font-size: 11px; }}
 #lessons .bubble {{ padding: 7px 12px; font-size: 14px; line-height: 1.4; }}
 #lessons .examples .bubble, #lessons .examples .card.plain.note {{ font-size: 13px; line-height: 1.35; padding: 6px 11px; }}
