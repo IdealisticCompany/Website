@@ -81,7 +81,7 @@ SIGNIN_EMAIL = "noreply@idealistic.company"
 OTHER_DOMAINS = {"idealistic.company", "idealistic.email", "idealistic.ai", "idealistic.app", "idealistic.download",
                  "idealistic.business"}
 # where a domain without a page of its own leads
-LEADS_TO = {"idealistic.business": "our company page"}
+LEADS_TO = {"idealistic.business": "our company page", "idealistic.app": "the app's checks"}
 # idealistic.chat, the topic keeper in telegram groups and discord channels: adding it to either
 TG_ADD = "https://t.me/IdealisticBot?startgroup=true&admin=delete_messages"
 DC_ADD = "https://discord.com/oauth2/authorize?client_id=1326362116747169792&scope=bot%20applications.commands&permissions=274878000128"
@@ -3128,7 +3128,7 @@ page("/idealistic.help/", f"Help | {BRAND}",
      f"Answers to common questions about {BRAND}, doremi.chat and our plans.", "faq",
      hero(None, "Help",
           f"Quick answers about {BRAND}, doremi.chat and our plans. Something missing? Write to us below.",
-          pill("Contact us", "#contact", "soft", icon_name="email"))
+          pill("Contact us", "#contact", "soft", icon_name="email") + " " + pill("Is the app working?", "/idealistic.app/", "soft", icon_name="apps"))
      + section("questions", "FAQ", "Questions and answers.", faq_items)
      + section("sales", "Sales", "What we sell.", sales_body,
                "Plans for doremi.chat, and names on our domains. Prices are without VAT or sales tax.")
@@ -3159,8 +3159,99 @@ page("/status/", f"Status | {BRAND}", "Status: whether doremi.chat and everythin
           "Everything doremi.chat relies on, checked when you open this page. Not set up yet means it isn't on yet, "
           "so nothing's wrong.")
      + gap(24) + cards(status_cards, 340) + gap(8)
-     + '<p class="muted small" id="status-at" role="status"></p>',
+     + '<p class="muted small" id="status-at" role="status"></p>'
+     + '<p class="muted small">Working here, but not for you? <a href="/idealistic.app/">idealistic.app</a> checks your device.</p>',
      scripts=("status",))
+
+# ---------- idealistic.app: is the app working on this device? app.js checks this browser, and the backend where it
+# has to (the status, the sign-in, the live connection), fixes what it can by itself, and points to how to fix the
+# rest. then how to install it, and each fix, step by step. idealistic.app leads here (a cloudflare redirect) ----------
+DIAG_GROUPS = [
+    ("This browser", "What the app needs from it.", [("browser", "The browser"), ("storage", "Saving on this device"),
+                                                      ("space", "Space"), ("online", "Internet")]),
+    ("doremi.chat", "Reaching it from here.", [("backend", "The backend"), ("clock", "This device's clock"),
+                                               ("session", "Signed in"), ("live", "Live messages"), ("captcha", "The spam check")]),
+    ("Notifications", "On this device.", [("home", "Installed"), ("notify", "Allowed"), ("push", "Connected")]),
+]
+diag_cards = [f"""<span class="title">{e(name)}</span>
+<p class="muted small">{e(lead)}</p>
+<ul class="status-list">{"".join(f'<li data-diag="{k}"><span>{e(label_)}</span> <span class="status-state">Checking…</span> '
+                                 f'<a class="small" href="#fix-{k}" hidden>How to fix</a></li>' for k, label_ in rows)}</ul>"""
+              for name, lead, rows in DIAG_GROUPS]
+APP_INSTALL = [
+    ("iphone", "iPhone and iPad", ["Open doremi.chat in Safari (or Chrome, Edge or Firefox, from iOS 17).",
+                                   "Tap Share, then Add to Home Screen, then Add.",
+                                   "Open doremi.chat from its icon on your Home Screen, and sign in: it's separate from the browser."]),
+    ("android", "Android", ["Open doremi.chat in Chrome.", "Tap ⋮, then Add to Home screen, then Install.",
+                            "Samsung Internet: tap ≡, then Add page to, then Home screen."]),
+    ("mac", "Mac", ["Safari: open doremi.chat, then File, then Add to Dock.",
+                    "Chrome or Edge: the install icon at the end of the address bar, then Install."]),
+    ("windows", "Windows, ChromeOS and Linux", ["Chrome or Edge: open doremi.chat, then the install icon at the end of the address bar, then Install.",
+                                                "Firefox doesn't install websites: in a tab, it works just the same."]),
+]
+install_cards = [f"""<span class="title" data-device="{d}">{e(name)}</span> <span class="badge" data-this-device hidden>This device</span>
+<ol>
+{NL.join(f"<li>{e(step)}</li>" for step in steps)}
+</ol>""" for d, name, steps in APP_INSTALL]
+NOTES = "/doremi.chat/notifications/"
+# each problem a check can find: what it means, and the steps. (fixed by itself) marks the ones Fix it does alone
+APP_FIXES = [
+    ("browser", "The browser is too old, or inside an app", [
+        "Inside Instagram, Facebook, TikTok, Telegram or another app? Tap ⋯ (or Share) and choose Open in Safari, or Open in Chrome.",
+        "Update the browser, or use a current Chrome, Edge, Firefox, Safari or Samsung Internet."]),
+    ("storage", "It can't save on this device", [
+        "Private and incognito windows forget everything when they close: open doremi.chat in a normal window.",
+        "If the browser blocks cookies and site data for every website, allow site data for idealistic.company in its settings."]),
+    ("space", "The device is almost full", ["Free some space on it, then open doremi.chat again."]),
+    ("online", "No internet", ["Check Wi-Fi or mobile data, and that airplane mode is off."]),
+    ("backend", "The backend can't be reached", [
+        "See whether it's down for everyone on the <a href=\"/status/\">Status</a> page.",
+        "If it's only you: a VPN, an ad blocker, or a school or work network may block api.doremi.chat. Allow it, or try another network."]),
+    ("clock", "This device's clock is off", [
+        "Sign-in codes depend on the time. Let the device set it by itself:",
+        "iPhone and iPad: Settings, then General, then Date & Time, then Set Automatically.",
+        "Android: Settings, then System, then Date & time, then Set time automatically.",
+        "Mac: System Settings, then General, then Date & Time, then Set time and date automatically.",
+        "Windows: Settings, then Time & language, then Date & time, then Set time automatically."]),
+    ("session", "Signed out (fixed by itself)", [
+        "The sign-in on this device ran out, or was signed out from another one. Fix it clears it, then sign in again on <a href=\"/\">doremi.chat</a>."]),
+    ("live", "Live messages are blocked", [
+        "New messages still come when you reload, just not by themselves.",
+        "A VPN, a proxy, antivirus or a work network is blocking live connections to api.doremi.chat: allow it, or try another network."]),
+    ("captcha", "The spam check is blocked", [
+        "An ad blocker or privacy extension is blocking challenges.cloudflare.com: allow it, or pause it for idealistic.company.",
+        "Or sign in with Google, Microsoft, Apple, Discord or Telegram instead."]),
+    ("home", "Not on the Home Screen", [
+        "On iPhone and iPad, notifications come only from the Home Screen: see Install above, "
+        f"or <a href=\"{NOTES}iphone/\">step by step</a>."]),
+    ("notify", "Notifications are blocked here", [
+        f"The browser remembers a no for this website until you allow them again: <a href=\"{NOTES}blocked/\">how, in each browser</a>.",
+        f"Some browsers and devices can't show them at all: <a href=\"{NOTES}browser/\">which ones</a>."]),
+    ("push", "Allowed, but not connected (fixed by itself)", [
+        "Fix it clears what's left of the old connection. Then tap the bell at the top, then Turn on notifications.",
+        f"Still nothing? <a href=\"{NOTES}not-showing/\">Usually the system</a>."]),
+]
+fix_rows = grid([card(f"""<details data-group="fixes" id="fix-{k}">
+<summary>{e(title)}</summary>
+<ol>
+{NL.join(f"<li>{step}</li>" for step in steps)}
+</ol>
+</details>""") for k, title, steps in APP_FIXES], 380)
+page("/idealistic.app/", f"idealistic.app | {BRAND}",
+     "Is the app working? idealistic.app checks this device and browser, fixes what it can, and shows how to fix the rest.",
+     "apps",
+     hero(None, "idealistic.app<br><span>Is the app working?</span>",
+          "Checks this device and browser, fixes what it can, and shows how to fix the rest.",
+          '<button type="button" class="btn m solid" id="diag-fix" hidden>Fix it</button> '
+          '<button type="button" class="btn m soft" id="diag-again">Check again</button>')
+     + f'<div id="diag" data-api="https://{API_HOST}">'
+     + '<noscript><p class="status-warn">JavaScript is off: the checks need it, and so does the app. Turn it on in the browser\'s settings.</p></noscript>'
+     + gap(24) + cards(diag_cards, 340) + gap(8)
+     + '<p class="muted small" id="diag-said" role="status"></p></div>'
+     + section("install", "Install", "On your Home Screen, or in your Dock.", cards(install_cards, 260))
+     + section("fixes", "Fixes", "Step by step.", fix_rows
+               + f'<p class="muted small">Still stuck? <a href="/idealistic.help/?subject={quote("The app")}">Write to us</a> with your device and browser: we answer.</p>'),
+     scripts=("app",))
 
 # ---------- doremi.chat: the first page. one chat, with the guide inside it as boxes from the bot ----------
 # signed out, the message box signs you in (your email, then its code); signed in, it's the chat. the boxes above the
