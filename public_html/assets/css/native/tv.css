@@ -409,7 +409,15 @@ html[data-era="lgtv"] .composer:focus-within { background: #e6e6e6; }
 html[data-era="lgtv"] .composer:focus-within :is(input, textarea, .compose-input) { color: #4c5059; }
 html[data-era="switch"] .composer:focus-within { outline: 3px solid var(--sw-frame); outline-offset: 2px; animation: tv-switch-pulse 1.2s ease-in-out infinite; }
 html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .composer { min-height: calc(var(--btn-h) + 10px); align-items: center; }
+/* the send button as far from the end as from the top and bottom */
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .room .composer { padding-right: 10px; }
 /* the chat fills what's left of the screen between the places and the safe edge at the bottom */
 html:is([data-era="tvos"], [data-era="googletv"], [data-era="playstation"], [data-era="switch"])[data-mode="page"] { --room-cut: calc(2 * var(--tv-y) + var(--tv-bar) + 36px); }
 html:is([data-era="tizen"], [data-era="lgtv"], [data-era="xbox"])[data-mode="page"] { --room-cut: calc(2 * var(--tv-y) + 30px); }
 html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"])[data-form] .chat-page .room { padding-top: 0; min-height: 0; }
+
+/* the rows that link somewhere: the tv's own fill, not the light grey, whatever the device says about dark */
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .link-row { background: var(--fill); color: var(--label); }
+html[data-era="playstation"] .card .muted { color: rgba(255, 255, 255, 0.85); }
+/* the xbox guide: acrylic over what's behind it */
+html[data-era="xbox"][data-form] .top .bell-panel { background: rgba(31, 31, 31, 0.86); -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); }

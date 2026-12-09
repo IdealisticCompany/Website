@@ -809,3 +809,13 @@ html[data-retro="windows98"][data-mode="page"][data-form="desktop"][data-install
 html[data-retro="windows98"][data-mode="page"][data-form="desktop"][data-installed] .sys-home, html[data-retro="windows95"][data-mode="page"][data-form="desktop"][data-installed] .sys-home { top: 7px; }
 html[data-retro="windows98"][data-mode="page"][data-form="desktop"][data-installed] .sys-side, html[data-retro="windows95"][data-mode="page"][data-form="desktop"][data-installed] .sys-side { top: 37px; }
 html[data-retro="windows98"][data-mode="page"][data-form="desktop"][data-installed] .page, html[data-retro="windows95"][data-mode="page"][data-form="desktop"][data-installed] .page { padding-top: 35px; }
+
+/* windows 8: the cards' soft buttons drawn like its others, outlined on the dark */
+html[data-retro="windows8"] .card a.btn.soft, html[data-retro="windows8"] .card .btn.soft { background: transparent; background-image: none; }
+/* yosemite's sidebar headings a step deeper, so they read */
+html[data-retro="mac10"] .sys-side .sys-brand { color: #6e6e6e; }
+
+/* aero: windows 7's and vista's title bars are glass, what's behind them blurred through */
+html[data-retro="windows7"][data-mode="page"][data-form="desktop"] .sys-window { background: rgba(169, 197, 230, 0.82); background-image: linear-gradient(to bottom, rgba(188, 211, 239, 0.85) 0, rgba(163, 192, 230, 0.8) 45%, rgba(141, 177, 221, 0.8) 55%, rgba(156, 189, 228, 0.85) 100%); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+html[data-retro="vista"] .sys-window { background: rgba(28, 42, 58, 0.85); background-image: linear-gradient(to bottom, rgba(67, 84, 106, 0.85) 0, rgba(28, 42, 58, 0.85) 50%, rgba(15, 25, 35, 0.9) 100%); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+html[data-retro="mac10"][data-mode="page"][data-form="desktop"] .sys-side .sys-brand, html[data-retro="mac10"] .sys-side .sys-brand { color: #6e6e6e; }

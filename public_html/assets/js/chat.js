@@ -30,9 +30,27 @@
       room.style.height = '';
       return;
     }
+    // what's really on the screen: the page's zoom (a 100px line, as drawn), where the room starts, and where the
+    // bar at the bottom (the tab bar, the app bar) or the phone's home indicator begins. the box stays above them
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:absolute;visibility:hidden;width:1px;height:100px';
+    room.appendChild(probe);
+    const zoom = probe.getBoundingClientRect().height / 100 || 1;
+    room.removeChild(probe);
+    const safe = document.createElement('div');
+    safe.style.cssText = 'position:fixed;visibility:hidden;left:0;bottom:0;width:1px;height:env(safe-area-inset-bottom,0px)';
+    document.body.appendChild(safe);
+    let bottom = window.innerHeight - safe.getBoundingClientRect().height;
+    document.body.removeChild(safe);
+    Array.prototype.forEach.call(document.querySelectorAll('nav, header, .top, .sys-home, .sys-tabs'), function (bar) {
+      const r = bar.getBoundingClientRect();
+      if (getComputedStyle(bar).position === 'fixed' && r.height > 0 && r.top > window.innerHeight / 2 && r.top < bottom) {
+        bottom = r.top;
+      }
+    });
     const top = room.getBoundingClientRect().top + window.pageYOffset;
-    const above = top < window.innerHeight / 3 && window.innerWidth >= 700 ? top : 12;
-    room.style.height = Math.max(440, window.innerHeight - above - 12) + 'px';
+    const above = top < window.innerHeight / 3 ? top : 12;
+    room.style.height = Math.max(300, (bottom - above - 12) / zoom) + 'px';
   }
   fit();
   window.addEventListener('resize', fit);

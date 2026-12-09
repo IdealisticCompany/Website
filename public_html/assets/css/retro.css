@@ -996,3 +996,87 @@ html[data-retro="mac9"][data-mode="page"] .sys-side, html[data-retro="system7"][
 html[data-retro^="windows"][data-form="desktop"] .chat-page .room, html[data-retro="vista"][data-form="desktop"] .chat-page .room { padding-top: 40px; }
 html[data-retro="macaqua"][data-form="desktop"] .chat-page .room, html[data-retro="mac10"][data-form="desktop"] .chat-page .room { padding-top: 34px; }
 html[data-retro="mac9"][data-form="desktop"] .chat-page .room, html[data-retro="system7"][data-form="desktop"] .chat-page .room { padding-top: 40px; }
+
+/* ---------- the tutorial's card and the account's warning in the older systems: their own tips (mac os' help
+   balloon, windows' tooltips and tip of the day, xp's balloon, the phones' cards), never a stripe down the side ---------- */
+html[data-retro] .tour-card, html[data-retro] .standing, html[data-retro] .standing.bad { border-left: 0; }
+html[data-retro="mac9"] .tour-card, html[data-retro="system7"] .tour-card { border: 1px solid #000000; border-radius: 0; background: #ffffcc; color: #000000; box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35); }
+html[data-retro="windows95"] .tour-card, html[data-retro="windows98"] .tour-card { border: 1px solid #000000; border-radius: 0; background: #ffffe1; color: #000000; box-shadow: none; }
+html[data-retro="windowsxp"] .tour-card { border: 1px solid #000000; border-radius: 8px; background: #ffffe1; color: #000000; box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3); }
+html[data-retro="windows7"] .tour-card, html[data-retro="vista"] .tour-card { border: 1px solid #a0a0a0; border-radius: 4px; background: #ffffff; color: #000000; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); }
+html[data-retro="windows8"] .tour-card { border: 2px solid #ffffff; border-radius: 0; background: #1d1d1d; color: #ffffff; box-shadow: none; }
+html[data-retro="mac10"] .tour-card, html[data-retro="macaqua"] .tour-card { border: 1px solid #c8c8c8; border-radius: 6px; background: #f6f6f6; color: #000000; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18); }
+html[data-retro="ios7"] .tour-card { border: 0; border-radius: 8px; background: #ffffff; color: #000000; box-shadow: none; }
+html[data-retro="ios6"] .tour-card { border: 1px solid #acb3bc; border-radius: 9px; background: #ffffff; color: #000000; box-shadow: 0 1px 0 #ffffff; }
+html[data-retro="android5"] .tour-card { border: 0; border-radius: 2px; background: #ffffff; color: #212121; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.24); }
+html[data-retro="android4"] .tour-card { border: 0; border-top: 2px solid #33b5e5; border-radius: 0; background: #282828; color: #ffffff; box-shadow: none; }
+html[data-retro="winphone"] .tour-card { border: 0; border-radius: 0; background: #1ba1e2; color: #ffffff; box-shadow: none; }
+html[data-retro="blackberry"] .tour-card { border: 1px solid #3a3a3a; border-radius: 4px; background: #262626; color: #ffffff; box-shadow: none; }
+html[data-retro="symbian"] .tour-card { border: 1px solid #5a7fb5; border-radius: 6px; background: #e6eef8; color: #000000; box-shadow: none; }
+html[data-retro="palm"] .tour-card { border: 0; border-radius: 10px; background: #ffffff; color: #333333; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
+html[data-retro="kindle"] .tour-card { border: 2px solid #000000; border-radius: 0; background: #ffffff; color: #000000; box-shadow: none; }
+html[data-retro="windows8"] .tour-card code, html[data-retro="android4"] .tour-card code, html[data-retro="winphone"] .tour-card code, html[data-retro="blackberry"] .tour-card code { border-color: #ffffff; background: transparent; color: #ffffff; }
+/* the warning: the system's warning sign by its title */
+html[data-retro] .standing #standing-title:before { content: "!"; display: inline-block; width: 18px; height: 18px; margin: 0 8px 0 0; border: 1px solid #000000; background: #ffcc00; color: #000000; font: bold 12px/18px Tahoma, Geneva, sans-serif; text-align: center; vertical-align: -3px; }
+html[data-retro] .standing.bad #standing-title:before { border-color: #800000; background: #ff0000; color: #ffffff; }
+html[data-retro="windows95"] .standing #standing-title:before, html[data-retro="windows98"] .standing #standing-title:before, html[data-retro="windowsxp"] .standing #standing-title:before, html[data-retro="windows7"] .standing #standing-title:before, html[data-retro="vista"] .standing #standing-title:before { border-radius: 2px; }
+html[data-retro="ios7"] .standing #standing-title:before, html[data-retro="android5"] .standing #standing-title:before, html[data-retro="winphone"] .standing #standing-title:before { border: 0; border-radius: 50%; background: #ff9500; color: #ffffff; }
+html[data-retro="ios7"] .standing.bad #standing-title:before, html[data-retro="android5"] .standing.bad #standing-title:before, html[data-retro="winphone"] .standing.bad #standing-title:before { background: #ff3b30; }
+
+/* ---------- the emoji picker in the older systems: the phones' emoji keyboards (ios 7's grey with its kinds at the
+   bottom, ios 6's dark one, android's holo and material tabs on top), the computers' own panels and tab strips ---------- */
+html[data-retro] .emojis { border-radius: 0; }
+html[data-retro="ios7"] .emojis { border-radius: 0; background: #d1d5db; }
+html[data-retro="ios7"] .emoji-tab.on { background: #ffffff; box-shadow: none; }
+html[data-retro="ios6"] .emojis { border-radius: 0; background: #3b3e44; background-image: linear-gradient(to bottom, #4a4d53 0, #2c2e33 100%); color: #ffffff; }
+html[data-retro="ios6"] .emoji-tabs { border-bottom-color: #1e2024; }
+html[data-retro="ios6"] .emoji-tab.on { background: #1e2024; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6); }
+html[data-retro="ios6"] .emoji-kind { color: #c8ccd4; }
+html[data-retro="android4"] .emojis { background: #1c1c1c; color: #ffffff; }
+html[data-retro="android4"] .emoji-tabs { border-bottom-color: #33b5e5; }
+html[data-retro="android4"] .emoji-tab { border-radius: 0; }
+html[data-retro="android4"] .emoji-tab.on { background: transparent; box-shadow: inset 0 -4px 0 #33b5e5; }
+html[data-retro="android4"] .emoji-kind { color: #9e9e9e; }
+html[data-retro="android5"] .emojis { background: #eceff1; }
+html[data-retro="android5"] .emoji-tab { border-radius: 0; }
+html[data-retro="android5"] .emoji-tab.on { background: transparent; box-shadow: inset 0 -2px 0 #009688; }
+html[data-retro="winphone"] .emojis, html[data-retro="blackberry"] .emojis, html[data-retro="windows8"] .emojis { background: #1f1f1f; color: #ffffff; }
+html[data-retro="winphone"] .emoji-tab.on, html[data-retro="windows8"] .emoji-tab.on { background: #1ba1e2; box-shadow: none; }
+html[data-retro="blackberry"] .emoji-tab.on { background: #333333; box-shadow: inset 0 -2px 0 #00a8df; }
+html[data-retro="winphone"] .emoji-kind, html[data-retro="blackberry"] .emoji-kind, html[data-retro="windows8"] .emoji-kind { color: #b3b3b3; }
+html[data-retro="windows95"] .emojis, html[data-retro="windows98"] .emojis { padding: 4px; border: 2px solid; border-color: #ffffff #404040 #404040 #ffffff; background: #c0c0c0; color: #000000; }
+html[data-retro="windows95"] .emoji-tab.on, html[data-retro="windows98"] .emoji-tab.on { border: 1px solid; border-color: #808080 #ffffff #ffffff #808080; background: #c0c0c0; box-shadow: none; }
+html[data-retro="windows95"] .emoji-kind, html[data-retro="windows98"] .emoji-kind { color: #000000; font-weight: normal; }
+html[data-retro="windowsxp"] .emojis { border: 1px solid #7f9db9; background: #ffffff; }
+html[data-retro="windowsxp"] .emoji-tab.on { background: #ffffff; box-shadow: inset 0 3px 0 #e68b2c; }
+html[data-retro="windows7"] .emojis, html[data-retro="vista"] .emojis { border: 1px solid #a0a0a0; border-radius: 3px; background: #ffffff; }
+html[data-retro="windows7"] .emoji-tab.on, html[data-retro="vista"] .emoji-tab.on { background: #dcebfc; box-shadow: inset 0 0 0 1px #7da2ce; }
+html[data-retro="mac9"] .emojis, html[data-retro="system7"] .emojis { border: 1px solid #000000; background: #dddddd; box-shadow: 1px 1px 0 #000000; }
+html[data-retro="mac9"] .emoji-tab.on, html[data-retro="system7"] .emoji-tab.on { background: #000000; box-shadow: none; }
+html[data-retro="mac10"] .emojis, html[data-retro="macaqua"] .emojis { border: 1px solid #c8c8c8; border-radius: 6px; background: #f6f6f6; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18); }
+html[data-retro="mac10"] .emoji-tab.on, html[data-retro="macaqua"] .emoji-tab.on { background: #dcdcdc; box-shadow: none; }
+html[data-retro="symbian"] .emojis { border: 1px solid #5a7fb5; border-radius: 6px; background: #e6eef8; }
+html[data-retro="palm"] .emojis { border-radius: 10px; background: #ffffff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
+html[data-retro="kindle"] .emojis { border: 2px solid #000000; background: #ffffff; }
+
+/* ---------- icons and the apps' icons in the older systems: ios 6's gloss, ios 7's flat rounded square, holo's and
+   lollipop's, windows phone's and windows 8's square tiles, the old computers' square icons drawn crisp, aqua's
+   gloss, e-ink's greys ---------- */
+html[data-retro="ios6"] .tile { border-radius: 17%; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 14px 10px -8px rgba(255, 255, 255, 0.45), 0 1px 2px rgba(0, 0, 0, 0.4); }
+html[data-retro="ios7"] .tile { border-radius: 22.5%; box-shadow: none; }
+html[data-retro="ios7"] .i { stroke-width: 1.5; }
+html[data-retro="android5"] .tile { border-radius: 50%; box-shadow: 0 2px 2px rgba(0, 0, 0, 0.3); }
+html[data-retro="android4"] .tile { border-radius: 12%; box-shadow: none; }
+html[data-retro="android4"] .i, html[data-retro="android5"] .i { stroke-linecap: square; stroke-linejoin: miter; }
+html[data-retro="winphone"] .tile, html[data-retro="windows8"] .tile, html[data-retro="windows95"] .tile, html[data-retro="windows98"] .tile, html[data-retro="system7"] .tile, html[data-retro="mac9"] .tile { border-radius: 0; box-shadow: none; }
+html[data-retro="winphone"] .i, html[data-retro="windows8"] .i { stroke-width: 1.5; }
+html[data-retro="windows95"] .i, html[data-retro="windows98"] .i, html[data-retro="system7"] .i, html[data-retro="mac9"] .i { stroke-linecap: square; stroke-linejoin: miter; shape-rendering: crispEdges; }
+html[data-retro="system7"] .tile, html[data-retro="mac9"] .tile { border: 1px solid #000000; }
+html[data-retro="windowsxp"] .tile { border-radius: 3px; box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.35); }
+html[data-retro="windows7"] .tile, html[data-retro="vista"] .tile { border-radius: 4px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 10px 8px -6px rgba(255, 255, 255, 0.35); }
+html[data-retro="macaqua"] .tile { border-radius: 18%; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 12px 10px -8px rgba(255, 255, 255, 0.45), 0 2px 3px rgba(0, 0, 0, 0.3); }
+html[data-retro="mac10"] .tile { border-radius: 22%; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); }
+html[data-retro="blackberry"] .tile { border-radius: 16%; box-shadow: none; }
+html[data-retro="symbian"] .tile { border-radius: 20%; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 10px 8px -6px rgba(255, 255, 255, 0.35); }
+html[data-retro="palm"] .tile { border-radius: 20%; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
+html[data-retro="kindle"] .tile { border-radius: 12%; box-shadow: none; -webkit-filter: grayscale(1) contrast(1.2); filter: grayscale(1) contrast(1.2); }

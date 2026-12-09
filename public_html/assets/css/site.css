@@ -233,18 +233,44 @@ a.btn, a.btn:visited { color: #ffffff; }
 .bg-navy { background: #00002e; background: linear-gradient(180deg, #26389c, #000080, #00002e); }
 .bg-pink { background: #e0338a; background: linear-gradient(180deg, #ff9fd0, #e0338a); }
 .bg-blue { background: #0284c7; background: linear-gradient(180deg, #67d8ff, #0284c7); }
-.ink-plus { color: #1f8fd1; }
+.ink-plus { color: #1675b4; }
 .ink-pro { color: #000080; }
-.ink-vip { color: #b7791f; }
+.ink-vip { color: #9a6416; }
 .ink-red { color: #c81e1e; }
 .ink-free { color: #6e6e73; }
-.ink-la { color: #b7791f; }
+.ink-la { color: #9a6416; }
 .ink-si { color: #c81e1e; }
 .ink-seat { color: #000080; }
 .ink-green { color: #1a7f37; }
 .ink-navy { color: #000080; }
 .ink-pink { color: #c2185b; }
 .ink-blue { color: #0369a1; }
+.plan-note.bg-plus, .badge.on.bg-plus { background: #1a6fa8; background: linear-gradient(180deg, #1f8fd1, #1a6fa8); }
+.plan-note.bg-vip, .badge.on.bg-vip { background: #8f5c12; background: linear-gradient(180deg, #b7791f, #8f5c12); }
+.plan-note.bg-red, .badge.on.bg-red { background: #b01a1a; background: linear-gradient(180deg, #e03a3a, #b01a1a); }
+.plan-note.bg-pink, .badge.on.bg-pink { background: #b0175a; background: linear-gradient(180deg, #d6337f, #b0175a); }
+.plan-note.bg-blue, .badge.on.bg-blue { background: #0369a1; background: linear-gradient(180deg, #0b8ad0, #0369a1); }
+html[data-retro="android4"] .ink-plus, html[data-retro="blackberry"] .ink-plus, html[data-retro="winphone"] .ink-plus, html[data-retro="windows8"] .ink-plus, html[data-era="xbox"] .ink-plus, html[data-era="lgtv"] .ink-plus, html[data-era="googletv"] .ink-plus, html[data-era="tizen"] .ink-plus { color: #5cb8ff; }
+html[data-retro="android4"] .ink-pro, html[data-retro="blackberry"] .ink-pro, html[data-retro="winphone"] .ink-pro, html[data-retro="windows8"] .ink-pro, html[data-era="xbox"] .ink-pro, html[data-era="lgtv"] .ink-pro, html[data-era="googletv"] .ink-pro, html[data-era="tizen"] .ink-pro { color: #8ea2ff; }
+html[data-retro="android4"] .ink-vip, html[data-retro="blackberry"] .ink-vip, html[data-retro="winphone"] .ink-vip, html[data-retro="windows8"] .ink-vip, html[data-era="xbox"] .ink-vip, html[data-era="lgtv"] .ink-vip, html[data-era="googletv"] .ink-vip, html[data-era="tizen"] .ink-vip { color: #f0b44c; }
+html[data-retro="android4"] .ink-red, html[data-retro="blackberry"] .ink-red, html[data-retro="winphone"] .ink-red, html[data-retro="windows8"] .ink-red, html[data-era="xbox"] .ink-red, html[data-era="lgtv"] .ink-red, html[data-era="googletv"] .ink-red, html[data-era="tizen"] .ink-red { color: #ff6b6b; }
+html[data-retro="android4"] .ink-free, html[data-retro="blackberry"] .ink-free, html[data-retro="winphone"] .ink-free, html[data-retro="windows8"] .ink-free, html[data-era="xbox"] .ink-free, html[data-era="lgtv"] .ink-free, html[data-era="googletv"] .ink-free, html[data-era="tizen"] .ink-free { color: #a1a1a6; }
+html[data-retro="android4"] .ink-la, html[data-retro="blackberry"] .ink-la, html[data-retro="winphone"] .ink-la, html[data-retro="windows8"] .ink-la, html[data-era="xbox"] .ink-la, html[data-era="lgtv"] .ink-la, html[data-era="googletv"] .ink-la, html[data-era="tizen"] .ink-la { color: #f0b44c; }
+html[data-retro="android4"] .ink-si, html[data-retro="blackberry"] .ink-si, html[data-retro="winphone"] .ink-si, html[data-retro="windows8"] .ink-si, html[data-era="xbox"] .ink-si, html[data-era="lgtv"] .ink-si, html[data-era="googletv"] .ink-si, html[data-era="tizen"] .ink-si { color: #ff6b6b; }
+html[data-retro="android4"] .ink-seat, html[data-retro="blackberry"] .ink-seat, html[data-retro="winphone"] .ink-seat, html[data-retro="windows8"] .ink-seat, html[data-era="xbox"] .ink-seat, html[data-era="lgtv"] .ink-seat, html[data-era="googletv"] .ink-seat, html[data-era="tizen"] .ink-seat { color: #8ea2ff; }
+html[data-retro="android4"] .ink-green, html[data-retro="blackberry"] .ink-green, html[data-retro="winphone"] .ink-green, html[data-retro="windows8"] .ink-green, html[data-era="xbox"] .ink-green, html[data-era="lgtv"] .ink-green, html[data-era="googletv"] .ink-green, html[data-era="tizen"] .ink-green { color: #4ade80; }
+html[data-retro="android4"] .ink-navy, html[data-retro="blackberry"] .ink-navy, html[data-retro="winphone"] .ink-navy, html[data-retro="windows8"] .ink-navy, html[data-era="xbox"] .ink-navy, html[data-era="lgtv"] .ink-navy, html[data-era="googletv"] .ink-navy, html[data-era="tizen"] .ink-navy { color: #a5b4fc; }
+html[data-retro="android4"] .ink-pink, html[data-retro="blackberry"] .ink-pink, html[data-retro="winphone"] .ink-pink, html[data-retro="windows8"] .ink-pink, html[data-era="xbox"] .ink-pink, html[data-era="lgtv"] .ink-pink, html[data-era="googletv"] .ink-pink, html[data-era="tizen"] .ink-pink { color: #ff9fd0; }
+html[data-retro="android4"] .ink-blue, html[data-retro="blackberry"] .ink-blue, html[data-retro="winphone"] .ink-blue, html[data-retro="windows8"] .ink-blue, html[data-era="xbox"] .ink-blue, html[data-era="lgtv"] .ink-blue, html[data-era="googletv"] .ink-blue, html[data-era="tizen"] .ink-blue { color: #67d8ff; }
+html[data-retro="windows95"] .ink-plus, html[data-retro="windows98"] .ink-plus, html[data-retro="mac9"] .ink-plus, html[data-retro="mac10"] .ink-plus, html[data-retro="macaqua"] .ink-plus { color: #0a5d94; }
+html[data-retro="windows95"] .ink-vip, html[data-retro="windows98"] .ink-vip, html[data-retro="mac9"] .ink-vip, html[data-retro="mac10"] .ink-vip, html[data-retro="macaqua"] .ink-vip { color: #7a4f00; }
+html[data-retro="windows95"] .ink-la, html[data-retro="windows98"] .ink-la, html[data-retro="mac9"] .ink-la, html[data-retro="mac10"] .ink-la, html[data-retro="macaqua"] .ink-la { color: #7a4f00; }
+html[data-retro="windows95"] .ink-red, html[data-retro="windows98"] .ink-red, html[data-retro="mac9"] .ink-red, html[data-retro="mac10"] .ink-red, html[data-retro="macaqua"] .ink-red { color: #a11616; }
+html[data-retro="windows95"] .ink-si, html[data-retro="windows98"] .ink-si, html[data-retro="mac9"] .ink-si, html[data-retro="mac10"] .ink-si, html[data-retro="macaqua"] .ink-si { color: #a11616; }
+html[data-retro="windows95"] .ink-free, html[data-retro="windows98"] .ink-free, html[data-retro="mac9"] .ink-free, html[data-retro="mac10"] .ink-free, html[data-retro="macaqua"] .ink-free { color: #48484c; }
+html[data-retro="windows95"] .ink-pink, html[data-retro="windows98"] .ink-pink, html[data-retro="mac9"] .ink-pink, html[data-retro="mac10"] .ink-pink, html[data-retro="macaqua"] .ink-pink { color: #9c1048; }
+html[data-retro="windows95"] .ink-blue, html[data-retro="windows98"] .ink-blue, html[data-retro="mac9"] .ink-blue, html[data-retro="mac10"] .ink-blue, html[data-retro="macaqua"] .ink-blue { color: #035487; }
+html[data-era="playstation"] [class*="ink-"], html[data-retro="symbian"] [class*="ink-"] { color: inherit; }
 
 /* words */
 .label { display: block; margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #000080; }
@@ -515,7 +541,7 @@ code.promo { display: inline-block; padding: 2px 8px; border: 1px dashed #1a7f37
 .room-head .by { margin: 0; }
 .room-head [data-signed-in] { margin-left: auto; }
 .empty { text-align: center; padding: 40px 0; }
-.composer { display: flex; align-items: flex-end; padding: 8px; border-radius: 28px; background: #d0d0d0; }
+.composer { display: flex; align-items: center; padding: 8px; border-radius: 28px; background: #d0d0d0; }
 .composer textarea { flex: 1 1 auto; display: block; height: 24px; max-height: 24px; padding: 8px 12px; margin: 0; border: 0; background: transparent; color: inherit; font-size: 16px; line-height: 24px; resize: none; outline: 0; overflow-y: auto; }
 .attached img { height: 72px; margin: 0 4px 0 0; border-radius: 12px; vertical-align: middle; }
 /* suggestions: one row, sideways when there are more than fit (never a pile on a phone) */

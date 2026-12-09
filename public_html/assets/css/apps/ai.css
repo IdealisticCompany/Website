@@ -5,12 +5,13 @@
 
 /* apple intelligence: the light that runs orange to pink to violet to blue round the edge */
 html[data-era="ios"], html[data-era="ios26"], html[data-era="ios18"] { --accent: #8e5cf7; --tonal: rgba(142, 92, 247, 0.14); --on-tonal: #7a3ff0; }
-@media (prefers-color-scheme: dark) { html[data-era="ios"], html[data-era="ios26"], html[data-era="ios18"] { --accent: #a98bff; --tonal: rgba(169, 139, 255, 0.2); --on-tonal: #c7b3ff; } }
+@media (prefers-color-scheme: dark) { html[data-era="ios"], html[data-era="ios26"], html[data-era="ios18"] { --accent: #a98bff; --on-accent: #1a0b4d; --tonal: rgba(169, 139, 255, 0.2); --on-tonal: #c7b3ff; } }
 
 html[data-era="mac"], html[data-era="mac26"], html[data-era="mac11"] { --accent: #8e5cf7; --tonal: rgba(142, 92, 247, 0.12); --on-tonal: #7a3ff0; }
-@media (prefers-color-scheme: dark) { html[data-era="mac"], html[data-era="mac26"], html[data-era="mac11"] { --accent: #a98bff; --tonal: rgba(169, 139, 255, 0.18); --on-tonal: #c7b3ff; } }
+@media (prefers-color-scheme: dark) { html[data-era="mac"], html[data-era="mac26"], html[data-era="mac11"] { --accent: #a98bff; --on-accent: #1a0b4d; --tonal: rgba(169, 139, 255, 0.18); --on-tonal: #c7b3ff; } }
 
-html[data-os="ios"] .hero .accent, html[data-os="mac"] .hero .accent { background: linear-gradient(90deg, #ff9500, #ff2d55, #af52de, #007aff); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+html[data-os="ios"] .hero .accent, html[data-os="mac"] .hero .accent { background: linear-gradient(90deg, #c93400, #d30f45, #8944ab, #0040dd); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+@media (prefers-color-scheme: dark) { html[data-os="ios"] .hero .accent, html[data-os="mac"] .hero .accent { background: linear-gradient(90deg, #ff9500, #ff2d55, #af52de, #007aff); -webkit-background-clip: text; background-clip: text; } }
 html[data-os="ios"] .card, html[data-os="mac"] .card { box-shadow: 0 0 0 1.5px rgba(175, 82, 222, 0.35), 0 6px 24px rgba(255, 45, 85, 0.08); }
 /* gemini: blue into violet, the sparkle's */
 html[data-era="android"], html[data-era="android12"] { --accent: #4f6bed; --link: #4f6bed; --tonal: #e3e5fc; --on-tonal: #1f2a7a; --soft: #e3e5fc; --on-soft: #1f2a7a; }
@@ -21,7 +22,8 @@ html[data-os="android"] .hero .accent { background: linear-gradient(90deg, #4796
 html[data-era="windows"], html[data-era="windows10"] { --accent: #5b5fc7; --link: #4f52b2; --tonal: rgba(91, 95, 199, 0.1); --on-tonal: #4f52b2; }
 @media (prefers-color-scheme: dark) { html[data-era="windows"], html[data-era="windows10"] { --accent: #9ea2ff; --link: #9ea2ff; --on-accent: #14164a; --tonal: rgba(158, 162, 255, 0.14); --on-tonal: #c5c7ff; } }
 
-html[data-era="windows"] .hero .accent { background: linear-gradient(90deg, #2bb9a1, #3b82f6, #8b5cf6); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+html[data-era="windows"] .hero .accent { background: linear-gradient(90deg, #13806e, #2f6fd6, #7c4ddf); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+@media (prefers-color-scheme: dark) { html[data-era="windows"] .hero .accent { background: linear-gradient(90deg, #2bb9a1, #3b82f6, #8b5cf6); -webkit-background-clip: text; background-clip: text; } }
 html[data-era="windows10"] { --accent: #0063b1; --link: #0063b1; --tonal: rgba(0, 99, 177, 0.12); --on-tonal: #0063b1; }
 @media (prefers-color-scheme: dark) { html[data-era="windows10"] { --accent: #4aa0e6; --link: #4aa0e6; --tonal: rgba(74, 160, 230, 0.16); --on-tonal: #9ccbf2; } }
 
@@ -41,3 +43,7 @@ html[data-retro="android4"] .sys-tabs a[aria-current] { color: #ffffff; border-b
 
 /* cortana's blue on windows 7's place; xp's help, its navy */
 html[data-retro="windowsxp"] .hero h1 span, html[data-retro="windowsxp"] h2 { color: #003399; -webkit-text-fill-color: #003399; }
+/* siri's black: its panels on it dark too, so their words read */
+html[data-retro="ios7"] .card, html[data-retro="ios6"] .card { border-color: rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.08); background-image: none; color: #ffffff; box-shadow: none; }
+html[data-retro="ios7"] .card .muted, html[data-retro="ios6"] .card .muted { color: #aaaaaa; }
+html[data-retro="ios6"] .section > .label { color: #aaaaaa; text-shadow: none; }

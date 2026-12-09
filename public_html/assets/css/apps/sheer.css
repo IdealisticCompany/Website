@@ -26,3 +26,43 @@ html[data-retro="android4"] .sys-tabs a[aria-current] { color: #ffffff; border-b
 
 html[data-retro="ios7"] body, html[data-retro="mac10"] body, html[data-retro="windows7"] body { background: #ffffff; background-image: none; }
 html[data-retro="ios6"] body, html[data-retro="macaqua"] body { background: #000000; background-image: none; color: #ffffff; } html[data-retro="ios6"] .hero h1, html[data-retro="macaqua"] .hero h1, html[data-retro="ios6"] .lead, html[data-retro="macaqua"] .lead { color: #ffffff; text-shadow: none; }
+
+/* ---------- sheer.wtf as the item it is in each system's store: the app store's page on ios and the mac (its icon
+   on the left, its name, its line under it, who makes it, then what it is under a line), google play's (its
+   rounded icon, its maker in play's green), the microsoft store's (all of it on a card), gnome software's.
+   the tvs keep their store's big picture first ---------- */
+html:is([data-os="ios"], [data-os="mac"], [data-os="android"], [data-os="windows"], [data-os="gnome"]):not([data-form="tv"]) .hero.center {
+  display: grid; grid-template-columns: auto 1fr; grid-template-areas: "art name" "art by" "lead lead"; column-gap: 16px; align-items: start; text-align: left;
+}
+html:is([data-os="ios"], [data-os="mac"], [data-os="android"], [data-os="windows"], [data-os="gnome"]):not([data-form="tv"]) .hero.center hgroup { display: contents; }
+html:is([data-os="ios"], [data-os="mac"], [data-os="android"], [data-os="windows"], [data-os="gnome"]):not([data-form="tv"]) .hero.center .hero-art { grid-area: art; padding: 0; }
+html:is([data-os="ios"], [data-os="mac"], [data-os="android"], [data-os="windows"], [data-os="gnome"]):not([data-form="tv"]) .hero.center h1 { grid-area: name; align-self: end; margin: 0; text-align: left; }
+html:is([data-os="ios"], [data-os="mac"], [data-os="android"], [data-os="windows"], [data-os="gnome"]):not([data-form="tv"]) .hero.center .by { grid-area: by; align-self: start; margin: 4px 0 0; text-align: left; }
+html:is([data-os="ios"], [data-os="mac"], [data-os="android"], [data-os="windows"], [data-os="gnome"]):not([data-form="tv"]) .hero.center .lead { grid-area: lead; max-width: none; margin: 18px 0 0; padding: 14px 0 0; border-top: 1px solid var(--sep); text-align: left; }
+html:is([data-os="ios"], [data-os="mac"], [data-os="android"], [data-os="windows"], [data-os="gnome"]):not([data-form="tv"]) .hero.center h1 .accent { margin-top: 2px; font-size: 15px; font-weight: 400; line-height: 1.3; color: var(--label2); -webkit-text-fill-color: var(--label2); }
+/* the app store: its big rounded icon, its name heavy, its maker in grey */
+html:is([data-os="ios"], [data-os="mac"]):not([data-form="tv"]) .hero.center .tile { width: 108px; height: 108px; border-radius: 22.5%; }
+html:is([data-os="ios"], [data-os="mac"]):not([data-form="tv"]) .hero.center h1 .h-title { font-size: 22px; font-weight: 700; letter-spacing: 0; }
+html:is([data-os="ios"], [data-os="mac"]):not([data-form="tv"]) .hero.center .by { font-size: 13px; text-transform: none; letter-spacing: 0; color: var(--label2); }
+html:is([data-os="ios"], [data-os="mac"]):not([data-form="tv"]) .hero.center .lead { border-top-width: 0.5px; font-size: 15px; }
+/* google play: its icon a rounded square whatever the launcher's, its maker in play's green */
+html[data-os="android"]:not([data-form="tv"]) .hero.center .tile { width: 72px; height: 72px; border-radius: 20%; }
+html[data-os="android"]:not([data-form="tv"]) .hero.center h1 .h-title { font-size: 24px; font-weight: 500; }
+html[data-os="android"]:not([data-form="tv"]) .hero.center .by, html[data-os="android"]:not([data-form="tv"]) .hero.center .by b { color: #01875f; font-size: 14px; font-weight: 500; text-transform: none; letter-spacing: 0; }
+html[data-os="android"]:not([data-form="tv"]) .hero.center .lead { border-top: 0; }
+@media (prefers-color-scheme: dark) { html[data-os="android"]:not([data-form="tv"]) .hero.center .by, html[data-os="android"]:not([data-form="tv"]) .hero.center .by b { color: #5bb974; } }
+/* the microsoft store: the top of it on a card, its icon on a plate, its maker a link */
+html[data-os="windows"]:not([data-form="tv"]) .hero.center { padding: 24px; border-radius: 8px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--sep); }
+html[data-os="windows"]:not([data-form="tv"]) .hero.center .tile { width: 96px; height: 96px; border-radius: 8px; }
+html[data-os="windows"]:not([data-form="tv"]) .hero.center h1 .h-title { font-size: 28px; font-weight: 600; }
+html[data-os="windows"]:not([data-form="tv"]) .hero.center .by, html[data-os="windows"]:not([data-form="tv"]) .hero.center .by b { color: var(--link); text-transform: none; letter-spacing: 0; font-size: 14px; }
+/* gnome software: a big icon, the name bold, the maker dim */
+html[data-os="gnome"]:not([data-form="tv"]) .hero.center .tile { width: 96px; height: 96px; }
+html[data-os="gnome"]:not([data-form="tv"]) .hero.center h1 .h-title { font-size: 26px; font-weight: 800; }
+html[data-os="gnome"]:not([data-form="tv"]) .hero.center .by { color: var(--label2); text-transform: none; letter-spacing: 0; font-size: 14px; }
+/* the older stores (the app store on ios 6 and 7 and the mac's, the market and play, the marketplace, blackberry
+   world, the ovi store, the windows store): the icon on the left, its name and maker beside it */
+html[data-retro] .hero.center { text-align: left; }
+html[data-retro] .hero.center .hero-art { float: left; margin: 0 14px 6px 0; padding: 0; }
+html[data-retro] .hero.center .lead { clear: both; padding-top: 10px; }
+html[data-retro] .hero.center h1, html[data-retro] .hero.center .by { text-align: left; }

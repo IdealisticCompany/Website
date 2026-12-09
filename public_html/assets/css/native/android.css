@@ -174,7 +174,7 @@ html:is([data-era="android"], [data-era="android12"]) .chat-page .composer:befor
   content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 0; right: 48px; border-radius: 28px; background: var(--composer);
 }
 html:is([data-era="android"], [data-era="android12"]) .chat-page .composer:has(> #chat-attach):before { left: 48px; }
-html:is([data-era="android"], [data-era="android12"]) .chat-page .composer > textarea, html:is([data-era="android"], [data-era="android12"]) .chat-page .composer > .compose-input { padding-left: 16px; min-height: 40px; }
+html:is([data-era="android"], [data-era="android12"]) .chat-page .composer > textarea, html:is([data-era="android"], [data-era="android12"]) .chat-page .composer > .compose-input { padding-top: 8px; padding-bottom: 8px; padding-left: 16px; }
 html:is([data-era="android"], [data-era="android12"]) .chat-page .composer .round { flex: none; width: 40px; height: 40px; }
 html:is([data-era="android"], [data-era="android12"]) .chat-page .composer .round svg { width: 22px; height: 22px; margin: 9px auto; }
 html:is([data-era="android"], [data-era="android12"]) .chat-page .composer #chat-attach { margin-right: 12px; background: var(--tonal); color: var(--on-tonal); }
@@ -336,6 +336,8 @@ html[data-era="chromeos"] .btn.soft, html[data-era="chromeos"] a.btn.soft { back
 html[data-era="chromeos"] .chip { min-height: 32px; padding: 0 12px; border-radius: 8px; background: transparent; color: var(--label); box-shadow: inset 0 0 0 1px var(--sep); line-height: 32px; }
 html[data-era="chromeos"] .chip.on { background: var(--tonal); color: var(--on-tonal); box-shadow: none; }
 html[data-era="chromeos"] .top .ends .round { width: 40px; height: 40px; border-radius: 50%; color: var(--label2); }
+/* its icons in the middle of their 40px circles */
+html[data-era="chromeos"] .top .ends .round svg, html[data-era="chromeos"] .top .ends #bell .bell-glyph { margin: 9px auto; }
 html[data-era="chromeos"] .top .ends .round:hover, html[data-era="chromeos"] .top .ends .round[aria-expanded="true"] { background: var(--fill); }
 /* its menus: white, 8 round, a soft shadow */
 html[data-era="chromeos"] .top .bell-panel {
@@ -362,3 +364,9 @@ html[data-era="chromeos"][data-installed][data-form="desktop"] .sys-home { top: 
 html[data-era="chromeos"][data-form="desktop"][data-mode="page"] .page:has(> .sys-home) .hero { padding-top: 96px; }
 html[data-era="chromeos"][data-installed][data-form="desktop"][data-mode="page"] .page:has(> .sys-home) .hero,
 html[data-era="chromeos"][data-form="tablet"][data-mode="page"] .page:has(> .sys-home) .hero { padding-top: 64px; }
+
+/* chromeos on a tablet with a status bar or a home indicator: everything inside them */
+html[data-era="chromeos"][data-form="tablet"] { padding-top: env(safe-area-inset-top); }
+html[data-era="chromeos"][data-form="tablet"] .top, html[data-era="chromeos"][data-form="tablet"] .sys-home,
+html[data-era="chromeos"][data-form="tablet"] .sys-window, html[data-era="chromeos"][data-form="tablet"] .sys-side .sys-brand { margin-top: env(safe-area-inset-top); }
+html[data-era="chromeos"][data-form="tablet"] .sys-side > :last-child { margin-bottom: env(safe-area-inset-bottom); }

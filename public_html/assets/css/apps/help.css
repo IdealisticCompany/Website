@@ -10,7 +10,9 @@ html[data-era="ios"], html[data-era="ios26"], html[data-era="ios18"] { --bg: #ff
 html[data-era="mac"], html[data-era="mac26"], html[data-era="mac11"] { --bg: #ffffff; --surface: #f5f5f7; --tonal: rgba(255, 204, 0, 0.22); --on-tonal: #8a6d00; }
 @media (prefers-color-scheme: dark) { html[data-era="mac"], html[data-era="mac26"], html[data-era="mac11"] { --bg: #1e1e1e; --surface: #2a2a2a; --tonal: rgba(255, 214, 10, 0.2); --on-tonal: #ffd60a; } }
 
-html[data-os="ios"] .hero .accent, html[data-os="mac"] .hero .accent { color: #f5a300; -webkit-text-fill-color: #f5a300; }
+/* its yellow, deep enough to read on white */
+html[data-os="ios"] .hero .accent, html[data-os="mac"] .hero .accent { color: #b26a00; -webkit-text-fill-color: #b26a00; }
+@media (prefers-color-scheme: dark) { html[data-os="ios"] .hero .accent, html[data-os="mac"] .hero .accent { color: #f5a300; -webkit-text-fill-color: #f5a300; } }
 /* google help: white, plain blue links */
 html[data-era="android"], html[data-era="android12"] { --bg: #ffffff; --surface: #f8f9fa; --accent: #1a73e8; --link: #1a73e8; }
 @media (prefers-color-scheme: dark) { html[data-era="android"], html[data-era="android12"] { --bg: #131314; --surface: #1e1f20; --accent: #8ab4f8; --link: #8ab4f8; --on-accent: #062e6f; } }

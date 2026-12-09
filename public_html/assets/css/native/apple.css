@@ -183,6 +183,7 @@ html:is([data-era="ios"], [data-era="ios26"]) .room .composer { background: var(
 html[data-era="ios18"] .room .composer { background: var(--chat-bg); box-shadow: inset 0 0 0 1px var(--composer-line); }
 html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .room .composer .round { width: 32px; height: 32px; }
 html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .room .composer .round svg { width: 18px; height: 18px; margin: 7px auto; }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .room .composer textarea, html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .room .composer .compose-input { padding: 4px 8px; line-height: 24px; }
 html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .room .composer .btn { height: 32px; min-height: 32px; padding-top: 0; padding-bottom: 0; line-height: 32px; font-size: 15px; }
 
 /* ======================================================================================================================
@@ -305,7 +306,7 @@ html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) #you-page .row
 /* ---------- the chat as messages on the mac: 13 point bubbles, the field a rounded one with its hairline ---------- */
 html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .room .bubble { font-size: 13px; line-height: 17px; }
 html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .room .composer { padding: 3px 3px 3px 6px; border-radius: 15px; }
-html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .room .composer textarea, html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .room .composer .compose-input { font-size: 13px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .room .composer textarea, html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .room .composer .compose-input { height: 18px; max-height: 18px; padding: 3px 6px; font-size: 13px; line-height: 18px; }
 html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .room .composer .round { width: 24px; height: 24px; }
 html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .room .composer .round svg { width: 14px; height: 14px; margin: 5px auto; }
 html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .room .composer .btn { height: 24px; min-height: 24px; line-height: 24px; padding: 0 10px; }
@@ -341,3 +342,14 @@ html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"])[data-form="des
 /* the title moves over for it */
 html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"])[data-form="desktop"][data-mode="page"] .page:has(> .sys-home) .hero .h-title { padding-left: 60px; }
 html[data-era="mac11"][data-form="desktop"][data-mode="page"] .page:has(> .sys-home) .hero .h-title { padding-left: 56px; }
+
+/* ipad: the sidebar's name below the status bar */
+html[data-era="ios"][data-form="tablet"] .sys-side .sys-brand, html[data-era="ios26"][data-form="tablet"] .sys-side .sys-brand,
+html[data-era="ios18"][data-form="tablet"] .sys-side .sys-brand { margin-top: env(safe-area-inset-top); }
+
+/* ios: clear room between the bar and the page's first line, as large-title pages have */
+html[data-era="ios"]:not([data-form="desktop"]) .hero > .by:first-child, html[data-era="ios26"]:not([data-form="desktop"]) .hero > .by:first-child,
+html[data-era="ios18"]:not([data-form="desktop"]) .hero > .by:first-child { margin-top: 10px; }
+
+/* ios 18's unpicked tabs a step deeper, so they read */
+html[data-era="ios18"] .sys-tabs a { color: #7d7d7d; }

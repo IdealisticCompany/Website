@@ -743,3 +743,82 @@ html[data-retro="winphone"] .hero .h-title { display: inline; font: 300 40px/46p
 html[data-retro="winphone"][data-mode="page"][data-form="phone"] .has-up .sys-tabs { display: none; }
 html[data-retro="winphone"][data-mode="page"][data-form="phone"] body.has-up { padding-top: 38px; }
 html[data-retro="android5"] .hero .h-title, html[data-retro="android4"] .hero .h-title { font-size: 30px; line-height: 36px; }
+
+/* ---------- phones with an island or a notch, and a home indicator (any of these looks can be worn on one): the bars
+   sit inside the safe area, the strip behind the island is the era's status bar, and the page starts below both.
+   env() only, so the era's own browsers skip these lines and draw what's above ---------- */
+html[data-retro][data-form="phone"] { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+html[data-retro][data-form="phone"]:before, html[data-retro][data-form="phone"]:after {
+  content: ""; position: fixed; z-index: 99; left: 0; right: 0; height: 0; pointer-events: none;
+}
+html[data-retro][data-form="phone"]:before { top: 0; height: env(safe-area-inset-top); }
+html[data-retro][data-form="phone"]:after { bottom: 0; height: env(safe-area-inset-bottom); }
+/* the bars at the top come down */
+html[data-retro="ios7"][data-form="phone"] .top, html[data-retro="ios7"][data-form="phone"] .sys-home, html[data-retro="ios7"][data-form="phone"] .hero .h-title, html[data-retro="ios7"][data-form="phone"] .sys-window,
+html[data-retro="ios6"][data-form="phone"] .top, html[data-retro="ios6"][data-form="phone"] .sys-home, html[data-retro="ios6"][data-form="phone"] .hero .h-title, html[data-retro="ios6"][data-form="phone"] .sys-window,
+html[data-retro="android5"][data-form="phone"] .top, html[data-retro="android5"][data-form="phone"] .sys-home, html[data-retro="android5"][data-form="phone"] .sys-window,
+html[data-retro="android4"][data-form="phone"] .top, html[data-retro="android4"][data-form="phone"] .sys-home, html[data-retro="android4"][data-form="phone"] .sys-window, html[data-retro="android4"][data-form="phone"] .sys-tabs,
+html[data-retro="winphone"][data-form="phone"] .sys-side, html[data-retro="winphone"][data-form="phone"] .sys-tabs, html[data-retro="winphone"][data-form="phone"] .sys-window,
+html[data-retro="blackberry"][data-form="phone"] .top, html[data-retro="blackberry"][data-form="phone"] .hero .h-title, html[data-retro="blackberry"][data-form="phone"] .sys-window,
+html[data-retro="symbian"][data-form="phone"] .top, html[data-retro="symbian"][data-form="phone"] .hero .h-title, html[data-retro="symbian"][data-form="phone"] .sys-window,
+html[data-retro="palm"][data-form="phone"] .top, html[data-retro="palm"][data-form="phone"] .sys-home, html[data-retro="palm"][data-form="phone"] .sys-window { margin-top: env(safe-area-inset-top); }
+/* the bars at the bottom come up */
+html[data-retro="ios7"][data-form="phone"] .sys-tabs, html[data-retro="ios6"][data-form="phone"] .sys-tabs, html[data-retro="android5"][data-form="phone"] .sys-tabs,
+html[data-retro="palm"][data-form="phone"] .sys-tabs, html[data-retro="blackberry"][data-form="phone"] .sys-tabs, html[data-retro="blackberry"][data-form="phone"] .sys-home,
+html[data-retro="symbian"][data-form="phone"] .sys-tabs, html[data-retro="symbian"][data-form="phone"] .sys-home,
+html[data-retro="winphone"][data-form="phone"] .top, html[data-retro="winphone"][data-form="phone"] .sys-home { margin-bottom: env(safe-area-inset-bottom); }
+/* the status bar each era had, and what was under the last bar */
+html[data-retro="ios7"][data-form="phone"]:before, html[data-retro="ios7"][data-form="phone"]:after { background: rgba(248, 248, 248, 0.92); }
+html[data-retro="ios6"][data-form="phone"]:before { background: #8fa5c4; }
+html[data-retro="ios6"][data-form="phone"]:after { background: #111111; }
+html[data-retro="android5"][data-form="phone"]:before { background: #1976d2; }
+html[data-retro="android5"][data-form="phone"]:after { background: #ffffff; }
+html[data-retro="android4"][data-form="phone"]:before, html[data-retro="android4"][data-form="phone"]:after,
+html[data-retro="blackberry"][data-form="phone"]:before, html[data-retro="symbian"][data-form="phone"]:before,
+html[data-retro="symbian"][data-form="phone"]:after, html[data-retro="palm"][data-form="phone"]:before,
+html[data-retro="palm"][data-form="phone"]:after, html[data-retro="winphone"][data-form="phone"]:before { background: #000000; }
+html[data-retro="blackberry"][data-form="phone"]:after { background: #121212; }
+html[data-retro="winphone"][data-form="phone"]:after { background: #1f1f1f; }
+/* the bars drawn by the page itself (android 4 and 5's action bar, palm's) come down too */
+html[data-retro="android5"][data-form="phone"] body:before, html[data-retro="android4"][data-form="phone"] body:before,
+html[data-retro="palm"][data-form="phone"] body:before { margin-top: env(safe-area-inset-top); }
+/* android 4: room between the tabs and the page */
+html[data-retro="android4"][data-form="phone"] .hero { padding-top: 10px; }
+
+/* tablets with a status bar and a home indicator: the same, the bars inside them (env() only, the era skips it) */
+html[data-retro][data-form="tablet"] { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+html[data-retro][data-form="tablet"]:before { content: ""; position: fixed; z-index: 99; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); pointer-events: none; background: #000000; }
+html[data-retro="ios7"][data-form="tablet"]:before, html[data-retro="kindle"][data-form="tablet"]:before { background: #f8f8f8; }
+html[data-retro="ios6"][data-form="tablet"]:before { background: #8fa5c4; }
+html[data-retro][data-form="tablet"] .top, html[data-retro][data-form="tablet"] .sys-home, html[data-retro][data-form="tablet"] .sys-window,
+html[data-retro="ios7"][data-form="tablet"] .hero .h-title, html[data-retro="ios6"][data-form="tablet"] .hero .h-title, html[data-retro="kindle"][data-form="tablet"] .hero .h-title,
+html[data-retro="blackberry"][data-form="tablet"] .hero .h-title, html[data-retro][data-form="tablet"] .sys-side .sys-brand,
+html[data-retro="android5"][data-form="tablet"] body:before, html[data-retro="android4"][data-form="tablet"] body:before, html[data-retro="palm"][data-form="tablet"] body:before { margin-top: env(safe-area-inset-top); }
+
+/* words that read: the cards' soft buttons and the rows that link somewhere in each phone's own colours, not the light grey */
+html[data-retro="winphone"] .card a.btn.soft, html[data-retro="winphone"] .card .btn.soft { background: transparent; background-image: none; }
+html[data-retro="blackberry"] .card a.btn.soft, html[data-retro="blackberry"] .card .btn.soft { background: #3a3a3a; background-image: linear-gradient(to bottom, #4a4a4a 0, #2f2f2f 100%); }
+html[data-retro="winphone"] .link-row { background: transparent; box-shadow: none; color: #ffffff; }
+html[data-retro="blackberry"] .link-row { background: #262626; box-shadow: none; color: #ffffff; }
+html[data-retro="symbian"] .link-row { background: rgba(255, 255, 255, 0.1); box-shadow: none; color: #ffffff; }
+html[data-retro="android4"] .link-row { background: transparent; border-bottom: 1px solid #333333; border-radius: 0; box-shadow: none; color: #ffffff; }
+html[data-retro="palm"] .sys-home { color: #333333; }
+/* ios 7's greys a step deeper (its own grouped-list grey), so the small words read; the tab bar's unpicked too */
+html[data-retro="ios7"] .hero h1 span { color: #6d6d72; -webkit-text-fill-color: #6d6d72; }
+html[data-retro="ios7"] .muted, html[data-retro="ios7"] .by, html[data-retro="ios7"] .label { color: #6d6d72; }
+html[data-retro="ios7"] .sys-tabs a { color: #7d7d7d; }
+/* android 4 on its light pages (holo light): its own greys and its deeper blue, so the words read. its dark cards
+   keep holo dark's */
+html[data-retro="android4"] .muted, html[data-retro="android4"] .by, html[data-retro="android4"] .lead, html[data-retro="android4"] .app-note, html[data-retro="android4"] .app-why { color: #6f6f6f; }
+html[data-retro="android4"] .section > h2, html[data-retro="android4"] .section > .label, html[data-retro="android4"] .hero h1 .accent, html[data-retro="android4"] .row-link span, html[data-retro="android4"] p.muted a { color: #0099cc; }
+html[data-retro="android4"] .lesson-more .btn.soft, html[data-retro="android4"] .lesson-more a.btn.soft { color: #333333; }
+html[data-retro="android4"] .card .muted, html[data-retro="android4"] .card .ticks li.con-row, html[data-retro="android4"] .card .ticks li.same-row { color: #9e9e9e; }
+html[data-retro="android4"] .status-state.up { color: #5fb236; }
+/* ios 6: the byline on a page's own dark top (sheer.wtf's, click's) in that top's own words */
+html[data-retro="ios6"] .hero .by { color: inherit; opacity: 0.8; text-shadow: none; }
+html[data-retro="ios6"] .hero h1 .accent { color: #4c566c; -webkit-text-fill-color: #4c566c; }
+/* ios 7: its soft buttons and its rows that link somewhere are white on its grey, as its own are */
+html[data-retro="ios7"] .card a.btn.soft, html[data-retro="ios7"] .card .btn.soft { background: transparent; box-shadow: none; }
+html[data-retro="ios7"] .link-row { background: #ffffff; box-shadow: none; }
+/* windows phone: the small words in its accent's bubbles white, so they read on the blue */
+html[data-retro="winphone"] .bubble .muted, html[data-retro="winphone"] .bubble .by, html[data-retro="winphone"] .bubble .app-note, html[data-retro="winphone"] .bubble .app-why, html[data-retro="winphone"] .bubble .small { color: rgba(255, 255, 255, 0.9); }

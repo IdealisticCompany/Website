@@ -476,19 +476,206 @@
     titles();
   }
 
-  // the window's close: back where you came from on this website, else up to the page it belongs to (its link),
-  // and on the chat with nowhere to go, the window itself, where the browser lets it
-  document.addEventListener('click', function (event) {
-    var close = event.target && event.target.closest ? event.target.closest('[data-close]') : null;
-    var from = document.referrer || '';
+  // ---------- back and close, as apps have them ----------
+  // each page keeps its short name for this visit, so the next one can say where back goes
+  var NAMES = 'doremi-names';
+  var here = location.pathname;
+  var names = {};
 
-    if (!close) {
+  // its title when that's short, else its place's name (club, news), as a back button can hold
+  function shortName() {
+    function text(el) {
+      return el ? el.textContent.replace(/\s+/g, ' ').replace(/^ | $/g, '') : '';
+    }
+    var title = text(document.querySelector('.hero .h-title'));
+
+    return title && title.length <= 14 ? title : text(document.querySelector('.sys-window .win-title')) || title;
+  }
+
+  // back: to the page they came from on this website, named after it ("back" when the name's too long, as ios
+  // does), its place kept. opened here directly, nothing to go back to: up to the page it belongs to (its link)
+  function backs() {
+    var back = document.querySelector('.sys-home');
+    var from = document.referrer || '';
+    var path = from.indexOf(location.origin + '/') === 0 ? from.slice(location.origin.length).replace(/[?#].*$/, '') : '';
+    var label = back ? back.querySelector('span') : null;
+    var name;
+
+    if (!back || !path || path === here || window.history.length < 2) {
       return;
     }
-    if (from.indexOf(location.origin + '/') === 0 && from !== location.href && window.history.length > 1) {
+    name = names[path] || '';
+    name = !name || name.length > 14 ? 'Back' : name;
+    if (label) {
+      label.textContent = name;
+    }
+    back.setAttribute('aria-label', name === 'Back' ? 'Back' : 'Back to ' + name);
+    back.setAttribute('title', back.getAttribute('aria-label'));
+    back.addEventListener('click', function (event) {
       event.preventDefault();
       window.history.back();
-    } else if (location.pathname === '/' || location.pathname === '/doremi.chat/') {
+    });
+  }
+
+  // ---------- tabs that keep their place, as ios' and android's tab bars do ----------
+  // each tab has its own way in: back goes through that tab's own pages, another tab and back again is where you
+  // left it (its place on the page too), its own tab again is its first page. computers' sidebars and the phones
+  // with a back key of their own keep one way back for the whole window, as above
+  var STACKS = 'doremi-stacks';
+  var stacks = {};
+
+  function tabbed() {
+    var bar = document.querySelector('.sys-tabs');
+    var doc = document.documentElement;
+    var os = doc.getAttribute('data-os');
+    var retro = doc.getAttribute('data-retro');
+
+    return !!bar && window.getComputedStyle(bar).display !== 'none' &&
+      (os === 'ios' || os === 'android' || retro === 'ios7' || retro === 'ios6') && doc.getAttribute('data-form') !== 'tv';
+  }
+
+  function tabOf(link) {
+    return link ? link.getAttribute('href') : '';
+  }
+
+  function saveStacks() {
+    try {
+      sessionStorage.setItem(STACKS, JSON.stringify(stacks));
+    } catch (error) {
+      // nothing kept: each tab starts at its first page
+    }
+  }
+
+  function tabs() {
+    var bar = document.querySelector('.sys-tabs');
+    var on = bar ? bar.querySelector('a[aria-current]') : null;
+    var tab;
+    var stack;
+    var i;
+    var entry = window.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+    var traversed = entry && entry.type === 'back_forward';
+    var back = document.querySelector('.sys-home');
+    var label = back ? back.querySelector('span') : null;
+    var to;
+    var name;
+
+    try {
+      stacks = JSON.parse(sessionStorage.getItem(STACKS) || '{}') || {};
+    } catch (error) {
+      stacks = {};
+    }
+    // the tab this page is in: its own, or the one it was opened from
+    tab = on ? tabOf(on) : stacks.current || '';
+    if (!tab) {
+      return false;
+    }
+    stacks.current = tab;
+    stack = stacks[tab] && stacks[tab].length ? stacks[tab] : [{ p: tab, y: 0 }];
+    if (here === tab) {
+      stack = [{ p: tab, y: stack[0].p === tab ? stack[0].y : 0 }];
+    } else {
+      for (i = 0; i < stack.length && stack[i].p !== here; i++) {
+        // looking for this page further back in the tab
+      }
+      if (i < stack.length) {
+        stack = stack.slice(0, i + 1);
+      } else {
+        stack.push({ p: here, y: 0 });
+      }
+    }
+    stacks[tab] = stack;
+    saveStacks();
+
+    // its place on the page, when it wasn't the browser's own back or forward (that keeps it already)
+    if (!traversed && stack[stack.length - 1].y && !location.hash) {
+      window.scrollTo(0, stack[stack.length - 1].y);
+    }
+    window.addEventListener('pagehide', function () {
+      var top = stacks[tab][stacks[tab].length - 1];
+
+      if (top && top.p === here) {
+        top.y = window.pageYOffset || 0;
+        saveStacks();
+      }
+    });
+
+    // another tab: back where it was left. this one again: its first page
+    if (bar) {
+      bar.addEventListener('click', function (event) {
+        var a = event.target && event.target.closest ? event.target.closest('a[href]') : null;
+        var other = a ? stacks[tabOf(a)] : null;
+
+        if (!a) {
+          return;
+        }
+        if (tabOf(a) === tab) {
+          stacks[tab] = [{ p: tab, y: 0 }];
+          saveStacks();
+          if (here === tab) {
+            event.preventDefault();
+            window.scrollTo(0, 0);
+          }
+          return;
+        }
+        if (other && other.length > 1) {
+          event.preventDefault();
+          location.href = other[other.length - 1].p;
+        }
+      });
+    }
+
+    // back: the page before this one in this tab
+    if (back && stack.length > 1) {
+      to = stack[stack.length - 2].p;
+      name = names[to] || (back.getAttribute('href') === to && label ? label.textContent : '');
+      name = !name || name.length > 14 ? 'Back' : name;
+      back.setAttribute('href', to);
+      if (label) {
+        label.textContent = name;
+      }
+      back.setAttribute('aria-label', name === 'Back' ? 'Back' : 'Back to ' + name);
+      back.setAttribute('title', back.getAttribute('aria-label'));
+      back.addEventListener('click', function (event) {
+        var from = document.referrer || '';
+
+        event.preventDefault();
+        // the browser's own back when that's where it goes, so the page comes back as it was
+        if (from === location.origin + to && window.history.length > 1) {
+          window.history.back();
+        } else {
+          location.href = to;
+        }
+      });
+    }
+    return true;
+  }
+
+  function keepName() {
+    try {
+      names = JSON.parse(sessionStorage.getItem(NAMES) || '{}') || {};
+      names[here] = shortName();
+      sessionStorage.setItem(NAMES, JSON.stringify(names));
+    } catch (error) {
+      // no names kept: back says where it goes up to
+    }
+    if (!tabbed() || !tabs()) {
+      backs();
+    }
+  }
+
+  // once the page is there (this file runs before it)
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', keepName);
+  } else {
+    keepName();
+  }
+
+  // close: this place closes, and the chat is what's left (its link). on the chat, the window itself, where the
+  // browser lets it
+  document.addEventListener('click', function (event) {
+    var close = event.target && event.target.closest ? event.target.closest('[data-close]') : null;
+
+    if (close && (here === '/' || here === '/doremi.chat/')) {
       event.preventDefault();
       window.close();
     }

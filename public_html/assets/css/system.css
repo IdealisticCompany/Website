@@ -301,12 +301,14 @@ html[data-os] .msg .share:hover, html[data-os] .msg .share:focus { background: v
 html[data-os] #chat-log .square { background: var(--fill); color: var(--label); }
 /* the message box */
 html[data-os] .composer, html[data-os] .room .composer {
-  align-items: flex-end; padding: 5px; border: 0; border-radius: var(--r-composer); background: var(--composer);
+  align-items: center; padding: 5px; border: 0; border-radius: var(--r-composer); background: var(--composer);
   box-shadow: inset 0 0 0 1px var(--composer-line);
 }
 html[data-os="ios"] .composer { -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
 html[data-os="windows"] .composer:focus-within { box-shadow: inset 0 0 0 1px var(--composer-line), inset 0 -2px 0 var(--accent); }
 html[data-os] .composer textarea, html[data-os] .composer .compose-input { color: var(--label); font-size: max(16px, var(--text)); }
+/* the field as tall as the buttons beside it, so the box is the same space around all of them */
+html[data-os] .composer textarea, html[data-os] .composer .compose-input { padding-top: 6px; padding-bottom: 6px; line-height: 24px; }
 html[data-os] .composer textarea::placeholder, html[data-os] .composer .compose-input::placeholder { color: var(--label2); }
 html[data-os] .composer .round { width: 36px; height: 36px; }
 html[data-os] .composer .round svg { width: 20px; height: 20px; margin: 8px auto; }
@@ -761,14 +763,14 @@ html[data-era="windows10"] .sys-alert-buttons button.primary { background: var(-
 /* ---------- gnome 3: the adwaita before libadwaita. gradient buttons with a border, a gray window, sharper lists,
    cantarell ---------- */
 html[data-era="gnome3"] {
-  --bg: #f6f5f4; --surface: #ffffff; --fill: #e8e8e7; --field: #ffffff; --label: #2e3436; --label2: #929595; --sep: #cdc7c2;
+  --bg: #f6f5f4; --surface: #ffffff; --fill: #e8e8e7; --field: #ffffff; --label: #2e3436; --label2: #767979; --sep: #cdc7c2;
   --accent: #3584e4; --link: #1b6acb; --bar: #ebebeb; --font: Cantarell, "Noto Sans", system-ui, sans-serif; --text: 15px;
   --title: 26px; --title-w: 700; --r-card: 5px; --r-btn: 5px; --r-field: 5px; --r-small: 5px; --btn-h: 34px;
   --card-line: 0 0 0 1px #cdc7c2; --card-shadow: none; --soft: #f6f5f4; --on-soft: #2e3436; --soft-line: inset 0 0 0 1px #cdc7c2, 0 1px 2px rgba(0, 0, 0, 0.07);
 }
 @media (prefers-color-scheme: dark) {
   html[data-era="gnome3"] {
-    --bg: #353535; --surface: #2d2d2d; --fill: #3d3d3d; --field: #2d2d2d; --label: #eeeeec; --label2: #919190; --sep: #1b1b1b;
+    --bg: #353535; --surface: #2d2d2d; --fill: #3d3d3d; --field: #2d2d2d; --label: #eeeeec; --label2: #919190; --sep: #1b1b1b; --link: #62a0ea;
     --bar: #2d2d2d; --card-line: 0 0 0 1px #1b1b1b; --soft: #3a3a3a; --on-soft: #eeeeec; --soft-line: inset 0 0 0 1px #1b1b1b;
   }
 }
@@ -1243,3 +1245,190 @@ html[data-os] .win-min[disabled] { cursor: default; }
 html[data-os="mac"] .win-min[disabled] { background: #d4d4d4 !important; }
 html[data-os="mac"] .win-controls:hover .win-min[disabled]:after { content: none; }
 html[data-os="windows"] .win-min[disabled], html[data-os="gnome"] .win-min[disabled] { opacity: 0.35; background: none !important; }
+
+/* dark: the rows that aren't in a plan, and the status words, in the system's own greys and green */
+@media (prefers-color-scheme: dark) {
+  html[data-os] .ticks li.con-row, html[data-os] .ticks li.same-row, html[data-os] .status-state { color: var(--label2); }
+  html[data-os] .status-state.up, html[data-os] .typer.ink-seat { color: #4ade80; }
+  html[data-os] .status-state.down { color: #ff6b6b; }
+  /* a row that links somewhere: the system's dark fill, not the light grey */
+  html[data-os] .link-row { background: var(--fill); color: var(--label); }
+}
+
+/* the systems that go dark with the device: words in a plan's colour take its dark one */
+@media (prefers-color-scheme: dark) {
+  html[data-os="ios"] .ink-plus, html[data-os="android"] .ink-plus, html[data-os="mac"] .ink-plus, html[data-os="windows"] .ink-plus, html[data-os="gnome"] .ink-plus { color: #5cb8ff; }
+  html[data-os="ios"] .ink-pro, html[data-os="android"] .ink-pro, html[data-os="mac"] .ink-pro, html[data-os="windows"] .ink-pro, html[data-os="gnome"] .ink-pro { color: #8ea2ff; }
+  html[data-os="ios"] .ink-vip, html[data-os="android"] .ink-vip, html[data-os="mac"] .ink-vip, html[data-os="windows"] .ink-vip, html[data-os="gnome"] .ink-vip { color: #f0b44c; }
+  html[data-os="ios"] .ink-red, html[data-os="android"] .ink-red, html[data-os="mac"] .ink-red, html[data-os="windows"] .ink-red, html[data-os="gnome"] .ink-red { color: #ff6b6b; }
+  html[data-os="ios"] .ink-free, html[data-os="android"] .ink-free, html[data-os="mac"] .ink-free, html[data-os="windows"] .ink-free, html[data-os="gnome"] .ink-free { color: #a1a1a6; }
+  html[data-os="ios"] .ink-la, html[data-os="android"] .ink-la, html[data-os="mac"] .ink-la, html[data-os="windows"] .ink-la, html[data-os="gnome"] .ink-la { color: #f0b44c; }
+  html[data-os="ios"] .ink-si, html[data-os="android"] .ink-si, html[data-os="mac"] .ink-si, html[data-os="windows"] .ink-si, html[data-os="gnome"] .ink-si { color: #ff6b6b; }
+  html[data-os="ios"] .ink-seat, html[data-os="android"] .ink-seat, html[data-os="mac"] .ink-seat, html[data-os="windows"] .ink-seat, html[data-os="gnome"] .ink-seat { color: #8ea2ff; }
+  html[data-os="ios"] .ink-green, html[data-os="android"] .ink-green, html[data-os="mac"] .ink-green, html[data-os="windows"] .ink-green, html[data-os="gnome"] .ink-green { color: #4ade80; }
+  html[data-os="ios"] .ink-navy, html[data-os="android"] .ink-navy, html[data-os="mac"] .ink-navy, html[data-os="windows"] .ink-navy, html[data-os="gnome"] .ink-navy { color: #a5b4fc; }
+  html[data-os="ios"] .ink-pink, html[data-os="android"] .ink-pink, html[data-os="mac"] .ink-pink, html[data-os="windows"] .ink-pink, html[data-os="gnome"] .ink-pink { color: #ff9fd0; }
+  html[data-os="ios"] .ink-blue, html[data-os="android"] .ink-blue, html[data-os="mac"] .ink-blue, html[data-os="windows"] .ink-blue, html[data-os="gnome"] .ink-blue { color: #67d8ff; }
+}
+
+/* ---------- blur, where each system blurs: android 12 on blurs what's behind a dialog (one ui and harmonyos more),
+   chromeos its dialogs and its quick settings, kde plasma its popups, one ui and harmonyos their panels, apple tv
+   everything behind an alert. ios, the mac and windows 11 already have theirs (bars, sidebars, popovers, acrylic) ---------- */
+html[data-era="android"] .sys-alert-veil, html[data-era="android12"] .sys-alert-veil, html[data-era="chromeos"] .sys-alert-veil { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+html[data-era="oneui"] .sys-alert-veil { background: rgba(0, 0, 0, 0.2); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+html[data-era="harmony"] .sys-alert-veil { background: rgba(0, 0, 0, 0.15); -webkit-backdrop-filter: blur(30px) saturate(150%); backdrop-filter: blur(30px) saturate(150%); }
+html[data-era="tvos"] .sys-alert-veil { background: rgba(0, 0, 0, 0.35); -webkit-backdrop-filter: blur(40px); backdrop-filter: blur(40px); }
+@supports (background: color-mix(in srgb, red 50%, transparent)) {
+  html[data-era="chromeos"] .top .bell-panel { background: color-mix(in srgb, var(--menu) 85%, transparent); -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); }
+  html[data-era="kde"][data-form="desktop"] .top .bell-panel { background: color-mix(in srgb, var(--lx-pop) 88%, transparent); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+  html[data-era="oneui"] .top .bell-panel, html[data-era="harmony"] .top .bell-panel { background: color-mix(in srgb, var(--surface) 80%, transparent); -webkit-backdrop-filter: blur(30px) saturate(150%); backdrop-filter: blur(30px) saturate(150%); }
+}
+
+/* ---------- a plan's limits, as each system lists settings: a row each, its explanation at the row's end (ios'
+   and the mac's info button, android's and windows' info icon), the rows parted where the system parts them (ios,
+   the mac, gnome and windows with a line, android with space), its name above them as each system heads a group ---------- */
+html[data-os] .card .ticks li { padding-right: 30px; }
+html[data-os] .card .ticks li > .more { position: absolute; right: 0; top: 50%; margin: -9px 0 0; }
+html[data-os] .card .ticks .tick { top: 50%; margin-top: -10px; }
+/* opened, its words under the row: the tick and the button stay by the row's first line */
+html[data-os] .card .ticks li > .more[aria-expanded="true"] { top: 10px; margin-top: 0; }
+html[data-os] .card .ticks li:has(> .more[aria-expanded="true"]) .tick { top: 9px; margin-top: 0; }
+/* the line between rows, from where the words start, as ios and the mac draw it; gnome and windows across */
+html:is([data-os="ios"], [data-os="mac"]) .card .ticks li { padding-top: 9px; padding-bottom: 9px; }
+html:is([data-os="ios"], [data-os="mac"]) .card .ticks li + li:before { content: ""; position: absolute; top: 0; left: 32px; right: 0; border-top: 0.5px solid var(--sep); }
+html:is([data-os="gnome"], [data-os="windows"]) .card .ticks li { padding-top: 8px; padding-bottom: 8px; }
+html:is([data-os="gnome"], [data-os="windows"]) .card .ticks li + li { border-top: 1px solid var(--sep); }
+html[data-os="android"] .card .ticks li { padding-top: 6px; padding-bottom: 6px; }
+/* the explanation's button: an i in a ring, the accent's on ios and the mac, the quiet grey elsewhere */
+html[data-os] .card .ticks .more, html[data-os] .card .more { width: 18px; height: 18px; border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; font: italic 700 11px/18px Georgia, "Times New Roman", serif; text-align: center; }
+html:is([data-os="ios"], [data-os="mac"]) .card .more { color: var(--accent); }
+html:is([data-os="android"], [data-os="windows"], [data-os="gnome"]) .card .more { color: var(--label2); font-family: inherit; font-style: normal; }
+/* the plan's character above it: ios' and the mac's group heading (small, grey, ios' in capitals), android's chip,
+   gnome's heading, windows' caption */
+html[data-era="ios"] .card .badge:not(.on), html[data-era="ios26"] .card .badge:not(.on), html[data-era="ios18"] .card .badge:not(.on) { padding: 0; background: none; box-shadow: none; color: var(--label2); font-size: 13px; font-weight: 400; letter-spacing: 0; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .card .badge:not(.on) { padding: 0; background: none; box-shadow: none; color: var(--label2); font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"], [data-era="harmony"]) .card .badge:not(.on) { padding: 0 8px; border-radius: 8px; background: transparent; box-shadow: inset 0 0 0 1px var(--sep); color: var(--label2); font-size: 12px; font-weight: 500; letter-spacing: 0; line-height: 24px; text-transform: none; }
+html[data-os="gnome"] .card .badge:not(.on) { padding: 0; background: none; box-shadow: none; color: var(--label); font-size: 13px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+
+/* ---------- the tutorial's card, as each system shows a tip: ios' and the mac's tip (tipkit), android's tonal card,
+   windows' teaching tip, gnome's card. no stripe down the side: none of them has one ---------- */
+html[data-os] .tour-card { border-left: 0; background: var(--surface); color: var(--label); box-shadow: var(--card-line), var(--card-shadow); }
+html[data-os="ios"] .tour-card { padding: 14px 16px; border-radius: 22px; }
+html[data-era="ios18"] .tour-card { border-radius: 13px; }
+html[data-os="mac"] .tour-card { padding: 12px 14px; border-radius: 12px; box-shadow: 0 0 0 0.5px var(--sep), 0 6px 20px rgba(0, 0, 0, 0.1); }
+html[data-os="android"] .tour-card { padding: 16px; border-radius: 16px; background: var(--tonal); color: var(--on-tonal); box-shadow: none; }
+html[data-os="windows"] .tour-card { padding: 12px 16px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--sep), 0 8px 16px rgba(0, 0, 0, 0.14); }
+html[data-os="gnome"] .tour-card { padding: 12px 14px; border-radius: 12px; box-shadow: 0 0 0 1px var(--sep), 0 1px 3px rgba(0, 0, 0, 0.08); }
+html[data-os] .tour-card code { border: 0; background: var(--fill); color: var(--label); }
+html[data-os] .tour-note { background: var(--fill); color: var(--label2); }
+html[data-os] .tour-note.done { background: var(--tonal); color: var(--on-tonal); }
+html[data-os] .tour-note.on { background: var(--accent); color: var(--on-accent); }
+
+/* ---------- the account's warning, as each system warns: ios', the mac's and gnome's triangle by its title,
+   android's error card when it's bad, windows' info bar (its colour, its round icon, title and words on one line) ---------- */
+html[data-os] .standing, html[data-os] .standing.bad { border-left: 0; }
+html[data-os] .standing #standing-title:before {
+  content: "!"; display: inline-block; width: 20px; height: 18px; margin: 0 8px 0 0; vertical-align: -2px;
+  background: #ff9f0a; color: #ffffff; font: 800 12px/21px -apple-system, "Segoe UI", sans-serif; text-align: center;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+html[data-os] .standing.bad #standing-title:before { background: #ff3b30; }
+html[data-os="gnome"] .standing #standing-title:before { background: #e5a50a; }
+html[data-os="gnome"] .standing.bad #standing-title:before { background: #e01b24; }
+html:is([data-os="android"], [data-os="windows"]) .standing #standing-title:before { width: 18px; height: 18px; border-radius: 50%; clip-path: none; font-size: 12px; line-height: 18px; vertical-align: -3px; }
+html[data-os="android"] .standing #standing-title:before { background: #a15c00; }
+html[data-os="android"] .standing.bad { background: #f9dedc; color: #410e0b; box-shadow: none; }
+html[data-os="android"] .standing.bad #standing-title:before { background: #b3261e; }
+html[data-os="windows"] .standing { border-radius: 4px; background: #fff4ce; color: #1a1a1a; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06); }
+html[data-os="windows"] .standing.bad { background: #fde7e9; }
+html[data-os="windows"] .standing #standing-title:before { background: #9d5d00; }
+html[data-os="windows"] .standing.bad #standing-title:before { background: #c42b1c; }
+html[data-os="windows"] .standing #standing-title { display: inline; margin-right: 8px; }
+html[data-os="windows"] .standing #standing-why { display: inline; margin: 0; }
+@media (prefers-color-scheme: dark) {
+  html[data-os="android"] .standing.bad { background: #8c1d18; color: #f9dedc; }
+  html[data-os="windows"] .standing { background: #433519; color: #ffffff; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1); }
+  html[data-os="windows"] .standing.bad { background: #442726; }
+  html[data-os="windows"] .standing #standing-title:before { background: #fce100; color: #000000; }
+  html[data-os="windows"] .standing.bad #standing-title:before { background: #ff99a4; color: #000000; }
+}
+
+/* ---------- the emoji picker, as each system's own: its kinds along the bottom (ios' and android's emoji keyboards,
+   the mac's character viewer, windows' emoji panel, gnome's chooser), the kind you're on marked the system's way,
+   each kind headed the system's way, the panel in the system's own material ---------- */
+html[data-os] .emojis { display: flex; flex-direction: column; padding: 6px 6px 4px; background: var(--surface); color: var(--label); box-shadow: var(--card-line), var(--card-shadow); }
+html[data-os] .emoji-list { order: 1; }
+html[data-os] .emoji-tabs { order: 2; margin: 4px 0 0; padding: 4px 0 0; border-bottom: 0; border-top: 1px solid var(--sep); text-align: center; }
+html[data-os] .emoji-tab { color: var(--label2); }
+html[data-os] .emoji-tab:hover, html[data-os] .emoji-tab:focus, html[data-os] .emojis .emoji:hover, html[data-os] .emojis .emoji:focus { background: var(--fill); }
+html[data-os] .emoji-kind { color: var(--label2); }
+/* ios: the keyboard's grey (glass on 26 and 27), its kinds' headings in capitals, the kind you're on in a grey circle */
+html[data-os="ios"] .emojis { border-radius: 24px; background: var(--glass, var(--surface)); -webkit-backdrop-filter: saturate(180%) blur(30px); backdrop-filter: saturate(180%) blur(30px); }
+html[data-era="ios18"] .emojis { border-radius: 14px; background: #d1d3d9; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-os="ios"] .emoji-kind { font-size: 11px; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; }
+html[data-os="ios"] .emoji-tab { width: 32px; height: 32px; border-radius: 50%; font-size: 18px; line-height: 32px; }
+html[data-os="ios"] .emoji-tab.on { background: var(--fill); box-shadow: none; }
+html[data-os="ios"] .emoji-tabs { border-top: 0; }
+/* the mac: the character viewer's popover, its vibrancy, the kind you're on in grey */
+html[data-os="mac"] .emojis { border-radius: 12px; background: var(--glass, var(--surface)); box-shadow: 0 0 0 0.5px var(--sep), 0 10px 30px rgba(0, 0, 0, 0.16); -webkit-backdrop-filter: saturate(180%) blur(30px); backdrop-filter: saturate(180%) blur(30px); }
+html[data-os="mac"] .emoji-kind { font-size: 11px; font-weight: 600; }
+html[data-os="mac"] .emoji-tab { width: 28px; height: 28px; border-radius: 6px; font-size: 16px; line-height: 28px; }
+html[data-os="mac"] .emoji-tab.on { background: var(--fill); box-shadow: none; }
+html[data-os="mac"] .emojis .emoji { width: 34px; height: 34px; border-radius: 6px; font-size: 22px; line-height: 34px; }
+/* android: gboard's, the kind you're on in a tonal pill, headings as words */
+html[data-os="android"] .emojis { border-radius: 16px; background: var(--fill); box-shadow: none; }
+html[data-os="android"] .emoji-kind { font-size: 13px; font-weight: 500; }
+html[data-os="android"] .emoji-tab { width: 44px; border-radius: 16px; }
+html[data-os="android"] .emoji-tab.on { background: var(--tonal); box-shadow: none; }
+html[data-os="android"] .emoji-tabs { border-top: 0; }
+/* windows: the emoji panel's acrylic, its kinds under a line, the one you're on with the accent's bar under it */
+html[data-os="windows"] .emojis { border-radius: 8px; box-shadow: inset 0 0 0 1px var(--sep), 0 8px 16px rgba(0, 0, 0, 0.14); -webkit-backdrop-filter: blur(30px) saturate(125%); backdrop-filter: blur(30px) saturate(125%); }
+html[data-era="windows10"] .emojis { border-radius: 0; }
+html[data-os="windows"] .emoji-kind { font-size: 14px; font-weight: 600; color: var(--label); }
+html[data-os="windows"] .emoji-tab { border-radius: 4px; }
+html[data-os="windows"] .emoji-tab.on { background: var(--fill); box-shadow: inset 0 -3px 0 -0px var(--accent); }
+/* gnome: the emoji chooser's popover, the kind you're on in the accent's tint */
+html[data-os="gnome"] .emojis { border-radius: 12px; box-shadow: 0 0 0 1px var(--sep), 0 4px 12px rgba(0, 0, 0, 0.12); }
+html[data-os="gnome"] .emoji-kind { font-size: 13px; font-weight: 700; }
+html[data-os="gnome"] .emoji-tab { border-radius: 6px; }
+html[data-os="gnome"] .emoji-tab.on { background: var(--tonal); box-shadow: none; }
+@media (prefers-color-scheme: dark) { html[data-era="ios18"] .emojis { background: #2b2b2d; } }
+
+/* plain, on a phone or tablet with a notch or a home bar: its page inside the safe area too */
+html:not([data-os]):not([data-retro]) { padding-top: env(safe-area-inset-top); padding-right: env(safe-area-inset-right); padding-bottom: env(safe-area-inset-bottom); padding-left: env(safe-area-inset-left); }
+
+/* the message box's hint on one line, cut with an ellipsis where it's longer than the box, as every system's is */
+html[data-os] .composer textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- icons as each system draws its own: sf symbols' regular weight on ios and the mac, material symbols'
+   sharper outline on android, fluent's thin round line on windows, gnome's symbolic weight. the tab you're on
+   filled in, as the systems fill theirs ---------- */
+html[data-os="ios"] .i, html[data-os="mac"] .i { stroke-width: 1.8; }
+html[data-os="android"] .i { stroke-width: 2; stroke-linecap: square; stroke-linejoin: miter; }
+html[data-os="windows"] .i { stroke-width: 1.5; }
+html[data-os="gnome"] .i { stroke-width: 2.2; }
+html[data-os] .sys-tabs a[aria-current] .i, html[data-os] .sys-side a[aria-current] .i { fill: currentColor; fill-opacity: 0.22; }
+html[data-os="android"] .sys-tabs a[aria-current] .i { fill-opacity: 0.3; }
+
+/* ---------- the apps' icons (doremi.chat's, the plans', the shop's) in each system's own shape: ios' and the mac's
+   rounded square, android's circle (one ui's squircle, harmonyos' rounded square), chromeos' circle, windows 11's
+   rounded and 10's square tile, gnome's with its base, kde's flatter one, the tvs' own ---------- */
+html[data-os] .tile { box-shadow: none; }
+html[data-os="ios"] .tile { border-radius: 22.5%; }
+html:is([data-era="ios"], [data-era="ios26"]) .tile { box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 2px rgba(0, 0, 0, 0.08); }
+html[data-os="mac"] .tile { border-radius: 22.5%; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), inset 0 0.5px 0 rgba(255, 255, 255, 0.4); }
+html:is([data-era="android"], [data-era="android12"]) .tile { border-radius: 50%; }
+html[data-era="oneui"] .tile { border-radius: 32%; }
+html[data-era="harmony"] .tile { border-radius: 26%; }
+html[data-era="chromeos"] .tile { border-radius: 50%; }
+html[data-era="windows"] .tile { border-radius: 4px; }
+html[data-era="windows10"] .tile { border-radius: 0; }
+html:is([data-era="gnome"], [data-era="fedora"], [data-era="gnome3"]) .tile { border-radius: 20%; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18); }
+html[data-era="ubuntu"] .tile { border-radius: 24%; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
+html[data-era="elementary"] .tile { border-radius: 24%; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+html:is([data-era="kde"], [data-era="mint"], [data-era="xfce"]) .tile { border-radius: 16%; }
+html[data-era="tvos"] .tile { border-radius: 14%; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25); }
+html:is([data-era="googletv"], [data-era="tizen"], [data-era="lgtv"]) .tile { border-radius: 12%; }
+html[data-era="playstation"] .tile { border-radius: 10%; }
+html[data-era="xbox"] .tile { border-radius: 0; }
+html[data-era="switch"] .tile { border-radius: 16%; }

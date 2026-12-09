@@ -506,10 +506,20 @@ GRADS = {
     "navy": ["#26389c", "#000080", "#00002e"], "pink": ["#ff9fd0", "#e0338a"], "blue": ["#67d8ff", "#0284c7"],
 }
 # words in a plan's colour, light and dark
-INKS = {"plus": ("#1f8fd1", "#5cb8ff"), "pro": ("#000080", "#8ea2ff"), "vip": ("#b7791f", "#f0b44c"),
-        "red": ("#c81e1e", "#ff6b6b"), "free": ("#6e6e73", "#a1a1a6"), "la": ("#b7791f", "#f0b44c"),
+INKS = {"plus": ("#1675b4", "#5cb8ff"), "pro": ("#000080", "#8ea2ff"), "vip": ("#9a6416", "#f0b44c"),
+        "red": ("#c81e1e", "#ff6b6b"), "free": ("#6e6e73", "#a1a1a6"), "la": ("#9a6416", "#f0b44c"),
         "si": ("#c81e1e", "#ff6b6b"), "seat": ("#000080", "#8ea2ff"), "green": ("#1a7f37", "#4ade80"),
         "navy": ("#000080", "#a5b4fc"), "pink": ("#c2185b", "#ff9fd0"), "blue": ("#0369a1", "#67d8ff")}
+# the looks that are always dark, whatever the device says: a plan's dark colour
+DARK_LOOKS = [("data-retro", l) for l in ("android4", "blackberry", "winphone", "windows8")] + [("data-era", l) for l in ("xbox", "lgtv", "googletv", "tizen")]
+# grey windows (95, 98, the older macs): the light ones aren't deep enough on them
+GREY_LOOKS = [("data-retro", l) for l in ("windows95", "windows98", "mac9", "mac10", "macaqua")]
+DEEP_INKS = {"plus": "#0a5d94", "vip": "#7a4f00", "la": "#7a4f00", "red": "#a11616", "si": "#a11616", "free": "#48484c", "pink": "#9c1048", "blue": "#035487"}
+# a blue all over (playstation, symbian): no plan's colour reads on it, its words in the page's own
+BLUE_LOOKS = [("data-era", "playstation"), ("data-retro", "symbian")]
+# white words on a plan's colour (its note, picked): the deeper half of it, so they read
+NOTE_GRADS = {"plus": ["#1f8fd1", "#1a6fa8"], "vip": ["#b7791f", "#8f5c12"], "red": ["#e03a3a", "#b01a1a"],
+              "pink": ["#d6337f", "#b0175a"], "blue": ["#0b8ad0", "#0369a1"]}
 
 # the gaps between things, in pixels: gap() picks the closest
 SPACES = (8, 10, 12, 16, 20, 24, 32)
@@ -726,7 +736,11 @@ a.btn, a.btn:visited {{ color: #ffffff; }}
 """ + "".join(f".tile-{n} {{ width: {n}px; height: {n}px; }} .tile-{n} .letter {{ font-size: {round(n * 0.5)}px; line-height: {n}px; }}\n"
               for n in (28, 32, 40, 48, 52, 56, 64, 88)) + f""".tile-28 {{ border-radius: {R_S}px; box-shadow: none; }}
 """ + "".join(f".bg-{k} {{ {gradient(v, '45deg' if k in ('instagram', 'messenger') else '135deg' if k == 'brand' else '180deg')} }}\n" for k, v in GRADS.items()) \
-    + "".join(f".ink-{k} {{ color: {a}; }}\n" for k, (a, b) in INKS.items()) + f"""
+    + "".join(f".ink-{k} {{ color: {a}; }}\n" for k, (a, b) in INKS.items()) \
+    + "".join(f".plan-note.bg-{k}, .badge.on.bg-{k} {{ {gradient(v)} }}\n" for k, v in NOTE_GRADS.items()) \
+    + "".join(f"{', '.join(f'html[{at}={chr(34)}{o}{chr(34)}] .ink-{k}' for at, o in DARK_LOOKS)} {{ color: {b}; }}\n" for k, (a, b) in INKS.items()) \
+    + "".join(f"{', '.join(f'html[{at}={chr(34)}{o}{chr(34)}] .ink-{k}' for at, o in GREY_LOOKS)} {{ color: {c}; }}\n" for k, c in DEEP_INKS.items()) \
+    + f"{', '.join(f'html[{at}={chr(34)}{o}{chr(34)}] [class*={chr(34)}ink-{chr(34)}]' for at, o in BLUE_LOOKS)} {{ color: inherit; }}\n" + f"""
 /* words */
 .label {{ display: block; margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #000080; }}
 .label.muted {{ color: #343434; }}
@@ -989,7 +1003,7 @@ code.promo {{ display: inline-block; padding: 2px 8px; border: 1px dashed #1a7f3
 .room-head .by {{ margin: 0; }}
 .room-head [data-signed-in] {{ margin-left: auto; }}
 .empty {{ text-align: center; padding: 40px 0; }}
-.composer {{ display: flex; align-items: flex-end; padding: 8px; border-radius: {R_XL}px; background: #d0d0d0; }}
+.composer {{ display: flex; align-items: center; padding: 8px; border-radius: {R_XL}px; background: #d0d0d0; }}
 .composer textarea {{ flex: 1 1 auto; display: block; height: 24px; max-height: 24px; padding: 8px 12px; margin: 0; border: 0; background: transparent; color: inherit; font-size: 16px; line-height: 24px; resize: none; outline: 0; overflow-y: auto; }}
 .attached img {{ height: 72px; margin: 0 4px 0 0; border-radius: {R_M}px; vertical-align: middle; }}
 /* suggestions: one row, sideways when there are more than fit (never a pile on a phone) */
@@ -1347,7 +1361,11 @@ def grid(items, least=300, cls="", g=None):
     g = g or ("g6" if least < 160 else "g2" if least >= 420 else "g3" if least >= 340 else "g4")
     extra = f" {cls}" if cls else ""
     # a card fills its cell (as tall as its neighbours); anything else is kept together in one block
+    items = list(items)
     cells = (i if i.startswith('<div class="card') else f"<div>{i}</div>" for i in items)
+    # one alone takes the whole width: half of it with nothing beside it is a gap, not a column
+    if len(items) == 1:
+        g = "g1"
     return f'<div class="grid {g}{extra}">\n' + "\n".join(f'<div class="cell">{c}</div>' for c in cells) + "\n</div>"
 
 
@@ -1833,12 +1851,12 @@ def nav(current: str = "", path: str = "") -> str:
     links = "".join(f'<a class="btn s soft" href="{e(href)}"{CURRENT if key == current else ""}>'
                      f'{icon(key)}<span class="nav-word">{wrappable(text)}</span></a>' for key, text, href in NAV if key not in OFF_NAV)
     ring, notes = bell()
-    # the window around each app, the system's: close goes back where you came from (else up, else to the chat),
+    # the window around each app, the system's: close leaves it for the chat (on the chat, the window itself),
     # minimise has nowhere to go so it's drawn off, the third fills the screen. on pages below a place, the way back
     # up, named after where it goes (ios' "‹ news", the others' arrow)
     app_name = next((name for key, name, short, href, grad, dock in SYS_PLACES if key == current), "About" if current == "about" else BRAND)
     up = parent_of(path)
-    window = (f'<div class="sys-window"><span class="win-controls"><a class="win-close" href="{e(up[0]) if up else "/"}" data-close aria-label="Close" title="Close"></a>'
+    window = (f'<div class="sys-window"><span class="win-controls"><a class="win-close" href="/" data-close aria-label="Close" title="Close"></a>'
               f'<button type="button" class="win-min" disabled aria-label="Minimise" title="Minimise"></button>'
               f'<button type="button" class="win-max" aria-label="Full screen" title="Full screen"></button></span>'
               f'<span class="win-title">{e(app_name)}</span></div>\n')
