@@ -1512,18 +1512,17 @@ SYSTEM_DETECT = """(function () {
     else fold = folding ? (short < 600 ? 'cover' : 'open') : '';
   }
   shape();
-  // what this device can carry: a bigger screen draws a smaller one's look (a mac an iphone's), never the other way
-  // round (an iphone a mac's). computers' looks want a computer, tvs' a big screen, windows 8's, chromeos' and the
-  // switch's a tablet at least. the newer looks want a browser that draws them; the older eras draw anywhere
-  var COMPUTER = /^(mac|mac11|mac10|macaqua|mac9|system7|windows|windows10|windows7|vista|windowsxp|windows98|windows95|gnome|gnome3|ubuntu|fedora|kde|mint|elementary|xfce)$/;
-  var BIG = /^(tvos|googletv|tizen|lgtv|playstation|xbox)$/;
+  // what this device can carry: the looks made for a screen of its shape and direction. phones are tall, so phones'
+  // looks; tablets theirs (ipads, android tablets, e-readers, windows 8's and chromeos' tablets); computers and tvs
+  // are wide, so each other's (a macbook can be an xbox, never an iphone). the newer looks want a browser that draws
+  // them; the older eras draw anywhere
+  var TALL = /^(ios|ios18|ios7|ios6|android|android12|android5|android4|oneui|harmony|winphone|blackberry|symbian|palm)$/;
+  var SQUARE = /^(ios|ios18|ios7|ios6|android|android12|android5|android4|oneui|harmony|blackberry|palm|kindle|windows8|chromeos)$/;
+  var WIDE = /^(mac|mac11|mac10|macaqua|mac9|system7|windows|windows10|windows8|windows7|vista|windowsxp|windows98|windows95|chromeos|gnome|gnome3|ubuntu|fedora|kde|mint|elementary|xfce|tvos|googletv|tizen|lgtv|playstation|xbox|switch)$/;
   function fits(look) {
     if (!look || look === 'plain' || look === era) return true;
     if (!RETRO.test(look) && !modern) return false;
-    if (COMPUTER.test(look)) return form === 'desktop';
-    if (BIG.test(look)) return form === 'desktop' || form === 'tv';
-    if (/^(windows8|chromeos|switch)$/.test(look)) return form !== 'phone';
-    return true;
+    return (form === 'phone' ? TALL : form === 'tablet' ? SQUARE : WIDE).test(look);
   }
   window.idealisticFits = function (look) { return fits(look) ? '' : !RETRO.test(look) && !modern ? 'browser' : 'screen'; };
   function familyOf(look) { return KIN[look] || (look.indexOf('ios') === 0 ? 'ios' : look.indexOf('android') === 0 ? 'android' : look.indexOf('mac') === 0 ? 'mac' : look.indexOf('windows') === 0 ? 'windows' : 'gnome'); }

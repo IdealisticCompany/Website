@@ -356,8 +356,8 @@
     var off;
     var why;
 
-    // the looks this device can't carry can't be picked: a phone can't be a computer, an old browser can't draw the
-    // newer ones. one picked before (on the open foldable, say) shows as automatic until it fits again
+    // the looks this device can't carry can't be picked: ones made for another shape of screen (a computer can't be
+    // a phone, nor a phone a computer), and the newer ones in a browser that can't draw them. one picked before (on the open foldable, say) shows as automatic until it fits again
     if (now && window.idealisticFits && window.idealisticFits(now)) {
       now = '';
     }
@@ -372,7 +372,7 @@
         picks[i].parentNode.querySelector('.look-name').appendChild(why);
       }
       if (why) {
-        why.textContent = off === 'browser' ? 'Needs a newer browser.' : off ? 'Needs a bigger screen.' : '';
+        why.textContent = off === 'browser' ? 'Needs a newer browser.' : off ? 'Made for another shape of screen.' : '';
       }
       picks[i].checked = picks[i].value === now;
       // the group with the look in use (or the device's own) open, the rest folded
