@@ -485,6 +485,21 @@
     clocks();
   }
 
+  // the window's third button: the whole screen, and back
+  document.addEventListener('click', function (event) {
+    var max = event.target && event.target.closest ? event.target.closest('.win-max') : null;
+    var doc = document.documentElement;
+
+    if (!max) {
+      return;
+    }
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (doc.requestFullscreen || doc.webkitRequestFullscreen) {
+      (doc.requestFullscreen || doc.webkitRequestFullscreen).call(doc);
+    }
+  });
+
   // asking first (deleting, and the like): the system's own confirmation where it has one, else drawn in the look,
   // with what it does on its button. yes runs only when they said yes
   function sysConfirm(o, yes) {

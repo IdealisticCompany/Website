@@ -1098,3 +1098,96 @@ html[data-os] .about-row { margin: 24px 0 0; }
 html[data-os] .row-link { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: var(--r-card); background: var(--surface); color: var(--label); box-shadow: var(--card-line); }
 html[data-os] .row-link:after { content: ""; width: 7px; height: 7px; margin-left: auto; border: solid var(--label2); border-width: 2px 2px 0 0; transform: rotate(45deg); }
 html[data-os] .row-link svg { width: 20px; height: 20px; margin: 0; color: var(--accent); }
+
+/* ---------- the window round each app, the system's. on computers: the mac's three lights at the sidebar's top,
+   windows' minimise, maximise and close in the corner, gnome's round close. close and minimise go home, the third
+   fills the screen. on phones and tablets the way home is the system's: ios's "◀ home" in the corner, android's
+   arrow. home itself has none ---------- */
+html[data-os] .sys-window, html[data-os] .sys-home { display: none; }
+html[data-os][data-form="desktop"] .sys-window { display: block; position: fixed; z-index: 50; }
+html[data-os][data-form="phone"] .sys-home, html[data-os][data-form="tablet"] .sys-home, html[data-os][data-form="tv"] .sys-home {
+  display: inline-flex; align-items: center; position: absolute; z-index: 30; top: calc(10px + env(safe-area-inset-top)); left: 10px;
+  color: var(--accent); text-decoration: none; font-size: 15px;
+}
+html[data-os] .sys-home svg { width: 18px; height: 18px; }
+html[data-os] .win-controls { display: flex; }
+html[data-os] .win-controls a, html[data-os] .win-controls button { display: block; position: relative; margin: 0; padding: 0; border: 0; background: none; cursor: default; text-decoration: none; }
+html[data-os] .win-title { display: none; }
+
+/* mac: the three lights, red closes, yellow minimises (to the dock: home), green fills the screen. their signs on hover */
+html[data-os="mac"] .sys-window { top: 24px; left: 26px; }
+html[data-era="mac11"] .sys-window { top: 18px; left: 20px; }
+html[data-os="mac"] .win-controls { gap: 8px; }
+html[data-os="mac"] .win-controls a, html[data-os="mac"] .win-controls button { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.12); }
+html[data-os="mac"] .win-close { background: #ff5f57 !important; }
+html[data-os="mac"] .win-min { background: #febc2e !important; }
+html[data-os="mac"] .win-max { background: #28c840 !important; }
+html[data-os="mac"] .win-controls:hover a:after, html[data-os="mac"] .win-controls:hover button:after {
+  position: absolute; inset: 0; color: rgba(0, 0, 0, 0.55); font: 700 9px/12px -apple-system, system-ui, sans-serif; text-align: center;
+}
+html[data-os="mac"] .win-controls:hover .win-close:after { content: "\00d7"; font-size: 11px; }
+html[data-os="mac"] .win-controls:hover .win-min:after { content: "\2212"; }
+html[data-os="mac"] .win-controls:hover .win-max:after { content: "\2197"; font-size: 8px; }
+html[data-os="mac"][data-form="desktop"] .sys-side { padding-top: 46px; }
+
+/* windows: the caption bar's three, in the corner, the close one red under the pointer; the app's name top left */
+html[data-os="windows"] .sys-window { top: 0; left: 0; right: 0; height: 32px; pointer-events: none; }
+html[data-os="windows"] .win-controls { position: absolute; top: 0; right: 0; pointer-events: auto; }
+html[data-os="windows"] .win-min { order: 1; }
+html[data-os="windows"] .win-max { order: 2; }
+html[data-os="windows"] .win-close { order: 3; }
+html[data-os="windows"] .win-controls a, html[data-os="windows"] .win-controls button { width: 46px; height: 32px; color: var(--label); }
+html[data-os="windows"] .win-controls a:hover, html[data-os="windows"] .win-controls button:hover { background: var(--fill); }
+html[data-os="windows"] .win-controls .win-close:hover { background: #c42b1c; color: #ffffff; }
+html[data-os="windows"] .win-controls a:after, html[data-os="windows"] .win-controls button:after {
+  position: absolute; inset: 0; font: 300 16px/32px "Segoe UI", system-ui, sans-serif; text-align: center;
+}
+html[data-os="windows"] .win-close:after { content: "\2715"; font-size: 12px !important; }
+html[data-os="windows"] .win-min:after { content: "\2014"; font-size: 11px !important; }
+html[data-os="windows"] .win-max:after { content: "\2610"; }
+html[data-os="windows"] .win-title { display: block; position: absolute; top: 0; left: 16px; font-size: 12px; line-height: 32px; color: var(--label); }
+html[data-os="windows"][data-form="desktop"] .sys-side { padding-top: 40px; }
+html[data-os="windows"][data-form="desktop"] .top { top: 40px; }
+html[data-era="windows10"] .win-controls .win-close:hover { background: #e81123; }
+
+/* gnome: the header bar's round close on the right; elementary, kde and chromeos their own way */
+html[data-os="gnome"] .sys-window { top: 12px; right: 14px; }
+html[data-os="gnome"] .win-controls { gap: 10px; }
+html[data-os="gnome"] .win-controls a, html[data-os="gnome"] .win-controls button { width: 24px; height: 24px; border-radius: 50%; color: var(--label); }
+html[data-os="gnome"] .win-controls .win-close { order: 3; background: var(--fill); }
+html[data-os="gnome"] .win-controls .win-min { order: 1; }
+html[data-os="gnome"] .win-controls .win-max { order: 2; }
+html[data-os="gnome"] .win-controls a:hover, html[data-os="gnome"] .win-controls button:hover { background: var(--fill); }
+html[data-os="gnome"] .win-controls a:after, html[data-os="gnome"] .win-controls button:after { position: absolute; inset: 0; font: 700 11px/24px system-ui, sans-serif; text-align: center; }
+html[data-os="gnome"] .win-close:after { content: "\2715"; }
+html[data-os="gnome"] .win-min:after { content: "\2013"; }
+html[data-os="gnome"] .win-max:after { content: "\25a1"; font-size: 13px !important; }
+html[data-era="gnome3"] .win-min, html[data-era="gnome3"] .win-max, html[data-era="gnome"] .win-min, html[data-era="gnome"] .win-max { display: none !important; }
+html[data-era="elementary"] .sys-window { right: auto; left: 14px; }
+html[data-era="elementary"] .win-controls .win-close { order: 0; }
+html[data-era="elementary"] .win-controls .win-min { display: none; }
+html[data-era="ubuntu"] .win-controls .win-close { background: #e95420; color: #ffffff; }
+html[data-era="kde"] .win-controls a, html[data-era="kde"] .win-controls button { width: 22px; height: 22px; }
+html[data-era="kde"] .win-controls .win-close:hover { background: #da4453; color: #ffffff; }
+html[data-os="gnome"][data-form="desktop"] .top { right: 128px; }
+html[data-era="gnome"][data-form="desktop"] .top, html[data-era="gnome3"][data-form="desktop"] .top { right: 54px; }
+html[data-era="elementary"][data-form="desktop"] .top { right: 20px; }
+html[data-era="elementary"][data-form="desktop"] .sys-side { padding-top: 46px; }
+
+/* ios: the "◀ home" that takes you back where you came from, small, in the corner */
+html[data-os="ios"] .sys-home { font-size: 13px; font-weight: 600; }
+html[data-os="ios"] .sys-home svg { width: 13px; height: 13px; margin-right: 3px; stroke-width: 3; }
+html[data-os="ios"][data-form="tablet"] .sys-home { left: 16px; }
+html[data-os="ios"][data-form="tablet"][data-mode="page"] .sys-home { display: none; }
+/* android: the arrow, round, at the start of the top bar; the word under it for the screen reader only */
+html[data-os="android"] .sys-home { width: 40px; height: 40px; justify-content: center; border-radius: 50%; color: var(--label); }
+html[data-os="android"] .sys-home:hover { background: var(--fill); }
+html[data-os="android"] .sys-home svg { width: 24px; height: 24px; }
+html[data-os="android"] .sys-home span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+html[data-os="android"][data-form="tablet"][data-mode="page"] .sys-home { display: none; }
+/* tvs: home is the remote's button, and here, the first thing to reach */
+html[data-os][data-form="tv"] .sys-home { padding: 8px 16px; border-radius: 999px; background: var(--fill); color: var(--label); font-size: 18px; }
+/* on phones the way home has its own row above the large title, as a navigation bar's back button */
+html[data-os][data-form="phone"] .page > .hero:first-child, html[data-os][data-form="phone"] .hero { padding-top: calc(50px + env(safe-area-inset-top)); }
+html[data-era="oneui"][data-form="phone"] .hero { padding-top: 96px; }
+html[data-os="android"][data-form="phone"] .sys-home { top: calc(6px + env(safe-area-inset-top)); left: 6px; }

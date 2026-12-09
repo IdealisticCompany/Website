@@ -544,7 +544,7 @@ button, input, select, textarea {{ font-family: inherit; }}
 @media (min-width: 1100px) {{ .page {{ padding: 0 48px 48px; }} }}
 .sprite {{ position: absolute; width: 0; height: 0; overflow: hidden; }}
 /* each device's ways around (system.css shows them): never here */
-.sys-side, .sys-tabs, .sys-dock {{ display: none; }}
+.sys-side, .sys-tabs, .sys-dock, .sys-window, .sys-home {{ display: none; }}
 .look-only {{ display: none; }}
 html[data-looks] .look-only {{ display: block; }}
 html[data-looks] .top .ends #looks {{ display: inline-block; }}
@@ -1670,7 +1670,7 @@ def head(title: str, description: str, path: str, *, index=True, extra="", look=
     <meta name="twitter:image" content="{SITE}/assets/img/share.png">
     <meta name="twitter:title" content="{e(title)}">
     <meta name="twitter:description" content="{e(description)}">
-    <style>[hidden], .sys-side, .sys-tabs, .sys-dock, #looks {{ display: none; }}</style>
+    <style>[hidden], .sys-side, .sys-tabs, .sys-dock, .sys-window, .sys-home, #looks {{ display: none; }}</style>
     <link rel="stylesheet" href="/assets/css/site.css" media="only all">
     {SYSTEM_HEAD.replace('__PLACES__', _json.dumps([place[3] for place in SYS_PLACES]))}
 {app_css(path)}
@@ -1798,7 +1798,16 @@ def nav(current: str = "") -> str:
     links = "".join(f'<a class="btn s soft" href="{e(href)}"{CURRENT if key == current else ""}>'
                      f'{icon(key)}<span class="nav-word">{wrappable(text)}</span></a>' for key, text, href in NAV if key not in OFF_NAV)
     ring, notes = bell()
-    return f"""{system_nav(current)}<header class="top">
+    # the window around each app, the system's: close and minimise go home (the desktop or home screen), the third
+    # fills the screen; on phones the way home is the system's too (ios's "◀ home" in the corner, android's arrow)
+    app_name = next((name for key, name, short, href, grad, dock in SYS_PLACES if key == current), "About" if current == "about" else BRAND)
+    window = "" if current == "home" else (
+        f'<div class="sys-window"><span class="win-controls"><a class="win-close" href="/home/" aria-label="Close" title="Close"></a>'
+        f'<a class="win-min" href="/home/" aria-label="Minimise" title="Minimise"></a>'
+        f'<button type="button" class="win-max" aria-label="Full screen" title="Full screen"></button></span>'
+        f'<span class="win-title">{e(app_name)}</span></div>\n'
+        f'<a class="sys-home" href="/home/" aria-label="Home" title="Home">{icon("back")}<span>Home</span></a>\n')
+    return f"""{system_nav(current)}{window}<header class="top">
 <nav class="nav" aria-label="Main">{links}</nav>
 <span class="ends"><button type="button" class="round look-only" id="looks" aria-label="Look" title="Look" aria-expanded="false" aria-controls="looks-panel">{icon("look")}</button>{ring}<a class="round" id="help" href="/idealistic.help/" aria-label="Help" title="Help"{CURRENT if current == "faq" else ""}>{icon("faq")}</a><a class="round{" on" if current == "account" else ""}" id="you" href="/account/" aria-label="Your account" title="Your account"{CURRENT if current == "account" else ""}>{icon("user")}</a></span>
 {notes}
