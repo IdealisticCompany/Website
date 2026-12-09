@@ -24,6 +24,27 @@ html[data-looks] .top .ends #looks { display: inline-block; }
 .look-panel { max-height: 480px; overflow-y: auto; }
 .look-group { display: block; margin: 14px 0 2px; font-size: 13px; font-weight: 700; color: #343434; }
 .look-fold > summary { cursor: pointer; }
+/* home, plainly: the widgets as cards, the apps as a row of icons with their names. the bar is the looks' */
+.home-bar { display: none; }
+.home { padding: 24px 0; }
+.home-widgets { margin: 0 -8px; }
+.widget { display: inline-block; box-sizing: border-box; width: 300px; max-width: 100%; min-height: 120px; margin: 0 8px 16px; padding: 16px 18px; vertical-align: top;
+  border-radius: 18px; background: #f2f2f2; color: #1f1f1f; text-decoration: none; }
+.widget b { display: block; margin: 4px 0; }
+.widget .label { display: block; }
+.w-time { display: block; font-size: 44px; font-weight: 700; line-height: 1.1; }
+.w-date { display: block; font-size: 15px; color: #555555; }
+.w-note { display: block; margin: 8px 0 0; color: #1f1f1f; text-decoration: none; }
+.w-note .note-icon { float: left; margin: 2px 10px 0 0; }
+.w-note .note-icon svg { width: 20px; height: 20px; }
+.w-club .notes .plan-note { display: inline-block; margin: 4px 4px 4px 0; }
+.home-apps { display: block; margin: 8px 0 0; }
+.home-app { display: inline-block; width: 84px; margin: 0 6px 18px 0; color: #1f1f1f; text-align: center; text-decoration: none; vertical-align: top; }
+.home-app .tile { display: block; margin: 0 auto 6px; }
+.home-name { display: block; font-size: 13px; }
+.about-row { margin: 24px 0 0; }
+.row-link { display: block; padding: 14px 16px; border-radius: 14px; background: #f2f2f2; color: #1f1f1f; text-decoration: none; }
+.row-link svg { width: 20px; height: 20px; margin: 0 10px 0 0; vertical-align: -4px; }
 .look-row { display: block; padding: 10px 0; border-top: 1px solid #c6c6c6; cursor: pointer; }
 .look-row:first-child { border-top: 0; }
 .look-row input { margin: 0 10px 0 0; vertical-align: top; }

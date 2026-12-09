@@ -430,6 +430,61 @@
     looks();
   }
 
+  // ---------- the clock and date, the system's way: in the mac's menu bar the day, date and time, in windows'
+  // taskbar the time over the date, on phones the time alone; the clock widget big, with the day under it ----------
+  function clocks() {
+    var all = document.querySelectorAll('[data-clock]');
+
+    function two(n) {
+      return n < 10 ? '0' + n : String(n);
+    }
+
+    function tick() {
+      var now = new Date();
+      var os = root.getAttribute('data-os') || '';
+      var retro = root.getAttribute('data-retro') || '';
+      var time;
+      var i;
+      var kind;
+      var text;
+
+      try {
+        time = now.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+      } catch (error) {
+        time = now.getHours() + ':' + two(now.getMinutes());
+      }
+      for (i = 0; i < all.length; i++) {
+        kind = all[i].getAttribute('data-clock');
+        try {
+          if (kind === 'date') {
+            text = now.toLocaleDateString([], {weekday: 'long', day: 'numeric', month: 'long'});
+          } else if (kind === 'bar' && (os === 'mac' || /^mac|system7/.test(retro))) {
+            text = now.toLocaleDateString([], {weekday: 'short', day: 'numeric', month: 'short'}) + '  ' + time;
+          } else if (kind === 'bar' && (os === 'windows' || /^windows|vista/.test(retro))) {
+            text = time + '\n' + now.toLocaleDateString();
+          } else {
+            text = time;
+          }
+        } catch (error) {
+          text = time;
+        }
+        all[i].textContent = text;
+      }
+    }
+
+    if (!all.length) {
+      return;
+    }
+    tick();
+    window.setInterval(tick, 15000);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', clocks);
+  } else {
+    clocks();
+  }
+
   // asking first (deleting, and the like): the system's own confirmation where it has one, else drawn in the look,
   // with what it does on its button. yes runs only when they said yes
   function sysConfirm(o, yes) {

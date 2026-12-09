@@ -551,6 +551,27 @@ html[data-looks] .top .ends #looks {{ display: inline-block; }}
 .look-panel {{ max-height: 480px; overflow-y: auto; }}
 .look-group {{ display: block; margin: 14px 0 2px; font-size: 13px; font-weight: 700; color: #343434; }}
 .look-fold > summary {{ cursor: pointer; }}
+/* home, plainly: the widgets as cards, the apps as a row of icons with their names. the bar is the looks' */
+.home-bar {{ display: none; }}
+.home {{ padding: 24px 0; }}
+.home-widgets {{ margin: 0 -8px; }}
+.widget {{ display: inline-block; box-sizing: border-box; width: 300px; max-width: 100%; min-height: 120px; margin: 0 8px 16px; padding: 16px 18px; vertical-align: top;
+  border-radius: 18px; background: #f2f2f2; color: #1f1f1f; text-decoration: none; }}
+.widget b {{ display: block; margin: 4px 0; }}
+.widget .label {{ display: block; }}
+.w-time {{ display: block; font-size: 44px; font-weight: 700; line-height: 1.1; }}
+.w-date {{ display: block; font-size: 15px; color: #555555; }}
+.w-note {{ display: block; margin: 8px 0 0; color: #1f1f1f; text-decoration: none; }}
+.w-note .note-icon {{ float: left; margin: 2px 10px 0 0; }}
+.w-note .note-icon svg {{ width: 20px; height: 20px; }}
+.w-club .notes .plan-note {{ display: inline-block; margin: 4px 4px 4px 0; }}
+.home-apps {{ display: block; margin: 8px 0 0; }}
+.home-app {{ display: inline-block; width: 84px; margin: 0 6px 18px 0; color: #1f1f1f; text-align: center; text-decoration: none; vertical-align: top; }}
+.home-app .tile {{ display: block; margin: 0 auto 6px; }}
+.home-name {{ display: block; font-size: 13px; }}
+.about-row {{ margin: 24px 0 0; }}
+.row-link {{ display: block; padding: 14px 16px; border-radius: 14px; background: #f2f2f2; color: #1f1f1f; text-decoration: none; }}
+.row-link svg {{ width: 20px; height: 20px; margin: 0 10px 0 0; vertical-align: -4px; }}
 .look-row {{ display: block; padding: 10px 0; border-top: 1px solid #c6c6c6; cursor: pointer; }}
 .look-row:first-child {{ border-top: 0; }}
 .look-row input {{ margin: 0 10px 0 0; vertical-align: top; }}
@@ -1609,7 +1630,7 @@ SYSTEM_HEAD = (f'<script>{SYSTEM_DETECT}</script>\n'
 APP_CSS = [("/doremi.chat/", "chat"), ("/sheer.wtf/", "sheer"), ("/idealistic.club/", "club"), ("/idealistic.discount/", "club"),
            ("/idealistic.sale/", "club"), ("/idealistic.shop/", "shop"), ("/shop/", "shop"), ("/idealistic.ai/", "ai"),
            ("/idealistic.news/", "news"), ("/idealistic.help/", "help"), ("/idealistic.contact/", "help"),
-           ("/idealistic.status/", "help"), ("/idealistic.work/", "help"), ("/idealistic.click/", "click"), ("/account/", "account")]
+           ("/idealistic.status/", "help"), ("/idealistic.work/", "help"), ("/idealistic.click/", "click"), ("/account/", "account"), ("/home/", "home"), ("/about/", "account")]
 
 
 def app_css(path: str) -> str:
@@ -3480,7 +3501,51 @@ page("/account/", f"Your account | {BRAND}",
 <div class="sp-20"></div>
 {cards([data_box, delete_box], 420, "raised")}</div>
 </div>
-<div id="look" class="look-only">{section("look", "Look", "Your device's, or another.", cards([look_box], 420, "raised"))}</div>""", scripts=("account",), index=False)
+<div id="look" class="look-only">{section("look", "Look", "Your device's, or another.", cards([look_box], 420, "raised"))}</div>
+<div class="look-only about-row"><a class="row-link" href="/about/">{icon("company")}<span>About</span></a></div>""", scripts=("account",), index=False)
+
+# ---------- About: what the footer says, as an app of its own (the system looks end pages with their content; the
+# plain look keeps the footer). the same words as the footer ----------
+def about_body():
+    def links(items):
+        return "".join(f'<li><a href="{e(href)}">{e(text)}</a></li>' for key, text, href in items)
+    lists = f'<nav class="foot-links" aria-label="More"><ul class="foot-list">{links(FOOT_NAV)}</ul><ul class="foot-list">{links(LEGAL_NAV)}</ul></nav>'
+    words = (f"<p>&copy; {YEAR} {e(COMPANY)}, a private limited company registered in Estonia under registry code {REGISTRY_CODE}, {e(ADDRESS)}. All rights reserved.</p>\n"
+             f"<p>{BRAND} is a trademark of {e(COMPANY)}, registered with the European Union Intellectual Property Office under no. {TRADEMARK_NUMBER}.</p>\n"
+             f'<p>In tribute to our creator: <a href="https://vagdedes.com"{NOOPENER}>Spartan AntiCheat</a>.</p>')
+    return (hero(None, f"About<br><span>{BRAND}</span>", "The company, the trademark and the legal pages.")
+            + f'<div class="about-app">{cards([lists, words], 420, "raised")}</div>')
+
+
+page("/about/", f"About | {BRAND}", f"About {BRAND}: the company, the trademark and the legal pages.", "about", about_body(), index=False)
+
+
+# ---------- home: where closing an app lands, each system's own. a desktop on computers (the wallpaper, the apps'
+# icons, the dock or taskbar), the home screen on phones and tablets, the home row on tvs. the clock and date the
+# system's way, and widgets: the newest story, the plans, what the bell has. in the plain look, a list of the apps ----------
+HOME_APPS = [(key, name, short, href, grad) for key, name, short, href, grad, dock in SYS_PLACES] + [("about", "About", "About", "/about/", "company")]
+
+
+def home_body():
+    apps = "".join(f'<a class="home-app" href="{e(href)}">{tile("user" if key == "account" else "company" if key == "about" else key, grad, 60)}'
+                   f'<span class="home-name">{e(short)}</span></a>' for key, name, short, href, grad in HOME_APPS)
+    slug, date, title, summary = NEWS[0][:4]
+    notes = "".join([f'<a class="w-note" href="{e(href)}"><span class="note-icon">{icon(key)}</span><span><b>{e(text)}</b><br><span class="muted small">{e(BELL_NOTES[key])}</span></span></a>'
+                     for key, text, href in NAV if key in BELL_NOTES][:3])
+    plans = "".join(f'<span class="plan-note bg-{p}">{PLAN_NOTE[p]}</span>' for p in PLANS)
+    return f"""<div class="home" id="home">
+<div class="home-bar" aria-hidden="true"><span class="home-mark">{BRAND}</span><span class="home-clock" data-clock="bar"></span></div>
+<div class="home-widgets">
+<div class="widget w-clock"><time class="w-time" data-clock="time"></time><span class="w-date" data-clock="date"></span></div>
+<a class="widget w-news" href="/idealistic.news/{e(slug)}/"><span class="label">News</span><b>{e(title)}</b><span class="muted small">{e(summary)}</span></a>
+<a class="widget w-club" href="/idealistic.club/"><span class="label">Club</span><span class="notes">{plans}</span><b>Seven plans, one price, {money(PLAN_PRICE)} a month.</b></a>
+<div class="widget w-bell"><span class="label">Getting to know us</span>{notes}</div>
+</div>
+<nav class="home-apps" aria-label="Apps">{apps}</nav>
+</div>"""
+
+
+page("/home/", f"{BRAND}", f"{BRAND}: every app.", "home", home_body(), index=False, look="home-page")
 
 # the sitemap: every page that should be found
 (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

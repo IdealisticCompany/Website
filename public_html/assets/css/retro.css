@@ -862,3 +862,6 @@ html[data-retro="kindle"] .bell-panel { background: #ffffff; color: #000000; bor
 /* the bell, help and look on the dark ones: white, and on windows phone below the pivot */
 html[data-retro="winphone"] .top .ends .round, html[data-retro="blackberry"] .top .ends .round, html[data-retro="symbian"] .top .ends .round, html[data-retro="windows8"] .top .ends .round { background: transparent; box-shadow: none; color: #ffffff; }
 html[data-retro="winphone"][data-mode="page"][data-form="phone"] .top { top: 54px; }
+
+/* in the older eras too, pages end with their own content (the footer is the about app) */
+html[data-retro] #footer, html[data-retro] #latest { display: none; }
