@@ -756,3 +756,138 @@ html[data-os="windows"] :focus-visible { outline: 2px solid var(--label); outlin
 html[data-os="ios"] main p a, html[data-os="mac"] main p a { text-decoration: none; color: var(--link); }
 /* numbers line up in columns, as the system fonts do in their own apps */
 html[data-os] .price, html[data-os] .bell-count, html[data-os] .dock-name { font-variant-numeric: tabular-nums; }
+
+/* ======================================================================================================================
+   the older eras, where the browser draws them with variables: same system, its look of the day. what isn't said
+   here is the system's own above. (the oldest ones, which their own browsers must draw too, are in retro.css)
+   ==================================================================================================================== */
+
+/* ---------- ios 13 to 18: no glass yet. a solid bar along the bottom with a hairline, plain bar buttons in the
+   accent, inset grouped lists, rounded rectangle buttons ---------- */
+html[data-era="ios18"] { --r-card: 10px; --r-btn: 12px; --r-field: 10px; --glass: rgba(249, 249, 249, 0.94); --glass-shadow: none; }
+@media (prefers-color-scheme: dark) { html[data-era="ios18"] { --glass: rgba(30, 30, 30, 0.94); } }
+html[data-era="ios18"] .sys-tabs { left: 0; right: 0; bottom: 0; padding: 2px 0 calc(2px + env(safe-area-inset-bottom)); border-radius: 0; background: var(--bar); box-shadow: 0 -0.5px 0 var(--sep); }
+html[data-era="ios18"] .sys-tabs a { border-radius: 0; padding: 5px 0 3px; }
+html[data-era="ios18"] .sys-tabs a[aria-current] { background: none; color: var(--accent); }
+html[data-era="ios18"] .sys-side { top: 0; bottom: 0; left: 0; width: 280px; border-radius: 0; background: var(--bg); box-shadow: 0.5px 0 0 var(--sep); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-era="ios18"] .sys-side a { border-radius: 10px; min-height: 44px; }
+html[data-era="ios18"][data-mode="page"]:not([data-form="phone"]) .page { margin-left: 280px; }
+html[data-era="ios18"] .top .ends { background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-era="ios18"] .top .ends .round { color: var(--accent); }
+html[data-era="ios18"][data-form="phone"] .dock-shelf { border-radius: 32px; background: rgba(255, 255, 255, 0.35); box-shadow: none; }
+html[data-era="ios18"] .composer { border-radius: 18px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--sep); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-era="ios18"] .sys-alert { background: rgba(242, 242, 242, 0.92); }
+
+/* ---------- android 12 and 13: material you, its first colours (the baseline purple), the same shapes a little
+   squarer ---------- */
+html[data-era="android12"] {
+  --bg: #fffbfe; --surface: #f3edf7; --fill: #e7e0ec; --field: #e7e0ec; --label: #1c1b1f; --label2: #49454f; --sep: #cac4d0;
+  --accent: #6750a4; --on-accent: #ffffff; --link: #6750a4; --tonal: #e8def8; --on-tonal: #1d192b; --bar: #f3edf7; --glass: #fffbfe;
+  --soft: #e8def8; --on-soft: #1d192b; --r-card: 12px; --r-field: 4px;
+  --font: "Google Sans", Roboto, system-ui, sans-serif; --title: 32px; --title-w: 400;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-era="android12"] {
+    --bg: #1c1b1f; --surface: #2b2930; --fill: #49454f; --field: #36343b; --label: #e6e1e5; --label2: #cac4d0; --sep: #49454f;
+    --accent: #d0bcff; --on-accent: #381e72; --link: #d0bcff; --tonal: #4a4458; --on-tonal: #e8def8; --bar: #2b2930; --glass: #1c1b1f;
+    --soft: #4a4458; --on-soft: #e8def8;
+  }
+}
+
+/* ---------- macos 11 to 15: the sidebar is part of the window, full height and translucent, not a floating pane;
+   the dock is the shelf of glass it had since big sur; push buttons are small rounded rectangles ---------- */
+html[data-era="mac11"] { --r-btn: 6px; --r-card: 10px; --r-field: 5px; --btn-h: 24px; --glass: rgba(232, 232, 232, 0.78); }
+@media (prefers-color-scheme: dark) { html[data-era="mac11"] { --glass: rgba(44, 44, 46, 0.78); } }
+html[data-era="mac11"] .sys-side { top: 0; bottom: 0; left: 0; width: 220px; border-radius: 0; box-shadow: 0.5px 0 0 var(--sep); }
+html[data-era="mac11"] .sys-side a { border-radius: 5px; }
+html[data-era="mac11"] .sys-side a[aria-current] { background: rgba(0, 0, 0, 0.1); font-weight: 400; }
+html[data-era="mac11"][data-mode="page"]:not([data-form="phone"]) .page { margin-left: 220px; }
+html[data-era="mac11"] .dock-shelf { border-radius: 18px; padding: 4px 6px; gap: 4px; box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.4), 0 0 0 0.5px rgba(0, 0, 0, 0.2), 0 8px 24px rgba(0, 0, 0, 0.15); }
+html[data-era="mac11"] .sys-dock .tile { width: 48px; height: 48px; border-radius: 11px; }
+html[data-era="mac11"] .btn.soft, html[data-era="mac11"] .btn.plain { box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.15), 0 0.5px 1.5px rgba(0, 0, 0, 0.2); }
+
+/* ---------- windows 10: square corners, the accent of 2015, a flat dark taskbar, rectangles with a border that
+   darkens under the pointer, the toggle drawn in outline ---------- */
+html[data-era="windows10"] {
+  --bg: #f2f2f2; --surface: #ffffff; --fill: rgba(0, 0, 0, 0.1); --field: #ffffff; --label: #000000; --label2: #5d5d5d; --sep: #e6e6e6;
+  --accent: #0078d7; --on-accent: #ffffff; --link: #0063b1; --tonal: rgba(0, 120, 215, 0.15); --on-tonal: #0063b1;
+  --glass: rgba(16, 16, 16, 0.92); --glass-line: transparent; --bar: #e6e6e6; --layer: #f2f2f2;
+  --font: "Segoe UI", system-ui, sans-serif; --title: 28px; --title-w: 300;
+  --r-card: 0; --r-btn: 0; --r-field: 0; --r-small: 0; --btn-h: 32px; --card-line: none; --card-shadow: none;
+  --soft: #cccccc; --on-soft: #000000; --soft-line: none;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-era="windows10"] {
+    --bg: #1f1f1f; --surface: #2b2b2b; --fill: rgba(255, 255, 255, 0.1); --field: #000000; --label: #ffffff; --label2: #a6a6a6; --sep: #333333;
+    --link: #99ebff; --bar: #2b2b2b; --layer: #2b2b2b; --soft: #333333; --on-soft: #ffffff;
+  }
+}
+html[data-era="windows10"] .card { -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-era="windows10"] .btn:not(.soft):not(.plain) { box-shadow: none; }
+html[data-era="windows10"] .btn.soft:hover, html[data-era="windows10"] .btn.plain:hover, html[data-era="windows10"] .round:hover { box-shadow: inset 0 0 0 2px #7a7a7a; filter: none; }
+html[data-era="windows10"] .field { box-shadow: inset 0 0 0 2px #999999; }
+html[data-era="windows10"] .field:hover { box-shadow: inset 0 0 0 2px #666666; }
+html[data-era="windows10"] .field:focus { background: var(--field); box-shadow: inset 0 0 0 2px var(--accent); }
+html[data-era="windows10"] .sys-side { background: var(--bar); }
+html[data-era="windows10"] .sys-side a { border-radius: 0; min-height: 40px; }
+html[data-era="windows10"] .sys-side a[aria-current]:before { top: 0; height: 100%; margin-top: 0; width: 4px; border-radius: 0; }
+html[data-era="windows10"] .dock-shelf { height: 40px; background: var(--glass); box-shadow: none; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+html[data-era="windows10"] .sys-dock a { width: 48px; height: 40px; border-radius: 0; }
+html[data-era="windows10"] .sys-dock a:hover, html[data-era="windows10"] .sys-dock a[aria-current] { background: rgba(255, 255, 255, 0.12); }
+html[data-era="windows10"] .sys-dock .tile { width: 24px; height: 24px; margin: 8px auto; border-radius: 0; }
+html[data-era="windows10"] .sys-dock a[aria-current] .dock-dot { left: 0; right: 0; bottom: 0; width: auto; height: 2px; margin: 0; border-radius: 0; }
+html[data-era="windows10"] input[switch] { width: 44px; height: 20px; background: transparent; box-shadow: inset 0 0 0 2px var(--label); border-radius: 10px; }
+html[data-era="windows10"] input[switch]::before { top: 5px; left: 5px; width: 10px; height: 10px; background: var(--label); }
+html[data-era="windows10"] input[switch]:checked { background: var(--accent); box-shadow: none; }
+html[data-era="windows10"] input[switch]:checked::before { background: #ffffff; transform: translateX(24px); }
+html[data-era="windows10"] .sys-alert, html[data-era="windows10"] .share-menu { border-radius: 0; }
+html[data-era="windows10"] .sys-alert-buttons { margin-top: 24px; padding: 0 0 24px; background: none; border: 0; }
+html[data-era="windows10"] .sys-alert-buttons button { border-radius: 0; background: var(--soft); box-shadow: none; }
+html[data-era="windows10"] .sys-alert-buttons button.primary { background: var(--accent); }
+
+/* ---------- gnome 3: the adwaita before libadwaita. gradient buttons with a border, a gray window, sharper lists,
+   cantarell ---------- */
+html[data-era="gnome3"] {
+  --bg: #f6f5f4; --surface: #ffffff; --fill: #e8e8e7; --field: #ffffff; --label: #2e3436; --label2: #929595; --sep: #cdc7c2;
+  --accent: #3584e4; --link: #1b6acb; --bar: #ebebeb; --font: Cantarell, "Noto Sans", system-ui, sans-serif; --text: 15px;
+  --title: 26px; --title-w: 700; --r-card: 5px; --r-btn: 5px; --r-field: 5px; --r-small: 5px; --btn-h: 34px;
+  --card-line: 0 0 0 1px #cdc7c2; --card-shadow: none; --soft: #f6f5f4; --on-soft: #2e3436; --soft-line: inset 0 0 0 1px #cdc7c2, 0 1px 2px rgba(0, 0, 0, 0.07);
+}
+@media (prefers-color-scheme: dark) {
+  html[data-era="gnome3"] {
+    --bg: #353535; --surface: #2d2d2d; --fill: #3d3d3d; --field: #2d2d2d; --label: #eeeeec; --label2: #919190; --sep: #1b1b1b;
+    --bar: #2d2d2d; --card-line: 0 0 0 1px #1b1b1b; --soft: #3a3a3a; --on-soft: #eeeeec; --soft-line: inset 0 0 0 1px #1b1b1b;
+  }
+}
+html[data-era="gnome3"] .btn.soft, html[data-era="gnome3"] .btn.plain, html[data-era="gnome3"] .round:not(.solid) { background-image: linear-gradient(to top, #edebe9 2px, #f6f5f4); }
+html[data-era="gnome3"] .btn:not(.soft):not(.plain) { background-image: linear-gradient(to top, #2a76c6 2px, #3584e4); box-shadow: inset 0 0 0 1px #1b6acb; }
+html[data-era="gnome3"] .field { box-shadow: inset 0 0 0 1px #cdc7c2; }
+html[data-era="gnome3"] .field:focus { box-shadow: inset 0 0 0 1px #3584e4, 0 0 0 1px #3584e4; }
+html[data-era="gnome3"] .sys-side a { border-radius: 0; }
+html[data-era="gnome3"] .sys-side a[aria-current] { background: var(--accent); color: #ffffff; }
+html[data-era="gnome3"] .sys-side a[aria-current] svg { color: #ffffff; }
+html[data-era="gnome3"] .sys-alert { border-radius: 8px; }
+html[data-era="gnome3"] .sys-alert-buttons button { border-radius: 5px; }
+@media (prefers-color-scheme: dark) {
+  html[data-era="gnome3"] .btn.soft, html[data-era="gnome3"] .btn.plain, html[data-era="gnome3"] .round:not(.solid) { background-image: linear-gradient(to top, #353535 2px, #3a3a3a); }
+}
+
+/* ---------- ubuntu: yaru, its orange, the ubuntu font, and the dock down the left side ---------- */
+html[data-era="ubuntu"] {
+  --bg: #fafafa; --surface: #ffffff; --label: #3d3d3d; --label2: #787878; --accent: #e95420; --on-accent: #ffffff; --link: #c7162b;
+  --tonal: rgba(233, 84, 32, 0.15); --on-tonal: #c34113; --bar: #ebebeb; --glass: rgba(30, 30, 30, 0.88);
+  --font: Ubuntu, "Ubuntu Sans", Cantarell, system-ui, sans-serif; --r-card: 6px; --r-btn: 6px; --r-field: 6px;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-era="ubuntu"] { --bg: #2c2c2c; --surface: #383838; --label: #f7f7f7; --label2: #b8b8b8; --bar: #303030; --link: #f99b11; --on-tonal: #f99b11; }
+}
+html[data-era="ubuntu"] input[switch]:checked { background: var(--accent); }
+html[data-era="ubuntu"] .sys-side a[aria-current] { background: var(--tonal); color: var(--on-tonal); }
+html[data-era="ubuntu"] .sys-side a[aria-current] svg { color: var(--on-tonal); }
+html[data-era="ubuntu"] .sys-dock { top: 0; bottom: 0; right: auto; width: 64px; justify-content: flex-start; align-items: stretch; }
+html[data-era="ubuntu"] .dock-shelf { flex-direction: column; justify-content: flex-start; width: 64px; height: 100%; margin: 0; padding: 8px 0; gap: 4px; border-radius: 0; background: var(--glass); }
+html[data-era="ubuntu"] .sys-dock a { padding: 4px; margin: 0 auto; border-radius: 8px; }
+html[data-era="ubuntu"] .sys-dock .tile { width: 44px; height: 44px; }
+html[data-era="ubuntu"] .sys-dock a[aria-current] .dock-dot { display: block; left: -4px; bottom: auto; top: 50%; margin: -2px 0 0; background: var(--accent); }
+html[data-era="ubuntu"] .sys-dock .dock-name { left: 100%; bottom: auto; top: 50%; margin: 0 0 0 12px; transform: translateY(-50%); }
+html[data-era="ubuntu"][data-mode="app"] .page { margin-left: 64px; padding-bottom: 32px; }

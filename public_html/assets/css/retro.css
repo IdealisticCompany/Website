@@ -1,0 +1,479 @@
+/* the older eras: ios 7 to 12 and 6, android 5 to 11 and 4, os x 10.10 to 10.15 and aqua before it, windows 7 and xp.
+   written like site.css, plainly, no variables, so the browsers of their own day draw them too (an iphone on ios 6,
+   internet explorer on windows 7). nothing here does anything until the page's first script says html[data-retro].
+   the newer eras are in system.css */
+
+/* ---------- what every era shares: its own ways around instead of the website's row ---------- */
+html[data-retro] .top .nav, html[data-retro] .top #you { display: none; }
+html[data-retro] .page { position: relative; }
+html[data-retro] .top { position: absolute; z-index: 30; top: 6px; right: 8px; display: block; padding: 0; }
+html[data-retro] .top .ends { position: static; display: block; width: auto; white-space: nowrap; font-size: 0; line-height: 0; }
+html[data-retro] .top .ends .round { display: inline-block; width: 40px; height: 40px; margin: 0 0 0 4px; vertical-align: top; }
+html[data-retro] .hero h1 { font-size: 34px; line-height: 1.15; }
+html[data-retro][data-form="desktop"] .hero h1 { font-size: 28px; }
+html[data-retro] .by b { color: inherit; }
+html[data-retro] .top .ends .round svg, html[data-retro] .top .ends #bell .bell-glyph { width: 22px; height: 22px; margin: 9px auto; }
+html[data-retro] .hero { padding-top: 16px; }
+html[data-retro] .top .bell-panel { right: 0; top: 48px; }
+html[data-retro][data-form="phone"] .top .bell-panel { position: fixed; top: 56px; left: 10px; right: 10px; width: auto; }
+/* phones: the tab bar, as a table, so every browser spreads it evenly */
+html[data-retro][data-mode="page"][data-form="phone"] .sys-tabs { display: table; table-layout: fixed; position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; width: 100%; }
+html[data-retro] .sys-tabs a { display: table-cell; padding: 5px 0 4px; text-align: center; text-decoration: none; font-size: 10px; line-height: 12px; }
+html[data-retro] .sys-tabs a svg { display: block; width: 26px; height: 26px; margin: 0 auto 2px; }
+html[data-retro] .sys-tabs a span { display: block; }
+html[data-retro][data-mode="page"][data-form="phone"] .page { padding-bottom: 80px; }
+/* tablets and computers: the sidebar */
+html[data-retro][data-mode="page"][data-form="tablet"] .sys-side, html[data-retro][data-mode="page"][data-form="desktop"] .sys-side {
+  display: block; position: fixed; z-index: 40; top: 0; bottom: 0; left: 0; width: 220px; padding: 12px 8px; overflow-y: auto;
+  -moz-box-sizing: border-box; box-sizing: border-box;
+}
+html[data-retro] .sys-side .sys-brand { display: block; padding: 6px 10px 12px; font-size: 12px; font-weight: bold; }
+html[data-retro] .sys-side .sys-gap { display: block; height: 16px; }
+html[data-retro] .sys-side a { display: block; margin: 1px 0; padding: 6px 10px; text-decoration: none; line-height: 20px; }
+html[data-retro] .sys-side a svg { width: 18px; height: 18px; margin: 0 10px 0 0; vertical-align: -4px; }
+html[data-retro][data-mode="page"][data-form="tablet"] .page, html[data-retro][data-mode="page"][data-form="desktop"] .page { margin-left: 220px; }
+/* the installed app: the dock, its icons centred along the bottom, each named under it */
+html[data-retro][data-mode="app"] .sys-dock { display: block; position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; text-align: center; }
+html[data-retro] .dock-shelf { display: inline-block; padding: 8px 10px 6px; }
+html[data-retro] .sys-dock a { display: inline-block; width: 68px; margin: 0 2px; vertical-align: top; text-decoration: none; }
+html[data-retro] .sys-dock .tile { width: 54px; height: 54px; }
+html[data-retro] .sys-dock .dock-name { display: block; margin: 3px 0 0; overflow: hidden; font-size: 11px; line-height: 13px; white-space: nowrap; text-overflow: ellipsis; }
+html[data-retro] .sys-dock .dock-dot { display: none; }
+html[data-retro][data-form="phone"] .sys-dock .dock-big, html[data-retro][data-form="phone"] .sys-dock .dock-android { display: none; }
+html[data-retro^="android"][data-form="phone"] .sys-dock .dock-android { display: inline-block; }
+html[data-retro][data-mode="app"] .page { padding-bottom: 110px; }
+/* the look's list */
+html[data-retro] .look-row { display: block; padding: 9px 0; }
+html[data-retro] .look-group { margin-top: 12px; }
+
+/* ======================================================================================================================
+   ios 7 to 12: flat, white bars that let the colour through, hairlines, blue words for buttons, thin helvetica
+   ==================================================================================================================== */
+html[data-retro="ios7"] body { background: #efeff4; color: #000000; font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 17px; }
+html[data-retro="ios7"] a { color: #007aff; }
+html[data-retro="ios7"] .hero h1 { font-weight: 300; color: #000000; letter-spacing: 0; }
+html[data-retro="ios7"] .hero h1 span { color: #8e8e93; background: none; -webkit-text-fill-color: #8e8e93; }
+html[data-retro="ios7"] h2 { font-weight: 400; color: #000000; }
+html[data-retro="ios7"] .muted, html[data-retro="ios7"] .by, html[data-retro="ios7"] .label { color: #8e8e93; }
+html[data-retro="ios7"] .card, html[data-retro="ios7"] .card.raised, html[data-retro="ios7"] .card.plain {
+  background: #ffffff; border-radius: 0; border-top: 1px solid #c8c7cc; border-bottom: 1px solid #c8c7cc; box-shadow: none;
+}
+html[data-retro="ios7"] .btn, html[data-retro="ios7"] a.btn { background: transparent; background-image: none; color: #007aff; border: 1px solid #007aff; border-radius: 5px; box-shadow: none; font-weight: 400; }
+html[data-retro="ios7"] .btn.soft, html[data-retro="ios7"] .btn.plain { border-color: transparent; }
+html[data-retro="ios7"] .btn:active { background: #007aff; color: #ffffff; }
+html[data-retro="ios7"] .round { background: transparent; color: #007aff; box-shadow: none; }
+html[data-retro="ios7"] .round.solid { background: #007aff; color: #ffffff; }
+html[data-retro="ios7"] .field { background: #ffffff; border: 1px solid #c8c7cc; border-radius: 5px; box-shadow: none; color: #000000; }
+html[data-retro="ios7"] .field:focus { border-color: #007aff; outline: 0; }
+html[data-retro="ios7"] .chip { background: #ffffff; color: #007aff; border: 1px solid #007aff; box-shadow: none; }
+html[data-retro="ios7"] .top .ends .round { color: #007aff; background: transparent; }
+html[data-retro="ios7"] .sys-tabs { background: #f7f7f7; background: rgba(248, 248, 248, 0.92); border-top: 1px solid #b2b2b2; }
+html[data-retro="ios7"] .sys-tabs a { color: #929292; }
+html[data-retro="ios7"] .sys-tabs a[aria-current] { color: #007aff; }
+html[data-retro="ios7"] .sys-side { background: #f7f7f7; border-right: 1px solid #c8c7cc; }
+html[data-retro="ios7"] .sys-side a { color: #000000; }
+html[data-retro="ios7"] .sys-side a svg { color: #007aff; }
+html[data-retro="ios7"] .sys-side a[aria-current] { background: #d9d9d9; }
+html[data-retro="ios7"] .sys-side .sys-brand { color: #6d6d72; font-weight: normal; text-transform: uppercase; }
+html[data-retro="ios7"] .dock-shelf { display: block; background: #f7f7f7; background: rgba(240, 240, 245, 0.85); border-top: 1px solid #c8c7cc; }
+html[data-retro="ios7"] .sys-dock .tile { width: 60px; height: 60px; border-radius: 14px; box-shadow: none; }
+html[data-retro="ios7"] .sys-dock .dock-name { color: #000000; }
+html[data-retro="ios7"] .bubble { background: #e5e5ea; color: #000000; border-radius: 18px; }
+html[data-retro="ios7"] .msg.mine .bubble { background: #007aff; background-image: none; color: #ffffff; }
+html[data-retro="ios7"] .composer, html[data-retro="ios7"] .room .composer { background: #f7f7f7; border: 1px solid #c8c7cc; border-radius: 6px; }
+html[data-retro="ios7"] .room { background: #ffffff; border: 0; }
+html[data-retro="ios7"] .bell-panel { background: #f7f7f7; border-radius: 13px; color: #000000; }
+html[data-retro="ios7"] input[switch] {
+  -webkit-appearance: none; appearance: none; position: relative; width: 51px; height: 31px; margin: 0; border-radius: 16px;
+  background: #ffffff; box-shadow: inset 0 0 0 1.5px #e5e5e5; -webkit-transition: background 0.3s, box-shadow 0.3s; transition: background 0.3s, box-shadow 0.3s;
+}
+html[data-retro="ios7"] input[switch]:before {
+  content: ""; position: absolute; top: 1px; left: 1px; width: 29px; height: 29px; border-radius: 15px; background: #ffffff;
+  box-shadow: 0 3px 3px rgba(0, 0, 0, 0.2), 0 0 0 0.5px rgba(0, 0, 0, 0.15); -webkit-transition: left 0.3s; transition: left 0.3s;
+}
+html[data-retro="ios7"] input[switch]:checked { background: #4cd964; box-shadow: inset 0 0 0 16px #4cd964; }
+html[data-retro="ios7"] input[switch]:checked:before { left: 21px; }
+
+/* ======================================================================================================================
+   ios 6: the pinstripes, the glossy blue bar buttons, grouped tables with round corners, the black tab bar that
+   lights the chosen one, the glass shelf of the dock
+   ==================================================================================================================== */
+html[data-retro="ios6"] body {
+  background-color: #c5ccd4; color: #000000; font-family: Helvetica, Arial, sans-serif; font-size: 17px;
+  background-image: -webkit-linear-gradient(left, rgba(255, 255, 255, 0) 0, rgba(255, 255, 255, 0) 5px, rgba(255, 255, 255, 0.25) 5px, rgba(255, 255, 255, 0.25) 7px);
+  background-image: linear-gradient(to right, rgba(255, 255, 255, 0) 0, rgba(255, 255, 255, 0) 5px, rgba(255, 255, 255, 0.25) 5px, rgba(255, 255, 255, 0.25) 7px);
+  -webkit-background-size: 7px 7px; background-size: 7px 7px;
+}
+html[data-retro="ios6"] .hero h1, html[data-retro="ios6"] h2 { color: #4c566c; text-shadow: 0 1px 0 #ffffff; letter-spacing: 0; }
+html[data-retro="ios6"] .hero h1 span { color: #6d7a90; background: none; -webkit-text-fill-color: #6d7a90; }
+html[data-retro="ios6"] .muted, html[data-retro="ios6"] .by, html[data-retro="ios6"] .label, html[data-retro="ios6"] .intro, html[data-retro="ios6"] .lead { color: #4c566c; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8); }
+html[data-retro="ios6"] a { color: #385487; }
+html[data-retro="ios6"] .card, html[data-retro="ios6"] .card.raised, html[data-retro="ios6"] .card.plain {
+  background: #ffffff; border: 1px solid #acaeb0; border-radius: 10px; box-shadow: 0 1px 0 #ffffff;
+}
+html[data-retro="ios6"] .card .muted { text-shadow: none; }
+html[data-retro="ios6"] .btn, html[data-retro="ios6"] a.btn {
+  border: 1px solid #2f4f8b; border-radius: 6px; color: #ffffff; font-weight: bold; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.4);
+  background: #3d6bc2; background-image: -webkit-linear-gradient(top, #7d9fe0 0, #4d7bd0 50%, #3d6bc2 51%, #3363bb 100%);
+  background-image: linear-gradient(to bottom, #7d9fe0 0, #4d7bd0 50%, #3d6bc2 51%, #3363bb 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+html[data-retro="ios6"] .btn.soft, html[data-retro="ios6"] .btn.plain, html[data-retro="ios6"] .chip {
+  border: 1px solid #8e9aab; color: #4c566c; text-shadow: 0 1px 0 #ffffff;
+  background: #e4e8ee; background-image: -webkit-linear-gradient(top, #ffffff 0, #e4e8ee 100%); background-image: linear-gradient(to bottom, #ffffff 0, #e4e8ee 100%);
+}
+html[data-retro="ios6"] .btn:active { background-image: none; background-color: #2a4f9a; }
+html[data-retro="ios6"] .round { background: #ffffff; color: #4c566c; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
+html[data-retro="ios6"] .round.solid { background: #3d6bc2; color: #ffffff; }
+html[data-retro="ios6"] .field { background: #ffffff; border: 1px solid #8e9aab; border-radius: 6px; box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.2); color: #000000; }
+html[data-retro="ios6"] .top .ends { padding: 3px; border: 1px solid #2c3e66; border-radius: 6px; background: #6d84a2; background-image: -webkit-linear-gradient(top, #b0bccd 0, #889bb3 50%, #8195af 51%, #6d84a2 100%); background-image: linear-gradient(to bottom, #b0bccd 0, #889bb3 50%, #8195af 51%, #6d84a2 100%); }
+html[data-retro="ios6"] .top .ends .round { width: 34px; height: 30px; background: transparent; box-shadow: none; color: #ffffff; }
+html[data-retro="ios6"] .top .ends .round svg, html[data-retro="ios6"] .top .ends #bell .bell-glyph { margin: 4px auto; }
+html[data-retro="ios6"] .sys-tabs {
+  background: #111111; background-image: -webkit-linear-gradient(top, #3b3b3b 0, #1b1b1b 50%, #0b0b0b 51%, #000000 100%);
+  background-image: linear-gradient(to bottom, #3b3b3b 0, #1b1b1b 50%, #0b0b0b 51%, #000000 100%);
+}
+html[data-retro="ios6"] .sys-tabs a { color: #a0a0a0; border: 2px solid #111111; border-radius: 5px; }
+html[data-retro="ios6"] .sys-tabs a[aria-current] { color: #ffffff; background: rgba(255, 255, 255, 0.15); }
+html[data-retro="ios6"] .sys-tabs a[aria-current] svg { color: #2fb5ff; }
+html[data-retro="ios6"] .sys-side { background: #d7dde5; border-right: 1px solid #a3a9b2; }
+html[data-retro="ios6"] .sys-side a { color: #000000; font-weight: bold; }
+html[data-retro="ios6"] .sys-side a[aria-current] { color: #ffffff; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.3); background: #035de7; background-image: -webkit-linear-gradient(top, #058cf5 0, #015fe6 100%); background-image: linear-gradient(to bottom, #058cf5 0, #015fe6 100%); }
+html[data-retro="ios6"] .sys-side .sys-brand { color: #4c566c; text-shadow: 0 1px 0 #ffffff; }
+html[data-retro="ios6"] .dock-shelf {
+  display: block; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.6);
+  background: #8a929c; background-image: -webkit-linear-gradient(top, rgba(255, 255, 255, 0.55) 0, rgba(200, 205, 212, 0.75) 40%, rgba(120, 128, 138, 0.9) 100%);
+  background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.55) 0, rgba(200, 205, 212, 0.75) 40%, rgba(120, 128, 138, 0.9) 100%);
+}
+html[data-retro="ios6"] .sys-dock .tile { width: 57px; height: 57px; border-radius: 10px; box-shadow: 0 2px 3px rgba(0, 0, 0, 0.5); }
+html[data-retro="ios6"] .sys-dock .tile:after { content: ""; position: absolute; }
+html[data-retro="ios6"] .sys-dock .dock-name { color: #ffffff; font-weight: bold; text-shadow: 0 1px 2px #000000; }
+html[data-retro="ios6"] .bubble { background: #e5e5ea; color: #000000; border-radius: 16px; box-shadow: inset 0 -1px 1px rgba(0, 0, 0, 0.15), 0 1px 1px rgba(0, 0, 0, 0.2); }
+html[data-retro="ios6"] .msg.mine .bubble { color: #000000; background: #8fd664; background-image: -webkit-linear-gradient(top, #c8f3a6 0, #8fd664 100%); background-image: linear-gradient(to bottom, #c8f3a6 0, #8fd664 100%); }
+html[data-retro="ios6"] .room { background: #dbe2ed; border: 0; }
+html[data-retro="ios6"] .bell-panel { background: #ffffff; border: 1px solid #acaeb0; border-radius: 10px; }
+html[data-retro="ios6"] input[switch] {
+  -webkit-appearance: none; appearance: none; position: relative; width: 77px; height: 27px; margin: 0; border-radius: 14px;
+  border: 1px solid #a9a9a9; background: #eeeeee; box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.2);
+}
+html[data-retro="ios6"] input[switch]:after { content: "OFF"; position: absolute; top: 5px; right: 12px; font: bold 13px Helvetica, Arial, sans-serif; color: #7f7f7f; }
+html[data-retro="ios6"] input[switch]:before {
+  content: ""; position: absolute; top: -1px; left: -1px; width: 27px; height: 27px; border-radius: 14px; border: 1px solid #a9a9a9;
+  background: #f6f6f6; background-image: -webkit-linear-gradient(top, #cdcdcd 0, #fbfbfb 100%); background-image: linear-gradient(to bottom, #cdcdcd 0, #fbfbfb 100%);
+}
+html[data-retro="ios6"] input[switch]:checked { background: #0b74f0; border-color: #0055c9; }
+html[data-retro="ios6"] input[switch]:checked:after { content: "ON"; left: 14px; right: auto; color: #ffffff; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.3); }
+html[data-retro="ios6"] input[switch]:checked:before { left: 48px; }
+
+/* ======================================================================================================================
+   android 5 to 11: material design. a coloured app bar on top, paper cards with their shadows, raised buttons in
+   capitals, the bottom navigation in white, roboto
+   ==================================================================================================================== */
+html[data-retro="android5"] body { background: #fafafa; color: rgba(0, 0, 0, 0.87); font-family: Roboto, "Droid Sans", Arial, sans-serif; font-size: 16px; padding-top: 56px; }
+html[data-retro="android5"] body:before {
+  content: "iDEALISTIC\00AE"; position: fixed; z-index: 35; top: 0; left: 0; right: 0; height: 56px; padding: 0 16px; line-height: 56px;
+  background: #3f51b5; color: #ffffff; font: 500 20px/56px Roboto, Arial, sans-serif; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+html[data-retro="android5"] .top { position: fixed; z-index: 36; top: 4px; right: 4px; }
+html[data-retro="android5"] .top .ends .round { width: 48px; height: 48px; background: transparent; box-shadow: none; color: #ffffff; }
+html[data-retro="android5"] .top .ends .round svg, html[data-retro="android5"] .top .ends #bell .bell-glyph { margin: 13px auto; }
+html[data-retro="android5"] .top .bell-panel { position: fixed; top: 56px; right: 8px; }
+html[data-retro="android5"] .hero h1 { font-weight: 400; color: rgba(0, 0, 0, 0.87); letter-spacing: 0; }
+html[data-retro="android5"] .hero h1 span { color: rgba(0, 0, 0, 0.54); background: none; -webkit-text-fill-color: rgba(0, 0, 0, 0.54); }
+html[data-retro="android5"] h2 { font-weight: 500; color: rgba(0, 0, 0, 0.87); }
+html[data-retro="android5"] .muted, html[data-retro="android5"] .by, html[data-retro="android5"] .label { color: rgba(0, 0, 0, 0.54); }
+html[data-retro="android5"] a { color: #3f51b5; }
+html[data-retro="android5"] .card, html[data-retro="android5"] .card.raised, html[data-retro="android5"] .card.plain {
+  background: #ffffff; border: 0; border-radius: 2px; box-shadow: 0 2px 2px rgba(0, 0, 0, 0.14), 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 1px 5px rgba(0, 0, 0, 0.12);
+}
+html[data-retro="android5"] .btn, html[data-retro="android5"] a.btn {
+  border: 0; border-radius: 2px; background: #3f51b5; background-image: none; color: #ffffff; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px;
+  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.14), 0 1px 5px rgba(0, 0, 0, 0.12);
+}
+html[data-retro="android5"] .btn.soft, html[data-retro="android5"] .btn.plain { background: transparent; color: #3f51b5; box-shadow: none; }
+html[data-retro="android5"] .btn:active { box-shadow: 0 8px 10px rgba(0, 0, 0, 0.14), 0 3px 14px rgba(0, 0, 0, 0.12); }
+html[data-retro="android5"] .round { background: #ffffff; color: rgba(0, 0, 0, 0.54); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); }
+html[data-retro="android5"] .round.solid { background: #ff4081; color: #ffffff; box-shadow: 0 3px 5px rgba(0, 0, 0, 0.3); }
+html[data-retro="android5"] .field { background: transparent; border: 0; border-bottom: 1px solid rgba(0, 0, 0, 0.42); border-radius: 0; box-shadow: none; padding-left: 0; padding-right: 0; color: rgba(0, 0, 0, 0.87); }
+html[data-retro="android5"] .field:focus { border-bottom: 2px solid #3f51b5; outline: 0; }
+html[data-retro="android5"] .chip { background: #e0e0e0; color: rgba(0, 0, 0, 0.87); border: 0; border-radius: 16px; box-shadow: none; }
+html[data-retro="android5"] .sys-tabs { background: #ffffff; box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.2); }
+html[data-retro="android5"] .sys-tabs a { padding: 8px 0 8px; color: rgba(0, 0, 0, 0.54); font-size: 12px; }
+html[data-retro="android5"] .sys-tabs a svg { width: 24px; height: 24px; }
+html[data-retro="android5"] .sys-tabs a[aria-current] { color: #3f51b5; font-size: 14px; }
+html[data-retro="android5"] .sys-side { top: 56px; background: #ffffff; box-shadow: 1px 0 4px rgba(0, 0, 0, 0.15); padding-top: 8px; }
+html[data-retro="android5"] .sys-side .sys-brand { display: none; }
+html[data-retro="android5"] .sys-side a { padding: 10px 16px; color: rgba(0, 0, 0, 0.87); font-weight: 500; font-size: 14px; }
+html[data-retro="android5"] .sys-side a svg { color: rgba(0, 0, 0, 0.54); margin-right: 32px; }
+html[data-retro="android5"] .sys-side a[aria-current] { background: #eeeeee; color: #3f51b5; }
+html[data-retro="android5"] .sys-side a[aria-current] svg { color: #3f51b5; }
+html[data-retro="android5"] .dock-shelf { display: block; background: rgba(0, 0, 0, 0.12); }
+html[data-retro="android5"] .sys-dock .tile { width: 48px; height: 48px; border-radius: 50%; box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3); }
+html[data-retro="android5"] .sys-dock .dock-name { color: rgba(0, 0, 0, 0.87); }
+html[data-retro="android5"] .bubble { background: #ffffff; color: rgba(0, 0, 0, 0.87); border-radius: 2px 8px 8px 8px; box-shadow: 0 1px 1px rgba(0, 0, 0, 0.2); }
+html[data-retro="android5"] .msg.mine .bubble { background: #c5cae9; background-image: none; color: rgba(0, 0, 0, 0.87); border-radius: 8px 2px 8px 8px; }
+html[data-retro="android5"] .room { background: #eceff1; border: 0; }
+html[data-retro="android5"] .bell-panel { background: #ffffff; border-radius: 2px; box-shadow: 0 8px 10px rgba(0, 0, 0, 0.14), 0 3px 14px rgba(0, 0, 0, 0.12); }
+html[data-retro="android5"] input[switch] {
+  -webkit-appearance: none; appearance: none; position: relative; width: 36px; height: 14px; margin: 0 4px; border-radius: 7px; background: rgba(0, 0, 0, 0.38);
+}
+html[data-retro="android5"] input[switch]:before {
+  content: ""; position: absolute; top: -3px; left: -4px; width: 20px; height: 20px; border-radius: 50%; background: #fafafa;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); -webkit-transition: left 0.15s; transition: left 0.15s;
+}
+html[data-retro="android5"] input[switch]:checked { background: rgba(255, 64, 129, 0.5); }
+html[data-retro="android5"] input[switch]:checked:before { left: 20px; background: #ff4081; }
+
+/* ======================================================================================================================
+   android 4: holo. black, the blue of ice cream sandwich, thin roboto, square edges, the tabs along the top with a
+   blue line under the chosen one
+   ==================================================================================================================== */
+html[data-retro="android4"] body { background: #101010; color: #ffffff; font-family: Roboto, "Droid Sans", Arial, sans-serif; font-size: 16px; padding-top: 48px; }
+html[data-retro="android4"] body:before {
+  content: "iDEALISTIC\00AE"; position: fixed; z-index: 35; top: 0; left: 0; right: 0; height: 46px; padding: 0 16px; line-height: 46px;
+  background: #222222; border-bottom: 2px solid #33b5e5; color: #ffffff; font: 18px/46px Roboto, Arial, sans-serif;
+}
+html[data-retro="android4"] .top { position: fixed; z-index: 36; top: 0; right: 0; }
+html[data-retro="android4"] .top .ends .round { width: 48px; height: 46px; margin: 0; border-left: 1px solid #333333; border-radius: 0; background: transparent; box-shadow: none; color: #ffffff; }
+html[data-retro="android4"] .top .ends .round svg, html[data-retro="android4"] .top .ends #bell .bell-glyph { margin: 12px auto; }
+html[data-retro="android4"] .top .bell-panel { position: fixed; top: 48px; right: 0; }
+html[data-retro="android4"] .hero h1 { font-weight: 300; color: #ffffff; letter-spacing: 0; }
+html[data-retro="android4"] .hero h1 span { color: #33b5e5; background: none; -webkit-text-fill-color: #33b5e5; }
+html[data-retro="android4"] h2 { font-weight: 300; color: #33b5e5; text-transform: uppercase; font-size: 16px; padding-bottom: 6px; border-bottom: 2px solid #33b5e5; }
+html[data-retro="android4"] .muted, html[data-retro="android4"] .by, html[data-retro="android4"] .label, html[data-retro="android4"] .intro, html[data-retro="android4"] .lead { color: #bebebe; }
+html[data-retro="android4"] a { color: #33b5e5; }
+html[data-retro="android4"] .title { color: #ffffff; }
+html[data-retro="android4"] .card, html[data-retro="android4"] .card.raised, html[data-retro="android4"] .card.plain { background: #1d1d1d; color: #ffffff; border: 0; border-top: 1px solid #333333; border-radius: 0; box-shadow: none; }
+html[data-retro="android4"] .btn, html[data-retro="android4"] a.btn {
+  border: 0; border-radius: 2px; background: #3a3a3a; background-image: none; color: #ffffff; font-weight: normal; box-shadow: inset 0 -2px 0 #2a2a2a;
+}
+html[data-retro="android4"] .btn:active { background: #33b5e5; }
+html[data-retro="android4"] .btn.soft, html[data-retro="android4"] .btn.plain { background: transparent; color: #ffffff; box-shadow: inset 0 0 0 1px #444444; }
+html[data-retro="android4"] .round { background: #3a3a3a; color: #ffffff; box-shadow: none; }
+html[data-retro="android4"] .round.solid { background: #33b5e5; }
+html[data-retro="android4"] .field { background: transparent; color: #ffffff; border: 0; border-bottom: 1px solid #5c5c5c; border-radius: 0; box-shadow: none; }
+html[data-retro="android4"] .field:focus { border-bottom: 2px solid #33b5e5; outline: 0; }
+html[data-retro="android4"] .chip { background: #2a2a2a; color: #ffffff; border: 0; border-radius: 2px; box-shadow: none; }
+html[data-retro="android4"][data-mode="page"][data-form="phone"] .sys-tabs { top: 48px; bottom: auto; background: #1b1b1b; }
+html[data-retro="android4"] .sys-tabs a { padding: 6px 0 4px; color: #bebebe; font-size: 11px; text-transform: uppercase; border-bottom: 4px solid transparent; }
+html[data-retro="android4"] .sys-tabs a svg { display: none; }
+html[data-retro="android4"] .sys-tabs a[aria-current] { color: #ffffff; border-bottom-color: #33b5e5; }
+html[data-retro="android4"][data-mode="page"][data-form="phone"] body { padding-top: 76px; }
+html[data-retro="android4"][data-mode="page"][data-form="phone"] .page { padding-bottom: 32px; }
+html[data-retro="android4"] .sys-side { top: 48px; background: #1b1b1b; border-right: 1px solid #333333; }
+html[data-retro="android4"] .sys-side .sys-brand { display: none; }
+html[data-retro="android4"] .sys-side a { color: #ffffff; border-bottom: 1px solid #2a2a2a; }
+html[data-retro="android4"] .sys-side a[aria-current] { background: #33b5e5; }
+html[data-retro="android4"] .dock-shelf { display: block; background: rgba(0, 0, 0, 0.6); border-top: 1px solid #333333; }
+html[data-retro="android4"] .sys-dock .tile { width: 48px; height: 48px; border-radius: 4px; box-shadow: none; }
+html[data-retro="android4"] .sys-dock .dock-name { color: #ffffff; }
+html[data-retro="android4"] .bubble { background: #2a2a2a; color: #ffffff; border-radius: 2px; }
+html[data-retro="android4"] .msg.mine .bubble { background: #0099cc; background-image: none; color: #ffffff; }
+html[data-retro="android4"] .room { background: #000000; border: 1px solid #333333; }
+html[data-retro="android4"] .composer, html[data-retro="android4"] .room .composer { background: #1d1d1d; border: 0; border-top: 1px solid #333333; border-radius: 0; }
+html[data-retro="android4"] .bell-panel { background: #282828; color: #ffffff; border: 1px solid #444444; border-radius: 2px; }
+html[data-retro="android4"] input[switch] {
+  -webkit-appearance: none; appearance: none; position: relative; width: 92px; height: 28px; margin: 0; border-radius: 2px; background: #3a3a3a;
+}
+html[data-retro="android4"] input[switch]:before {
+  content: "OFF"; position: absolute; top: 2px; left: 2px; width: 44px; height: 24px; background: #5c5c5c; color: #ffffff;
+  font: 12px/24px Roboto, Arial, sans-serif; text-align: center;
+}
+html[data-retro="android4"] input[switch]:checked:before { content: "ON"; left: 46px; background: #33b5e5; }
+
+/* ======================================================================================================================
+   os x 10.10 to macos 10.15: yosemite's flat. a light window, the sidebar a lighter translucent column, the small
+   white push buttons and the blue default one, the flat dock
+   ==================================================================================================================== */
+html[data-retro="mac10"] body { background: #ececec; color: #000000; font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 13px; }
+html[data-retro="mac10"] .hero h1, html[data-retro="mac10"] h2 { color: #000000; letter-spacing: 0; }
+html[data-retro="mac10"] .hero h1 span { color: #808080; background: none; -webkit-text-fill-color: #808080; }
+html[data-retro="mac10"] .muted, html[data-retro="mac10"] .by, html[data-retro="mac10"] .label { color: #808080; }
+html[data-retro="mac10"] a { color: #0068da; }
+html[data-retro="mac10"] .card, html[data-retro="mac10"] .card.raised, html[data-retro="mac10"] .card.plain { background: #ffffff; border: 1px solid #d1d1d1; border-radius: 4px; box-shadow: none; }
+html[data-retro="mac10"] .btn, html[data-retro="mac10"] a.btn {
+  min-height: 0; padding: 2px 14px; border: 1px solid #2a80e6; border-radius: 4px; color: #ffffff; font-weight: normal; font-size: 13px; line-height: 18px;
+  background: #3b99fc; background-image: -webkit-linear-gradient(top, #6cb3fa 0, #097efb 100%); background-image: linear-gradient(to bottom, #6cb3fa 0, #097efb 100%); box-shadow: none;
+}
+html[data-retro="mac10"] .btn.soft, html[data-retro="mac10"] .btn.plain, html[data-retro="mac10"] .chip { border: 1px solid #c8c8c8; border-bottom-color: #acacac; background: #ffffff; background-image: none; color: #000000; }
+html[data-retro="mac10"] .round { background: #ffffff; color: #4d4d4d; box-shadow: 0 0 0 1px #c8c8c8; }
+html[data-retro="mac10"] .round.solid { background: #3b99fc; color: #ffffff; }
+html[data-retro="mac10"] .field { background: #ffffff; border: 1px solid #c8c8c8; border-top-color: #aaaaaa; border-radius: 0; box-shadow: none; color: #000000; font-size: 13px; }
+html[data-retro="mac10"] .field:focus { outline: 0; box-shadow: 0 0 0 3px rgba(59, 153, 252, 0.5); }
+html[data-retro="mac10"] .top .ends .round { background: transparent; box-shadow: none; color: #4d4d4d; }
+html[data-retro="mac10"] .sys-side { background: #e7e7e7; background: rgba(232, 232, 232, 0.92); border-right: 1px solid #d1d1d1; }
+html[data-retro="mac10"] .sys-side .sys-brand { color: #8c8c8c; font-size: 11px; }
+html[data-retro="mac10"] .sys-side a { padding: 3px 10px; color: #000000; font-size: 13px; }
+html[data-retro="mac10"] .sys-side a svg { width: 16px; height: 16px; color: #3b99fc; vertical-align: -3px; }
+html[data-retro="mac10"] .sys-side a[aria-current] { background: #cacaca; }
+html[data-retro="mac10"] .dock-shelf { padding: 4px 8px; border: 1px solid rgba(255, 255, 255, 0.5); border-bottom: 0; border-radius: 4px 4px 0 0; background: #d8d8d8; background: rgba(230, 230, 230, 0.75); }
+html[data-retro="mac10"] .sys-dock a { width: 56px; }
+html[data-retro="mac10"] .sys-dock .tile { width: 48px; height: 48px; border-radius: 10px; }
+html[data-retro="mac10"] .sys-dock .dock-name { display: none; }
+html[data-retro="mac10"] .sys-dock .dock-dot { display: none; width: 4px; height: 4px; margin: 2px auto 0; border-radius: 2px; background: #000000; }
+html[data-retro="mac10"] .sys-dock a[aria-current] .dock-dot { display: block; }
+html[data-retro="mac10"] .bubble { background: #e5e5ea; color: #000000; border-radius: 16px; }
+html[data-retro="mac10"] .msg.mine .bubble { background: #0b93f6; background-image: none; color: #ffffff; }
+html[data-retro="mac10"] .room { background: #ffffff; border: 1px solid #d1d1d1; }
+html[data-retro="mac10"] .bell-panel { background: #f6f6f6; border: 1px solid #c8c8c8; border-radius: 5px; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.25); }
+
+/* ======================================================================================================================
+   mac os x 10.9 and earlier: aqua. lucida grande, the gel buttons (the default one blue), the blue source list
+   with its gradient selection, the dock's glass shelf
+   ==================================================================================================================== */
+html[data-retro="macaqua"] body { background: #e8e8e8; color: #000000; font-family: "Lucida Grande", "Lucida Sans Unicode", Geneva, Verdana, sans-serif; font-size: 13px; }
+html[data-retro="macaqua"] .hero h1, html[data-retro="macaqua"] h2 { color: #000000; letter-spacing: 0; text-shadow: 0 1px 0 #ffffff; }
+html[data-retro="macaqua"] .hero h1 span { color: #6e6e6e; background: none; -webkit-text-fill-color: #6e6e6e; }
+html[data-retro="macaqua"] .muted, html[data-retro="macaqua"] .by, html[data-retro="macaqua"] .label { color: #6e6e6e; }
+html[data-retro="macaqua"] a { color: #1d4fb8; }
+html[data-retro="macaqua"] .card, html[data-retro="macaqua"] .card.raised, html[data-retro="macaqua"] .card.plain { background: #ffffff; border: 1px solid #b5b5b5; border-radius: 0; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1); }
+html[data-retro="macaqua"] .btn, html[data-retro="macaqua"] a.btn {
+  min-height: 0; padding: 2px 16px; border: 1px solid #4a6ea8; border-radius: 12px; color: #000000; font-weight: normal; font-size: 13px; line-height: 18px;
+  background: #8db7ee; background-image: -webkit-linear-gradient(top, #d4e4fa 0, #a8c8f2 45%, #77a8ea 50%, #a5d0fb 100%);
+  background-image: linear-gradient(to bottom, #d4e4fa 0, #a8c8f2 45%, #77a8ea 50%, #a5d0fb 100%); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+html[data-retro="macaqua"] .btn.soft, html[data-retro="macaqua"] .btn.plain, html[data-retro="macaqua"] .chip {
+  border: 1px solid #8a8a8a; color: #000000; background: #eeeeee;
+  background-image: -webkit-linear-gradient(top, #ffffff 0, #f1f1f1 45%, #e2e2e2 50%, #f6f6f6 100%); background-image: linear-gradient(to bottom, #ffffff 0, #f1f1f1 45%, #e2e2e2 50%, #f6f6f6 100%);
+}
+html[data-retro="macaqua"] .round { background: #f1f1f1; color: #333333; box-shadow: 0 0 0 1px #8a8a8a, 0 1px 2px rgba(0, 0, 0, 0.2); }
+html[data-retro="macaqua"] .field { background: #ffffff; border: 1px solid #9a9a9a; border-top-color: #6e6e6e; border-radius: 0; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2); color: #000000; font-size: 13px; }
+html[data-retro="macaqua"] .field:focus { outline: 0; box-shadow: 0 0 0 3px rgba(91, 151, 234, 0.6); }
+html[data-retro="macaqua"] .top .ends .round { background: transparent; box-shadow: none; color: #333333; }
+html[data-retro="macaqua"] .sys-side { background: #dee4ea; border-right: 1px solid #a6a6a6; }
+html[data-retro="macaqua"] .sys-side .sys-brand { color: #6e7d8f; font-size: 11px; text-transform: uppercase; text-shadow: 0 1px 0 #ffffff; }
+html[data-retro="macaqua"] .sys-side a { padding: 3px 10px; color: #000000; font-size: 13px; }
+html[data-retro="macaqua"] .sys-side a svg { width: 16px; height: 16px; color: #4a5c74; vertical-align: -3px; }
+html[data-retro="macaqua"] .sys-side a[aria-current] {
+  color: #ffffff; font-weight: bold; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.4); border-top: 1px solid #4580c8;
+  background: #3d6ac4; background-image: -webkit-linear-gradient(top, #6c94d8 0, #3d6ac4 100%); background-image: linear-gradient(to bottom, #6c94d8 0, #3d6ac4 100%);
+}
+html[data-retro="macaqua"] .sys-side a[aria-current] svg { color: #ffffff; }
+html[data-retro="macaqua"] .dock-shelf {
+  padding: 10px 14px 4px; border: 1px solid rgba(255, 255, 255, 0.7); border-bottom: 0;
+  background: #b8bcc2; background-image: -webkit-linear-gradient(top, rgba(255, 255, 255, 0.75) 0, rgba(190, 196, 204, 0.8) 60%, rgba(120, 126, 134, 0.9) 100%);
+  background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.75) 0, rgba(190, 196, 204, 0.8) 60%, rgba(120, 126, 134, 0.9) 100%);
+}
+html[data-retro="macaqua"] .sys-dock a { width: 58px; }
+html[data-retro="macaqua"] .sys-dock .tile { width: 50px; height: 50px; border-radius: 10px; box-shadow: 0 3px 4px rgba(0, 0, 0, 0.4); }
+html[data-retro="macaqua"] .sys-dock .dock-name { display: none; }
+html[data-retro="macaqua"] .sys-dock .dock-dot { display: none; width: 6px; height: 4px; margin: 3px auto 0; border-radius: 3px; background: #9fd8ff; box-shadow: 0 0 6px 2px #64b9ff; }
+html[data-retro="macaqua"] .sys-dock a[aria-current] .dock-dot { display: block; }
+html[data-retro="macaqua"] .bubble { color: #000000; background: #e8e8e8; background-image: -webkit-linear-gradient(top, #f6f6f6 0, #dcdcdc 100%); background-image: linear-gradient(to bottom, #f6f6f6 0, #dcdcdc 100%); border: 1px solid #bdbdbd; border-radius: 14px; }
+html[data-retro="macaqua"] .msg.mine .bubble { color: #000000; border-color: #6fa3dc; background: #a9cdf3; background-image: -webkit-linear-gradient(top, #d3e7fb 0, #8fbcec 100%); background-image: linear-gradient(to bottom, #d3e7fb 0, #8fbcec 100%); }
+html[data-retro="macaqua"] .room { background: #ffffff; border: 1px solid #b5b5b5; }
+html[data-retro="macaqua"] .bell-panel { background: #ececec; border: 1px solid #9a9a9a; border-radius: 0 0 6px 6px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35); }
+
+/* ======================================================================================================================
+   windows 7: aero. the glass taskbar along the bottom, explorer's navigation pane with its pale blue selection,
+   the gray buttons that glow blue under the pointer, segoe ui
+   ==================================================================================================================== */
+html[data-retro="windows7"] body { background: #ffffff; color: #1e395b; font-family: "Segoe UI", Tahoma, Arial, sans-serif; font-size: 13px; }
+html[data-retro="windows7"] .hero h1 { color: #1e395b; font-weight: normal; letter-spacing: 0; }
+html[data-retro="windows7"] .hero h1 span { color: #4c607a; background: none; -webkit-text-fill-color: #4c607a; }
+html[data-retro="windows7"] h2 { color: #1e3287; font-weight: normal; }
+html[data-retro="windows7"] .muted, html[data-retro="windows7"] .by, html[data-retro="windows7"] .label { color: #5b6d84; }
+html[data-retro="windows7"] a { color: #0066cc; }
+html[data-retro="windows7"] .card, html[data-retro="windows7"] .card.raised, html[data-retro="windows7"] .card.plain {
+  background: #ffffff; border: 1px solid #a0afc3; border-radius: 3px; box-shadow: none;
+  background-image: -webkit-linear-gradient(top, #ffffff 0, #f4f7fc 100%); background-image: linear-gradient(to bottom, #ffffff 0, #f4f7fc 100%);
+}
+html[data-retro="windows7"] .btn, html[data-retro="windows7"] a.btn, html[data-retro="windows7"] .chip {
+  min-height: 0; padding: 3px 16px; border: 1px solid #707070; border-radius: 3px; color: #000000; font-weight: normal; font-size: 13px; line-height: 18px; box-shadow: inset 0 0 0 1px #fcfcfc;
+  background: #e5e5e5; background-image: -webkit-linear-gradient(top, #f2f2f2 0, #ebebeb 50%, #dddddd 51%, #cfcfcf 100%);
+  background-image: linear-gradient(to bottom, #f2f2f2 0, #ebebeb 50%, #dddddd 51%, #cfcfcf 100%);
+}
+html[data-retro="windows7"] .btn:not(.soft):not(.plain) { border-color: #3c7fb1; box-shadow: inset 0 0 0 1px #48d0f8; }
+html[data-retro="windows7"] .btn:hover, html[data-retro="windows7"] .chip:hover {
+  border-color: #3c7fb1; background: #bee6fd; background-image: -webkit-linear-gradient(top, #eaf6fd 0, #d9f0fc 50%, #bee6fd 51%, #a7d9f5 100%);
+  background-image: linear-gradient(to bottom, #eaf6fd 0, #d9f0fc 50%, #bee6fd 51%, #a7d9f5 100%);
+}
+html[data-retro="windows7"] .round { background: #f2f2f2; color: #1e395b; box-shadow: 0 0 0 1px #8e8f8f; }
+html[data-retro="windows7"] .field { background: #ffffff; border: 1px solid #abadb3; border-top-color: #abadb3; border-radius: 2px; box-shadow: none; color: #000000; font-size: 13px; }
+html[data-retro="windows7"] .field:hover { border-color: #7eb4ea; }
+html[data-retro="windows7"] .field:focus { border-color: #3d7bad; outline: 0; }
+html[data-retro="windows7"] .top .ends .round { background: transparent; box-shadow: none; color: #1e395b; }
+html[data-retro="windows7"] .sys-side { background: #ffffff; border-right: 1px solid #d6e5f5; background-image: -webkit-linear-gradient(left, #f1f5fb 0, #ffffff 100%); background-image: linear-gradient(to right, #f1f5fb 0, #ffffff 100%); }
+html[data-retro="windows7"] .sys-side .sys-brand { color: #1e3287; font-weight: normal; font-size: 13px; }
+html[data-retro="windows7"] .sys-side a { padding: 2px 8px; border: 1px solid transparent; border-radius: 3px; color: #000000; font-size: 13px; }
+html[data-retro="windows7"] .sys-side a svg { width: 16px; height: 16px; color: #1e6fcd; vertical-align: -3px; }
+html[data-retro="windows7"] .sys-side a:hover { border-color: #b8d6fb; background: #eaf3fd; }
+html[data-retro="windows7"] .sys-side a[aria-current] {
+  border-color: #84acdd; background: #cce4fa; background-image: -webkit-linear-gradient(top, #dcebfc 0, #c1dbfc 100%); background-image: linear-gradient(to bottom, #dcebfc 0, #c1dbfc 100%);
+}
+html[data-retro="windows7"][data-mode="app"] .sys-dock { text-align: left; }
+html[data-retro="windows7"] .dock-shelf {
+  display: block; height: 40px; padding: 0 0 0 54px; border-top: 1px solid rgba(255, 255, 255, 0.35);
+  background: #1c3b5c; background: rgba(20, 46, 76, 0.85);
+  background-image: -webkit-linear-gradient(top, rgba(255, 255, 255, 0.25) 0, rgba(255, 255, 255, 0.08) 50%, rgba(0, 0, 0, 0.1) 51%, rgba(0, 0, 0, 0.2) 100%);
+  background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.25) 0, rgba(255, 255, 255, 0.08) 50%, rgba(0, 0, 0, 0.1) 51%, rgba(0, 0, 0, 0.2) 100%);
+}
+html[data-retro="windows7"] .dock-shelf:before {
+  content: ""; position: absolute; left: 8px; bottom: 2px; width: 38px; height: 38px; border-radius: 50%;
+  background: #2b7fd1; background-image: -webkit-radial-gradient(50% 30%, circle, #9fe3ff 0, #3a96e0 45%, #164c94 100%); background-image: radial-gradient(circle at 50% 30%, #9fe3ff 0, #3a96e0 45%, #164c94 100%);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+}
+html[data-retro="windows7"] .sys-dock a { width: 60px; height: 40px; margin: 0 1px; border: 1px solid transparent; border-radius: 3px; }
+html[data-retro="windows7"] .sys-dock a:hover { border-color: rgba(255, 255, 255, 0.4); background: rgba(255, 255, 255, 0.15); }
+html[data-retro="windows7"] .sys-dock a[aria-current] { border-color: rgba(255, 255, 255, 0.5); background: rgba(255, 255, 255, 0.22); box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.35); }
+html[data-retro="windows7"] .sys-dock .tile { width: 30px; height: 30px; margin: 4px 0; border-radius: 3px; }
+html[data-retro="windows7"] .sys-dock .dock-name { display: none; }
+html[data-retro="windows7"][data-mode="app"] .page { padding-bottom: 60px; }
+html[data-retro="windows7"] .bubble { background: #f0f0f0; color: #000000; border: 1px solid #cccccc; border-radius: 3px; }
+html[data-retro="windows7"] .msg.mine .bubble { background: #dcebfc; background-image: none; color: #000000; border-color: #84acdd; }
+html[data-retro="windows7"] .room { background: #ffffff; border: 1px solid #a0afc3; }
+html[data-retro="windows7"] .bell-panel { background: #ffffff; border: 1px solid #979797; border-radius: 0; box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3); color: #000000; }
+
+/* ======================================================================================================================
+   windows xp: luna. the beige window, tahoma, the blue taskbar and the green start button, buttons that light orange
+   under the pointer, the blue task pane down the side
+   ==================================================================================================================== */
+html[data-retro="windowsxp"] body { background: #ece9d8; color: #000000; font-family: Tahoma, Verdana, Arial, sans-serif; font-size: 13px; }
+html[data-retro="windowsxp"] .hero h1 { color: #000000; font-weight: bold; letter-spacing: 0; }
+html[data-retro="windowsxp"] .hero h1 span { color: #215dc6; background: none; -webkit-text-fill-color: #215dc6; }
+html[data-retro="windowsxp"] h2 { color: #215dc6; font-weight: bold; }
+html[data-retro="windowsxp"] .muted, html[data-retro="windowsxp"] .by, html[data-retro="windowsxp"] .label { color: #555555; }
+html[data-retro="windowsxp"] a { color: #0000ff; }
+html[data-retro="windowsxp"] .card, html[data-retro="windowsxp"] .card.raised, html[data-retro="windowsxp"] .card.plain { background: #ffffff; border: 1px solid #919b9c; border-radius: 0; box-shadow: none; }
+html[data-retro="windowsxp"] .btn, html[data-retro="windowsxp"] a.btn, html[data-retro="windowsxp"] .chip {
+  min-height: 0; padding: 3px 14px; border: 1px solid #003c74; border-radius: 3px; color: #000000; font-weight: normal; font-size: 13px; line-height: 18px; box-shadow: none;
+  background: #f4f4f0; background-image: -webkit-linear-gradient(top, #ffffff 0, #f0f0ea 85%, #d6d0c5 100%); background-image: linear-gradient(to bottom, #ffffff 0, #f0f0ea 85%, #d6d0c5 100%);
+}
+html[data-retro="windowsxp"] .btn:hover, html[data-retro="windowsxp"] .chip:hover { box-shadow: inset 0 -2px 0 #e5a01a, inset 0 2px 0 #ffd57a, inset 2px 0 0 #f8b636, inset -2px 0 0 #f8b636; }
+html[data-retro="windowsxp"] .btn:not(.soft):not(.plain) { box-shadow: inset 0 0 0 1px #98b8ea, inset 0 0 0 2px #c3d4fd; }
+html[data-retro="windowsxp"] .round { background: #f4f4f0; color: #000000; box-shadow: 0 0 0 1px #003c74; }
+html[data-retro="windowsxp"] .field { background: #ffffff; border: 1px solid #7f9db9; border-radius: 0; box-shadow: none; color: #000000; font-size: 13px; }
+html[data-retro="windowsxp"] .field:focus { outline: 0; }
+html[data-retro="windowsxp"] .top .ends .round { background: transparent; box-shadow: none; color: #000000; }
+html[data-retro="windowsxp"] .sys-side {
+  padding: 12px; background: #6375d6; background-image: -webkit-linear-gradient(top, #7ba2e7 0, #6375d6 100%); background-image: linear-gradient(to bottom, #7ba2e7 0, #6375d6 100%);
+}
+html[data-retro="windowsxp"] .sys-side .sys-brand {
+  margin: 0 0 0; padding: 6px 10px; border-radius: 5px 5px 0 0; color: #ffffff; font-size: 13px;
+  background: #2c5bd6; background-image: -webkit-linear-gradient(left, #0049d6 0, #3e73e0 100%); background-image: linear-gradient(to right, #0049d6 0, #3e73e0 100%);
+}
+html[data-retro="windowsxp"] .sys-side a { margin: 0; padding: 4px 10px; background: #d6dff7; color: #215dc6; font-size: 13px; }
+html[data-retro="windowsxp"] .sys-side a svg { width: 16px; height: 16px; vertical-align: -3px; }
+html[data-retro="windowsxp"] .sys-side a:hover { color: #428eff; text-decoration: underline; }
+html[data-retro="windowsxp"] .sys-side a[aria-current] { font-weight: bold; }
+html[data-retro="windowsxp"] .sys-side .sys-gap { background: transparent; }
+html[data-retro="windowsxp"][data-mode="app"] .sys-dock { text-align: left; }
+html[data-retro="windowsxp"] .dock-shelf {
+  display: block; height: 30px; padding: 0 0 0 104px; border-top: 1px solid #3c81f3;
+  background: #245edb; background-image: -webkit-linear-gradient(top, #3168d5 0, #4993e6 8%, #2157d7 40%, #2663e0 88%, #1941a5 100%);
+  background-image: linear-gradient(to bottom, #3168d5 0, #4993e6 8%, #2157d7 40%, #2663e0 88%, #1941a5 100%);
+}
+html[data-retro="windowsxp"] .dock-shelf:before {
+  content: "start"; position: absolute; left: 0; bottom: 0; width: 96px; height: 30px; border-radius: 0 10px 10px 0;
+  color: #ffffff; font: italic bold 18px/30px "Franklin Gothic Medium", Tahoma, Arial, sans-serif; text-align: center; text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.6);
+  background: #3c8d2e; background-image: -webkit-linear-gradient(top, #6cc35c 0, #3c8d2e 50%, #2e7d22 100%); background-image: linear-gradient(to bottom, #6cc35c 0, #3c8d2e 50%, #2e7d22 100%);
+}
+html[data-retro="windowsxp"] .sys-dock a { width: auto; height: 24px; margin: 3px 2px 0; padding: 0 10px 0 4px; border-radius: 3px; background: #3c81f3; color: #ffffff; text-align: left; white-space: nowrap; }
+html[data-retro="windowsxp"] .sys-dock a[aria-current] { background: #1e52b7; box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.5); }
+html[data-retro="windowsxp"] .sys-dock .tile { width: 16px; height: 16px; margin: 4px 6px 0 0; border-radius: 2px; box-shadow: none; vertical-align: top; }
+html[data-retro="windowsxp"] .sys-dock .dock-name { display: inline-block; margin: 0; color: #ffffff; font-size: 11px; line-height: 24px; vertical-align: top; }
+html[data-retro="windowsxp"][data-mode="app"] .page { padding-bottom: 50px; }
+html[data-retro="windowsxp"] .bubble { background: #ffffe1; color: #000000; border: 1px solid #000000; border-radius: 6px; }
+html[data-retro="windowsxp"] .msg.mine .bubble { background: #d6dff7; background-image: none; color: #000000; border-color: #215dc6; }
+html[data-retro="windowsxp"] .room { background: #ffffff; border: 1px solid #7f9db9; }
+html[data-retro="windowsxp"] .bell-panel { background: #ffffff; border: 1px solid #0054e3; border-radius: 0; box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.4); color: #000000; }

@@ -236,7 +236,7 @@
     var os = root.getAttribute('data-os');
     var ua = navigator.userAgent;
 
-    if (!os || os !== root.getAttribute('data-looks')) {
+    if (!os || (root.getAttribute('data-looks') || '').indexOf(os) !== 0) {
       return false;
     }
     return os === 'ios' || os === 'android' || (os === 'mac' && /Safari\//.test(ua) && !/Chrome|Chromium|Edg|OPR|Firefox/.test(ua));
@@ -327,37 +327,84 @@
     }
   }
 
-  // ---------- the look (account): kept on this device. none picked is always the device's own, said by name ----------
-  var LOOK_NAMES = {ios: 'iPhone and iPad', android: 'Android', mac: 'Mac', windows: 'Windows', gnome: 'Linux'};
+  // ---------- the look: beside the bell, and in your account. kept on this device; none picked is always the
+  // device's own, said by name. both lists say the same, whichever was used ----------
+  var LOOK_NAMES = {ios: 'iOS 26', ios18: 'iOS 13 to 18', ios7: 'iOS 7 to 12', ios6: 'iOS 6', android: 'Android 14 and later',
+    android12: 'Android 12 and 13', android5: 'Android 5 to 11', android4: 'Android 4', mac: 'macOS 26', mac11: 'macOS 11 to 15',
+    mac10: 'OS X 10.10 to macOS 10.15', macaqua: 'Mac OS X 10.9 and earlier', windows: 'Windows 11', windows10: 'Windows 10',
+    windows7: 'Windows 7', windowsxp: 'Windows XP', gnome: 'GNOME', gnome3: 'GNOME 3', ubuntu: 'Ubuntu'};
+
+  function lookNow() {
+    try {
+      return window.localStorage.getItem('idealistic-look') || '';
+    } catch (error) {
+      return '';
+    }
+  }
+
+  function looksShow() {
+    var picks = document.querySelectorAll('input[data-look]');
+    var now = lookNow();
+    var own = LOOK_NAMES[root.getAttribute('data-looks')];
+    var i;
+    var says;
+
+    for (i = 0; i < picks.length; i++) {
+      picks[i].checked = picks[i].value === now;
+      says = picks[i].value ? null : picks[i].parentNode.querySelector('.look-says');
+      if (says && own) {
+        says.textContent = 'This device\'s own: ' + own + '.';
+      }
+    }
+  }
 
   function looks() {
-    var picks = document.querySelectorAll('input[name="look"]');
-    var now = '';
+    var picks = document.querySelectorAll('input[data-look]');
+    var button = document.getElementById('looks');
+    var panel = document.getElementById('looks-panel');
     var i;
 
     if (!picks.length || !window.idealisticLook) {
       return;
     }
-    try {
-      now = window.localStorage.getItem('idealistic-look') || '';
-    } catch (error) {
-      now = '';
-    }
+    looksShow();
     for (i = 0; i < picks.length; i++) {
-      picks[i].checked = picks[i].value === now;
-      if (!picks[i].value) {
-        var says = picks[i].parentNode.querySelector('.look-says');
-        var own = LOOK_NAMES[root.getAttribute('data-looks')];
-        if (says && own) {
-          says.textContent = 'This device\'s own: ' + own + '.';
-        }
-      }
       picks[i].onchange = function () {
         if (this.checked) {
           window.idealisticLook(this.value);
+          looksShow();
         }
       };
     }
+    if (!button || !panel) {
+      return;
+    }
+    function open(on) {
+      panel.hidden = !on;
+      button.setAttribute('aria-expanded', String(on));
+    }
+    button.onclick = function (event) {
+      var bellPanel = document.getElementById('bell-panel');
+
+      event.stopPropagation();
+      if (bellPanel && !bellPanel.hidden && panel.hidden) {
+        document.getElementById('bell').click();
+      }
+      looksShow();
+      open(panel.hidden);
+    };
+    // a tap anywhere else, or escape: it closes (picking one leaves it open, to try the next)
+    document.addEventListener('click', function (event) {
+      if (!panel.hidden && !panel.contains(event.target) && !button.contains(event.target)) {
+        open(false);
+      }
+    });
+    document.addEventListener('keydown', function (event) {
+      if ((event.key === 'Escape' || event.keyCode === 27) && !panel.hidden) {
+        open(false);
+        button.focus();
+      }
+    });
   }
 
   if (document.readyState === 'loading') {
@@ -1319,6 +1366,10 @@
       // the bell's own: the tap that opens it never reaches what closes it
       event.stopPropagation();
       document.getElementById('bell-me').hidden = !account();
+      // one panel at a time: the look's closes
+      if (document.getElementById('looks-panel')) {
+        document.getElementById('looks-panel').hidden = true;
+      }
       checkState();
       count();
       open(panel.hidden);

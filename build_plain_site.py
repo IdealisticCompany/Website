@@ -451,6 +451,8 @@ def _inner(svg: str) -> str:
 
 # icons, drawn with a line (24 by 24): one sprite on every page, each used as #i-<name>
 ICONS = {**NAV_ICONS, **FOOTER_SVGS, **INSTALL_ICONS, **DOREMI_STEP_ICONS}
+# the look: a circle, half filled
+ICONS["look"] = '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>'
 # drawn for pages that are gone: kept out of the sprite
 for _gone in ["home", "apps", "community", "giveaways", "ads", "terms_of_use", "privacy_policy",
               "user_data_deletion"]:
@@ -545,6 +547,9 @@ button, input, select, textarea {{ font-family: inherit; }}
 .sys-side, .sys-tabs, .sys-dock {{ display: none; }}
 .look-only {{ display: none; }}
 html[data-looks] .look-only {{ display: block; }}
+html[data-looks] .top .ends #looks {{ display: inline-block; }}
+.look-panel {{ max-height: 480px; overflow-y: auto; }}
+.look-group {{ display: block; margin: 14px 0 2px; font-size: 13px; font-weight: 700; color: #343434; }}
 .look-row {{ display: block; padding: 10px 0; border-top: 1px solid #c6c6c6; cursor: pointer; }}
 .look-row:first-child {{ border-top: 0; }}
 .look-row input {{ margin: 0 10px 0 0; vertical-align: top; }}
@@ -1412,23 +1417,51 @@ ORGANIZATION = {"@type": "Organization", "name": COMPANY, "alternateName": BRAND
 # on the account page wins over the device's. old browsers (internet explorer 11) skip it all and keep site.css alone:
 # system.css only loads where a colour scheme is known, which they don't know, and its rules all need data-os
 SYSTEM_DETECT = """(function () {
-  var d = document.documentElement, u = navigator.userAgent, p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
-  var touch = navigator.maxTouchPoints || 0, native, form, small, app, places = __PLACES__;
-  if (!window.CSS || !CSS.supports || !CSS.supports('color', 'var(--a)')) return;
-  // this device's own look: what it shows when nothing else is picked
-  if (/iPhone|iPod/.test(u)) { native = 'ios'; form = 'phone'; }
-  else if (/iPad/.test(u) || (/Macintosh/.test(u) && touch > 1)) { native = 'ios'; form = 'tablet'; }
-  else if (/Android|CrOS/.test(u)) { native = 'android'; small = Math.min(screen.width, screen.height) < 600; form = /CrOS/.test(u) ? 'desktop' : small ? 'phone' : 'tablet'; }
-  else if (/Mac/i.test(p) || /Macintosh/.test(u)) { native = 'mac'; form = 'desktop'; }
-  else if (/Win/i.test(p) || /Windows/.test(u)) { native = 'windows'; form = 'desktop'; }
-  else { native = 'gnome'; form = 'desktop'; }
+  var d = document.documentElement, u = navigator.userAgent, uad = navigator.userAgentData;
+  var p = (uad && uad.platform) || navigator.platform || '', touch = navigator.maxTouchPoints || 0;
+  var family, form, small, app, era, places = __PLACES__, store = null;
+  // modern: the browser draws the looks with variables (system.css). the older eras are plain css (retro.css), so
+  // even the browsers of their own day draw them
+  var modern = !!(window.CSS && CSS.supports && CSS.supports('color', 'var(--a)'));
+  var RETRO = /^(ios7|ios6|android5|android4|mac10|macaqua|windows7|windowsxp)$/;
+  try { store = window.localStorage; } catch (e) {}
+  // which system
+  if (/iPhone|iPod/.test(u)) { family = 'ios'; form = 'phone'; }
+  else if (/iPad/.test(u) || (/Macintosh/.test(u) && touch > 1)) { family = 'ios'; form = 'tablet'; }
+  else if (/Android|CrOS/.test(u)) { family = 'android'; small = Math.min(screen.width, screen.height) < 600; form = /CrOS/.test(u) ? 'desktop' : small ? 'phone' : 'tablet'; }
+  else if (/Mac/i.test(p) || /Macintosh/.test(u)) { family = 'mac'; form = 'desktop'; }
+  else if (/Win/i.test(p) || /Windows/.test(u)) { family = 'windows'; form = 'desktop'; }
+  else { family = 'gnome'; form = 'desktop'; }
+  // and which of its eras, as far as the browser says. chrome no longer says which android, windows or mac in its
+  // user agent: it says when asked (below), and that's kept for the next page
+  function num(re) { var x = re.exec(u); return x ? parseFloat(x[1].replace('_', '.')) : 0; }
+  var safariOnly = /Safari\//.test(u) && !/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg|OPR|Firefox/.test(u), v;
+  function androidEra(n) { return n >= 14 ? 'android' : n >= 12 ? 'android12' : n >= 5 ? 'android5' : 'android4'; }
+  if (family === 'ios') {
+    v = num(/OS (\d+)_/);
+    era = modern && CSS.supports('anchor-name', '--a') ? 'ios' : v >= 26 ? 'ios' : v >= 13 ? 'ios18' : v >= 7 || !v ? 'ios7' : 'ios6';
+  } else if (family === 'android') {
+    v = num(/Android (\d+)/);
+    era = /CrOS/.test(u) || /Android 10; K\)/.test(u) || !v ? 'android' : androidEra(v);
+  } else if (family === 'mac') {
+    v = num(/Mac OS X 10[_.](\d+)/);
+    if (v && v <= 9) era = 'macaqua';
+    else if (safariOnly) { v = num(/Version\/(\d+)/); era = v >= 26 ? 'mac' : v >= 14 ? 'mac11' : v >= 10 ? 'mac10' : 'macaqua'; }
+    else era = 'mac';
+  } else if (family === 'windows') {
+    v = num(/Windows NT (\d+\.\d+)/);
+    era = !v || v >= 10 ? 'windows' : v >= 6.2 ? 'windows10' : v >= 6 ? 'windows7' : 'windowsxp';
+  } else {
+    era = /Ubuntu/.test(u) ? 'ubuntu' : 'gnome';
+  }
+  if (store && store.getItem('idealistic-era') && /^(android|mac|windows)/.test(era)) era = store.getItem('idealistic-era');
   app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-  d.setAttribute('data-looks', native);
+  function familyOf(look) { return look.indexOf('ios') === 0 ? 'ios' : look.indexOf('android') === 0 ? 'android' : look.indexOf('mac') === 0 ? 'mac' : look.indexOf('windows') === 0 ? 'windows' : 'gnome'; }
   // everything in proportion to the screen: a bigger one (the newer phones, tablets, screens) gets bigger everything,
   // a smaller one smaller, against the size each look is drawn for. phones and tablets by their short side (the same
   // turned sideways), computers by the window, again whenever it changes
   function fit() {
-    if (!d.getAttribute('data-os')) { d.style.zoom = ''; d.style.removeProperty('--app-h'); return; }
+    if (!d.getAttribute('data-os')) { d.style.zoom = ''; if (d.style.removeProperty) d.style.removeProperty('--app-h'); return; }
     var w = form === 'desktop' ? window.innerWidth : Math.min(screen.width, screen.height);
     var base = form === 'phone' ? 393 : form === 'tablet' ? 820 : 1440;
     var z = Math.max(form === 'desktop' ? 0.85 : 0.88, Math.min(form === 'desktop' ? 1.25 : 1.3, w / base));
@@ -1437,44 +1470,63 @@ SYSTEM_DETECT = """(function () {
     // the screen's height in the page's own (scaled) pixels: what a full-screen chat fills
     d.style.setProperty('--app-h', Math.round(window.innerHeight / z) + 'px');
   }
-  // the look picked on this device (account, look): another system's, the plain one, or none, which is always the
-  // device's own. the screen's shape stays the device's whichever it is
+  // the look picked on this device (beside the bell, and in your account): another system's or era's, the plain
+  // one, or none, which is always the device's own. the screen's shape stays the device's whichever it is
   function apply(look) {
-    var os = /^(ios|android|mac|windows|gnome)$/.test(look) ? look : look === 'plain' ? null : native;
-    if (!os) {
-      d.removeAttribute('data-os'); d.removeAttribute('data-form'); d.removeAttribute('data-mode'); d.removeAttribute('data-device');
-      d.style.colorScheme = '';
-    } else {
-      d.setAttribute('data-os', os);
+    var names = ['data-os', 'data-era', 'data-retro', 'data-form', 'data-mode', 'data-device'], i;
+    look = look || era;
+    for (i = 0; i < names.length; i++) d.removeAttribute(names[i]);
+    d.style.colorScheme = '';
+    if (look !== 'plain' && (RETRO.test(look) || modern)) {
+      d.setAttribute(RETRO.test(look) ? 'data-retro' : 'data-os', RETRO.test(look) ? look : familyOf(look));
+      if (!RETRO.test(look)) { d.setAttribute('data-era', look); d.style.colorScheme = 'light dark'; }
       d.setAttribute('data-form', form);
       d.setAttribute('data-mode', app ? 'app' : 'page');
-      d.setAttribute('data-device', os === 'ios' && form === 'tablet' ? 'ipad' : os === 'ios' ? 'iphone' : os + '-' + form);
-      d.style.colorScheme = 'light dark';
+      d.setAttribute('data-device', familyOf(look) === 'ios' && form === 'tablet' ? 'ipad' : familyOf(look) === 'ios' ? 'iphone' : familyOf(look) + '-' + form);
     }
-    fit();
+    if (modern) fit();
     tint();
   }
   // the browser's own bar takes the look's background, light or dark with the device
-  var BG = {ios: ['#f2f2f7', '#000000'], android: ['#f0f4f9', '#131314'], mac: ['#f5f5f7', '#1e1e1e'], windows: ['#f3f3f3', '#202020'], gnome: ['#fafafb', '#222226']};
+  var BG = {ios: ['#f2f2f7', '#000000'], ios18: ['#f2f2f7', '#000000'], ios7: ['#f7f7f7', '#f7f7f7'], ios6: ['#6d84a2', '#6d84a2'],
+    android: ['#f0f4f9', '#131314'], android12: ['#fdfbff', '#1b1b1f'], android5: ['#3f51b5', '#3f51b5'], android4: ['#000000', '#000000'],
+    mac: ['#f5f5f7', '#1e1e1e'], mac11: ['#ececec', '#1e1e1e'], mac10: ['#ececec', '#ececec'], macaqua: ['#e8e8e8', '#e8e8e8'],
+    windows: ['#f3f3f3', '#202020'], windows10: ['#f2f2f2', '#1f1f1f'], windows7: ['#b9d1ea', '#b9d1ea'], windowsxp: ['#0a246a', '#0a246a'],
+    gnome: ['#fafafb', '#222226'], gnome3: ['#f6f5f4', '#353535'], ubuntu: ['#fafafa', '#2c2c2c']};
   var dark = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
   function tint() {
-    var m = document.querySelector('meta[name="theme-color"]'), os = d.getAttribute('data-os');
+    var m = document.querySelector && document.querySelector('meta[name="theme-color"]'), look = d.getAttribute('data-era') || d.getAttribute('data-retro');
     if (!m) return;
     if (!m.getAttribute('data-plain')) m.setAttribute('data-plain', m.getAttribute('content'));
-    m.setAttribute('content', os ? BG[os][dark && dark.matches ? 1 : 0] : m.getAttribute('data-plain'));
+    m.setAttribute('content', look && BG[look] ? BG[look][dark && dark.matches ? 1 : 0] : m.getAttribute('data-plain'));
   }
   if (dark && dark.addEventListener) dark.addEventListener('change', tint);
+  function picked() { try { return store && store.getItem('idealistic-look'); } catch (e) { return null; } }
   window.idealisticLook = function (look) {
-    try { if (look) localStorage.setItem('idealistic-look', look); else localStorage.removeItem('idealistic-look'); } catch (e) {}
+    try { if (look) store.setItem('idealistic-look', look); else store.removeItem('idealistic-look'); } catch (e) {}
     apply(look);
   };
-  try { apply(localStorage.getItem('idealistic-look')); } catch (e) { apply(null); }
-  window.addEventListener('resize', fit);
+  window.idealisticEra = function () { return era; };
+  d.setAttribute('data-looks', era);
+  apply(picked());
+  // chrome, asked which version of its system this is: the era, kept for next time (and changed now, if it was wrong)
+  if (uad && uad.getHighEntropyValues && /^(android|mac|windows)/.test(family) && !/CrOS/.test(u)) {
+    uad.getHighEntropyValues(['platformVersion']).then(function (h) {
+      var n = parseFloat(h.platformVersion || '0'), minor = parseFloat((h.platformVersion || '').split('.')[1] || '0'), was = era;
+      if (family === 'windows') era = n >= 13 ? 'windows' : n >= 1 || n >= 0.2 ? 'windows10' : 'windows7';
+      else if (family === 'mac') era = n >= 26 ? 'mac' : n >= 11 ? 'mac11' : minor <= 9 ? 'macaqua' : 'mac10';
+      else if (n) era = androidEra(n);
+      try { store.setItem('idealistic-era', era); } catch (e) {}
+      d.setAttribute('data-looks', era);
+      if (era !== was && !picked()) apply(null);
+    }, function () {});
+  }
+  if (window.addEventListener) window.addEventListener('resize', fit);
   // going from page to page the way the device does (system.css draws it): between the places in the tab bar, sidebar
   // or dock it's a tab switch, deeper in it's pushed in from the side, and back it's popped off. said before the new
   // page shows, so it's here and not in site.js
-  function depth(path) { return path.split('/').filter(Boolean).length; }
-  window.addEventListener('pagereveal', function (event) {
+  function depth(path) { var n = 0, parts = path.split('/'), i; for (i = 0; i < parts.length; i++) if (parts[i]) n++; return n; }
+  if (window.addEventListener) window.addEventListener('pagereveal', function (event) {
     var vt = event.viewTransition, act = window.navigation && navigation.activation, from, to, kind;
     if (!vt || !act || !act.from || !act.entry) return;
     from = new URL(act.from.url).pathname; to = location.pathname;
@@ -1486,9 +1538,13 @@ SYSTEM_DETECT = """(function () {
   });
 })();"""
 SYSTEM_HEAD = (f'<script>{SYSTEM_DETECT}</script>\n'
+               '    <link rel="stylesheet" href="/assets/css/retro.css" media="only all">\n'
                '    <link rel="stylesheet" href="/assets/css/system.css" media="(prefers-color-scheme: light), (prefers-color-scheme: dark)">')
 
 
+# the oldest of the oldest browsers (no media queries: internet explorer 8 and before, and their kind) get the pages
+# as plain html: every stylesheet says "only all", which they don't understand, so they skip it. the one line of
+# style they do read keeps what's hidden hidden and the looks' extra ways around out of the way
 def head(title: str, description: str, path: str, *, index=True, extra="", look="") -> str:
     url = SITE + path
     robots = "index, follow" if index else "noindex, nofollow"
@@ -1521,7 +1577,8 @@ def head(title: str, description: str, path: str, *, index=True, extra="", look=
     <meta name="twitter:image" content="{SITE}/assets/img/share.png">
     <meta name="twitter:title" content="{e(title)}">
     <meta name="twitter:description" content="{e(description)}">
-    <link rel="stylesheet" href="/assets/css/site.css">
+    <style>[hidden], .sys-side, .sys-tabs, .sys-dock, #looks {{ display: none; }}</style>
+    <link rel="stylesheet" href="/assets/css/site.css" media="only all">
     {SYSTEM_HEAD.replace('__PLACES__', _json.dumps([place[3] for place in SYS_PLACES]))}
     <script src="/assets/js/site.js"></script>
 </head>
@@ -1606,15 +1663,46 @@ def system_nav(current: str = "") -> str:
             f'<nav class="sys-dock" aria-label="Places"><span class="dock-shelf">{dock}</span></nav>\n')
 
 
+# the look, picked on this device and kept on it: none picked is always the device's own (site.js fills in which)
+LOOKS = [("Automatic", [("", "Automatic", "This device's own.")]),
+         ("iPhone and iPad", [("ios", "iOS 26", ""), ("ios18", "iOS 13 to 18", ""), ("ios7", "iOS 7 to 12", ""), ("ios6", "iOS 6 and earlier", "")]),
+         ("Android", [("android", "Android 14 and later", ""), ("android12", "Android 12 and 13", ""), ("android5", "Android 5 to 11", ""), ("android4", "Android 4", "")]),
+         ("Mac", [("mac", "macOS 26", ""), ("mac11", "macOS 11 to 15", ""), ("mac10", "OS X 10.10 to macOS 10.15", ""), ("macaqua", "Mac OS X 10.9 and earlier", "")]),
+         ("Windows", [("windows", "Windows 11", ""), ("windows10", "Windows 10", ""), ("windows7", "Windows 7", ""), ("windowsxp", "Windows XP", "")]),
+         ("Linux", [("gnome", "GNOME", ""), ("gnome3", "GNOME 3", ""), ("ubuntu", "Ubuntu", "")]),
+         ("Plain", [("plain", "Plain", "The one that works everywhere, even in the oldest browsers.")])]
+
+
+def look_row(key, name, says, group="look"):
+    more = f'<span class="muted small look-says">{e(says)}</span>' if says else ""
+    return (f'<label class="look-row"><input type="radio" name="{group}" value="{key}" data-look>'
+            f'<span class="look-name">{e(name)}{more}</span></label>')
+
+
+def look_list(group="look"):
+    """every look, by system: the device's own first"""
+    parts = []
+    for system, looks in LOOKS:
+        head = f'<span class="look-group">{e(system)}</span>' if system not in ("Automatic", "Plain") else ""
+        parts.append(head + "".join(look_row(*look, group=group) for look in looks))
+    return f'<div class="look-list" role="radiogroup" aria-label="Look">{"".join(parts)}</div>'
+
+
 def nav(current: str = "") -> str:
+    LOOK_LIST_TOP = look_list("look-top")
     """one row: the places, then the bell and your account (narrower, cells: icons named underneath)"""
     links = "".join(f'<a class="btn s soft" href="{e(href)}"{CURRENT if key == current else ""}>'
                      f'{icon(key)}<span class="nav-word">{wrappable(text)}</span></a>' for key, text, href in NAV if key not in OFF_NAV)
     ring, notes = bell()
     return f"""{system_nav(current)}<header class="top">
 <nav class="nav" aria-label="Main">{links}</nav>
-<span class="ends">{ring}<a class="round" id="help" href="/idealistic.help/" aria-label="Help" title="Help"{CURRENT if current == "faq" else ""}>{icon("faq")}</a><a class="round{" on" if current == "account" else ""}" id="you" href="/account/" aria-label="Your account" title="Your account"{CURRENT if current == "account" else ""}>{icon("user")}</a></span>
+<span class="ends"><button type="button" class="round look-only" id="looks" aria-label="Look" title="Look" aria-expanded="false" aria-controls="looks-panel">{icon("look")}</button>{ring}<a class="round" id="help" href="/idealistic.help/" aria-label="Help" title="Help"{CURRENT if current == "faq" else ""}>{icon("faq")}</a><a class="round{" on" if current == "account" else ""}" id="you" href="/account/" aria-label="Your account" title="Your account"{CURRENT if current == "account" else ""}>{icon("user")}</a></span>
 {notes}
+<div class="bell-panel look-panel" id="looks-panel" role="dialog" aria-label="Look" hidden>
+<span class="label">Look</span>
+<p class="muted small">How this website looks on this device. Kept on it.</p>
+{LOOK_LIST_TOP}
+</div>
 </header>
 """
 
@@ -3285,18 +3373,9 @@ for _slug, (_title, _intro, _parts) in NOTE_TROUBLE_PAGES.items():
              f'{pill("Write to us", "/idealistic.contact/?subject=" + quote("Notifications"), "soft", "s", "email")}')))
 
 
-# the look, picked on this device and kept on it: none picked is always the device's own (site.js fills in which)
-LOOKS = [("", "Automatic", "This device's own."), ("ios", "iPhone and iPad", ""), ("android", "Android", ""),
-         ("mac", "Mac", ""), ("windows", "Windows", ""), ("gnome", "Linux", "GNOME."),
-         ("plain", "Plain", "The one that works everywhere, even in the oldest browsers.")]
-def look_row(key, name, says):
-    more = f'<span class="muted small look-says">{e(says)}</span>' if says else ""
-    return f'<label class="look-row"><input type="radio" name="look" value="{key}"><span class="look-name">{e(name)}{more}</span></label>'
-
-
 look_box = f"""<span class="title">Look</span>
-<p class="muted small">How this website looks on this device: like its own apps, like another system's, or plain.</p>
-<div class="look-list" role="radiogroup" aria-label="Look">{"".join(look_row(*look) for look in LOOKS)}</div>"""
+<p class="muted small">How this website looks on this device: like its own apps, like another system's or an older one, or plain.</p>
+{look_list("look")}"""
 
 
 page("/account/", f"Your account | {BRAND}",
