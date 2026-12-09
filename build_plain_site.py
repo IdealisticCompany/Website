@@ -1587,7 +1587,8 @@ def system_nav(current: str = "") -> str:
                    for key, name, short, href, grad, dock in SYS_PLACES if key != "account")
     you = f'<a href="/account/"{cur("account")}>{glyph("account")}<span>Account</span></a>'
     dock = "".join(f'<a class="dock-{dock}" href="{href}"{cur(key)} aria-label="{e(name)}" title="{e(name)}">'
-                   f'{tile("user" if key == "account" else key, grad, 48)}<span class="dock-dot" aria-hidden="true"></span></a>'
+                   f'{tile("user" if key == "account" else key, grad, 48)}<span class="dock-name" aria-hidden="true">{e(short)}</span>'
+                   f'<span class="dock-dot" aria-hidden="true"></span></a>'
                    for key, name, short, href, grad, dock in SYS_PLACES)
     return (f'<nav class="sys-side" aria-label="Places"><span class="sys-brand">{BRAND}</span>{side}<span class="sys-gap"></span>{you}</nav>\n'
             f'<nav class="sys-tabs" aria-label="Places">{tabs}</nav>\n'
@@ -1669,6 +1670,9 @@ def version_assets(html: str) -> str:
             return match.group(0)
         return f'"{match.group(1)}?v={hashlib.sha256(asset.read_bytes()).hexdigest()[:10]}"'
     html = re.sub(r'"(/assets/(?:css|js)/[^"?]+\.(?:css|js))"', tag, html)
+    # cloudflare's rocket loader holds scripts back until the page is drawn: ours run as written. the inline one in the
+    # head says which look the device gets, so held back, every page would show the plain one first
+    html = html.replace('<script>', '<script data-cfasync="false">')
     return html.replace('<script src="/assets/js/', '<script data-cfasync="false" src="/assets/js/')
 
 

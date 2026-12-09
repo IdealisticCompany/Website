@@ -326,11 +326,11 @@ html[data-os="gnome"] { --chat-bg: var(--bg); --in: var(--surface); --on-in: var
 }
 html[data-os] body.chat-page { background: var(--chat-bg); }
 html[data-os] .room { border: 0; background: transparent; padding: 8px 0 0; }
-html[data-os] .chat-page .room { height: calc(var(--app-h, 100vh) - var(--room-cut, 90px)); min-height: 420px; }
-html[data-os][data-mode="page"][data-form="phone"] { --room-cut: 172px; }
-html[data-os][data-mode="app"][data-form="phone"] { --room-cut: 196px; }
-html[data-os][data-mode="app"]:not([data-form="phone"]) { --room-cut: 150px; }
-html[data-os="windows"][data-mode="app"] { --room-cut: 120px; }
+html[data-os] .chat-page .room { height: calc(var(--app-h, 100vh) - var(--room-cut, 50px)); min-height: 420px; }
+html[data-os][data-mode="page"][data-form="phone"] { --room-cut: 132px; }
+html[data-os][data-mode="app"][data-form="phone"] { --room-cut: 160px; }
+html[data-os][data-mode="app"]:not([data-form="phone"]) { --room-cut: 110px; }
+html[data-os="windows"][data-mode="app"] { --room-cut: 80px; }
 /* the bubbles */
 html[data-os] .bubble, html[data-os] .room .bubble {
   background: var(--in); background-image: none; color: var(--on-in); box-shadow: none;
@@ -513,7 +513,8 @@ html[data-os] .chosen-up { z-index: auto !important; }
 /* the bars stay where they are while the page under them changes, like the system's own */
 html[data-os] .sys-tabs { view-transition-name: sys-tabs; }
 html[data-os] .sys-side { view-transition-name: sys-side; }
-html[data-os] .sys-dock { view-transition-name: sys-dock; }
+/* on the shelf itself: a name on what holds the glass would cut the glass off from the page behind it */
+html[data-os] .dock-shelf { view-transition-name: sys-dock; }
 ::view-transition-group(*) { animation-duration: 0.25s; }
 ::view-transition-old(sys-tabs), ::view-transition-old(sys-side), ::view-transition-old(sys-dock) { animation: none; opacity: 0; }
 ::view-transition-new(sys-tabs), ::view-transition-new(sys-side), ::view-transition-new(sys-dock) { animation: none; }
@@ -657,3 +658,63 @@ html[data-os="mac"] .look-row input { width: 14px; height: 14px; }
 html[data-os="android"] .look-row input, html[data-os="windows"] .look-row input, html[data-os="gnome"] .look-row input { width: 20px; height: 20px; }
 html[data-os="android"] .look-row { padding: 14px 0; border-top: 0; }
 html[data-os="windows"] .look-row { padding: 8px 0; border-top: 0; }
+
+/* ---------- app icons: the sign in the middle of its square, whatever holds it (a margin inside a block slips out
+   of it, so it's centred instead) ---------- */
+html[data-os] .tile { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }
+html[data-os] .tile svg { flex: none; width: 58%; height: 58%; margin: 0; }
+html[data-os] .tile .letter { line-height: 1; }
+html[data-os] .sys-dock .tile { display: flex; }
+
+/* ---------- the dock's names: on phones each icon is named under it, like the home screen; on the ipad, mac and
+   linux the name shows above the one you point at; windows says it in its tooltip ---------- */
+html[data-os] .dock-name { display: none; }
+html[data-os][data-form="phone"] .sys-dock a { display: flex; flex-direction: column; align-items: center; }
+html[data-os][data-form="phone"] .dock-name {
+  display: block; max-width: 76px; margin: 5px 0 0; overflow: hidden; color: var(--label); font-size: 12px; font-weight: 500;
+  line-height: 14px; text-align: center; white-space: nowrap; text-overflow: ellipsis;
+}
+html[data-os="ios"][data-form="phone"] .dock-name { font-size: 12px; font-weight: 400; letter-spacing: 0.1px; }
+html[data-os="ios"][data-form="tablet"] .dock-name, html[data-os="mac"] .dock-name, html[data-os="gnome"] .dock-name {
+  position: absolute; bottom: 100%; left: 50%; margin-bottom: 14px; padding: 3px 10px; border-radius: 7px; transform: translateX(-50%);
+  white-space: nowrap; font-size: 13px; line-height: 18px; color: var(--label); background: var(--glass);
+  box-shadow: inset 0 0 0 0.5px var(--glass-line), 0 4px 14px rgba(0, 0, 0, 0.15);
+  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+}
+html[data-os="mac"] .sys-dock a:hover .dock-name, html[data-os="gnome"] .sys-dock a:hover .dock-name, html[data-os="ios"][data-form="tablet"] .sys-dock a:hover .dock-name { display: block; }
+html[data-os="mac"] .sys-dock a:hover .dock-name { transform: translateX(-50%) scale(0.85); transform-origin: 50% 100%; }
+html[data-os="gnome"] .dock-name { background: #1e1e1e; color: #ffffff; box-shadow: none; border-radius: 9px; }
+
+/* the iphone's dock, again: the slab hugs the icons, each a 60-point squircle-ish square with its name under it,
+   spread evenly, sitting over the home indicator */
+html[data-os="ios"][data-form="phone"] .dock-shelf {
+  justify-content: space-between; width: calc(100% - 16px); max-width: 430px; box-sizing: border-box;
+  margin-bottom: max(8px, env(safe-area-inset-bottom)); padding: 12px 18px 10px; border-radius: 38px;
+}
+html[data-os="ios"][data-form="phone"] .sys-dock a { width: 64px; }
+html[data-os="ios"][data-form="phone"] .sys-dock .tile { width: 60px; height: 60px; border-radius: 14px; box-shadow: none; }
+html[data-os="android"][data-form="phone"] .sys-dock a { width: 72px; }
+html[data-os="android"][data-form="phone"] .sys-dock .tile { width: 52px; height: 52px; }
+html[data-os][data-mode="app"][data-form="phone"] .page { padding-bottom: calc(140px + env(safe-area-inset-bottom)); }
+
+/* ---------- the bell and help: the navigation bar's buttons, top right, beside the page's first line instead of a row
+   of their own. ios groups them in one capsule of glass, android and the computers leave them bare ---------- */
+html[data-os] .page { position: relative; }
+html[data-os] .top { position: absolute; z-index: 30; top: calc(6px + env(safe-area-inset-top)); right: 8px; display: block; padding: 0; }
+html[data-os][data-form="tablet"] .top { right: 16px; }
+html[data-os][data-form="desktop"] .top { top: 12px; right: 20px; }
+html[data-os] .hero { padding-top: calc(16px + env(safe-area-inset-top)); }
+html[data-os][data-form="desktop"] .hero { padding-top: 24px; }
+html[data-os] .top .ends .round { width: 40px; height: 40px; }
+html[data-os] .top .ends .round svg, html[data-os] .top .ends #bell .bell-glyph { width: 22px; height: 22px; margin: 9px auto; }
+html[data-os] .top .ends #bell .bell-glyph svg { width: 22px; height: 22px; margin: 0; }
+html[data-os="ios"] .top .ends { gap: 0; padding: 2px; border-radius: 999px; background: var(--glass); box-shadow: inset 0 0 0 0.5px var(--glass-line), 0 2px 10px rgba(0, 0, 0, 0.08); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+html[data-os="android"] .top .ends { gap: 0; }
+html[data-os="android"] .top .ends .round { width: 48px; height: 48px; }
+html[data-os="android"] .top .ends .round svg, html[data-os="android"] .top .ends #bell .bell-glyph { margin: 13px auto; }
+/* the chat fills the screen: there they keep a short row of their own above it */
+html[data-os] .chat-page .room { padding-top: calc(20px + env(safe-area-inset-top)); }
+html[data-os][data-form="desktop"] .chat-page .room { padding-top: 26px; }
+/* the bell's list drops from the bar, as wide as a phone allows */
+html[data-os] .top .bell-panel { right: 0; top: calc(100% + 8px); }
+html[data-os][data-form="phone"] .top .bell-panel { position: fixed; top: calc(56px + env(safe-area-inset-top)); left: 10px; right: 10px; width: auto; }
