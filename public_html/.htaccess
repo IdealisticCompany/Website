@@ -71,17 +71,18 @@ ErrorDocument 500 /500/index.html
     RewriteRule ^idealistic\.email(/.*)?$ /idealistic.help/ [R=301,L]
     RewriteRule ^idealistic\.contact(/.*)?$ /idealistic.help/ [R=301,L]
     RewriteRule ^company(/(.*))?$ /idealistic.company/$2 [R=301,L]
-    RewriteRule ^trademark(/(.*))?$ /idealistic.trade/$2 [R=301,L]
+    RewriteRule ^trademark(/.*)?$ /idealistic.company/#trademark [NE,R=301,L]
     RewriteRule ^news(/(.*))?$ /idealistic.news/$2 [R=301,L]
     RewriteRule ^faq(/(.*))?$ /idealistic.help/$2 [R=301,L]
 
     # cloudflare can send each domain to /<its name> or straight to /<the domain>/: the short names lead on too
     #   idealistic.download and idealistic.app arrive as /downloadable (doremi.chat now); .help, .email (as /email),
-    #   .trade, .sale and /sales (help's sales now), and /contact (help now). .shop is with the shop below
+    #   .trade (company's trademark now), .sale and /sales (help's sales now), and /contact (help now). .shop is with the shop below
     RewriteRule ^downloadable/?$ /doremi.chat/ [R=301,L]
     RewriteRule ^help/?$ /idealistic.help/ [R=301,L]
     RewriteRule ^contact/?$ /idealistic.help/ [R=301,L]
-    RewriteRule ^trade/?$ /idealistic.trade/ [R=301,L]
+    # the trademark is on the company page now (idealistic.trade is gone)
+    RewriteRule ^(idealistic\.)?trade(/.*)?$ /idealistic.company/#trademark [NE,R=301,L]
     RewriteRule ^sales?/?$ /idealistic.help/#sales [NE,R=301,L]
     RewriteRule ^idealistic\.sale(/.*)?$ /idealistic.help/#sales [NE,R=301,L]
     # discounts are on club now (idealistic.discount is gone)

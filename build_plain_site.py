@@ -55,7 +55,6 @@ LEGAL_NAV = [
     ("privacy_policy", "Privacy Policy", "/legal/privacy_policy/"),
     ("user_data_deletion", "Data deletion", "/legal/user_data_deletion/"),
     ("company", "Company", "/idealistic.company/"),
-    ("trademark", "Trademark", "/idealistic.trade/"),
 ]
 # ---------- what's ours: the help page's faq lists it all ----------
 # products that aren't out yet: their pages say coming soon
@@ -2353,11 +2352,10 @@ def legal_page(key, path, h1, lead, body, description):
     SITEMAP.append(path)
 
 
-# the company and the trademark: their official records
-def record_page(path, title, h1, lead, lab, heading, facts, action_text, href, description, more="", note=""):
+# the company and the trademark: their official records, the trademark's under the company's (idealistic.trade is gone)
+def record_card(key, lab, heading, facts, action_text, href, note=""):
     rows = "\n".join(f'<tr><td class="muted">{e(name)}</td><td class="big"><b>{value}</b></td></tr>' for name, value in facts)
-    key = "company" if "company" in path else "trademark"
-    inner = card(f"""{tile(LEGAL_ICONS[key][0], LEGAL_ICONS[key][1], 52)}
+    return card(f"""{tile(LEGAL_ICONS[key][0], LEGAL_ICONS[key][1], 52)}
 <div class="sp-16"></div>
 {label(lab)}
 <span class="title">{heading}</span>
@@ -2366,6 +2364,11 @@ def record_page(path, title, h1, lead, lab, heading, facts, action_text, href, d
 </table>
 {f'<p class="muted">{note}</p>' if note else ""}
 {pill(action_text, href, icon_name="arrow")}""")
+
+
+def record_page(path, title, h1, lead, lab, heading, facts, action_text, href, description, more="", note=""):
+    key = "company" if "company" in path else "trademark"
+    inner = record_card(key, lab, heading, facts, action_text, href, note)
     legal_page(key, path, h1, lead, f'<div class="sp-16"></div><div class="prose">{inner}</div>{more}', description)
 
 
@@ -2796,22 +2799,21 @@ legal("user_data_deletion", "/legal/user_data_deletion/", "User Data Deletion",
           "We will find any correlated information and process your request as soon as possible, confirming to you once the deletion has been completed.",
       ]), contact_section],
       f"How to ask {COMPANY} to delete your data.")
+trademark_card = record_card("trademark", "Trademark", "The official record.",
+                             [("Trademark", BRAND), ("Number", e(TRADEMARK_NUMBER)), ("Office", "EUIPO, European Union"), ("Owner", e(COMPANY))],
+                             "View on EUIPO", TRADEMARK_URL,
+                             f"{BRAND} is an EU trademark, registered with the European Union Intellectual Property Office (EUIPO).")
 record_page("/idealistic.company/", "Company",
             f"{e(COMPANY)}<br><span>Registered in Estonia.</span>",
             f"{BRAND} is made by {e(COMPANY)}, a company registered in the Estonian Business Register.",
             "Company", "The official record.",
-            [("Name", e(COMPANY)), ("Registry code", e(REGISTRY_CODE)), ("VAT number", f"{VAT_NUMBER} (expired)"), ("Address", e(ADDRESS))],
+            [("Name", e(COMPANY)), ("Registry code", e(REGISTRY_CODE)), ("VAT number", VAT_NUMBER), ("Address", e(ADDRESS))],
             "View in the Estonian Business Register", COMPANY_DETAILS,
-            f"{COMPANY}, registry code {REGISTRY_CODE}, registered in Estonia.", work_sections,
+            f"{COMPANY}, registry code {REGISTRY_CODE}, registered in Estonia, and {BRAND}, EU trademark no. {TRADEMARK_NUMBER}.",
+            f'<section class="section" id="trademark"><div class="prose">{trademark_card}</div></section>' + work_sections,
             "A dormant company: it holds our rights and helps us with online distribution, and isn't meant to be used "
             "for taxes. Its VAT number has expired and is shown only to identify it.")
-record_page("/idealistic.trade/", "Trademark",
-            f"{BRAND}<br><span>A registered trademark.</span>",
-            f"{BRAND} is an EU trademark, registered with the European Union Intellectual Property Office (EUIPO).",
-            "Trademark", "The official record.",
-            [("Trademark", BRAND), ("Number", e(TRADEMARK_NUMBER)), ("Office", "EUIPO, European Union"), ("Owner", e(COMPANY))],
-            "View on EUIPO", TRADEMARK_URL,
-            f"{BRAND} is EU trademark no. {TRADEMARK_NUMBER}, owned by {COMPANY}.")
+
 
 
 # error pages
