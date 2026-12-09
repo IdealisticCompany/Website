@@ -681,6 +681,9 @@ html[data-looks][data-form="phone"] .top .ends #looks {{ display: none; }}
 #you-sign, #you-keep {{ margin-bottom: 0; }}
 #you-sign-status:not(:empty), #you-keep-status:not(:empty) {{ margin: 8px 0 0; }}
 .nav {{ flex: 1 1 auto; padding: 0 8px 0 0; }}
+/* the places in their groups (general, for users, for owners and admins), each named in small letters */
+.nav-group {{ margin: 0 6px 0 10px; font-size: 11px; font-weight: 600; color: #6e6e73; }}
+.nav-set:first-child .nav-group {{ margin-left: 0; }}
 /* narrower than one row of words: the places become cells, each an icon with its name under it (all five across
    from 700px, three and two on phones), help, the bell and your account beside them */
 @media (max-width: 1439px) {{
@@ -690,6 +693,15 @@ html[data-looks][data-form="phone"] .top .ends #looks {{ display: none; }}
   .top .nav .btn .i {{ display: block; margin: 0 auto 4px; }}
   .nav .nav-word {{ display: block; font-size: 12px; line-height: 14px; font-weight: 600; word-wrap: break-word; }}
   .top .nav .btn {{ height: 51px; }}
+  /* side by side, each as wide as its places: its name above, its cells across */
+  .nav-set {{ display: flex; flex-wrap: wrap; align-content: flex-start; }}
+  .nav-n3 {{ flex: 3 1 0%; }}
+  .nav-n2 {{ flex: 2 1 0%; }}
+  .nav-n1 {{ flex: 1 1 0%; }}
+  .nav-group, .nav-set:first-child .nav-group {{ display: block; width: 100%; margin: 0 0 3px 2%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+  .top .nav .nav-n3 .btn {{ width: 32.33%; }}
+  .top .nav .nav-n2 .btn {{ width: 49%; }}
+  .top .nav .nav-n1 .btn {{ width: 98%; }}
   .top .ends .round {{ width: 51px; height: 51px; }}
   .top .ends .round svg {{ margin: 13px auto; }}
   .top .ends #bell .bell-glyph {{ margin: 13px auto; }}
@@ -698,9 +710,9 @@ html[data-looks][data-form="phone"] .top .ends #looks {{ display: none; }}
   .top {{ display: block; position: relative; }}
   .top .ends {{ position: absolute; top: 16px; right: 0; }}
   .nav {{ padding: 0 59px 0 0; }}
-  .top .nav .btn {{ width: 32.33%; }}
-  /* three, then two that share the row */
-  .top .nav .btn:nth-child(n+4) {{ width: 49%; }}
+  /* one group under the other: three, then two, then one as wide as one of two */
+  .nav-set {{ -ms-flex: none; flex: none; width: 100%; margin: 0 0 2px; }}
+  .top .nav .nav-n1 .btn {{ width: 49%; }}
   /* one above the other, the three as tall as the two rows of places (inline blocks, so each icon's margins stay
      inside its circle) */
   .top .ends {{ width: 51px; white-space: normal; font-size: 0; line-height: 0; }}
@@ -1835,6 +1847,12 @@ SYS_PLACES = [  # key, name, short name (tab bar), address, tile colour, where i
     ("account", "Account", "Account", "/account/", "navy", "phone"),
 ]
 SYS_TABS = ["doremi", "club", "shop", "ai", "account"]
+# the places in three groups, each with its heading: for everyone, for people meeting people, for those who run a
+# group. the sidebar and the row at the top show them; a phone's tab bar keeps its five
+NAV_GROUPS = [("General", ["club", "shop", "ai", "news", "faq", "click"]),
+              ("For users", ["doremi", "sheer"]),
+              ("For owners and admins", ["keeper"])]
+assert sorted(k for _, keys in NAV_GROUPS for k in keys) == sorted(k for k, *_ in SYS_PLACES if k != "account")
 
 
 def system_nav(current: str = "") -> str:
@@ -1843,8 +1861,10 @@ def system_nav(current: str = "") -> str:
     tabs = "".join(f'<a href="{href}"{cur(key)}>{glyph(key)}<span>{e(short)}</span></a>'
                    for key, name, short, href, grad, dock in SYS_PLACES if key in SYS_TABS)
     # each place's own colour, for the systems whose sidebars colour their icons (macos 27)
-    side = "".join(f'<a href="{href}"{cur(key)} style="--tint: {GRADS[grad][1]}">{glyph(key)}<span>{wrappable(name)}</span></a>'
-                   for key, name, short, href, grad, dock in SYS_PLACES if key != "account")
+    places = {p[0]: p for p in SYS_PLACES}
+    side = "".join(f'<span class="sys-group">{e(group)}</span>' + "".join(
+        f'<a href="{href}"{cur(key)} style="--tint: {GRADS[grad][1]}">{glyph(key)}<span>{wrappable(name)}</span></a>'
+        for key, name, short, href, grad, dock in (places[k] for k in keys)) for group, keys in NAV_GROUPS)
     you = f'<a href="/account/"{cur("account")} style="--tint: {GRADS["navy"][1]}">{glyph("account")}<span>Account</span></a>'
     return (f'<nav class="sys-side" aria-label="Places"><span class="sys-brand">{BRAND}</span>{side}<span class="sys-gap"></span>{you}</nav>\n'
             f'<nav class="sys-tabs" aria-label="Places">{tabs}</nav>\n')
@@ -1913,8 +1933,13 @@ def parent_of(path: str):
 def nav(current: str = "", path: str = "") -> str:
     LOOK_LIST_TOP = look_list("look-top")
     """one row: the places, then the bell and your account (narrower, cells: icons named underneath)"""
-    links = "".join(f'<a class="btn s soft" href="{e(href)}"{CURRENT if key == current else ""}>'
-                     f'{icon(key)}<span class="nav-word">{wrappable(text)}</span></a>' for key, text, href in NAV if key not in OFF_NAV)
+    by_key = {item[0]: item for item in NAV}
+    # each group in a set of its own, so its cells share its width (three, two, one)
+    sets = [(group, [by_key[k] for k in keys if k in by_key and k not in OFF_NAV]) for group, keys in NAV_GROUPS]
+    links = "".join(f'<span class="nav-set nav-n{len(items)}"><span class="nav-group">{e(group)}</span>' + "".join(
+        f'<a class="btn s soft" href="{e(href)}"{CURRENT if key == current else ""}>'
+        f'{icon(key)}<span class="nav-word">{wrappable(text)}</span></a>' for key, text, href in items) + '</span>'
+        for group, items in sets if items)
     ring, notes = bell()
     # the window around each app, the system's: close leaves it for the chat (on the chat, the window itself),
     # minimise has nowhere to go so it's drawn off, the third fills the screen. on pages below a place, the way back
