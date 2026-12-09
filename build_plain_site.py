@@ -75,7 +75,11 @@ SIGNIN_EMAIL = "noreply@idealistic.company"
 OTHER_DOMAINS = {"idealistic.company", "idealistic.email", "idealistic.ai", "idealistic.app", "idealistic.download",
                  "idealistic.chat", "idealistic.business"}
 # where a domain without a page of its own leads
-LEADS_TO = {"idealistic.chat": "doremi.chat", "idealistic.business": "our company page"}
+LEADS_TO = {"idealistic.business": "our company page"}
+# doremi.chat in groups, the topic keeper: its own page on idealistic.chat
+TOPIC_KEEPER = "idealistic.chat"
+TG_ADD = "https://t.me/IdealisticBot?startgroup=true&admin=delete_messages"
+DC_ADD = "https://discord.com/oauth2/authorize?client_id=1326362116747169792&scope=bot%20applications.commands&permissions=274878000128"
 # every domain we own: the navigation's (/<domain>/), doremi.chat, one per plan
 # and the others. every address on them reaches us (cloudflare email routing)
 OWNED_DOMAINS = sorted({path.strip("/") for _, _, path in NAV + LEGAL_NAV if re.fullmatch(r"/[a-z]+\.[a-z]+/", path)}
@@ -86,7 +90,7 @@ OWNED_DOMAINS = sorted({path.strip("/") for _, _, path in NAV + LEGAL_NAV if re.
 def owned_line(domain):
     """a domain of ours, as a link: to its page here, or to the domain itself when it has none"""
     note = " (coming soon)" if domain in COMING_SOON else f" (leads to {LEADS_TO[domain]})" if domain in LEADS_TO else ""
-    href = "/" if domain == "doremi.chat" else f"/{domain}/" if domain not in OTHER_DOMAINS else f"https://{domain}"
+    href = "/" if domain == "doremi.chat" else f"/{domain}/" if domain not in OTHER_DOMAINS or domain == TOPIC_KEEPER else f"https://{domain}"
     out = f'<a href="{href}"{NOOPENER if href.startswith("http") else ""}>{domain}</a>'
     return out + note + (f", and {API_HOST}, its backend" if domain == "doremi.chat" else "")
 
@@ -1840,11 +1844,11 @@ def parent_of(path: str):
         return None
     if path == "/about/":
         return "/account/", "Account"
-    for start, name in (("/idealistic.news/", "News"), ("/doremi.chat/", "Chat"), ("/sheer.wtf/", "sheer.wtf"), ("/shop/", "Shop"),
+    for start, name in (("/idealistic.news/", "News"), ("/doremi.chat/", "Chat"), ("/idealistic.chat/", "Chat"), ("/sheer.wtf/", "sheer.wtf"), ("/shop/", "Shop"),
                         ("/idealistic.shop/", "Shop"), ("/idealistic.club/", "Club"), ("/idealistic.ai/", "AI"), ("/idealistic.help/", "Help"),
                         ("/idealistic.click/", "Click"), ("/account/", "Account")):
         if path.startswith(start):
-            return (start if start != "/doremi.chat/" else "/"), name
+            return (start if start not in ("/doremi.chat/", "/idealistic.chat/") else "/"), name
     if any(path == f"/idealistic.{plan}/" for plan in PLANS):
         return "/idealistic.club/", "Club"
     if path.strip("/").isdigit():
@@ -2333,10 +2337,79 @@ def ai_section(slug, product, title, tools, notes):
 <a href="/legal/privacy_policy/#ai">More about your messages</a>"""))
 
 
+# what's the ai and what isn't: the ai writes; an embedding is numbers a model makes; the rest is statistics on them
+AI_APART = [
+    ("The AI", "It writes.",
+     "Ibot's answers and the word back to your message are written by language models: Gemma 4, Google's open-source "
+     "model, with Meta's Llama 4 Scout when it's busy, both run by Cloudflare. Writing costs, so they're counted, a few a day."),
+    ("Embeddings", "Numbers, not words.",
+     f"An embedding is a list of numbers that describes what a message is about, made by {EMBEDDER}. It's made with AI, "
+     "but it isn't the AI talking: it writes nothing and decides nothing on its own."),
+    ("Statistics", "Comparing the numbers.",
+     "Matching people, finding channels, keeping a group on its topic and spotting what's never allowed all compare "
+     "those numbers: how close two are, what's usual somewhere, and how far a message falls from it. That's statistics "
+     "and machine learning, cheap enough to do for every message, which is why it's free."),
+]
+
+
+def ai_apart():
+    items = [f'{label(lab)}\n<span class="title">{e(title)}</span>\n<p class="muted">{e(text)}</p>' for lab, title, text in AI_APART]
+    return section("ai-and-statistics", "AI and statistics", "Not everything is the AI.", cards(items, 340),
+                   "We use AI, and statistics and machine learning too. They're not the same thing, so here's which does what.")
+
+
 page("/idealistic.ai/", f"AI | {BRAND}", "The AI in our products: Ibot, the helper in doremi.chat, what it answers and what it reads.", "ai",
      hero(None, "AI<br><span>In our products.</span>",
           "What our AI does, what it reads and who answers, product by product. doremi.chat first, more as we release them.")
-     + "".join(ai_section(*p) for p in AI_PRODUCTS))
+     + ai_apart() + "".join(ai_section(*p) for p in AI_PRODUCTS))
+
+
+# ---------- idealistic.chat: doremi.chat in groups, the topic keeper ----------
+KEEPER_STEPS = [
+    ("/topic", "Set the topic.",
+     "An admin writes /topic and a few words, like /topic jazz guitar: gear, practice, gigs. A forum topic's or a "
+     "Discord channel's own name works too."),
+    ("/topic 80%", "It learns how you talk.",
+     "Over its first 50 messages it learns how the group usually talks, and nothing is nudged until then. Then it "
+     "compares every message with the topic by meaning. 70% strict to start; higher is stricter."),
+    ("/topic report on", "By hand: reports.",
+     "Whoever turns reports on is told privately when a message is off the topic: who wrote it, how often, and its "
+     "link. You decide what happens."),
+    ("/topic nudge", "Automatically: nudge or move.",
+     "Nudge: a short reply, gone after 30 seconds. /topic move: taken out, and its writer told privately where it "
+     "fits, often a doremi.chat channel about exactly that."),
+    ("/topic off", "Or both, or neither.",
+     "Reports with a nudge or a move: you hear about it, and it's handled. /topic off with reports on leaves it all to "
+     "you. What's never allowed is taken out wherever doremi.chat is, topic or not."),
+    ("/topic list", "Be found.",
+     "With an invite link, people on doremi.chat whose interests are close to your topic can find your group. "
+     "/topic unlist stops it."),
+]
+
+
+def keeper_page():
+    steps = [f'<span class="typer ink-seat">{e(cmd)}</span>\n<span class="title">{e(title)}</span>\n<p class="muted">{e(text)}</p>'
+             for cmd, title, text in KEEPER_STEPS]
+    add = pill("Add to Telegram", TG_ADD, "solid") + " " + pill("Add to Discord", DC_ADD, "soft")
+    free = card(f"""<span class="title">1,000 messages a day, free.</span>
+<p class="muted">Each group or channel is kept on its topic for 1,000 messages a day, free. Past that, until the next day, only what's never allowed is taken out, unless whoever set the topic has a plan (<a href="/idealistic.club/">Club</a>).</p>
+<p class="muted">It's this cheap because no AI reads your messages to write anything: each one becomes an embedding, a list of numbers, compared with the topic's.</p>
+<a href="/idealistic.ai/#ai-and-statistics">AI and statistics</a>
+{add}""")
+    private = card("""<span class="title">It keeps none of your messages.</span>
+<p class="muted">We keep only the topic, its embedding, numbers for how close recent messages were, and how many of each person's messages were off the topic or not allowed. Nobody needs a doremi.chat account, and it's only where an admin added it, which it says when it arrives.</p>
+<a href="/legal/privacy_policy/#groups">More in the Privacy Policy</a>""")
+    page("/idealistic.chat/", f"Topic keeper | {BRAND}",
+         "doremi.chat in your Telegram groups and Discord channels: set a topic, and it keeps them on it, by hand, automatically or both. Free.",
+         "doremi",
+         hero(None, "Topic keeper<br><span>Free, in your groups.</span>",
+              "doremi.chat keeps a Telegram group or a Discord channel on the topic its admins set: it helps you set "
+              "it, keep it, and handle whoever drifts off it, by hand, automatically, or both.", add)
+         + section("how", "How it works", "Set a topic, and it's kept.", cards(steps, 300))
+         + section("free", "Free", "Free for your groups.", columns([free, private], 330)))
+
+
+keeper_page()
 
 
 # ---------- legal: five pages under one set of tabs (terms, privacy, data deletion, the company, the trademark) ----
@@ -2694,7 +2767,9 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
           "We don’t keep the messages. We keep only the topic, its embedding, numbers for how close recent messages were, "
           "and how many of each person’s messages were off the topic or not allowed, by their Telegram or Discord user id. "
           "A message far from the topic may get a short reply that disappears, or, if the admin chose it, be taken out of "
-          "the group, and its writer told privately where it fits. Anything never allowed is taken out.",
+          "the group, and its writer told privately where it fits. Anything never allowed is taken out. If an admin turned "
+          "on reports, that admin is told privately when a message is off the topic: who wrote it, what it said, how many "
+          "of theirs were, and its link.",
           "Admins can let doremi.chat point people to their group, with an invite link: then its topic is shown to "
           "people whose interests are close to it. Removing doremi.chat from the group stops all of this.",
       ]),
