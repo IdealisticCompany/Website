@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  // the contact page: what's started here (a subject, a message) is sent from here when you're signed in with an
+  // contact, on the help page: what's started here (a subject, a message) is sent from here when you're signed in with an
   // email (we answer that email), or goes into each mail provider's link, so one tap opens it there written and
   // addressed to send@idealistic.email, our address copied too. work's apply buttons start it with
   // ?subject=...&body=...
@@ -16,6 +16,14 @@
   const asked = new URLSearchParams(location.search);
   subject.value = (asked.get('subject') || '').slice(0, 200);
   body.value = (asked.get('body') || asked.get('text') || '').slice(0, 1800);
+  // started somewhere else (a subject, a message): straight to it, past the questions
+  if (asked.get('subject') || asked.get('body') || asked.get('text')) {
+    const contact = document.getElementById('contact');
+
+    if (contact) {
+      contact.scrollIntoView();
+    }
+  }
 
   function links() {
     document.querySelectorAll('[data-mailer]').forEach(function (a) {

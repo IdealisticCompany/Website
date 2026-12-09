@@ -27,13 +27,13 @@
 
   function contact(name) {
     if (!name) {
-      return '/idealistic.contact/?subject=' + encodeURIComponent('Rent a name on ' + domain);
+      return '/idealistic.help/?subject=' + encodeURIComponent('Rent a name on ' + domain);
     }
     var body = 'I\'d like to rent ' + name + ' on ' + domain + ' (€' + price + ' a month + VAT):\n'
       + '- ' + name + '.' + domain + '\n'
       + '- ' + domain + '/' + name + '\n'
       + '- ' + name + '@' + domain + ', forwarded to my email: ' + (email.checked ? 'yes' : 'no') + '\n';
-    return '/idealistic.contact/?subject=' + encodeURIComponent('Rent ' + name + '.' + domain)
+    return '/idealistic.help/?subject=' + encodeURIComponent('Rent ' + name + '.' + domain)
       + '&body=' + encodeURIComponent(body);
   }
 

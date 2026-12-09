@@ -1435,3 +1435,6 @@ html[data-era="switch"] .tile { border-radius: 16%; }
 
 /* close drawn off: back goes where it would have, so nothing to close here */
 html[data-os] .win-close[aria-disabled="true"] { pointer-events: none; cursor: default; }
+
+/* a section that is gone to (help's contact) stops below the bar, not under it */
+html[data-os] .section { scroll-margin-top: calc(64px + env(safe-area-inset-top)); }

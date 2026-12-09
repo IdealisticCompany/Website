@@ -1083,3 +1083,6 @@ html[data-retro="kindle"] .tile { border-radius: 12%; box-shadow: none; -webkit-
 
 /* close drawn off: back goes where it would have */
 html[data-retro] .win-close[aria-disabled="true"] { cursor: default; }
+
+/* a section that is gone to stops below the bar */
+html[data-retro] .section { scroll-margin-top: 64px; }

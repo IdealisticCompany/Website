@@ -26,7 +26,7 @@ SEND_EMAIL = "send@idealistic.email"
 # the plans, in order (each also has its own domain, idealistic.<plan>)
 PLANS = ["plus", "vip", "red", "navy", "pro", "pink", "blue"]
 # applying is an email to us: the Email page starts it with this subject
-APPLY_LINK = "/idealistic.contact/?subject=" + quote(f"Work at {BRAND}")
+APPLY_LINK = "/idealistic.help/?subject=" + quote(f"Work at {BRAND}")
 # where the doremi.chat backend answers (the install page calls it)
 API = "https://api.doremi.chat"
 CURRENT = ' aria-current="page"'
@@ -75,10 +75,10 @@ OTHER_DOMAINS = {"idealistic.enterprises", "idealistic.email", "idealistic.ai", 
                  "idealistic.legal", "idealistic.chat", "idealistic.business"}
 # where a domain without a page of its own leads
 LEADS_TO = {"idealistic.chat": "doremi.chat", "idealistic.business": "our company page"}
-# every domain we own: the navigation's (/<domain>/), the footer's (contact, sales, work), doremi.chat, one per plan
+# every domain we own: the navigation's (/<domain>/), the footer's (sales, discounts, work), doremi.chat, one per plan
 # and the others. every address on them reaches us (cloudflare email routing)
 OWNED_DOMAINS = sorted({path.strip("/") for _, _, path in NAV + LEGAL_NAV if re.fullmatch(r"/[a-z]+\.[a-z]+/", path)}
-                       | {"idealistic.contact", "idealistic.sale", "idealistic.discount", "idealistic.work"} | {"doremi.chat"} | {f"idealistic.{plan}" for plan in PLANS} | OTHER_DOMAINS,
+                       | {"idealistic.sale", "idealistic.discount", "idealistic.work"} | {"doremi.chat"} | {f"idealistic.{plan}" for plan in PLANS} | OTHER_DOMAINS,
                        key=lambda d: (PRODUCTS.index(d) if d in PRODUCTS else len(PRODUCTS), d))
 
 
@@ -382,7 +382,7 @@ FAQ = [
      'They are kept for 30 days, in Cloudflare, where doremi.chat runs. <a href="/#privacy">How '
      'doremi.chat treats them</a>, and the <a href="/legal/privacy_policy/">Privacy Policy</a> in full.'),
     ("How do I get help?",
-     f'Email us at <a href="/idealistic.contact/">{SEND_EMAIL}</a>, from your own email: the Email page opens it in '
+     f'Email us at <a href="/idealistic.help/#contact">{SEND_EMAIL}</a>, from your own email: Contact, below, opens it in '
      f'Gmail, Outlook, Yahoo or your mail app. We always reply from '
      f'<tt>{REPLY_EMAIL}</tt>. {SUPPORT_NOTE}'),
     ("Which websites and email addresses are really ours?",
@@ -397,7 +397,7 @@ FAQ = [
      f'domains. '
      f'Do not trust any other domain or address that says it is us, even one that looks almost the same '
      f'(like idealistic-help.com or idea1istic.app): it is not ours. Never enter a password or payment details there, '
-     f'and let us know about it at <a href="/idealistic.contact/">{SEND_EMAIL}</a>.</p>'),
+     f'and let us know about it at <a href="/idealistic.help/#contact">{SEND_EMAIL}</a>.</p>'),
     ("How do I delete my data?",
      'Follow the steps in <a href="/legal/user_data_deletion/">Data deletion</a>.'),
 ]
@@ -1656,7 +1656,7 @@ SYSTEM_HEAD = (f'<script>{SYSTEM_DETECT}</script>\n'
 # chat like its messages, the shop like its store, your account like its settings, and so on
 APP_CSS = [("/doremi.chat/", "chat"), ("/sheer.wtf/", "sheer"), ("/idealistic.club/", "club"), ("/idealistic.discount/", "club"),
            ("/idealistic.sale/", "club"), ("/idealistic.shop/", "shop"), ("/shop/", "shop"), ("/idealistic.ai/", "ai"),
-           ("/idealistic.news/", "news"), ("/idealistic.help/", "help"), ("/idealistic.contact/", "help"),
+           ("/idealistic.news/", "news"), ("/idealistic.help/", "help"),
            ("/idealistic.status/", "help"), ("/idealistic.work/", "help"), ("/idealistic.click/", "click"), ("/account/", "account"), ("/about/", "account")]
 
 
@@ -1880,8 +1880,8 @@ LEGAL_ICONS = {"terms_of_use": ("doc", "doc"), "privacy_policy": ("doc", "doc"),
                "company": ("company", "company"), "trademark": ("trademark", "trademark")}
 # the footer: only what the law and the record ask for, plainly. the legal pages, the company, its trademark, and
 # spartan anticheat, kept in tribute to our creator. warren buffett is remembered in his story on news
-# contact, sales, discounts and work: in the footer, before the legal pages (lit on their own page)
-FOOT_NAV = [("faq", "Help", "/idealistic.help/"), ("email", "Contact", "/idealistic.contact/"), ("sales", "Sales", "/idealistic.sale/"),
+# sales, discounts and work: in the footer, before the legal pages (lit on their own page)
+FOOT_NAV = [("faq", "Help", "/idealistic.help/"), ("sales", "Sales", "/idealistic.sale/"),
             ("discounts", "Discounts", "/idealistic.discount/"), ("work", "Work", "/idealistic.work/"),
             ("status", "Status", "/idealistic.status/")]
 
@@ -1947,7 +1947,7 @@ def version_assets(html: str) -> str:
 # plan wherever they're written
 MENTIONS = [(r"(?<![\w.@/-])doremi\.chat(?![\w-])", "/"), (r"\bsheer\.wtf\b", "/sheer.wtf/"), (r"\bClub\b", "/idealistic.club/"),
             (r"\bShop\b", "/idealistic.shop/"), (r"\bDiscounts\b", "/idealistic.discount/"), (r"\bSales\b", "/idealistic.sale/"),
-            (r"\bHelp\b", "/idealistic.help/"), (r"\bContact\b", "/idealistic.contact/"), (r"\bTerms of Use\b", "/legal/terms_of_use/"),
+            (r"\bHelp\b", "/idealistic.help/"), (r"\bContact\b", "/idealistic.help/#contact"), (r"\bTerms of Use\b", "/legal/terms_of_use/"),
             (r"\bPrivacy Policy\b", "/legal/privacy_policy/"), (r"\bFREE\b", "/idealistic.club/")]
 # the names we rent out, each to its page in the shop; every domain of ours that has a page of its own, written out
 # (idealistic.news); and the legal page that has no one-word name
@@ -2134,10 +2134,10 @@ EXAMPLE_NAME = "yourname"
 def rent_link(domain, name="", email=True):
     """the contact page, started with the rental (rent.js keeps it up to date as the name changes)"""
     if not name:
-        return "/idealistic.contact/?subject=" + quote(f"Rent a name on {domain}")
+        return "/idealistic.help/?subject=" + quote(f"Rent a name on {domain}")
     body = (f"I'd like to rent {name} on {domain} (€{RENT_PRICE} a month + VAT):\n- {name}.{domain}\n"
             f"- {domain}/{name}\n- {name}@{domain}, forwarded to my email: {'yes' if email else 'no'}\n")
-    return "/idealistic.contact/?subject=" + quote(f"Rent {name}.{domain}") + "&body=" + quote(body)
+    return "/idealistic.help/?subject=" + quote(f"Rent {name}.{domain}") + "&body=" + quote(body)
 
 
 def named(text):
@@ -2278,7 +2278,7 @@ page("/idealistic.discount/", f"Discounts | {BRAND}",
                + '<p class="muted small">Prices without VAT. Content creators get their first month free, then 30% off.</p>')
      + section("other", "Something else", "Not on the list?",
                card(f'<p class="big">Tell us why, and we\'ll see what we can do.</p>'
-                    f'{pill("Write to us", "/idealistic.contact/?subject=" + quote("A discount"), "soft", icon_name="email")}')))
+                    f'{pill("Write to us", "/idealistic.help/?subject=" + quote("A discount"), "soft", icon_name="email")}')))
 
 
 # ---------- Sales: everything we sell, with its price, each leading to its own page ----------
@@ -2293,7 +2293,7 @@ page("/idealistic.sale/", f"Sales | {BRAND}", f"What {BRAND} sells, with prices:
      "sales",
      hero(None, "Sales<br><span>What we sell.</span>",
           "Plans for doremi.chat, and names on our domains. Prices are without VAT or sales tax.",
-          pill("Talk to sales", "/idealistic.contact/?subject=" + quote("Sales"), icon_name="email"))
+          pill("Talk to sales", "/idealistic.help/?subject=" + quote("Sales"), icon_name="email"))
      + gap(16) + grid([card(f"""{label("Club")}
 <span class="title">Plans for doremi.chat.</span>
 <p class="muted small">Seven characters, one price. Discounts work on every plan: <a href="/idealistic.discount/">Discounts</a>.</p>
@@ -2307,14 +2307,6 @@ faq_items = cards([f"""<details data-group="faq">
 <summary>{e(q)}</summary>
 {a if a.startswith("<p>") else f"<p>{a}</p>"}
 </details>""" for q, a in FAQ], 380)
-page("/idealistic.help/", f"Frequently Asked Questions (FAQ) | {BRAND}",
-     f"Answers to common questions about {BRAND}, doremi.chat and our plans.", "faq",
-     hero(None, "Questions<br><span>and answers.</span>",
-          f"Quick answers about {BRAND}, doremi.chat and our plans. Something missing? Email us from the Contact page.",
-          pill("Contact us", "/idealistic.contact/", "soft", icon_name="email"))
-     + gap(32) + faq_items,
-     extra=ld({"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": plain_text(a)}} for q, a in FAQ]}))
-
 # ---------- Work ----------
 page("/idealistic.work/", f"Work at {BRAND}",
      f"Join the humans at {BRAND}. We mostly look for engineers and email support. Apply by email.", "work",
@@ -2425,8 +2417,8 @@ def legal_hub():
 legal_hub()
 
 # ---------- legal texts ----------
-support_link = f'<a href="/idealistic.contact/">{SEND_EMAIL}</a> (we always reply from <tt>{REPLY_EMAIL}</tt>)'
-support_contact = f'Email: <a href="/idealistic.contact/">{SEND_EMAIL}</a><br>We always reply from <tt>{REPLY_EMAIL}</tt>'
+support_link = f'<a href="/idealistic.help/#contact">{SEND_EMAIL}</a> (we always reply from <tt>{REPLY_EMAIL}</tt>)'
+support_contact = f'Email: <a href="/idealistic.help/#contact">{SEND_EMAIL}</a><br>We always reply from <tt>{REPLY_EMAIL}</tt>'
 contact_section = ("contact-us", "Contact us", [
     "If you have questions, you can contact us at:",
     f"{e(COMPANY)}<br>{support_contact}<br>{e(ADDRESS)}",
@@ -2437,7 +2429,7 @@ def ul(*items):
 
 
 EFFECTIVE = "3rd of December 2026"
-tickets = f'<a href="/idealistic.contact/">{SEND_EMAIL}</a>'
+tickets = f'<a href="/idealistic.help/#contact">{SEND_EMAIL}</a>'
 privacy_link = '<a href="/legal/privacy_policy/">Privacy Policy</a>'
 
 # Terms of Use (also the Terms of Service), plain language; written from the doremi.chat spec (commands, plans,
@@ -2790,7 +2782,7 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
       f"How {COMPANY} handles personal data on our websites, doremi.chat and the idealistic.club plans.")
 
 legal("user_data_deletion", "/legal/user_data_deletion/", "User Data Deletion",
-      [("Effective Date", "6th of September 2025"), ("Contact", '<a href="/idealistic.contact/">idealistic.email</a>')],
+      [("Effective Date", "6th of September 2025"), ("Contact", '<a href="/idealistic.help/#contact">idealistic.email</a>')],
       [],
       [("doremi-chat", "In doremi.chat", [
           "Open <a href=\"/account/\">Your account</a> (the person at the top of every page) and sign in. Delete my account asks you to confirm, then "
@@ -3005,10 +2997,17 @@ email_side = f"""{label("Or from your own email")}
 <p class="fixed">We always reply from {REPLY_EMAIL} {icon("lock")}</p>
 <p class="muted small">{e(REPLY_HINT)} {e(SUPPORT_NOTE)}</p>"""
 
-page("/idealistic.contact/", f"Contact | {BRAND}", f"Write to {COMPANY}: signed in, from here, or at {SEND_EMAIL} from your own email. Humans read every message.", "email",
-     hero(None, "Contact<br><span>us.</span>", f"Signed in, send it from here. Or write to {SEND_EMAIL} from your own email: Gmail, Outlook, Yahoo or the mail app on this device. Humans read every message.")
-     + gap(24) + grid([card(email_main), card(email_side)], 420),
-     scripts=("email",))
+# ---------- help: the questions and answers, then contact (one page now: idealistic.contact is gone) ----------
+page("/idealistic.help/", f"Frequently Asked Questions (FAQ) | {BRAND}",
+     f"Answers to common questions about {BRAND}, doremi.chat and our plans.", "faq",
+     hero(None, "Questions<br><span>and answers.</span>",
+          f"Quick answers about {BRAND}, doremi.chat and our plans. Something missing? Write to us below.",
+          pill("Contact us", "#contact", "soft", icon_name="email"))
+     + gap(32) + faq_items
+     + section("contact", "Contact", "Contact us.", grid([card(email_main), card(email_side)], 420),
+               f"Signed in, send it from here. Or write to {SEND_EMAIL} from your own email: Gmail, Outlook, Yahoo or the mail app on this device. Humans read every message."),
+     scripts=("email",),
+     extra=ld({"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": plain_text(a)}} for q, a in FAQ]}))
 
 
 # ---------- status: is everything we rely on working. checked when the page opens (status.js asks the backend's
@@ -3539,7 +3538,7 @@ for _slug, (_title, _intro, _parts) in NOTE_TROUBLE_PAGES.items():
 </ol>""" for name, steps in _parts], 260))
          + section("still", "Still nothing", "Tell us.", card(
              f'<p>Write to us with your device and browser, and what the bell said: we answer.</p>'
-             f'{pill("Write to us", "/idealistic.contact/?subject=" + quote("Notifications"), "soft", "s", "email")}')))
+             f'{pill("Write to us", "/idealistic.help/?subject=" + quote("Notifications"), "soft", "s", "email")}')))
 
 
 look_box = f"""<span class="title">Look</span>

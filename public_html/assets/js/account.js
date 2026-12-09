@@ -511,7 +511,7 @@
   // ---------- the names you rent in the shop: their addresses, and asking us to change or end one ----------
 
   function ask(subject, body) {
-    return '/idealistic.contact/?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    return '/idealistic.help/?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   }
 
   function button(text, href) {

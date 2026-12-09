@@ -62,20 +62,22 @@ ErrorDocument 500 /500/index.html
     RewriteRule ^apps(/(.*))?$ /doremi.chat/ [R=301,L]
     RewriteRule ^work(/(.*))?$ /idealistic.work/$2 [R=301,L]
     RewriteRule ^ai(/(.*))?$ /idealistic.ai/$2 [R=301,L]
-    RewriteRule ^email(/(.*))?$ /idealistic.contact/$2 [R=301,L]
-    # the contact page was /idealistic.email/ (its ?subject= and &body= come along)
-    RewriteRule ^idealistic\.email(/.*)?$ /idealistic.contact/ [R=301,L]
+    RewriteRule ^email(/.*)?$ /idealistic.help/ [R=301,L]
+    # contact is on the help page now: it was /idealistic.contact/, before that /idealistic.email/ (their ?subject=
+    # and &body= come along, and email.js takes them to it)
+    RewriteRule ^idealistic\.email(/.*)?$ /idealistic.help/ [R=301,L]
+    RewriteRule ^idealistic\.contact(/.*)?$ /idealistic.help/ [R=301,L]
     RewriteRule ^company(/(.*))?$ /idealistic.company/$2 [R=301,L]
     RewriteRule ^trademark(/(.*))?$ /idealistic.trade/$2 [R=301,L]
     RewriteRule ^news(/(.*))?$ /idealistic.news/$2 [R=301,L]
     RewriteRule ^faq(/(.*))?$ /idealistic.help/$2 [R=301,L]
 
     # cloudflare can send each domain to /<its name> or straight to /<the domain>/: the short names lead on too
-    #   idealistic.download and idealistic.app arrive as /downloadable (doremi.chat now); .help, .contact (.email
-    #   is /email), .trade, .sale (and /sales), and /contact (the email page's old name). .shop is with the shop below
+    #   idealistic.download and idealistic.app arrive as /downloadable (doremi.chat now); .help, .email (as /email),
+    #   .trade, .sale (and /sales), and /contact (help now). .shop is with the shop below
     RewriteRule ^downloadable/?$ /doremi.chat/ [R=301,L]
     RewriteRule ^help/?$ /idealistic.help/ [R=301,L]
-    RewriteRule ^contact/?$ /idealistic.contact/ [R=301,L]
+    RewriteRule ^contact/?$ /idealistic.help/ [R=301,L]
     RewriteRule ^trade/?$ /idealistic.trade/ [R=301,L]
     RewriteRule ^sales?/?$ /idealistic.sale/ [R=301,L]
     # the domains that have no page of their own: idealistic.download and idealistic.chat are doremi.chat,
