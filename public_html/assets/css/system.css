@@ -1132,7 +1132,7 @@ html[data-os="gnome"][data-form="desktop"][data-mode="page"] .hero .h-title {
 html[data-os="gnome"][data-form="desktop"][data-mode="page"] .hero { padding-top: 64px; }
 html[data-os="gnome"][data-form="desktop"][data-mode="page"] .hero h1 .accent { margin: 0; font-size: var(--title); font-weight: var(--title-w); color: var(--label); }
 html[data-os="gnome"][data-form="desktop"] .sys-window { top: 11px; }
-html[data-os="gnome"][data-form="desktop"] .top { top: 9px; }
+html[data-os="gnome"][data-form="desktop"] .top { top: 3px; }
 /* on computers, the sidebar says whose it is: the byline would say it twice */
 html[data-os][data-form="desktop"][data-mode="page"] .hero .by { display: none; }
 html[data-os="windows"][data-form="desktop"][data-mode="page"] .hero { padding-top: 40px; }
@@ -1194,3 +1194,20 @@ html[data-os="ios"][data-form="phone"] .chat-page .sys-home span { display: none
 html[data-os="ios"][data-form="phone"] .chat-page .sys-home { top: calc(12px + env(safe-area-inset-top)); width: 32px; height: 32px; justify-content: center; border-radius: 50%; background: var(--glass); box-shadow: inset 0 0 0 0.5px var(--glass-line), 0 2px 10px rgba(0, 0, 0, 0.08); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
 html[data-os="ios"][data-form="phone"] .chat-page .sys-home svg { width: 17px; height: 17px; margin: 0; }
 html[data-era="ios18"][data-form="phone"] .chat-page .sys-home { background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* the chat on computers: the conversation's name where its system puts a window's title. the mac's toolbar (as
+   messages), gnome's header bar in the middle. windows says it in its caption bar already */
+html[data-os="mac"][data-form="desktop"] .chat-page .win-title, html[data-os="gnome"][data-form="desktop"] .chat-page .win-title {
+  display: block; position: fixed; z-index: 25; top: 0; right: 0; box-sizing: border-box; font-size: 15px; font-weight: 700; white-space: nowrap; color: var(--label);
+}
+html[data-os="mac"][data-form="desktop"] .chat-page .win-title { left: 240px; height: 52px; padding: 0 20px; line-height: 52px; background: var(--bg); box-shadow: 0 0.5px 0 var(--sep); }
+html[data-era="mac11"][data-form="desktop"] .chat-page .win-title { left: 220px; }
+html[data-era="mac26"][data-form="desktop"] .chat-page .win-title { background: transparent; box-shadow: none; }
+html[data-os="gnome"][data-form="desktop"] .chat-page .win-title { left: 232px; height: 47px; padding: 0 200px; line-height: 47px; text-align: center; background: var(--bar); box-shadow: 0 1px 0 var(--sep); }
+html[data-os="mac"][data-form="desktop"] .chat-page .room { padding-top: 60px; }
+html[data-os="gnome"][data-form="desktop"] .chat-page .room { padding-top: 56px; }
+html[data-os="windows"][data-form="desktop"] .chat-page .room { padding-top: 44px; }
+/* the window's layer holds the title bars: the look, bell and help sit above it, in the toolbar */
+html[data-os][data-form="desktop"] .top { z-index: 60; }
+html[data-os="gnome"] .win-controls, html[data-os="mac"] .win-controls { position: relative; z-index: 30; }
+html[data-os="windows"] .win-controls { z-index: 30; }

@@ -1656,9 +1656,15 @@ APP_CSS = [("/doremi.chat/", "chat"), ("/sheer.wtf/", "sheer"), ("/idealistic.cl
            ("/idealistic.status/", "help"), ("/idealistic.work/", "help"), ("/idealistic.click/", "click"), ("/account/", "account"), ("/home/", "home"), ("/about/", "account")]
 
 
+# each family's finishing touches, last, so they have the final word on their own looks: what makes every page feel
+# its system's own (apple's, android's, windows', linux's, tvs', and the older phones' and computers')
+NATIVE_CSS = ["apple", "android", "windows", "linux", "tv", "retro-phones", "retro-desktops"]
+
+
 def app_css(path: str) -> str:
     name = "chat" if path == "/" else next((n for start, n in APP_CSS if path.startswith(start)), "")
-    return f'    <link rel="stylesheet" href="/assets/css/apps/{name}.css" media="only all">\n' if name else ""
+    own = f'    <link rel="stylesheet" href="/assets/css/apps/{name}.css" media="only all">\n' if name else ""
+    return own + "".join(f'    <link rel="stylesheet" href="/assets/css/native/{n}.css" media="only all">\n' for n in NATIVE_CSS)
 
 
 def head(title: str, description: str, path: str, *, index=True, extra="", look="") -> str:
