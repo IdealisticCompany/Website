@@ -15,6 +15,8 @@ COMPANY = "Idealistic OÜ"
 COMPANY_DETAILS = "https://ariregister.rik.ee/eng/company/17320016/Idealistic-OÜ"
 ADDRESS = "Järvevana tee 9, Tallinn, 11314, Estonia"
 REGISTRY_CODE = COMPANY_DETAILS.split("/company/")[1].split("/")[0]
+# its vat number expired: shown only so the company can be identified by it
+VAT_NUMBER = "EE102979466"
 TRADEMARK_URL = "https://euipo.europa.eu/eSearch/#details/trademarks/019353308"
 TRADEMARK_NUMBER = "019353308"
 # we always answer from this address
@@ -1657,7 +1659,7 @@ SYSTEM_HEAD = (f'<script>{SYSTEM_DETECT}</script>\n'
 APP_CSS = [("/doremi.chat/", "chat"), ("/sheer.wtf/", "sheer"), ("/idealistic.club/", "club"),
            ("/idealistic.shop/", "shop"), ("/shop/", "shop"), ("/idealistic.ai/", "ai"),
            ("/idealistic.news/", "news"), ("/idealistic.help/", "help"),
-           ("/idealistic.status/", "help"), ("/idealistic.click/", "click"), ("/account/", "account"), ("/about/", "account")]
+           ("/status/", "help"), ("/idealistic.click/", "click"), ("/account/", "account"), ("/about/", "account")]
 
 
 # each family's finishing touches, last, so they have the final word on their own looks: what makes every page feel
@@ -1881,7 +1883,7 @@ LEGAL_ICONS = {"terms_of_use": ("doc", "doc"), "privacy_policy": ("doc", "doc"),
 # the footer: only what the law and the record ask for, plainly. the legal pages, the company, its trademark, and
 # spartan anticheat, kept in tribute to our creator. warren buffett is remembered in his story on news
 # help and status: in the footer, before the legal pages (lit on their own page)
-FOOT_NAV = [("faq", "Help", "/idealistic.help/"), ("status", "Status", "/idealistic.status/")]
+FOOT_NAV = [("faq", "Help", "/idealistic.help/"), ("status", "Status", "/status/")]
 
 
 def latest_news(path=""):
@@ -2352,7 +2354,7 @@ def legal_page(key, path, h1, lead, body, description):
 
 
 # the company and the trademark: their official records
-def record_page(path, title, h1, lead, lab, heading, facts, action_text, href, description, more=""):
+def record_page(path, title, h1, lead, lab, heading, facts, action_text, href, description, more="", note=""):
     rows = "\n".join(f'<tr><td class="muted">{e(name)}</td><td class="big"><b>{value}</b></td></tr>' for name, value in facts)
     key = "company" if "company" in path else "trademark"
     inner = card(f"""{tile(LEGAL_ICONS[key][0], LEGAL_ICONS[key][1], 52)}
@@ -2362,6 +2364,7 @@ def record_page(path, title, h1, lead, lab, heading, facts, action_text, href, d
 <table class="facts">
 {rows}
 </table>
+{f'<p class="muted">{note}</p>' if note else ""}
 {pill(action_text, href, icon_name="arrow")}""")
     legal_page(key, path, h1, lead, f'<div class="sp-16"></div><div class="prose">{inner}</div>{more}', description)
 
@@ -2797,9 +2800,11 @@ record_page("/idealistic.company/", "Company",
             f"{e(COMPANY)}<br><span>Registered in Estonia.</span>",
             f"{BRAND} is made by {e(COMPANY)}, a company registered in the Estonian Business Register.",
             "Company", "The official record.",
-            [("Name", e(COMPANY)), ("Registry code", e(REGISTRY_CODE)), ("Address", e(ADDRESS))],
+            [("Name", e(COMPANY)), ("Registry code", e(REGISTRY_CODE)), ("VAT number", f"{VAT_NUMBER} (expired)"), ("Address", e(ADDRESS))],
             "View in the Estonian Business Register", COMPANY_DETAILS,
-            f"{COMPANY}, registry code {REGISTRY_CODE}, registered in Estonia.", work_sections)
+            f"{COMPANY}, registry code {REGISTRY_CODE}, registered in Estonia.", work_sections,
+            "A dormant company: it holds our rights and helps us with online distribution, and isn't meant to be used "
+            "for taxes. Its VAT number has expired and is shown only to identify it.")
 record_page("/idealistic.trade/", "Trademark",
             f"{BRAND}<br><span>A registered trademark.</span>",
             f"{BRAND} is an EU trademark, registered with the European Union Intellectual Property Office (EUIPO).",
@@ -3019,7 +3024,7 @@ status_cards = [f"""<span class="title">{e(name)}</span>
 <p class="muted small">{e(lead)}</p>
 <ul class="status-list">{"".join(f'<li data-check="{k}"><span>{e(label)}</span> <span class="status-state">Checking…</span></li>' for k, label in rows)}</ul>"""
                 for name, lead, rows in STATUS_GROUPS]
-page("/idealistic.status/", f"Status | {BRAND}", "Status: whether doremi.chat and everything it relies on is working right now.", "status",
+page("/status/", f"Status | {BRAND}", "Status: whether doremi.chat and everything it relies on is working right now.", "status",
      hero(None, "Status<br><span>Is it working?</span>",
           "Everything doremi.chat relies on, checked when you open this page. Not set up yet means it isn't on yet, "
           "so nothing's wrong.")

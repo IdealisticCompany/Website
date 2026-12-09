@@ -60,6 +60,8 @@ ErrorDocument 500 /500/index.html
     # come along). doremi.chat is also the first page, /
     RewriteRule ^idealistic\.app(/.*)?$ /doremi.chat/ [R=301,L]
     RewriteRule ^apps(/(.*))?$ /doremi.chat/ [R=301,L]
+    # status is /status/: idealistic.status was never ours
+    RewriteRule ^idealistic\.status(/.*)?$ /status/ [R=301,L]
     # work is on the company page now (idealistic.work is gone)
     RewriteRule ^(idealistic\.)?work(/.*)?$ /idealistic.company/#work [NE,R=301,L]
     RewriteRule ^ai(/(.*))?$ /idealistic.ai/$2 [R=301,L]
