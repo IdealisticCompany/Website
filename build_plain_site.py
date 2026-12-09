@@ -119,6 +119,14 @@ class Raw(str):
 
 
 NEWS = [
+    ("idealistic-chat-launching-soon", "2026-12-09", "idealistic.chat is launching soon",
+     "Keeps your Telegram groups and Discord channels on their topic. Free for 1,000 messages a day.",
+     ["idealistic.chat is our next product: it keeps your Telegram groups and Discord channels on their topic.",
+      "An admin writes /topic and a few words, like /topic jazz guitar. Off the topic? A short nudge, the message "
+      "moved out, or a private report to you. You choose.",
+      "It's free for 1,000 messages a day in each group, and it keeps none of your messages.",
+      "Not to be confused with doremi.chat, where you meet people who love what you love.",
+      Raw('More on <a href="/idealistic.chat/">idealistic.chat</a>. We will announce the launch date here soon.')]),
     ("shop-launching-soon", "2026-12-07", "Shop is launching soon",
      "Rent a name of your own on one of our domains: a website, a page and an email address, for one small price.",
      [f"Shop is our next launch: a name of your own on one of our domains, {', '.join(RENTALS[:-1])} or {RENTALS[-1]}.",
