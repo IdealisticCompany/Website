@@ -4,23 +4,23 @@
    the older eras plainly, so their own browsers draw them too */
 
 /* the newer ones: a white room, not the settings gray, the sent bubbles in the system's own colour */
-html[data-os="ios"] { --bg: #ffffff; --surface: #ffffff; --out: #007aff; --on-out: #ffffff; }
-@media (prefers-color-scheme: dark) { html[data-os="ios"] { --bg: #000000; --surface: #000000; --out: #0a84ff; --on-out: #ffffff; } }
+html[data-era="ios"], html[data-era="ios18"] { --bg: #ffffff; --surface: #ffffff; --out: #007aff; --on-out: #ffffff; }
+@media (prefers-color-scheme: dark) { html[data-era="ios"], html[data-era="ios18"] { --bg: #000000; --surface: #000000; --out: #0a84ff; --on-out: #ffffff; } }
 
-html[data-os="mac"] { --bg: #ffffff; --surface: #ffffff; --out: #007aff; }
-@media (prefers-color-scheme: dark) { html[data-os="mac"] { --bg: #1e1e1e; --surface: #1e1e1e; --out: #0a84ff; } }
+html[data-era="mac"], html[data-era="mac11"] { --bg: #ffffff; --surface: #ffffff; --out: #007aff; }
+@media (prefers-color-scheme: dark) { html[data-era="mac"], html[data-era="mac11"] { --bg: #1e1e1e; --surface: #1e1e1e; --out: #0a84ff; } }
 
-html[data-os="android"] { --bg: #ffffff; --surface: #ffffff; --out: #d3e3fd; --on-out: #041e49; }
-@media (prefers-color-scheme: dark) { html[data-os="android"] { --bg: #131314; --surface: #131314; --out: #0842a0; --on-out: #d3e3fd; } }
+html[data-era="android"], html[data-era="android12"] { --bg: #ffffff; --surface: #ffffff; --out: #d3e3fd; --on-out: #041e49; }
+@media (prefers-color-scheme: dark) { html[data-era="android"], html[data-era="android12"] { --bg: #131314; --surface: #131314; --out: #0842a0; --on-out: #d3e3fd; } }
 
 html[data-era="android12"] { --bg: #fffbfe; --out: #e8def8; --on-out: #1d192b; }
 @media (prefers-color-scheme: dark) { html[data-era="android12"] { --bg: #1c1b1f; --out: #4a4458; --on-out: #e8def8; } }
 
-html[data-os="windows"] { --out: #005fb8; --on-out: #ffffff; }
-@media (prefers-color-scheme: dark) { html[data-os="windows"] { --out: #4cc2ff; --on-out: #000000; } }
+html[data-era="windows"], html[data-era="windows10"] { --out: #005fb8; --on-out: #ffffff; }
+@media (prefers-color-scheme: dark) { html[data-era="windows"], html[data-era="windows10"] { --out: #4cc2ff; --on-out: #000000; } }
 
-html[data-os="gnome"] { --out: #3584e4; --on-out: #ffffff; }
-@media (prefers-color-scheme: dark) { html[data-os="gnome"] { --out: #3584e4; --on-out: #ffffff; } }
+html[data-era="gnome"], html[data-era="gnome3"], html[data-era="ubuntu"], html[data-era="fedora"] { --out: #3584e4; --on-out: #ffffff; }
+@media (prefers-color-scheme: dark) { html[data-era="gnome"], html[data-era="gnome3"], html[data-era="ubuntu"], html[data-era="fedora"] { --out: #3584e4; --on-out: #ffffff; } }
 
 html[data-era="ubuntu"] { --out: #e95420; --on-out: #ffffff; }
 @media (prefers-color-scheme: dark) { html[data-era="ubuntu"] { --out: #e95420; --on-out: #ffffff; } }

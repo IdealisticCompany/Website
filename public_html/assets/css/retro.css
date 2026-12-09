@@ -23,7 +23,7 @@ html[data-retro] .sys-tabs a svg { display: block; width: 26px; height: 26px; ma
 html[data-retro] .sys-tabs a span { display: block; }
 html[data-retro][data-mode="page"][data-form="phone"] .page { padding-bottom: 80px; }
 /* tablets and computers: the sidebar */
-html[data-retro][data-mode="page"][data-form="tablet"] .sys-side, html[data-retro][data-mode="page"][data-form="desktop"] .sys-side {
+html[data-retro][data-mode="page"][data-form="tablet"] .sys-side, html[data-retro][data-mode="page"][data-form="desktop"] .sys-side, html[data-retro][data-mode="page"][data-form="tv"] .sys-side {
   display: block; position: fixed; z-index: 40; top: 0; bottom: 0; left: 0; width: 220px; padding: 12px 8px; overflow-y: auto;
   -moz-box-sizing: border-box; box-sizing: border-box;
 }
@@ -31,7 +31,7 @@ html[data-retro] .sys-side .sys-brand { display: block; padding: 6px 10px 12px; 
 html[data-retro] .sys-side .sys-gap { display: block; height: 16px; }
 html[data-retro] .sys-side a { display: block; margin: 1px 0; padding: 6px 10px; text-decoration: none; line-height: 20px; }
 html[data-retro] .sys-side a svg { width: 18px; height: 18px; margin: 0 10px 0 0; vertical-align: -4px; }
-html[data-retro][data-mode="page"][data-form="tablet"] .page, html[data-retro][data-mode="page"][data-form="desktop"] .page { margin-left: 220px; }
+html[data-retro][data-mode="page"][data-form="tablet"] .page, html[data-retro][data-mode="page"][data-form="desktop"] .page, html[data-retro][data-mode="page"][data-form="tv"] .page { margin-left: 220px; }
 /* the installed app: the dock, its icons centred along the bottom, each named under it */
 html[data-retro][data-mode="app"] .sys-dock { display: block; position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; text-align: center; }
 html[data-retro] .dock-shelf { display: inline-block; padding: 8px 10px 6px; }
@@ -536,3 +536,329 @@ html[data-retro="windowsxp"] ::-webkit-scrollbar-thumb {
   background: #c1d3fb; background-image: linear-gradient(to right, #c9d8fc 0, #c1d3fb 50%, #a9c1f5 100%);
 }
 html[data-retro="windowsxp"] ::-webkit-scrollbar-button:single-button { display: block; height: 17px; border: 1px solid #ffffff; border-radius: 3px; background: #c1d3fb; }
+
+/* ======================================================================================================================
+   windows phone: metro. black, the big thin lowercase headings, square everything, the accent's cobalt, the places as
+   the pivot's words along the top
+   ==================================================================================================================== */
+html[data-retro="winphone"] body { background: #000000; color: #ffffff; font-family: "Segoe WP", "Segoe UI", Tahoma, Arial, sans-serif; font-size: 16px; }
+html[data-retro="winphone"] .hero h1 { color: #ffffff; font-weight: 300; text-transform: lowercase; letter-spacing: -1px; }
+html[data-retro="winphone"] .hero h1 span { color: #1ba1e2; background: none; -webkit-text-fill-color: #1ba1e2; }
+html[data-retro="winphone"] h2 { color: #ffffff; font-weight: 300; text-transform: lowercase; }
+html[data-retro="winphone"] .muted, html[data-retro="winphone"] .by, html[data-retro="winphone"] .label, html[data-retro="winphone"] .lead, html[data-retro="winphone"] .intro { color: #a0a0a0; }
+html[data-retro="winphone"] a { color: #1ba1e2; }
+html[data-retro="winphone"] .title { color: #ffffff; }
+html[data-retro="winphone"] .card, html[data-retro="winphone"] .card.raised, html[data-retro="winphone"] .card.plain { background: #000000; color: #ffffff; border: 0; border-radius: 0; box-shadow: none; }
+html[data-retro="winphone"] .btn, html[data-retro="winphone"] a.btn, html[data-retro="winphone"] .chip { background: transparent; background-image: none; color: #ffffff; border: 3px solid #ffffff; border-radius: 0; box-shadow: none; font-weight: 600; }
+html[data-retro="winphone"] .btn:active, html[data-retro="winphone"] .chip:active { background: #1ba1e2; border-color: #1ba1e2; }
+html[data-retro="winphone"] .round { background: transparent; color: #ffffff; border-radius: 50%; box-shadow: inset 0 0 0 2px #ffffff; }
+html[data-retro="winphone"] .field { background: #ffffff; color: #000000; border: 3px solid #ffffff; border-radius: 0; box-shadow: none; }
+html[data-retro="winphone"] .field:focus { border-color: #1ba1e2; outline: 0; }
+html[data-retro="winphone"][data-mode="page"][data-form="phone"] .sys-tabs { top: 0; bottom: auto; background: #000000; white-space: nowrap; overflow: hidden; }
+html[data-retro="winphone"] .sys-tabs a { padding: 10px 0 6px; color: #555555; font-size: 22px; line-height: 26px; font-weight: 300; text-transform: lowercase; }
+html[data-retro="winphone"] .sys-tabs a svg { display: none; }
+html[data-retro="winphone"] .sys-tabs a[aria-current] { color: #ffffff; }
+html[data-retro="winphone"][data-mode="page"][data-form="phone"] body { padding-top: 46px; }
+html[data-retro="winphone"][data-mode="page"][data-form="phone"] .page { padding-bottom: 24px; }
+html[data-retro="winphone"] .sys-side { background: #000000; border-right: 1px solid #333333; }
+html[data-retro="winphone"] .sys-side a { color: #ffffff; font-size: 20px; font-weight: 300; text-transform: lowercase; }
+html[data-retro="winphone"] .sys-side a[aria-current] { color: #1ba1e2; }
+html[data-retro="winphone"] .dock-shelf { display: block; background: #1f1f1f; }
+html[data-retro="winphone"] .sys-dock .tile { border-radius: 0; box-shadow: none; }
+html[data-retro="winphone"] .sys-dock .dock-name { color: #ffffff; text-transform: lowercase; }
+html[data-retro="winphone"] .bubble { background: #1ba1e2; color: #ffffff; border-radius: 0; }
+html[data-retro="winphone"] .msg.mine .bubble { background: #1279ab; }
+html[data-retro="winphone"] .room { background: #000000; border: 0; }
+html[data-retro="winphone"] .bell-panel { background: #1f1f1f; color: #ffffff; border: 0; border-radius: 0; }
+html[data-retro="winphone"] ::selection { background: #1ba1e2; color: #ffffff; }
+
+/* ======================================================================================================================
+   blackberry 10: dark gray, slate, its blue, the action bar along the bottom
+   ==================================================================================================================== */
+html[data-retro="blackberry"] body { background: #121212; color: #f0f0f0; font-family: "Slate Pro", "BBAlpha Sans", Arial, sans-serif; font-size: 16px; }
+html[data-retro="blackberry"] .hero h1, html[data-retro="blackberry"] h2, html[data-retro="blackberry"] .title { color: #ffffff; font-weight: normal; letter-spacing: 0; }
+html[data-retro="blackberry"] .hero h1 span { color: #00a8df; background: none; -webkit-text-fill-color: #00a8df; }
+html[data-retro="blackberry"] .muted, html[data-retro="blackberry"] .by, html[data-retro="blackberry"] .label, html[data-retro="blackberry"] .lead, html[data-retro="blackberry"] .intro { color: #9a9a9a; }
+html[data-retro="blackberry"] a { color: #00a8df; }
+html[data-retro="blackberry"] .card, html[data-retro="blackberry"] .card.raised, html[data-retro="blackberry"] .card.plain { background: #262626; color: #f0f0f0; border: 0; border-bottom: 1px solid #3a3a3a; border-radius: 0; box-shadow: none; }
+html[data-retro="blackberry"] .btn, html[data-retro="blackberry"] a.btn, html[data-retro="blackberry"] .chip { background: #3a3a3a; background-image: linear-gradient(to bottom, #4a4a4a 0, #2f2f2f 100%); color: #ffffff; border: 1px solid #1a1a1a; border-radius: 4px; box-shadow: none; }
+html[data-retro="blackberry"] .btn:active { background: #00a8df; }
+html[data-retro="blackberry"] .round { background: #3a3a3a; color: #ffffff; box-shadow: none; }
+html[data-retro="blackberry"] .field { background: #ffffff; color: #000000; border: 2px solid #00a8df; border-radius: 3px; box-shadow: none; }
+html[data-retro="blackberry"] .sys-tabs { background: #1f1f1f; background-image: linear-gradient(to bottom, #2e2e2e 0, #141414 100%); border-top: 1px solid #3a3a3a; }
+html[data-retro="blackberry"] .sys-tabs a { color: #bdbdbd; }
+html[data-retro="blackberry"] .sys-tabs a[aria-current] { color: #ffffff; box-shadow: inset 0 3px 0 #00a8df; }
+html[data-retro="blackberry"] .sys-side { background: #1f1f1f; border-right: 1px solid #3a3a3a; }
+html[data-retro="blackberry"] .sys-side a { color: #f0f0f0; }
+html[data-retro="blackberry"] .sys-side a[aria-current] { background: #00a8df; color: #ffffff; }
+html[data-retro="blackberry"] .dock-shelf { display: block; background: #1f1f1f; }
+html[data-retro="blackberry"] .sys-dock .tile { border-radius: 6px; }
+html[data-retro="blackberry"] .sys-dock .dock-name { color: #ffffff; }
+html[data-retro="blackberry"] .bubble { background: #3a3a3a; color: #ffffff; border-radius: 4px; }
+html[data-retro="blackberry"] .msg.mine .bubble { background: #006f93; }
+html[data-retro="blackberry"] .room { background: #121212; border: 0; }
+html[data-retro="blackberry"] .bell-panel { background: #262626; color: #f0f0f0; border: 1px solid #3a3a3a; border-radius: 4px; }
+
+/* ======================================================================================================================
+   symbian (s60 to belle): the blue, white type, the highlighted row's gradient, the two words of the softkeys along
+   the bottom
+   ==================================================================================================================== */
+html[data-retro="symbian"] body { background: #0b4ea2; background-image: linear-gradient(to bottom, #1565c0 0, #0b3d82 100%); color: #ffffff; font-family: "Nokia Sans", "Nokia Pure Text", Tahoma, Arial, sans-serif; font-size: 15px; }
+html[data-retro="symbian"] .hero h1, html[data-retro="symbian"] h2, html[data-retro="symbian"] .title { color: #ffffff; letter-spacing: 0; }
+html[data-retro="symbian"] .hero h1 span { color: #a9d1ff; background: none; -webkit-text-fill-color: #a9d1ff; }
+html[data-retro="symbian"] .muted, html[data-retro="symbian"] .by, html[data-retro="symbian"] .label, html[data-retro="symbian"] .lead, html[data-retro="symbian"] .intro { color: #cfe2ff; }
+html[data-retro="symbian"] a { color: #ffffff; }
+html[data-retro="symbian"] .card, html[data-retro="symbian"] .card.raised, html[data-retro="symbian"] .card.plain { background: rgba(0, 0, 0, 0.25); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 6px; box-shadow: none; }
+html[data-retro="symbian"] .btn, html[data-retro="symbian"] a.btn, html[data-retro="symbian"] .chip { color: #000000; border: 1px solid #5a7fb5; border-radius: 6px; box-shadow: none; background: #e6eef8; background-image: linear-gradient(to bottom, #ffffff 0, #c9daf1 100%); }
+html[data-retro="symbian"] .btn:active { background-image: linear-gradient(to bottom, #6cc04a 0, #3e8f1f 100%); color: #ffffff; }
+html[data-retro="symbian"] .round { background: rgba(255, 255, 255, 0.2); color: #ffffff; box-shadow: none; }
+html[data-retro="symbian"] .field { background: #ffffff; color: #000000; border: 1px solid #5a7fb5; border-radius: 4px; box-shadow: none; }
+html[data-retro="symbian"] .sys-tabs { background: #000000; background-image: linear-gradient(to bottom, #3a3a3a 0, #000000 100%); }
+html[data-retro="symbian"] .sys-tabs a { color: #ffffff; font-size: 12px; }
+html[data-retro="symbian"] .sys-tabs a[aria-current] { background-image: linear-gradient(to bottom, #6cc04a 0, #3e8f1f 100%); }
+html[data-retro="symbian"] .sys-side { background: rgba(0, 0, 0, 0.3); border-right: 1px solid rgba(255, 255, 255, 0.2); }
+html[data-retro="symbian"] .sys-side a { color: #ffffff; }
+html[data-retro="symbian"] .sys-side a[aria-current] { background-image: linear-gradient(to bottom, #6cc04a 0, #3e8f1f 100%); border-radius: 4px; }
+html[data-retro="symbian"] .dock-shelf { display: block; background: #000000; }
+html[data-retro="symbian"] .sys-dock .dock-name { color: #ffffff; }
+html[data-retro="symbian"] .bubble { background: #ffffff; color: #000000; border-radius: 6px; }
+html[data-retro="symbian"] .msg.mine .bubble { background: #c9daf1; }
+html[data-retro="symbian"] .room { background: rgba(0, 0, 0, 0.2); border: 0; }
+html[data-retro="symbian"] .bell-panel { background: #0b3d82; color: #ffffff; border: 1px solid #5a7fb5; border-radius: 6px; }
+
+/* ======================================================================================================================
+   palm webos: the cards, a dark bar on top of each app, light gray underneath, prelude, the round gray buttons
+   ==================================================================================================================== */
+html[data-retro="palm"] body { background: #e5e5e5; color: #000000; font-family: Prelude, "Helvetica Neue", Arial, sans-serif; font-size: 16px; padding-top: 50px; }
+html[data-retro="palm"] body:before { content: "iDEALISTIC\00AE"; position: fixed; z-index: 35; top: 0; left: 0; right: 0; height: 50px; padding: 0 16px; background: #2b2b2b; background-image: linear-gradient(to bottom, #4a4a4a 0, #1e1e1e 100%); color: #ffffff; font: bold 18px/50px Prelude, Arial, sans-serif; text-align: center; }
+html[data-retro="palm"] .top { position: fixed; z-index: 36; top: 4px; right: 4px; }
+html[data-retro="palm"] .top .ends .round { background: transparent; box-shadow: none; color: #ffffff; }
+html[data-retro="palm"] .hero h1, html[data-retro="palm"] h2, html[data-retro="palm"] .title { color: #000000; letter-spacing: 0; }
+html[data-retro="palm"] .hero h1 span { color: #555555; background: none; -webkit-text-fill-color: #555555; }
+html[data-retro="palm"] .muted, html[data-retro="palm"] .by, html[data-retro="palm"] .label { color: #666666; }
+html[data-retro="palm"] a { color: #1e6fd1; }
+html[data-retro="palm"] .card, html[data-retro="palm"] .card.raised, html[data-retro="palm"] .card.plain { background: #ffffff; border: 0; border-radius: 10px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); }
+html[data-retro="palm"] .btn, html[data-retro="palm"] a.btn, html[data-retro="palm"] .chip { color: #000000; border: 1px solid #9a9a9a; border-radius: 20px; box-shadow: none; background: #dddddd; background-image: linear-gradient(to bottom, #f6f6f6 0, #cfcfcf 100%); }
+html[data-retro="palm"] .btn:not(.soft):not(.plain) { color: #ffffff; border-color: #3a3a3a; background-image: linear-gradient(to bottom, #6a6a6a 0, #2b2b2b 100%); }
+html[data-retro="palm"] .round { background: #dddddd; color: #000000; box-shadow: none; }
+html[data-retro="palm"] .field { background: #ffffff; color: #000000; border: 1px solid #9a9a9a; border-radius: 8px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2); }
+html[data-retro="palm"] .sys-tabs { background: #1e1e1e; }
+html[data-retro="palm"] .sys-tabs a { color: #bbbbbb; }
+html[data-retro="palm"] .sys-tabs a[aria-current] { color: #ffffff; background: #3d3d3d; border-radius: 8px; }
+html[data-retro="palm"] .sys-side { top: 50px; background: #d0d0d0; border-right: 1px solid #aaaaaa; }
+html[data-retro="palm"] .sys-side .sys-brand { display: none; }
+html[data-retro="palm"] .sys-side a { color: #000000; }
+html[data-retro="palm"] .sys-side a[aria-current] { background: #2b2b2b; color: #ffffff; border-radius: 8px; }
+html[data-retro="palm"] .dock-shelf { display: block; background: rgba(0, 0, 0, 0.55); }
+html[data-retro="palm"] .sys-dock .tile { border-radius: 12px; }
+html[data-retro="palm"] .sys-dock .dock-name { color: #ffffff; }
+html[data-retro="palm"] .bubble { background: #ffffff; color: #000000; border: 1px solid #c0c0c0; border-radius: 10px; }
+html[data-retro="palm"] .msg.mine .bubble { background: #d6e6fb; }
+html[data-retro="palm"] .room { background: #e5e5e5; border: 0; }
+html[data-retro="palm"] .bell-panel { background: #ffffff; border: 0; border-radius: 10px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
+
+/* ======================================================================================================================
+   mac os 8 and 9 (platinum) and system 7: no sidebar then, the places are the menu bar along the top. platinum's
+   gray and bevels, charcoal; system 7 in black and white, chicago
+   ==================================================================================================================== */
+html[data-retro="mac9"] body { background: #dddddd; color: #000000; font-family: Charcoal, "Charcoal CY", Geneva, Verdana, sans-serif; font-size: 13px; }
+html[data-retro="system7"] body { background: #ffffff; color: #000000; font-family: Chicago, ChicagoFLF, Geneva, Verdana, sans-serif; font-size: 13px; }
+html[data-retro="mac9"] .hero h1, html[data-retro="mac9"] h2, html[data-retro="mac9"] .title, html[data-retro="system7"] .hero h1, html[data-retro="system7"] h2, html[data-retro="system7"] .title { color: #000000; letter-spacing: 0; text-shadow: none; }
+html[data-retro="mac9"] .hero h1 span { color: #4a4aa8; background: none; -webkit-text-fill-color: #4a4aa8; }
+html[data-retro="system7"] .hero h1 span { color: #000000; background: none; -webkit-text-fill-color: #000000; text-decoration: underline; }
+html[data-retro="mac9"] .muted, html[data-retro="mac9"] .by, html[data-retro="mac9"] .label { color: #444444; }
+html[data-retro="system7"] .muted, html[data-retro="system7"] .by, html[data-retro="system7"] .label, html[data-retro="system7"] .lead { color: #000000; }
+html[data-retro="mac9"] a { color: #0000cc; }
+html[data-retro="system7"] a { color: #000000; text-decoration: underline; }
+/* the window: platinum's beveled frame; system 7's black line with its drop shadow */
+html[data-retro="mac9"] .card, html[data-retro="mac9"] .card.raised, html[data-retro="mac9"] .card.plain { background: #eeeeee; border: 1px solid #000000; border-radius: 0; box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #999999, 1px 1px 0 #777777; }
+html[data-retro="system7"] .card, html[data-retro="system7"] .card.raised, html[data-retro="system7"] .card.plain { background: #ffffff; border: 1px solid #000000; border-radius: 0; box-shadow: 2px 2px 0 #000000; }
+html[data-retro="mac9"] .btn, html[data-retro="mac9"] a.btn, html[data-retro="mac9"] .chip { min-height: 0; padding: 2px 14px; color: #000000; border: 1px solid #000000; border-radius: 4px; font-weight: normal; font-size: 12px; background: #dddddd; background-image: none; box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #888888; }
+html[data-retro="mac9"] .btn:not(.soft):not(.plain) { box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #888888, 0 0 0 2px #dddddd, 0 0 0 3px #000000; }
+html[data-retro="mac9"] .btn:active { background: #666666; color: #ffffff; }
+html[data-retro="system7"] .btn, html[data-retro="system7"] a.btn, html[data-retro="system7"] .chip { min-height: 0; padding: 2px 14px; color: #000000; border: 1px solid #000000; border-radius: 8px; font-weight: normal; font-size: 12px; background: #ffffff; background-image: none; box-shadow: none; text-decoration: none; }
+html[data-retro="system7"] .btn:not(.soft):not(.plain) { box-shadow: 0 0 0 2px #ffffff, 0 0 0 5px #000000; }
+html[data-retro="system7"] .btn:active { background: #000000; color: #ffffff; }
+html[data-retro="mac9"] .round, html[data-retro="system7"] .round { background: transparent; color: #000000; box-shadow: none; }
+html[data-retro="mac9"] .field, html[data-retro="system7"] .field { background: #ffffff; color: #000000; border: 1px solid #000000; border-radius: 0; box-shadow: inset 1px 1px 0 #888888; font-size: 13px; }
+html[data-retro="system7"] .field { box-shadow: none; }
+/* the menu bar */
+html[data-retro="mac9"][data-mode="page"] .sys-side, html[data-retro="system7"][data-mode="page"] .sys-side, html[data-retro="mac9"][data-mode="page"] .sys-tabs, html[data-retro="system7"][data-mode="page"] .sys-tabs {
+  display: block; position: fixed; z-index: 40; top: 0; left: 0; right: 0; bottom: auto; width: auto; height: 22px; padding: 0 8px; overflow: hidden; white-space: nowrap;
+  background: #ffffff; border: 0; border-bottom: 1px solid #000000;
+}
+html[data-retro="mac9"][data-mode="page"] .sys-side { background: #dddddd; background-image: linear-gradient(to bottom, #f2f2f2 0, #d4d4d4 100%); }
+html[data-retro="mac9"] .sys-side .sys-brand, html[data-retro="system7"] .sys-side .sys-brand { display: inline-block; padding: 0 10px; font-size: 13px; line-height: 22px; color: #000000; }
+html[data-retro="mac9"] .sys-side .sys-gap, html[data-retro="system7"] .sys-side .sys-gap { display: none; }
+html[data-retro="mac9"] .sys-side a, html[data-retro="system7"] .sys-side a, html[data-retro="mac9"] .sys-tabs a, html[data-retro="system7"] .sys-tabs a { display: inline-block; margin: 0; padding: 0 9px; color: #000000; font-size: 12px; line-height: 22px; border-radius: 0; }
+html[data-retro="mac9"] .sys-side a svg, html[data-retro="system7"] .sys-side a svg, html[data-retro="mac9"] .sys-tabs a svg, html[data-retro="system7"] .sys-tabs a svg { display: none; }
+html[data-retro="mac9"] .sys-side a[aria-current], html[data-retro="mac9"] .sys-tabs a[aria-current] { background: #3333cc; color: #ffffff; }
+html[data-retro="system7"] .sys-side a[aria-current], html[data-retro="system7"] .sys-tabs a[aria-current] { background: #000000; color: #ffffff; }
+html[data-retro="mac9"][data-mode="page"] .page, html[data-retro="system7"][data-mode="page"] .page { margin-left: 0; padding-top: 22px; padding-bottom: 20px; }
+html[data-retro="mac9"] .top, html[data-retro="system7"] .top { top: 28px; }
+html[data-retro="mac9"] .dock-shelf { display: block; background: #dddddd; border-top: 1px solid #000000; }
+html[data-retro="system7"] .dock-shelf { display: block; background: #ffffff; border-top: 1px solid #000000; }
+html[data-retro="mac9"] .sys-dock .tile, html[data-retro="system7"] .sys-dock .tile { border-radius: 0; box-shadow: none; }
+html[data-retro="system7"] .sys-dock .tile, html[data-retro="system7"] img { -webkit-filter: grayscale(1) contrast(1.4); filter: grayscale(1) contrast(1.4); }
+html[data-retro="mac9"] .sys-dock .dock-name, html[data-retro="system7"] .sys-dock .dock-name { color: #000000; }
+html[data-retro="mac9"] .bubble, html[data-retro="system7"] .bubble { background: #ffffff; color: #000000; border: 1px solid #000000; border-radius: 8px; }
+html[data-retro="mac9"] .msg.mine .bubble { background: #ccccff; }
+html[data-retro="system7"] .msg.mine .bubble { background: #000000; color: #ffffff; }
+html[data-retro="mac9"] .room, html[data-retro="system7"] .room { background: #ffffff; border: 1px solid #000000; }
+html[data-retro="mac9"] .bell-panel, html[data-retro="system7"] .bell-panel { background: #ffffff; color: #000000; border: 1px solid #000000; border-radius: 0; box-shadow: 2px 2px 0 #000000; }
+html[data-retro="system7"] ::selection { background: #000000; color: #ffffff; }
+html[data-retro="mac9"] ::selection { background: #ccccff; }
+
+/* ======================================================================================================================
+   windows 8 and 8.1: the modern ui. dark, segoe ui light, square tiles in colour, buttons as white outlines
+   ==================================================================================================================== */
+html[data-retro="windows8"] body { background: #1d1d1d; color: #ffffff; font-family: "Segoe UI", Tahoma, Arial, sans-serif; font-size: 15px; }
+html[data-retro="windows8"] .hero h1 { color: #ffffff; font-weight: 300; letter-spacing: 0; }
+html[data-retro="windows8"] .hero h1 span { color: #b4a7d6; background: none; -webkit-text-fill-color: #b4a7d6; }
+html[data-retro="windows8"] h2, html[data-retro="windows8"] .title { color: #ffffff; font-weight: 300; }
+html[data-retro="windows8"] .muted, html[data-retro="windows8"] .by, html[data-retro="windows8"] .label, html[data-retro="windows8"] .lead, html[data-retro="windows8"] .intro { color: #a6a6a6; }
+html[data-retro="windows8"] a { color: #9e7ddb; }
+html[data-retro="windows8"] .card, html[data-retro="windows8"] .card.raised, html[data-retro="windows8"] .card.plain { background: #2d2d2d; color: #ffffff; border: 0; border-radius: 0; box-shadow: none; }
+html[data-retro="windows8"] .btn, html[data-retro="windows8"] a.btn, html[data-retro="windows8"] .chip { min-height: 0; padding: 4px 16px; background: transparent; background-image: none; color: #ffffff; border: 2px solid #ffffff; border-radius: 0; box-shadow: none; font-weight: 600; }
+html[data-retro="windows8"] .btn:hover, html[data-retro="windows8"] .chip:hover { background: #3a3a3a; }
+html[data-retro="windows8"] .btn:active { background: #ffffff; color: #000000; }
+html[data-retro="windows8"] .round { background: transparent; color: #ffffff; border-radius: 50%; box-shadow: inset 0 0 0 2px #ffffff; }
+html[data-retro="windows8"] .top .ends .round { box-shadow: none; }
+html[data-retro="windows8"] .field { background: #ffffff; color: #000000; border: 2px solid #ffffff; border-radius: 0; box-shadow: none; }
+html[data-retro="windows8"] .field:focus { border-color: #4617b4; outline: 0; }
+html[data-retro="windows8"] .sys-tabs, html[data-retro="windows8"] .sys-side { background: #4617b4; border: 0; }
+html[data-retro="windows8"] .sys-tabs a, html[data-retro="windows8"] .sys-side a { color: #ffffff; }
+html[data-retro="windows8"] .sys-side .sys-brand { color: #ffffff; font-weight: 300; font-size: 20px; }
+html[data-retro="windows8"] .sys-tabs a[aria-current], html[data-retro="windows8"] .sys-side a[aria-current] { background: #5b2fd0; }
+html[data-retro="windows8"][data-mode="app"] .sys-dock { text-align: left; }
+html[data-retro="windows8"] .dock-shelf { display: block; padding: 12px; background: #180052; }
+html[data-retro="windows8"] .sys-dock a { width: 120px; height: 120px; margin: 0 6px 0 0; background: #4617b4; text-align: left; position: relative; }
+html[data-retro="windows8"] .sys-dock .tile { width: 48px; height: 48px; margin: 24px 36px 0; border-radius: 0; box-shadow: none; background: transparent; }
+html[data-retro="windows8"] .sys-dock .dock-name { position: absolute; left: 8px; bottom: 6px; color: #ffffff; text-align: left; }
+html[data-retro="windows8"][data-mode="app"] .page { padding-bottom: 160px; }
+html[data-retro="windows8"] .bubble { background: #3a3a3a; color: #ffffff; border-radius: 0; }
+html[data-retro="windows8"] .msg.mine .bubble { background: #4617b4; }
+html[data-retro="windows8"] .room { background: #1d1d1d; border: 0; }
+html[data-retro="windows8"] .bell-panel { background: #2d2d2d; color: #ffffff; border: 2px solid #4617b4; border-radius: 0; }
+html[data-retro="windows8"] ::selection { background: #4617b4; color: #ffffff; }
+
+/* ======================================================================================================================
+   windows vista: aero's first. explorer's white with the blue-green navigation pane, the glossy buttons, the black
+   glass taskbar and the round start orb
+   ==================================================================================================================== */
+html[data-retro="vista"] body { background: #ffffff; color: #000000; font-family: "Segoe UI", Tahoma, Arial, sans-serif; font-size: 13px; }
+html[data-retro="vista"] .hero h1 { color: #1e395b; font-weight: normal; letter-spacing: 0; }
+html[data-retro="vista"] .hero h1 span { color: #3c7fb1; background: none; -webkit-text-fill-color: #3c7fb1; }
+html[data-retro="vista"] h2 { color: #003399; font-weight: normal; }
+html[data-retro="vista"] .muted, html[data-retro="vista"] .by, html[data-retro="vista"] .label { color: #5b6d84; }
+html[data-retro="vista"] a { color: #0066cc; }
+html[data-retro="vista"] .card, html[data-retro="vista"] .card.raised, html[data-retro="vista"] .card.plain { background: #ffffff; border: 1px solid #c5d3e2; border-radius: 4px; box-shadow: none; background-image: linear-gradient(to bottom, #ffffff 0, #f2f6fb 100%); }
+html[data-retro="vista"] .btn, html[data-retro="vista"] a.btn, html[data-retro="vista"] .chip {
+  min-height: 0; padding: 3px 16px; border: 1px solid #707070; border-radius: 3px; color: #000000; font-weight: normal; font-size: 13px; line-height: 18px; box-shadow: inset 0 0 0 1px #ffffff;
+  background: #e6e6e6; background-image: linear-gradient(to bottom, #f2f2f2 0, #ebebeb 50%, #dddddd 51%, #cfcfcf 100%);
+}
+html[data-retro="vista"] .btn:hover, html[data-retro="vista"] .chip:hover { border-color: #3c7fb1; background-image: linear-gradient(to bottom, #eaf6fd 0, #d9f0fc 50%, #bee6fd 51%, #a7d9f5 100%); }
+html[data-retro="vista"] .round { background: #f2f2f2; color: #1e395b; box-shadow: 0 0 0 1px #8e8f8f; }
+html[data-retro="vista"] .top .ends .round { background: transparent; box-shadow: none; }
+html[data-retro="vista"] .field { background: #ffffff; border: 1px solid #abadb3; border-radius: 2px; box-shadow: none; color: #000000; font-size: 13px; }
+html[data-retro="vista"] .sys-side { background: #e7f0f9; background-image: linear-gradient(to right, #dcebf4 0, #f0f6fb 100%); border-right: 1px solid #a5bfd8; }
+html[data-retro="vista"] .sys-side .sys-brand { color: #1e3287; font-weight: normal; font-size: 13px; }
+html[data-retro="vista"] .sys-side a { padding: 2px 8px; border: 1px solid transparent; border-radius: 3px; color: #1e395b; font-size: 13px; }
+html[data-retro="vista"] .sys-side a svg { width: 16px; height: 16px; color: #1e6fcd; vertical-align: -3px; }
+html[data-retro="vista"] .sys-side a[aria-current] { border-color: #7da2ce; background: #cfe3fa; background-image: linear-gradient(to bottom, #e3eefb 0, #c3dbf8 100%); }
+html[data-retro="vista"] .sys-tabs { background: #1c2a3a; }
+html[data-retro="vista"] .sys-tabs a { color: #dfe8f2; }
+html[data-retro="vista"] .sys-tabs a[aria-current] { background: rgba(255, 255, 255, 0.18); }
+html[data-retro="vista"][data-mode="app"] .sys-dock { text-align: left; }
+html[data-retro="vista"] .dock-shelf { display: block; height: 30px; padding: 0 0 0 50px; background: #000000; background-image: linear-gradient(to bottom, #4a4f56 0, #1d2126 50%, #000000 51%, #0d0f12 100%); border-top: 1px solid #6a7179; }
+html[data-retro="vista"] .dock-shelf:before {
+  content: ""; position: absolute; left: 6px; bottom: 0; width: 34px; height: 34px; border-radius: 50%;
+  background: #2b6ac4; background-image: radial-gradient(circle at 50% 35%, #a8ddff 0, #3a86d8 40%, #0d2e66 100%); box-shadow: 0 0 0 1px #000000, inset 0 1px 1px rgba(255, 255, 255, 0.7);
+}
+html[data-retro="vista"] .sys-dock a { width: auto; height: 24px; margin: 3px 2px 0; padding: 0 10px 0 4px; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 3px; background: rgba(255, 255, 255, 0.08); color: #ffffff; text-align: left; white-space: nowrap; }
+html[data-retro="vista"] .sys-dock a[aria-current] { background: rgba(255, 255, 255, 0.22); }
+html[data-retro="vista"] .sys-dock .tile { width: 16px; height: 16px; margin: 4px 6px 0 0; border-radius: 2px; box-shadow: none; vertical-align: top; }
+html[data-retro="vista"] .sys-dock .dock-name { display: inline-block; margin: 0; color: #ffffff; font-size: 11px; line-height: 24px; vertical-align: top; }
+html[data-retro="vista"][data-mode="app"] .page { padding-bottom: 50px; }
+html[data-retro="vista"] .bubble { background: #f0f0f0; color: #000000; border: 1px solid #cccccc; border-radius: 4px; }
+html[data-retro="vista"] .msg.mine .bubble { background: #dcebfc; border-color: #7da2ce; }
+html[data-retro="vista"] .room { background: #ffffff; border: 1px solid #c5d3e2; }
+html[data-retro="vista"] .bell-panel { background: #ffffff; color: #000000; border: 1px solid #979797; border-radius: 0; box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3); }
+html[data-retro="vista"] ::selection { background: #3399ff; color: #ffffff; }
+
+/* ======================================================================================================================
+   windows 95, 98, me and 2000: the gray, the raised and sunken edges, the navy title (a fade from 98 on), ms sans serif,
+   the gray taskbar and its start button
+   ==================================================================================================================== */
+html[data-retro="windows98"] body, html[data-retro="windows95"] body { background: #c0c0c0; color: #000000; font-family: "MS Sans Serif", "Microsoft Sans Serif", Tahoma, Arial, sans-serif; font-size: 12px; }
+html[data-retro="windows98"] .hero h1, html[data-retro="windows95"] .hero h1, html[data-retro="windows98"] h2, html[data-retro="windows95"] h2, html[data-retro="windows98"] .title, html[data-retro="windows95"] .title { color: #000000; font-weight: bold; letter-spacing: 0; }
+html[data-retro="windows98"] .hero h1 span, html[data-retro="windows95"] .hero h1 span { color: #000080; background: none; -webkit-text-fill-color: #000080; }
+html[data-retro="windows98"] .muted, html[data-retro="windows95"] .muted, html[data-retro="windows98"] .by, html[data-retro="windows95"] .by, html[data-retro="windows98"] .label, html[data-retro="windows95"] .label { color: #404040; }
+html[data-retro="windows98"] a, html[data-retro="windows95"] a { color: #0000ff; }
+/* a window: raised gray, its title bar navy */
+html[data-retro="windows98"] .card, html[data-retro="windows95"] .card, html[data-retro="windows98"] .card.raised, html[data-retro="windows95"] .card.raised, html[data-retro="windows98"] .card.plain, html[data-retro="windows95"] .card.plain {
+  background: #c0c0c0; border: 2px solid; border-color: #ffffff #000000 #000000 #ffffff; border-radius: 0; box-shadow: inset 1px 1px 0 #dfdfdf, inset -1px -1px 0 #808080; padding-top: 30px; position: relative;
+}
+html[data-retro="windows98"] .card:before, html[data-retro="windows95"] .card:before { content: ""; position: absolute; top: 3px; left: 3px; right: 3px; height: 18px; background: #000080; }
+html[data-retro="windows98"] .card:before { background-image: linear-gradient(to right, #000080 0, #1084d0 100%); }
+html[data-retro="windows98"] .btn, html[data-retro="windows95"] .btn, html[data-retro="windows98"] a.btn, html[data-retro="windows95"] a.btn, html[data-retro="windows98"] .chip, html[data-retro="windows95"] .chip {
+  min-height: 0; padding: 4px 14px; color: #000000; background: #c0c0c0; background-image: none; border: 2px solid; border-color: #ffffff #000000 #000000 #ffffff; border-radius: 0;
+  box-shadow: inset 1px 1px 0 #dfdfdf, inset -1px -1px 0 #808080; font-weight: normal; font-size: 12px; line-height: 16px;
+}
+html[data-retro="windows98"] .btn:active, html[data-retro="windows95"] .btn:active { border-color: #000000 #ffffff #ffffff #000000; box-shadow: inset 1px 1px 0 #808080; }
+html[data-retro="windows98"] .round, html[data-retro="windows95"] .round { background: #c0c0c0; color: #000000; border-radius: 0; box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #000000; }
+html[data-retro="windows98"] .field, html[data-retro="windows95"] .field { background: #ffffff; color: #000000; border: 2px solid; border-color: #808080 #ffffff #ffffff #808080; border-radius: 0; box-shadow: inset 1px 1px 0 #000000; font-size: 12px; }
+html[data-retro="windows98"] .sys-side, html[data-retro="windows95"] .sys-side { background: #c0c0c0; border-right: 2px solid #808080; }
+html[data-retro="windows98"] .sys-side .sys-brand, html[data-retro="windows95"] .sys-side .sys-brand { color: #ffffff; background: #000080; font-size: 12px; }
+html[data-retro="windows98"] .sys-side a, html[data-retro="windows95"] .sys-side a { color: #000000; font-size: 12px; }
+html[data-retro="windows98"] .sys-side a[aria-current], html[data-retro="windows95"] .sys-side a[aria-current] { background: #000080; color: #ffffff; }
+html[data-retro="windows98"] .sys-tabs, html[data-retro="windows95"] .sys-tabs { background: #c0c0c0; border-top: 2px solid #ffffff; }
+html[data-retro="windows98"] .sys-tabs a, html[data-retro="windows95"] .sys-tabs a { color: #000000; }
+html[data-retro="windows98"] .sys-tabs a[aria-current], html[data-retro="windows95"] .sys-tabs a[aria-current] { box-shadow: inset 1px 1px 0 #000000, inset -1px -1px 0 #ffffff; background: #d4d4d4; }
+/* the taskbar: start, then a button for each place */
+html[data-retro="windows98"][data-mode="app"] .sys-dock, html[data-retro="windows95"][data-mode="app"] .sys-dock { text-align: left; }
+html[data-retro="windows98"] .dock-shelf, html[data-retro="windows95"] .dock-shelf { display: block; height: 28px; padding: 0 0 0 62px; background: #c0c0c0; border-top: 2px solid #ffffff; }
+html[data-retro="windows98"] .dock-shelf:before, html[data-retro="windows95"] .dock-shelf:before {
+  content: "Start"; position: absolute; left: 2px; bottom: 2px; width: 54px; height: 22px; color: #000000; font: bold 12px/22px "MS Sans Serif", Tahoma, Arial, sans-serif; text-align: center;
+  background: #c0c0c0; border: 1px solid; border-color: #ffffff #000000 #000000 #ffffff;
+}
+html[data-retro="windows98"] .sys-dock a, html[data-retro="windows95"] .sys-dock a { width: auto; height: 22px; margin: 3px 2px 0; padding: 0 8px 0 3px; background: #c0c0c0; border: 1px solid; border-color: #ffffff #000000 #000000 #ffffff; border-radius: 0; color: #000000; text-align: left; white-space: nowrap; }
+html[data-retro="windows98"] .sys-dock a[aria-current], html[data-retro="windows95"] .sys-dock a[aria-current] { border-color: #000000 #ffffff #ffffff #000000; background: #d4d4d4; }
+html[data-retro="windows98"] .sys-dock .tile, html[data-retro="windows95"] .sys-dock .tile { width: 16px; height: 16px; margin: 3px 5px 0 0; border-radius: 0; box-shadow: none; vertical-align: top; }
+html[data-retro="windows98"] .sys-dock .dock-name, html[data-retro="windows95"] .sys-dock .dock-name { display: inline-block; margin: 0; color: #000000; font-size: 11px; line-height: 22px; vertical-align: top; }
+html[data-retro="windows98"][data-mode="app"] .page, html[data-retro="windows95"][data-mode="app"] .page { padding-bottom: 46px; }
+html[data-retro="windows98"] .bubble, html[data-retro="windows95"] .bubble { background: #ffffff; color: #000000; border: 1px solid #808080; border-radius: 0; }
+html[data-retro="windows98"] .msg.mine .bubble, html[data-retro="windows95"] .msg.mine .bubble { background: #ffffe1; }
+html[data-retro="windows98"] .room, html[data-retro="windows95"] .room { background: #ffffff; border: 2px solid; border-color: #808080 #ffffff #ffffff #808080; }
+html[data-retro="windows98"] .bell-panel, html[data-retro="windows95"] .bell-panel { background: #c0c0c0; color: #000000; border: 2px solid; border-color: #ffffff #000000 #000000 #ffffff; border-radius: 0; box-shadow: none; }
+html[data-retro="windows98"] ::selection, html[data-retro="windows95"] ::selection { background: #000080; color: #ffffff; }
+html[data-retro="windows98"], html[data-retro="windows95"] { scrollbar-face-color: #c0c0c0; scrollbar-track-color: #dfdfdf; scrollbar-arrow-color: #000000; scrollbar-shadow-color: #808080; scrollbar-highlight-color: #ffffff; scrollbar-darkshadow-color: #000000; }
+html[data-retro="windows98"] ::-webkit-scrollbar, html[data-retro="windows95"] ::-webkit-scrollbar { width: 16px; background: #dfdfdf; }
+html[data-retro="windows98"] ::-webkit-scrollbar-thumb, html[data-retro="windows95"] ::-webkit-scrollbar-thumb { background: #c0c0c0; border: 2px solid; border-color: #ffffff #000000 #000000 #ffffff; }
+
+/* ======================================================================================================================
+   kindle and e-ink: white paper, black type in a book's serif, nothing moves, no shadows, no colour
+   ==================================================================================================================== */
+html[data-retro="kindle"] body { background: #ffffff; color: #000000; font-family: Bookerly, Georgia, "Times New Roman", serif; font-size: 18px; }
+html[data-retro="kindle"] * { -webkit-transition: none !important; transition: none !important; -webkit-animation: none !important; animation: none !important; text-shadow: none !important; }
+html[data-retro="kindle"] .hero h1, html[data-retro="kindle"] h2, html[data-retro="kindle"] .title, html[data-retro="kindle"] .muted, html[data-retro="kindle"] .by, html[data-retro="kindle"] .label, html[data-retro="kindle"] .lead, html[data-retro="kindle"] .intro { color: #000000; letter-spacing: 0; }
+html[data-retro="kindle"] .hero h1 span { color: #000000; background: none; -webkit-text-fill-color: #000000; font-style: italic; }
+html[data-retro="kindle"] a { color: #000000; text-decoration: underline; }
+html[data-retro="kindle"] img, html[data-retro="kindle"] svg, html[data-retro="kindle"] .tile { -webkit-filter: grayscale(1); filter: grayscale(1); }
+html[data-retro="kindle"] .card, html[data-retro="kindle"] .card.raised, html[data-retro="kindle"] .card.plain { background: #ffffff; border: 1px solid #000000; border-radius: 0; box-shadow: none; }
+html[data-retro="kindle"] .btn, html[data-retro="kindle"] a.btn, html[data-retro="kindle"] .chip { background: #ffffff; background-image: none; color: #000000; border: 2px solid #000000; border-radius: 4px; box-shadow: none; text-decoration: none; }
+html[data-retro="kindle"] .btn:active { background: #000000; color: #ffffff; }
+html[data-retro="kindle"] .round { background: #ffffff; color: #000000; box-shadow: none; }
+html[data-retro="kindle"] .field { background: #ffffff; color: #000000; border: 2px solid #000000; border-radius: 0; box-shadow: none; }
+html[data-retro="kindle"] .sys-tabs, html[data-retro="kindle"] .sys-side, html[data-retro="kindle"] .dock-shelf { background: #ffffff; border: 0; border-top: 1px solid #000000; }
+html[data-retro="kindle"] .sys-side { border-top: 0; border-right: 1px solid #000000; }
+html[data-retro="kindle"] .sys-tabs a, html[data-retro="kindle"] .sys-side a, html[data-retro="kindle"] .sys-dock .dock-name { color: #000000; text-decoration: none; }
+html[data-retro="kindle"] .sys-tabs a[aria-current], html[data-retro="kindle"] .sys-side a[aria-current] { background: #000000; color: #ffffff; }
+html[data-retro="kindle"] .bubble { background: #ffffff; color: #000000; border: 1px solid #000000; border-radius: 6px; }
+html[data-retro="kindle"] .msg.mine .bubble { border-width: 2px; }
+html[data-retro="kindle"] .room { background: #ffffff; border: 1px solid #000000; }
+html[data-retro="kindle"] .bell-panel { background: #ffffff; color: #000000; border: 2px solid #000000; border-radius: 0; box-shadow: none; }
+
+/* the bell, help and look on the dark ones: white, and on windows phone below the pivot */
+html[data-retro="winphone"] .top .ends .round, html[data-retro="blackberry"] .top .ends .round, html[data-retro="symbian"] .top .ends .round, html[data-retro="windows8"] .top .ends .round { background: transparent; box-shadow: none; color: #ffffff; }
+html[data-retro="winphone"][data-mode="page"][data-form="phone"] .top { top: 54px; }

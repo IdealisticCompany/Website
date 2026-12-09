@@ -4,30 +4,30 @@
    the older eras plainly, so their own browsers draw them too */
 
 /* settings: the gray, rows on white cards in groups, the gray headings over them */
-html[data-os="ios"] { --bg: #f2f2f7; --surface: #ffffff; }
-@media (prefers-color-scheme: dark) { html[data-os="ios"] { --bg: #000000; --surface: #1c1c1e; } }
+html[data-era="ios"], html[data-era="ios18"] { --bg: #f2f2f7; --surface: #ffffff; }
+@media (prefers-color-scheme: dark) { html[data-era="ios"], html[data-era="ios18"] { --bg: #000000; --surface: #1c1c1e; } }
 
-html[data-os="mac"] { --bg: #ececec; --surface: #ffffff; }
-@media (prefers-color-scheme: dark) { html[data-os="mac"] { --bg: #1e1e1e; --surface: #2a2a2a; } }
+html[data-era="mac"], html[data-era="mac11"] { --bg: #ececec; --surface: #ffffff; }
+@media (prefers-color-scheme: dark) { html[data-era="mac"], html[data-era="mac11"] { --bg: #1e1e1e; --surface: #2a2a2a; } }
 
 html[data-era="mac11"] { --bg: #ececec; --surface: #ffffff; }
 @media (prefers-color-scheme: dark) { html[data-era="mac11"] { --bg: #1e1e1e; --surface: #2a2a2a; } }
 
 html[data-os="ios"] .section > .label, html[data-os="mac"] .section > .label { text-transform: uppercase; font-size: 13px; font-weight: 400; color: var(--label2); }
 /* android's settings: the tonal background, white rows in round groups */
-html[data-os="android"] { --bg: #f0f4f9; --surface: #ffffff; }
-@media (prefers-color-scheme: dark) { html[data-os="android"] { --bg: #131314; --surface: #1e1f20; } }
+html[data-era="android"], html[data-era="android12"] { --bg: #f0f4f9; --surface: #ffffff; }
+@media (prefers-color-scheme: dark) { html[data-era="android"], html[data-era="android12"] { --bg: #131314; --surface: #1e1f20; } }
 
 /* windows' settings: mica, the rows as cards */
-html[data-os="windows"] { --bg: #f3f3f3; --surface: rgba(255, 255, 255, 0.7); }
-@media (prefers-color-scheme: dark) { html[data-os="windows"] { --bg: #202020; --surface: rgba(255, 255, 255, 0.05); } }
+html[data-era="windows"], html[data-era="windows10"] { --bg: #f3f3f3; --surface: rgba(255, 255, 255, 0.7); }
+@media (prefers-color-scheme: dark) { html[data-era="windows"], html[data-era="windows10"] { --bg: #202020; --surface: rgba(255, 255, 255, 0.05); } }
 
 html[data-era="windows10"] { --bg: #ffffff; --surface: #f2f2f2; }
 @media (prefers-color-scheme: dark) { html[data-era="windows10"] { --bg: #000000; --surface: #1f1f1f; } }
 
 /* gnome's settings */
-html[data-os="gnome"] { --bg: #fafafb; --surface: #ffffff; }
-@media (prefers-color-scheme: dark) { html[data-os="gnome"] { --bg: #222226; --surface: #2e2e32; } }
+html[data-era="gnome"], html[data-era="gnome3"], html[data-era="ubuntu"], html[data-era="fedora"] { --bg: #fafafb; --surface: #ffffff; }
+@media (prefers-color-scheme: dark) { html[data-era="gnome"], html[data-era="gnome3"], html[data-era="ubuntu"], html[data-era="fedora"] { --bg: #222226; --surface: #2e2e32; } }
 
 /* the older ones: settings' gray on ios, its pinstripes on 6, android's settings, system preferences' gray,
    the control panel */

@@ -235,8 +235,10 @@
   function systemPrompts() {
     var os = root.getAttribute('data-os');
     var ua = navigator.userAgent;
+    var own = root.getAttribute('data-looks') || '';
 
-    if (!os || (root.getAttribute('data-looks') || '').indexOf(os) !== 0) {
+    // only in the device's own family of looks: its system draws them, not another's
+    if (!os || !window.idealisticFamily || window.idealisticFamily(own) !== os || /^(tvos|googletv|tizen|lgtv|playstation|xbox|switch)$/.test(own)) {
       return false;
     }
     return os === 'ios' || os === 'android' || (os === 'mac' && /Safari\//.test(ua) && !/Chrome|Chromium|Edg|OPR|Firefox/.test(ua));
@@ -329,10 +331,13 @@
 
   // ---------- the look: beside the bell, and in your account. kept on this device; none picked is always the
   // device's own, said by name. both lists say the same, whichever was used ----------
-  var LOOK_NAMES = {ios: 'iOS 26', ios18: 'iOS 13 to 18', ios7: 'iOS 7 to 12', ios6: 'iOS 6', android: 'Android 14 and later',
-    android12: 'Android 12 and 13', android5: 'Android 5 to 11', android4: 'Android 4', mac: 'macOS 26', mac11: 'macOS 11 to 15',
-    mac10: 'OS X 10.10 to macOS 10.15', macaqua: 'Mac OS X 10.9 and earlier', windows: 'Windows 11', windows10: 'Windows 10',
-    windows7: 'Windows 7', windowsxp: 'Windows XP', gnome: 'GNOME', gnome3: 'GNOME 3', ubuntu: 'Ubuntu'};
+  // a look's name, as the list says it
+  function lookName(key) {
+    var pick = document.querySelector('input[data-look][value="' + key + '"]');
+    var name = pick && pick.parentNode.querySelector('.look-name');
+
+    return name ? (name.firstChild.textContent || name.textContent) : '';
+  }
 
   function lookNow() {
     try {
@@ -345,7 +350,7 @@
   function looksShow() {
     var picks = document.querySelectorAll('input[data-look]');
     var now = lookNow();
-    var own = LOOK_NAMES[root.getAttribute('data-looks')];
+    var own = lookName(root.getAttribute('data-looks'));
     var i;
     var says;
 

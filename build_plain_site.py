@@ -1423,10 +1423,30 @@ SYSTEM_DETECT = """(function () {
   // modern: the browser draws the looks with variables (system.css). the older eras are plain css (retro.css), so
   // even the browsers of their own day draw them
   var modern = !!(window.CSS && CSS.supports && CSS.supports('color', 'var(--a)'));
-  var RETRO = /^(ios7|ios6|android5|android4|mac10|macaqua|windows7|windowsxp)$/;
+  var RETRO = /^(ios7|ios6|android5|android4|winphone|blackberry|symbian|palm|mac10|macaqua|mac9|system7|windows8|windows7|vista|windowsxp|windows98|windows95|kindle)$/;
+  // the newer looks that aren't their system's main line: each drawn on its family's ways around, in its own colours
+  var KIN = {tvos: 'ios', oneui: 'android', harmony: 'android', chromeos: 'android', googletv: 'android', tizen: 'android', lgtv: 'android',
+    playstation: 'android', 'switch': 'android', xbox: 'windows', fedora: 'gnome', kde: 'gnome', mint: 'gnome', elementary: 'gnome', xfce: 'gnome', ubuntu: 'gnome',
+    winphone: 'windows', blackberry: 'android', symbian: 'android', palm: 'android', mac9: 'mac', system7: 'mac', vista: 'windows', kindle: 'android'};
   try { store = window.localStorage; } catch (e) {}
-  // which system
-  if (/iPhone|iPod/.test(u)) { family = 'ios'; form = 'phone'; }
+  // which system. tvs, consoles, e-readers and the phones before the iphone first: they say android or windows too
+  var own = '';
+  if (/PlayStation/.test(u)) { family = 'android'; form = 'tv'; own = 'playstation'; }
+  else if (/Xbox/.test(u)) { family = 'windows'; form = 'tv'; own = 'xbox'; }
+  else if (/Nintendo/.test(u)) { family = 'android'; form = 'tv'; own = 'switch'; }
+  else if (/AppleTV|tvOS/.test(u)) { family = 'ios'; form = 'tv'; own = 'tvos'; }
+  else if (/Tizen/.test(u) && /TV/.test(u)) { family = 'android'; form = 'tv'; own = 'tizen'; }
+  else if (/Web0S|NetCast|webOS.*TV/i.test(u) && /TV|Web0S/.test(u)) { family = 'android'; form = 'tv'; own = 'lgtv'; }
+  else if (/Android/.test(u) && /\bTV\b|GoogleTV|AFT[A-Z]|BRAVIA|CrKey|SHIELD/.test(u)) { family = 'android'; form = 'tv'; own = 'googletv'; }
+  else if (/Kindle\/|Kobo|PocketBook/.test(u) || (window.matchMedia && matchMedia('(update: slow)').matches)) { family = 'android'; form = 'tablet'; own = 'kindle'; }
+  else if (/Windows Phone|IEMobile|Windows Mobile/.test(u)) { family = 'windows'; form = 'phone'; own = 'winphone'; }
+  else if (/BlackBerry|BB10|RIM Tablet|PlayBook/.test(u)) { family = 'android'; form = /Tablet|PlayBook/.test(u) ? 'tablet' : 'phone'; own = 'blackberry'; }
+  else if (/Symbian|SymbOS|Series ?60|S60/.test(u)) { family = 'android'; form = 'phone'; own = 'symbian'; }
+  else if (/webOS|hpwOS/.test(u)) { family = 'android'; form = /Tablet|TouchPad/.test(u) ? 'tablet' : 'phone'; own = 'palm'; }
+  else if (/Mac_P(ower)?PC|68K|Mac_68000/.test(u) || (/PPC|PowerPC/.test(u) && !/OS X/.test(u))) { family = 'mac'; form = 'desktop'; own = /68K|68000/.test(u) ? 'system7' : 'mac9'; }
+  else if (/Windows (95|98)|Win(95|98)|Win 9x/.test(u)) { family = 'windows'; form = 'desktop'; own = /95/.test(u) ? 'windows95' : 'windows98'; }
+  if (own) {}
+  else if (/iPhone|iPod/.test(u)) { family = 'ios'; form = 'phone'; }
   else if (/iPad/.test(u) || (/Macintosh/.test(u) && touch > 1)) { family = 'ios'; form = 'tablet'; }
   else if (/Android|CrOS/.test(u)) { family = 'android'; small = Math.min(screen.width, screen.height) < 600; form = /CrOS/.test(u) ? 'desktop' : small ? 'phone' : 'tablet'; }
   else if (/Mac/i.test(p) || /Macintosh/.test(u)) { family = 'mac'; form = 'desktop'; }
@@ -1436,13 +1456,16 @@ SYSTEM_DETECT = """(function () {
   // user agent: it says when asked (below), and that's kept for the next page
   function num(re) { var x = re.exec(u); return x ? parseFloat(x[1].replace('_', '.')) : 0; }
   var safariOnly = /Safari\//.test(u) && !/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg|OPR|Firefox/.test(u), v;
-  function androidEra(n) { return n >= 14 ? 'android' : n >= 12 ? 'android12' : n >= 5 ? 'android5' : 'android4'; }
-  if (family === 'ios') {
+  // samsung's and huawei's own, on top of android
+  var samsung = /SamsungBrowser|SAMSUNG|SM-[A-Z]\d/.test(u), huawei = /HarmonyOS|OpenHarmony|ArkWeb|HUAWEI|HONOR/.test(u);
+  function androidEra(n) { return samsung && n >= 9 ? 'oneui' : huawei && n >= 10 ? 'harmony' : n >= 14 ? 'android' : n >= 12 ? 'android12' : n >= 5 ? 'android5' : 'android4'; }
+  if (own) era = own;
+  else if (family === 'ios') {
     v = num(/OS (\d+)_/);
     era = modern && CSS.supports('anchor-name', '--a') ? 'ios' : v >= 26 ? 'ios' : v >= 13 ? 'ios18' : v >= 7 || !v ? 'ios7' : 'ios6';
   } else if (family === 'android') {
     v = num(/Android (\d+)/);
-    era = /CrOS/.test(u) || /Android 10; K\)/.test(u) || !v ? 'android' : androidEra(v);
+    era = /CrOS/.test(u) ? 'chromeos' : /HarmonyOS|OpenHarmony|ArkWeb/.test(u) ? 'harmony' : /Android 10; K\)/.test(u) || !v ? (samsung ? 'oneui' : 'android') : androidEra(v);
   } else if (family === 'mac') {
     v = num(/Mac OS X 10[_.](\d+)/);
     if (v && v <= 9) era = 'macaqua';
@@ -1450,31 +1473,32 @@ SYSTEM_DETECT = """(function () {
     else era = 'mac';
   } else if (family === 'windows') {
     v = num(/Windows NT (\d+\.\d+)/);
-    era = !v || v >= 10 ? 'windows' : v >= 6.2 ? 'windows10' : v >= 6 ? 'windows7' : 'windowsxp';
+    era = !v || v >= 10 ? 'windows' : v >= 6.2 ? 'windows8' : v >= 6.1 ? 'windows7' : v >= 6 ? 'vista' : v >= 5.1 ? 'windowsxp' : 'windows98';
   } else {
-    era = /Ubuntu/.test(u) ? 'ubuntu' : 'gnome';
+    era = /Ubuntu/.test(u) ? 'ubuntu' : /Fedora/.test(u) ? 'fedora' : /Mint/.test(u) ? 'mint' : /Konqueror|Falkon/.test(u) ? 'kde' : 'gnome';
   }
-  if (store && store.getItem('idealistic-era') && /^(android|mac|windows)/.test(era)) era = store.getItem('idealistic-era');
+  if (store && store.getItem('idealistic-era') && !own && /^(android|oneui|harmony|mac|windows)/.test(era)) era = store.getItem('idealistic-era');
   app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   // foldables: a phone on its cover screen, a tablet open. said again whenever it folds or unfolds. half folded, the
   // browser says where the fold runs: side by side (a book) or one above the other (a laptop on a table)
   var FOLDS = /SM-F[79]\d\d|Fold|Flip|razr|Mate X|Magic V|Find N|CPH2551|CPH2671/i, folding = FOLDS.test(u), fold = '';
   function shape() {
     var segs = window.viewport && viewport.segments, short = Math.min(screen.width, screen.height);
-    if (family === 'android' && !/CrOS/.test(u)) form = short < 600 ? 'phone' : 'tablet';
+    if (family === 'android' && !own && !/CrOS/.test(u)) form = short < 600 ? 'phone' : 'tablet';
     if (segs && segs.length > 1) { folding = true; fold = segs[1].left >= segs[0].right - 1 ? 'book' : 'tabletop'; }
     else fold = folding ? (short < 600 ? 'cover' : 'open') : '';
   }
   shape();
-  function familyOf(look) { return look.indexOf('ios') === 0 ? 'ios' : look.indexOf('android') === 0 ? 'android' : look.indexOf('mac') === 0 ? 'mac' : look.indexOf('windows') === 0 ? 'windows' : 'gnome'; }
+  function familyOf(look) { return KIN[look] || (look.indexOf('ios') === 0 ? 'ios' : look.indexOf('android') === 0 ? 'android' : look.indexOf('mac') === 0 ? 'mac' : look.indexOf('windows') === 0 ? 'windows' : 'gnome'); }
+  window.idealisticFamily = familyOf;
   // everything in proportion to the screen: a bigger one (the newer phones, tablets, screens) gets bigger everything,
   // a smaller one smaller, against the size each look is drawn for. phones and tablets by their short side (the same
   // turned sideways), computers by the window, again whenever it changes
   function fit() {
     if (!d.getAttribute('data-os')) { d.style.zoom = ''; if (d.style.removeProperty) d.style.removeProperty('--app-h'); return; }
-    var w = form === 'desktop' ? window.innerWidth : Math.min(screen.width, screen.height);
-    var base = form === 'phone' ? 393 : form === 'tablet' ? 820 : 1440;
-    var z = Math.max(form === 'desktop' ? 0.85 : 0.88, Math.min(form === 'desktop' ? 1.25 : 1.3, w / base));
+    var w = form === 'desktop' || form === 'tv' ? window.innerWidth : Math.min(screen.width, screen.height);
+    var base = form === 'phone' ? 393 : form === 'tablet' ? 820 : form === 'tv' ? 700 : 1440;
+    var z = form === 'tv' ? Math.max(1.5, Math.min(2.6, w / base)) : Math.max(form === 'desktop' ? 0.85 : 0.88, Math.min(form === 'desktop' ? 1.25 : 1.3, w / base));
     z = Math.round(z * 100) / 100;
     d.style.zoom = z;
     // the screen's height in the page's own (scaled) pixels: what a full-screen chat fills
@@ -1499,7 +1523,7 @@ SYSTEM_DETECT = """(function () {
       d.setAttribute('data-form', form);
       d.setAttribute('data-mode', app ? 'app' : 'page');
       if (fold) d.setAttribute('data-fold', fold);
-      d.setAttribute('data-device', familyOf(look) === 'ios' && form === 'tablet' ? 'ipad' : familyOf(look) === 'ios' ? 'iphone' : familyOf(look) + '-' + form);
+      d.setAttribute('data-device', form === 'tv' ? familyOf(look) + '-tv' : familyOf(look) === 'ios' && form === 'tablet' ? 'ipad' : familyOf(look) === 'ios' ? 'iphone' : familyOf(look) + '-' + form);
     }
     if (modern) fit();
     tint();
@@ -1509,7 +1533,14 @@ SYSTEM_DETECT = """(function () {
     android: ['#f0f4f9', '#131314'], android12: ['#fdfbff', '#1b1b1f'], android5: ['#3f51b5', '#3f51b5'], android4: ['#000000', '#000000'],
     mac: ['#f5f5f7', '#1e1e1e'], mac11: ['#ececec', '#1e1e1e'], mac10: ['#ececec', '#ececec'], macaqua: ['#e8e8e8', '#e8e8e8'],
     windows: ['#f3f3f3', '#202020'], windows10: ['#f2f2f2', '#1f1f1f'], windows7: ['#b9d1ea', '#b9d1ea'], windowsxp: ['#0a246a', '#0a246a'],
-    gnome: ['#fafafb', '#222226'], gnome3: ['#f6f5f4', '#353535'], ubuntu: ['#fafafa', '#2c2c2c']};
+    gnome: ['#fafafb', '#222226'], gnome3: ['#f6f5f4', '#353535'], ubuntu: ['#fafafa', '#2c2c2c'],
+    oneui: ['#f6f6f6', '#000000'], harmony: ['#f1f3f5', '#000000'], chromeos: ['#ffffff', '#202124'], fedora: ['#ffffff', '#242424'],
+    kde: ['#eff0f1', '#202326'], mint: ['#f0f0f0', '#2f2f2f'], elementary: ['#fafafa', '#333333'], xfce: ['#f5f5f5', '#2b2b2b'],
+    tvos: ['#e6e6e6', '#000000'], googletv: ['#111318', '#111318'], tizen: ['#000000', '#000000'], lgtv: ['#1c1c1e', '#1c1c1e'],
+    playstation: ['#00439c', '#00439c'], xbox: ['#107c10', '#107c10'], 'switch': ['#ebebeb', '#2d2d2d'],
+    winphone: ['#000000', '#000000'], blackberry: ['#1a1a1a', '#1a1a1a'], symbian: ['#0b4ea2', '#0b4ea2'], palm: ['#2b2b2b', '#2b2b2b'],
+    mac9: ['#cccccc', '#cccccc'], system7: ['#ffffff', '#ffffff'], windows8: ['#1d1d1d', '#1d1d1d'], vista: ['#1c2a3a', '#1c2a3a'],
+    windows98: ['#008080', '#008080'], windows95: ['#008080', '#008080'], kindle: ['#ffffff', '#ffffff']};
   var dark = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
   function tint() {
     var m = document.querySelector && document.querySelector('meta[name="theme-color"]'), look = d.getAttribute('data-era') || d.getAttribute('data-retro');
@@ -1527,12 +1558,14 @@ SYSTEM_DETECT = """(function () {
   d.setAttribute('data-looks', era);
   apply(picked());
   // chrome, asked which version of its system this is: the era, kept for next time (and changed now, if it was wrong)
-  if (uad && uad.getHighEntropyValues && /^(android|mac|windows)/.test(family) && !/CrOS/.test(u)) {
+  if (uad && uad.getHighEntropyValues && /^(android|mac|windows)/.test(family) && !/CrOS/.test(u) && !own) {
     uad.getHighEntropyValues(['platformVersion', 'model']).then(function (h) {
       if (!folding && FOLDS.test(h.model || '')) { folding = true; shape(); apply(picked()); }
       if (!h.platformVersion) return;
       var n = parseFloat(h.platformVersion || '0'), minor = parseFloat((h.platformVersion || '').split('.')[1] || '0'), was = era;
-      if (family === 'windows') era = n >= 13 ? 'windows' : n >= 1 || n >= 0.2 ? 'windows10' : 'windows7';
+      if (own) return;
+      if (/^SM-/.test(h.model || '')) samsung = true;
+      if (family === 'windows') era = n >= 13 ? 'windows' : n >= 1 ? 'windows10' : n >= 0.2 ? 'windows8' : 'windows7';
       else if (family === 'mac') era = n >= 26 ? 'mac' : n >= 11 ? 'mac11' : minor <= 9 ? 'macaqua' : 'mac10';
       else if (n) era = androidEra(n);
       try { store.setItem('idealistic-era', era); } catch (e) {}
@@ -1705,10 +1738,18 @@ def system_nav(current: str = "") -> str:
 # the look, picked on this device and kept on it: none picked is always the device's own (site.js fills in which)
 LOOKS = [("Automatic", [("", "Automatic", "This device's own.")]),
          ("iPhone and iPad", [("ios", "iOS 26", ""), ("ios18", "iOS 13 to 18", ""), ("ios7", "iOS 7 to 12", ""), ("ios6", "iOS 6 and earlier", "")]),
-         ("Android", [("android", "Android 14 and later", ""), ("android12", "Android 12 and 13", ""), ("android5", "Android 5 to 11", ""), ("android4", "Android 4", "")]),
-         ("Mac", [("mac", "macOS 26", ""), ("mac11", "macOS 11 to 15", ""), ("mac10", "OS X 10.10 to macOS 10.15", ""), ("macaqua", "Mac OS X 10.9 and earlier", "")]),
-         ("Windows", [("windows", "Windows 11", ""), ("windows10", "Windows 10", ""), ("windows7", "Windows 7", ""), ("windowsxp", "Windows XP", "")]),
-         ("Linux", [("gnome", "GNOME", ""), ("gnome3", "GNOME 3", ""), ("ubuntu", "Ubuntu", "")]),
+         ("Android", [("android", "Android 14 and later", ""), ("android12", "Android 12 and 13", ""), ("android5", "Android 5 to 11", ""), ("android4", "Android 4", ""),
+                      ("oneui", "Samsung One UI", ""), ("harmony", "HarmonyOS", "")]),
+         ("Other phones", [("winphone", "Windows Phone", ""), ("blackberry", "BlackBerry", ""), ("symbian", "Symbian", ""), ("palm", "Palm webOS", "")]),
+         ("Mac", [("mac", "macOS 26", ""), ("mac11", "macOS 11 to 15", ""), ("mac10", "OS X 10.10 to macOS 10.15", ""), ("macaqua", "Mac OS X 10.9 and earlier", ""),
+                  ("mac9", "Mac OS 8 and 9", ""), ("system7", "System 7", "")]),
+         ("Windows", [("windows", "Windows 11", ""), ("windows10", "Windows 10", ""), ("windows8", "Windows 8 and 8.1", ""), ("windows7", "Windows 7", ""),
+                      ("vista", "Windows Vista", ""), ("windowsxp", "Windows XP", ""), ("windows98", "Windows 98, ME and 2000", ""), ("windows95", "Windows 95", "")]),
+         ("ChromeOS and Linux", [("chromeos", "ChromeOS", ""), ("gnome", "GNOME", ""), ("gnome3", "GNOME 3", ""), ("ubuntu", "Ubuntu", ""), ("fedora", "Fedora", ""),
+                                 ("kde", "KDE Plasma", ""), ("mint", "Linux Mint", ""), ("elementary", "elementary OS", ""), ("xfce", "Xfce", "")]),
+         ("TVs and consoles", [("tvos", "Apple TV", ""), ("googletv", "Google TV", ""), ("tizen", "Samsung TV", ""), ("lgtv", "LG TV", ""),
+                               ("playstation", "PlayStation", ""), ("xbox", "Xbox", ""), ("switch", "Nintendo Switch", "")]),
+         ("E-readers", [("kindle", "Kindle and e-ink", "")]),
          ("Plain", [("plain", "Plain", "The one that works everywhere, even in the oldest browsers.")])]
 
 

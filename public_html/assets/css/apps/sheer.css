@@ -3,20 +3,20 @@
    only on this app's pages, after system.css and retro.css. the newer looks by their variables (light and dark),
    the older eras plainly, so their own browsers draw them too */
 
-html[data-os="ios"] { --bg: #ffffff; }
-@media (prefers-color-scheme: dark) { html[data-os="ios"] { --bg: #000000; } }
+html[data-era="ios"], html[data-era="ios18"] { --bg: #ffffff; }
+@media (prefers-color-scheme: dark) { html[data-era="ios"], html[data-era="ios18"] { --bg: #000000; } }
 
-html[data-os="mac"] { --bg: #ffffff; }
-@media (prefers-color-scheme: dark) { html[data-os="mac"] { --bg: #1e1e1e; } }
+html[data-era="mac"], html[data-era="mac11"] { --bg: #ffffff; }
+@media (prefers-color-scheme: dark) { html[data-era="mac"], html[data-era="mac11"] { --bg: #1e1e1e; } }
 
-html[data-os="android"] { --bg: #ffffff; --accent: #1a73e8; --link: #1a73e8; }
-@media (prefers-color-scheme: dark) { html[data-os="android"] { --bg: #131314; --accent: #8ab4f8; --link: #8ab4f8; --on-accent: #062e6f; } }
+html[data-era="android"], html[data-era="android12"] { --bg: #ffffff; --accent: #1a73e8; --link: #1a73e8; }
+@media (prefers-color-scheme: dark) { html[data-era="android"], html[data-era="android12"] { --bg: #131314; --accent: #8ab4f8; --link: #8ab4f8; --on-accent: #062e6f; } }
 
-html[data-os="windows"] { --bg: #f9f9f9; }
-@media (prefers-color-scheme: dark) { html[data-os="windows"] { --bg: #1c1c1c; } }
+html[data-era="windows"], html[data-era="windows10"] { --bg: #f9f9f9; }
+@media (prefers-color-scheme: dark) { html[data-era="windows"], html[data-era="windows10"] { --bg: #1c1c1c; } }
 
-html[data-os="gnome"] { --bg: #ffffff; }
-@media (prefers-color-scheme: dark) { html[data-os="gnome"] { --bg: #1e1e1e; } }
+html[data-era="gnome"], html[data-era="gnome3"], html[data-era="ubuntu"], html[data-era="fedora"] { --bg: #ffffff; }
+@media (prefers-color-scheme: dark) { html[data-era="gnome"], html[data-era="gnome3"], html[data-era="ubuntu"], html[data-era="fedora"] { --bg: #1e1e1e; } }
 
 html[data-retro="android5"] body:before { content: "sheer.wtf"; background: #212121; color: #ffffff; }
 

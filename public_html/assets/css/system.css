@@ -702,9 +702,9 @@ html[data-os][data-mode="app"][data-form="phone"] .page { padding-bottom: calc(1
 html[data-os] .page { position: relative; }
 html[data-os] .top { position: absolute; z-index: 30; top: calc(6px + env(safe-area-inset-top)); right: 8px; display: block; padding: 0; }
 html[data-os][data-form="tablet"] .top { right: 16px; }
-html[data-os][data-form="desktop"] .top { top: 12px; right: 20px; }
+html[data-os][data-form="desktop"] .top, html[data-os][data-form="tv"] .top { top: 12px; right: 20px; }
 html[data-os] .hero { padding-top: calc(16px + env(safe-area-inset-top)); }
-html[data-os][data-form="desktop"] .hero { padding-top: 24px; }
+html[data-os][data-form="desktop"] .hero, html[data-os][data-form="tv"] .hero { padding-top: 24px; }
 html[data-os] .top .ends .round { width: 40px; height: 40px; }
 html[data-os] .top .ends .round svg, html[data-os] .top .ends #bell .bell-glyph { width: 22px; height: 22px; margin: 9px auto; }
 html[data-os] .top .ends #bell .bell-glyph svg { width: 22px; height: 22px; margin: 0; }
@@ -714,7 +714,7 @@ html[data-os="android"] .top .ends .round { width: 48px; height: 48px; }
 html[data-os="android"] .top .ends .round svg, html[data-os="android"] .top .ends #bell .bell-glyph { margin: 13px auto; }
 /* the chat fills the screen: there they keep a short row of their own above it */
 html[data-os] .chat-page .room { padding-top: calc(20px + env(safe-area-inset-top)); }
-html[data-os][data-form="desktop"] .chat-page .room { padding-top: 26px; }
+html[data-os][data-form="desktop"] .chat-page .room, html[data-os][data-form="tv"] .chat-page .room { padding-top: 26px; }
 /* the bell's list drops from the bar, as wide as a phone allows */
 html[data-os] .top .bell-panel { right: 0; top: calc(100% + 8px); }
 html[data-os][data-form="phone"] .top .bell-panel { position: fixed; top: calc(56px + env(safe-area-inset-top)); left: 10px; right: 10px; width: auto; }
@@ -942,3 +942,135 @@ html[data-fold="tabletop"] .sys-tabs, html[data-fold="tabletop"] .sys-dock { top
 html[data-fold="tabletop"] .sys-alert { top: calc(var(--fold-a) / 2); }
 /* open, nearly square: the page a little narrower so lines don't run across the whole screen */
 html[data-fold="open"] .page > * { max-width: 760px; }
+
+/* ======================================================================================================================
+   more systems, each on its family's ways around (the script says which family) in its own colours, type and shapes
+   ==================================================================================================================== */
+/* ---------- samsung one ui: the big title with the room above it to reach, round cards, samsung one, the blue ---------- */
+html[data-era="oneui"] {
+  --bg: #f6f6f6; --surface: #fcfcfc; --fill: #ececec; --field: #ececec; --label: #000000; --label2: #707070; --sep: #e2e2e2;
+  --accent: #3e91ff; --on-accent: #ffffff; --link: #3e91ff; --tonal: #e3efff; --on-tonal: #0d5fd1; --bar: #f6f6f6; --glass: #f6f6f6;
+  --soft: #ececec; --on-soft: #000000; --font: "SamsungOne", "Samsung Sans", "SamsungOneUI", Roboto, system-ui, sans-serif;
+  --title: 38px; --title-w: 400; --h2: 22px; --h2-w: 700; --r-card: 26px; --r-field: 18px; --r-small: 18px;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-era="oneui"] { --bg: #000000; --surface: #171717; --fill: #252525; --field: #252525; --label: #fafafa; --label2: #a0a0a0; --sep: #2a2a2a;
+    --accent: #3e91ff; --tonal: #12305a; --on-tonal: #b5d3ff; --bar: #000000; --glass: #000000; --soft: #252525; --on-soft: #fafafa; }
+}
+html[data-era="oneui"][data-form="phone"] .hero { padding-top: 96px; }
+html[data-era="oneui"] .sys-tabs { box-shadow: none; }
+html[data-era="oneui"] input[switch]:checked { background: var(--accent); }
+
+/* ---------- harmonyos: huawei's, the gray behind white cards, its blue, the light rounded type ---------- */
+html[data-era="harmony"] {
+  --bg: #f1f3f5; --surface: #ffffff; --fill: #e5e7ea; --field: #e5e7ea; --label: #182431; --label2: rgba(24, 36, 49, 0.6); --sep: rgba(24, 36, 49, 0.1);
+  --accent: #0a59f7; --on-accent: #ffffff; --link: #0a59f7; --tonal: rgba(10, 89, 247, 0.1); --on-tonal: #0a59f7; --bar: #f1f3f5; --glass: rgba(241, 243, 245, 0.9);
+  --soft: rgba(10, 89, 247, 0.1); --on-soft: #0a59f7; --font: "HarmonyOS Sans", "HarmonyOS Sans SC", Roboto, system-ui, sans-serif;
+  --title: 30px; --title-w: 500; --r-card: 20px; --r-btn: 999px; --r-field: 20px;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-era="harmony"] { --bg: #000000; --surface: #1b1b1b; --fill: #2b2b2b; --field: #2b2b2b; --label: #e5e5e5; --label2: rgba(229, 229, 229, 0.6); --sep: rgba(255, 255, 255, 0.1);
+    --accent: #317af7; --link: #5291ff; --tonal: rgba(49, 122, 247, 0.2); --on-tonal: #5291ff; --bar: #000000; --glass: rgba(0, 0, 0, 0.9); --soft: rgba(49, 122, 247, 0.2); --on-soft: #5291ff; }
+}
+
+/* ---------- chromeos: chrome's white and google blue, the shelf along the bottom, the launcher's round icons ---------- */
+html[data-era="chromeos"] {
+  --bg: #ffffff; --surface: #f1f3f4; --fill: #e8eaed; --field: #f1f3f4; --label: #202124; --label2: #5f6368; --sep: #dadce0;
+  --accent: #1a73e8; --on-accent: #ffffff; --link: #1a73e8; --tonal: #e8f0fe; --on-tonal: #1967d2; --bar: #ffffff; --glass: rgba(255, 255, 255, 0.8);
+  --soft: #ffffff; --on-soft: #1a73e8; --soft-line: inset 0 0 0 1px #dadce0; --font: "Google Sans", Roboto, system-ui, sans-serif;
+  --text: 14px; --title: 28px; --title-w: 400; --h2: 18px; --r-card: 16px; --r-btn: 999px; --r-field: 8px; --btn-h: 36px;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-era="chromeos"] { --bg: #202124; --surface: #292a2d; --fill: #3c4043; --field: #3c4043; --label: #e8eaed; --label2: #9aa0a6; --sep: #3c4043;
+    --accent: #8ab4f8; --on-accent: #202124; --link: #8ab4f8; --tonal: #394457; --on-tonal: #d2e3fc; --bar: #202124; --glass: rgba(32, 33, 36, 0.8); --soft: #292a2d; --on-soft: #8ab4f8; --soft-line: inset 0 0 0 1px #5f6368; }
+}
+html[data-era="chromeos"] .sys-side { width: 232px; padding: 12px 8px; align-items: stretch; }
+html[data-era="chromeos"] .sys-side .sys-brand { display: block; }
+html[data-era="chromeos"] .sys-side a { flex-direction: row; justify-content: flex-start; width: auto; min-height: 40px; padding: 0 16px; border-radius: 0 999px 999px 0; font-size: 14px; text-align: left; }
+html[data-era="chromeos"] .sys-side a svg { width: 20px; height: 20px; padding: 0; margin: 0 16px 0 0; background: none; }
+html[data-era="chromeos"] .sys-side a[aria-current] { background: var(--tonal); color: var(--on-tonal); }
+html[data-era="chromeos"] .sys-side a[aria-current] svg { background: none; color: var(--on-tonal); }
+html[data-era="chromeos"][data-mode="page"]:not([data-form="phone"]) .page { margin-left: 232px; }
+html[data-era="chromeos"] .dock-shelf { border-radius: 0; background: var(--glass); }
+html[data-era="chromeos"] .sys-dock .tile { border-radius: 50%; }
+
+/* ---------- linux: fedora's blue, kde's breeze, mint's green, elementary's, xfce's ---------- */
+html[data-era="fedora"] { --accent: #3c6eb4; --link: #3c6eb4; --tonal: rgba(60, 110, 180, 0.15); --on-tonal: #294172; --font: "Red Hat Text", "Red Hat Display", Cantarell, system-ui, sans-serif; }
+@media (prefers-color-scheme: dark) { html[data-era="fedora"] { --accent: #51a2da; --link: #51a2da; --on-tonal: #8cc4ec; } }
+html[data-era="kde"] {
+  --bg: #eff0f1; --surface: #fcfcfc; --fill: #dee0e2; --field: #ffffff; --label: #232627; --label2: #707d8a; --sep: #bdc3c7;
+  --accent: #3daee9; --on-accent: #ffffff; --link: #2980b9; --tonal: rgba(61, 174, 233, 0.2); --on-tonal: #1d6e9a; --bar: #e3e5e7; --glass: rgba(239, 240, 241, 0.92);
+  --soft: #fcfcfc; --on-soft: #232627; --soft-line: inset 0 0 0 1px #b7b9bb; --font: "Noto Sans", "Hack", system-ui, sans-serif;
+  --text: 14px; --title: 24px; --title-w: 600; --h2: 17px; --r-card: 5px; --r-btn: 3px; --r-field: 3px; --r-small: 3px; --btn-h: 30px; --btn-w: 400;
+  --card-line: 0 0 0 1px rgba(35, 38, 39, 0.12);
+}
+@media (prefers-color-scheme: dark) {
+  html[data-era="kde"] { --bg: #202326; --surface: #292c30; --fill: #31363b; --field: #1b1e20; --label: #fcfcfc; --label2: #a1a9b1; --sep: #4d5157;
+    --tonal: rgba(61, 174, 233, 0.25); --on-tonal: #8bd0f5; --bar: #2a2e32; --glass: rgba(32, 35, 38, 0.92); --soft: #31363b; --on-soft: #fcfcfc; --soft-line: inset 0 0 0 1px #4d5157; --card-line: 0 0 0 1px rgba(252, 252, 252, 0.1); }
+}
+/* plasma's panel: along the bottom, the tasks named beside their icons */
+html[data-era="kde"] .dock-shelf { border-radius: 0; padding: 2px 6px; background: var(--glass); box-shadow: 0 -1px 0 var(--sep); }
+html[data-era="kde"] .sys-dock .tile { width: 32px; height: 32px; border-radius: 4px; }
+html[data-era="kde"] .sys-dock a[aria-current] { box-shadow: inset 0 -3px 0 var(--accent); }
+html[data-era="kde"] .sys-side a { border-radius: 3px; }
+html[data-era="kde"] .sys-side a[aria-current] { background: var(--tonal); box-shadow: inset 0 0 0 1px var(--accent); }
+html[data-era="mint"] { --bg: #f0f0f0; --surface: #ffffff; --accent: #35a854; --link: #2c8c47; --tonal: rgba(53, 168, 84, 0.15); --on-tonal: #237238; --r-card: 6px; --r-btn: 4px; --font: Ubuntu, "Noto Sans", Cantarell, system-ui, sans-serif; }
+@media (prefers-color-scheme: dark) { html[data-era="mint"] { --bg: #2f2f2f; --surface: #383838; --link: #6cc387; --on-tonal: #8fd5a3; } }
+html[data-era="mint"] .dock-shelf { border-radius: 0; background: #2f2f2f; }
+html[data-era="elementary"] { --bg: #fafafa; --surface: #ffffff; --accent: #3689e6; --link: #0d52bf; --tonal: rgba(54, 137, 230, 0.15); --on-tonal: #0d52bf; --font: Inter, "Open Sans", system-ui, sans-serif; --r-card: 9px; --r-btn: 5px; --btn-w: 500; }
+@media (prefers-color-scheme: dark) { html[data-era="elementary"] { --bg: #333333; --surface: #3d3d3d; --link: #8cd5ff; --on-tonal: #8cd5ff; } }
+html[data-era="elementary"] .dock-shelf { border-radius: 12px; background: rgba(250, 250, 250, 0.6); }
+html[data-era="xfce"] { --bg: #f5f5f5; --surface: #ffffff; --accent: #2d7bd4; --link: #2d7bd4; --tonal: rgba(45, 123, 212, 0.15); --on-tonal: #1f5ea6; --font: "DejaVu Sans", "Noto Sans", system-ui, sans-serif; --text: 14px; --title: 22px; --r-card: 4px; --r-btn: 3px; --r-field: 3px; --btn-w: 400; }
+@media (prefers-color-scheme: dark) { html[data-era="xfce"] { --bg: #2b2b2b; --surface: #353535; --link: #6aa6ec; --on-tonal: #9cc4f3; } }
+html[data-era="xfce"] .dock-shelf { border-radius: 0; background: #dcdcdc; }
+
+/* ---------- tvs and consoles. read from across the room: big, plain, and what the remote or the controller is on
+   stands out (it grows a little and is ringed) ---------- */
+html[data-form="tv"] :focus-visible, html[data-form="tv"] :focus { outline: 4px solid var(--label); outline-offset: 4px; }
+html[data-form="tv"] a:focus, html[data-form="tv"] button:focus, html[data-form="tv"] .card:focus-within { transform: scale(1.06); transition: transform 0.15s; }
+html[data-era="tvos"] {
+  --bg: #e6e6e6; --surface: #ffffff; --label: #000000; --label2: rgba(0, 0, 0, 0.55); --accent: #000000; --on-accent: #ffffff; --link: #000000;
+  --tonal: rgba(0, 0, 0, 0.08); --on-tonal: #000000; --soft: rgba(255, 255, 255, 0.7); --on-soft: #000000; --title: 48px; --h2: 30px; --r-card: 18px; --r-btn: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-era="tvos"] { --bg: #000000; --surface: #1c1c1e; --label: #ffffff; --label2: rgba(255, 255, 255, 0.55); --accent: #ffffff; --on-accent: #000000; --link: #ffffff; --tonal: rgba(255, 255, 255, 0.12); --on-tonal: #ffffff; --soft: rgba(255, 255, 255, 0.12); --on-soft: #ffffff; }
+}
+html[data-era="tvos"] .btn:focus, html[data-era="tvos"] a:focus { background: #ffffff; color: #000000; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35); outline: none; }
+/* google tv: dark, the blue-gray chips, the focused one turns white */
+html[data-era="googletv"] {
+  --bg: #111318; --surface: #1d2026; --fill: #2b2f36; --field: #2b2f36; --label: #e2e2e9; --label2: #a8abb4; --sep: #33363d;
+  --accent: #c4d7f8; --on-accent: #111318; --link: #a8c7fa; --tonal: #2b3a55; --on-tonal: #d6e3ff; --bar: #111318; --glass: rgba(17, 19, 24, 0.9); --soft: #2b2f36; --on-soft: #e2e2e9;
+  --title: 40px; --title-w: 400; color-scheme: dark;
+}
+html[data-era="googletv"] .btn:focus, html[data-era="googletv"] a:focus { background: #ffffff; color: #111318; outline: none; }
+/* samsung tv (tizen) and lg tv (webos): black, white type, the colour of the brand on what's chosen */
+html[data-era="tizen"], html[data-era="lgtv"] {
+  --bg: #000000; --surface: #1a1a1a; --fill: #2a2a2a; --field: #2a2a2a; --label: #ffffff; --label2: #a0a0a0; --sep: #333333;
+  --accent: #1428a0; --on-accent: #ffffff; --link: #8fa2ff; --tonal: #1428a0; --on-tonal: #ffffff; --bar: #000000; --glass: rgba(0, 0, 0, 0.9); --soft: #2a2a2a; --on-soft: #ffffff;
+  --title: 42px; --font: "SamsungOne", "Samsung Sans", Roboto, system-ui, sans-serif; color-scheme: dark;
+}
+html[data-era="lgtv"] { --accent: #a50034; --tonal: #a50034; --link: #ff7aa3; --surface: #1c1c1e; --bg: #1c1c1e; --font: "LG Smart", "LG EI Text", Roboto, system-ui, sans-serif; }
+/* playstation: the deep blue, white type, the tiles that light up when chosen */
+html[data-era="playstation"] {
+  --bg: #00439c; --surface: rgba(255, 255, 255, 0.1); --fill: rgba(255, 255, 255, 0.14); --field: rgba(255, 255, 255, 0.14); --label: #ffffff; --label2: rgba(255, 255, 255, 0.7); --sep: rgba(255, 255, 255, 0.15);
+  --accent: #ffffff; --on-accent: #00439c; --link: #ffffff; --tonal: rgba(255, 255, 255, 0.2); --on-tonal: #ffffff; --bar: #002d6a; --glass: rgba(0, 45, 106, 0.9); --soft: rgba(255, 255, 255, 0.14); --on-soft: #ffffff;
+  --font: "SST", "Helvetica Neue", Roboto, system-ui, sans-serif; --title-w: 300; --r-card: 6px; --r-btn: 999px; color-scheme: dark;
+}
+html[data-era="playstation"] body { background: linear-gradient(160deg, #0070d1 0, #00439c 45%, #001f4d 100%) fixed; }
+/* xbox: its green, black behind, the square tiles of the dashboard */
+html[data-era="xbox"] {
+  --bg: #0e0e0e; --surface: #1f1f1f; --fill: #2b2b2b; --field: #2b2b2b; --label: #ffffff; --label2: #b3b3b3; --sep: #333333;
+  --accent: #107c10; --on-accent: #ffffff; --link: #6ccb5f; --tonal: rgba(16, 124, 16, 0.3); --on-tonal: #9ee493; --bar: #0e0e0e; --glass: rgba(14, 14, 14, 0.9); --soft: #2b2b2b; --on-soft: #ffffff; --soft-line: none;
+  --r-card: 4px; --r-btn: 4px; color-scheme: dark;
+}
+html[data-era="xbox"] .card:focus-within, html[data-era="xbox"] a:focus { box-shadow: 0 0 0 3px #ffffff; outline: none; }
+/* nintendo switch: light gray, white tiles, the cyan ring round the chosen one */
+html[data-era="switch"] {
+  --bg: #ebebeb; --surface: #ffffff; --fill: #dcdcdc; --field: #ffffff; --label: #2d2d2d; --label2: #6e6e6e; --sep: #d0d0d0;
+  --accent: #e60012; --on-accent: #ffffff; --link: #0ab9e6; --tonal: rgba(10, 185, 230, 0.15); --on-tonal: #0089ab; --bar: #ebebeb; --glass: #ebebeb; --soft: #ffffff; --on-soft: #2d2d2d;
+  --r-card: 8px; --r-btn: 999px;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-era="switch"] { --bg: #2d2d2d; --surface: #3c3c3c; --fill: #4a4a4a; --field: #3c3c3c; --label: #ffffff; --label2: #b4b4b4; --sep: #4a4a4a; --bar: #2d2d2d; --glass: #2d2d2d; --soft: #3c3c3c; --on-soft: #ffffff; }
+}
+html[data-era="switch"] a:focus, html[data-era="switch"] .btn:focus { outline: 3px solid #0ab9e6; outline-offset: 3px; }
