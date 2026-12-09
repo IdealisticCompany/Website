@@ -2997,13 +2997,13 @@ email_side = f"""{label("Or from your own email")}
 <p class="fixed">We always reply from {REPLY_EMAIL} {icon("lock")}</p>
 <p class="muted small">{e(REPLY_HINT)} {e(SUPPORT_NOTE)}</p>"""
 
-# ---------- help: the questions and answers, then contact (one page now: idealistic.contact is gone) ----------
-page("/idealistic.help/", f"Frequently Asked Questions (FAQ) | {BRAND}",
+# ---------- help: its questions and answers, then contact (one page now: idealistic.contact is gone) ----------
+page("/idealistic.help/", f"Help | {BRAND}",
      f"Answers to common questions about {BRAND}, doremi.chat and our plans.", "faq",
-     hero(None, "Questions<br><span>and answers.</span>",
+     hero(None, "Help",
           f"Quick answers about {BRAND}, doremi.chat and our plans. Something missing? Write to us below.",
           pill("Contact us", "#contact", "soft", icon_name="email"))
-     + gap(32) + faq_items
+     + section("questions", "FAQ", "Questions and answers.", faq_items)
      + section("contact", "Contact", "Contact us.", grid([card(email_main), card(email_side)], 420),
                f"Signed in, send it from here. Or write to {SEND_EMAIL} from your own email: Gmail, Outlook, Yahoo or the mail app on this device. Humans read every message."),
      scripts=("email",),
