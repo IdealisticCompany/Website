@@ -966,3 +966,28 @@ html[data-retro="vista"][data-mode="page"][data-form="desktop"] .sys-side, html[
 html[data-retro="macaqua"][data-mode="page"][data-form="desktop"] .sys-side, html[data-retro="mac10"][data-mode="page"][data-form="desktop"] .sys-side { top: 23px; }
 html[data-retro="windowsxp"] .sys-window { border-radius: 0; }
 html[data-installed][data-form="desktop"] .sys-window { display: none !important; }
+/* a navigation bar's title too long for it ends with an ellipsis, as theirs did */
+html[data-retro] .hero .h-title { text-overflow: ellipsis; }
+
+/* the chat on the older phones: a conversation under its bar, the name of who it's with in it (ios 7's white bar,
+   ios 6's blue-gray, blackberry's dark, symbian's blue). android 4 and 5, windows phone and palm say it in theirs */
+html[data-retro="ios7"][data-form="phone"] .chat-page .sys-window, html[data-retro="ios6"][data-form="phone"] .chat-page .sys-window,
+html[data-retro="blackberry"][data-form="phone"] .chat-page .sys-window, html[data-retro="symbian"][data-form="phone"] .chat-page .sys-window {
+  display: block !important; position: fixed; z-index: 35; top: 0; left: 0; right: 0; height: 44px; padding: 0 110px; overflow: hidden; white-space: nowrap; text-align: center;
+}
+html[data-retro][data-form="phone"] .chat-page .win-controls { display: none; }
+html[data-retro="ios7"][data-form="phone"] .chat-page .sys-window { background: #f7f7f7; border-bottom: 1px solid #b2b2b2; }
+html[data-retro="ios7"][data-form="phone"] .chat-page .win-title { color: #000000; font: 600 17px/44px "Helvetica Neue", Helvetica, Arial, sans-serif; }
+html[data-retro="ios6"][data-form="phone"] .chat-page .sys-window { background: #6d84a2; background-image: linear-gradient(to bottom, #b0bccd 0, #889bb3 50%, #8195af 50%, #6d84a2 100%); border-bottom: 1px solid #2d3642; }
+html[data-retro="ios6"][data-form="phone"] .chat-page .win-title { color: #ffffff; font: bold 20px/44px Helvetica, Arial, sans-serif; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5); }
+html[data-retro="blackberry"][data-form="phone"] .chat-page .sys-window { background: #262626; border-bottom: 2px solid #00a8df; }
+html[data-retro="blackberry"][data-form="phone"] .chat-page .win-title { color: #ffffff; font: 20px/44px "Slate Pro", Arial, sans-serif; }
+html[data-retro="symbian"][data-form="phone"] .chat-page .sys-window { padding-left: 80px; text-align: left; background: #0d47a1; background-image: linear-gradient(to bottom, #3f7fd8 0, #0d47a1 100%); border-bottom: 1px solid #082d66; }
+html[data-retro="symbian"][data-form="phone"] .chat-page .win-title { color: #ffffff; font: bold 17px/44px "Nokia Sans", Tahoma, Arial, sans-serif; }
+html[data-retro="ios7"][data-form="phone"] .chat-page .page, html[data-retro="ios6"][data-form="phone"] .chat-page .page,
+html[data-retro="blackberry"][data-form="phone"] .chat-page .page, html[data-retro="symbian"][data-form="phone"] .chat-page .page { padding-top: 50px; }
+/* android 5 to 11: the composer's own button small enough to leave the field its room (its capitals, a bit smaller) */
+html[data-retro="android5"] #chat-guest { padding: 0 10px; font-size: 12px; letter-spacing: 0.02em; }
+html[data-retro] .composer .compose-input { min-width: 96px; }
+/* symbian: in its white bubbles the quieter words dark, not the pale blue they are on the blue */
+html[data-retro="symbian"] .chat-page .bubble .muted, html[data-retro="symbian"] .chat-page .bubble .by, html[data-retro="symbian"] .chat-page .bubble .by b { color: #5a6b80; }

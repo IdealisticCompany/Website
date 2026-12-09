@@ -574,23 +574,34 @@
       const squares = document.createElement('div');
       squares.className = 'drift-row';
       const top = d.drift[0][1] || 1;
-      d.drift.slice(0, 6).forEach(function (t, k) {
+      // each square its % and its topic on a line each, so never smaller than both need; one row, as many as fit
+      const room = Math.max(160, box.clientWidth || 300);
+      const sides = [];
+      let used = 0;
+      d.drift.slice(0, 6).some(function (t) {
+        const side = Math.max(56, Math.round(40 + 36 * Math.sqrt(t[1] / top)));
+        if ((sides.length ? used + 8 + side : side) > room) {
+          return true;
+        }
+        used = sides.length ? used + 8 + side : side;
+        sides.push(side);
+        return false;
+      });
+      d.drift.slice(0, sides.length).forEach(function (t, k) {
         const sq = document.createElement('span');
         sq.className = 'square';
-        const side = Math.round(30 + 34 * Math.sqrt(t[1] / top));
+        const side = sides[k];
         const grey = Math.round(194 + (212 - 194) * (d.drift.length > 1 ? k / (Math.min(6, d.drift.length) - 1 || 1) : 0));
         sq.style.width = sq.style.height = side + 'px';
         sq.style.background = 'rgb(' + grey + ',' + grey + ',' + grey + ')';
         sq.title = t[1] + '% ' + t[0] + (t[3] ? (t[3] > 0 ? ', up ' : ', down ') + Math.abs(t[3]) + ' since you saved it' : '');
         const pct = document.createElement('b');
         pct.textContent = t[1] + '%';
-        pct.style.fontSize = Math.max(9, Math.round(side * 0.22)) + 'px';
+        pct.style.fontSize = Math.max(12, Math.round(side * 0.22)) + 'px';
         sq.appendChild(pct);
-        if (side >= 44) {
-          const word = document.createElement('span');
-          word.textContent = t[0];
-          sq.appendChild(word);
-        }
+        const word = document.createElement('span');
+        word.textContent = t[0];
+        sq.appendChild(word);
         if (t[3] >= 1 || t[3] <= -1) {
           const moved = document.createElement('i');
           moved.className = t[3] > 0 ? 'up' : 'down';

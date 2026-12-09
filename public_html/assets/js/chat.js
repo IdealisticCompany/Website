@@ -692,6 +692,25 @@
     }
   }
 
+  // a square says its % and its topic, each on one line, so it's never smaller than both need: smaller as its %
+  // is, down to that, then all the same. as many as fit in one row, the biggest first; the rest stay out
+  const SQUARE_MIN = 56;
+
+  function fitSquares(sides, room, gap) {
+    const fitted = [];
+    let used = 0;
+    for (let i = 0; i < sides.length; i++) {
+      const side = Math.max(SQUARE_MIN, Math.floor(sides[i]));
+      const need = fitted.length ? used + gap + side : side;
+      if (need > room) {
+        break;
+      }
+      fitted.push(side);
+      used = need;
+    }
+    return fitted;
+  }
+
   // what your message is about: it sits on a few grey squares, one a topic (up to 9, named in its language), each
   // smaller as its % is, the biggest under the bubble's tail
   function about(n, topics) {
@@ -700,16 +719,11 @@
     if (!row || row.querySelector('.squares') || !topics.length) {
       return;
     }
-    const shown = topics.slice(0, 9);
-    const top = shown[0][1] || 1;
+    const top = topics[0][1] || 1;
     // the whole width under it, if it takes that: a little bubble can stand on a long row
     const room = Math.max(160, log.clientWidth - 8);
-    let sides = shown.map(function (t) { return 34 + 58 * Math.sqrt(t[1] / top); });
-    const wide = sides.reduce(function (a, b) { return a + b + 10; }, -10);
-    if (wide > room) {
-      const k = (room - 10 * (sides.length - 1)) / (wide - 10 * (sides.length - 1));
-      sides = sides.map(function (s) { return Math.max(28, s * k); });
-    }
+    const sides = fitSquares(topics.slice(0, 9).map(function (t) { return 34 + 58 * Math.sqrt(t[1] / top); }), room, 10);
+    const shown = topics.slice(0, sides.length);
     const squares = make('div', 'squares');
     // one by one, the biggest first, each as soon as it's there (they stand right to left: none moves for the next)
     const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -722,11 +736,9 @@
       box.style.background = 'rgb(' + grey + ',' + grey + ',' + grey + ')';
       box.title = t[1] + '% ' + t[0];
       const pct = make('b', null, t[1] + '%');
-      pct.style.fontSize = Math.max(9, Math.round(side * 0.22)) + 'px';
+      pct.style.fontSize = Math.max(12, Math.round(side * 0.22)) + 'px';
       box.appendChild(pct);
-      if (side >= 40) {
-        box.appendChild(make('span', null, t[0]));
-      }
+      box.appendChild(make('span', null, t[0]));
       setTimeout(function () {
         squares.appendChild(box);
         // drawn once hidden, then it comes in
@@ -1343,9 +1355,11 @@
     const old = {};
     Array.prototype.slice.call(row.children).forEach(function (el) { old[el.getAttribute('data-topic')] = el; });
     row.textContent = '';
+    const sides = fitSquares(list.map(function (t) { return 40 + 36 * Math.sqrt(t[1] / top); }), Math.max(160, row.clientWidth || driftBox.clientWidth), 8);
+    list = list.slice(0, sides.length);
     list.forEach(function (t, k) {
       const box = old[t[0]] || make('span', 'square');
-      const side = Math.round(30 + 34 * Math.sqrt(t[1] / top));
+      const side = sides[k];
       const grey = Math.round(194 + (212 - 194) * (list.length > 1 ? k / (list.length - 1) : 0));
       box.setAttribute('data-topic', t[0]);
       box.style.width = box.style.height = side + 'px';
@@ -1354,11 +1368,9 @@
       const moved = sinceWord ? t[3] : t[2];
       box.title = t[1] + '% ' + t[0] + (moved ? (moved > 0 ? ', up ' : ', down ') + Math.abs(moved) + (sinceWord ? ' ' + sinceWord : ' with your last message') : '');
       const pct = make('b', null, t[1] + '%');
-      pct.style.fontSize = Math.max(9, Math.round(side * 0.22)) + 'px';
+      pct.style.fontSize = Math.max(12, Math.round(side * 0.22)) + 'px';
       box.appendChild(pct);
-      if (side >= 44) {
-        box.appendChild(make('span', null, t[0]));
-      }
+      box.appendChild(make('span', null, t[0]));
       if (moved >= 1 || moved <= -1) {
         box.appendChild(make('i', moved > 0 ? 'up' : 'down', (moved > 0 ? '\u2191' : '\u2193') + Math.abs(moved)));
       }

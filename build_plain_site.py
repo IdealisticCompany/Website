@@ -1043,7 +1043,8 @@ code.promo {{ display: inline-block; padding: 2px 8px; border: 1px dashed #1a7f3
 /* a discovery or a channel as a whole: its topics in squares, each with what the last message moved */
 .drift {{ flex: none; margin: 0 0 8px; }}
 .drift-head {{ margin: 0 0 6px; font-size: 12px; font-weight: 600; color: #556173; }}
-.drift-row {{ display: flex; flex-wrap: wrap; align-items: flex-end; }}
+/* one row: the squares that don't fit stay out (chat.js), never a second line */
+.drift-row {{ display: flex; flex-wrap: nowrap; align-items: flex-end; overflow: hidden; }}
 .drift-row .square {{ display: flex; flex-direction: column; justify-content: flex-end; flex: none; box-sizing: border-box; margin: 0 8px 8px 0; padding: 4px 5px; overflow: hidden; border-radius: {R_S}px; background: #c2c2c2; color: #1f1f1f; text-align: left; line-height: 1.15; transition: width 0.4s ease, height 0.4s ease; }}
 .drift-row .square b {{ display: block; font-weight: 700; white-space: nowrap; }}
 .drift-row .square span {{ display: block; overflow: hidden; font-size: 10px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }}
@@ -2324,8 +2325,8 @@ def legal_page(key, path, h1, lead, body, description):
     # the records go by their names (Company, Trademark), the rest by their heading's first line
     plain_h1 = {"company": "Company", "trademark": "Trademark"}.get(key) or re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", h1.split("<br>")[0])).strip()
     write(path, head(f"{plain_h1} | {BRAND}", description, path) + nav("legal") + f"""<main id="main">
-<div class="tabs">{legal_tabs(key)}</div>
 {hero("Legal", h1, lead)}
+<div class="tabs">{legal_tabs(key)}</div>
 {body}
 </main>
 """ + footer(path=path))
