@@ -861,8 +861,204 @@ html[data-retro="kindle"] .bell-panel { background: #ffffff; color: #000000; bor
 
 /* the bell, help and look on the dark ones: white, and on windows phone below the pivot */
 html[data-retro="winphone"] .top .ends .round, html[data-retro="blackberry"] .top .ends .round, html[data-retro="symbian"] .top .ends .round, html[data-retro="windows8"] .top .ends .round { background: transparent; box-shadow: none; color: #ffffff; }
-html[data-retro="winphone"][data-mode="page"][data-form="phone"] .top { top: 54px; }
 
 /* in the older eras too, pages end with their own content (the footer is the about app) */
 html[data-retro] #footer, html[data-retro] #latest { display: none; }
 html[data-retro] .look-row.look-off { opacity: 0.45; }
+
+/* ======================================================================================================================
+   the older eras' bars and windows: the same words where each put them. ios 7 and 6: the navigation bar, the title
+   in its middle, "home" as its back button. android 5 and 4, windows phone: their bar already says the page, so the
+   title isn't said twice; the way home at the bar's start. the old desktops: each app in its window, the title bar
+   with its name and its buttons (close and minimise go home)
+   ==================================================================================================================== */
+html[data-retro] .hero h1 br { display: none; }
+html[data-retro] .hero h1 .accent { display: block; }
+html[data-retro] .win-title { display: block; }
+html[data-retro] .win-controls a, html[data-retro] .win-controls button { display: block; position: absolute; top: 0; margin: 0; padding: 0; border: 0; background: none; cursor: default; text-decoration: none; }
+html[data-retro] .sys-home span { margin-left: 2px; }
+
+/* ios 7 to 12 */
+html[data-retro="ios7"] .hero .h-title {
+  position: fixed; z-index: 35; top: 0; left: 0; right: 0; height: 44px; padding: 0 110px; overflow: hidden; white-space: nowrap;
+  background: #f7f7f7; background: rgba(247, 247, 247, 0.96); border-bottom: 1px solid #b2b2b2;
+  color: #000000; font: 600 17px/44px "Helvetica Neue", Helvetica, Arial, sans-serif; text-align: center; letter-spacing: 0;
+}
+html[data-retro="ios7"][data-mode="page"][data-form="tablet"] .hero .h-title { left: 220px; }
+html[data-retro="ios7"] .hero { padding-top: 60px; }
+html[data-retro="ios7"] .hero h1 .accent { font-size: 28px; font-weight: 300; }
+html[data-retro="ios7"] .sys-home, html[data-retro="ios6"] .sys-home { display: block; position: fixed; z-index: 36; top: 0; left: 6px; text-decoration: none; }
+html[data-retro="ios7"] .sys-home { height: 44px; color: #007aff; font: 17px/44px "Helvetica Neue", Helvetica, Arial, sans-serif; }
+html[data-retro="ios7"] .sys-home svg { display: none; }
+html[data-retro="ios7"] .sys-home:before { content: "\2039"; margin-right: 4px; font-size: 34px; line-height: 40px; vertical-align: top; }
+html[data-retro="ios7"][data-mode="page"][data-form="tablet"] .sys-home { left: 228px; }
+html[data-retro="ios7"] .top, html[data-retro="ios6"] .top { position: fixed; z-index: 36; top: 0; right: 4px; }
+html[data-retro="ios7"] .top .ends .round { width: 34px; height: 44px; background: transparent; box-shadow: none; color: #007aff; }
+html[data-retro="ios7"] .top .ends .round svg, html[data-retro="ios7"] .top .ends #bell .bell-glyph { margin: 12px auto; }
+html[data-retro="ios7"] .top .bell-panel, html[data-retro="ios6"] .top .bell-panel { position: fixed; top: 50px; }
+/* ios 6 and earlier: the blue-gray bar, its title white and embossed, the back button its own bordered shape */
+html[data-retro="ios6"] .hero .h-title {
+  position: fixed; z-index: 35; top: 0; left: 0; right: 0; height: 44px; padding: 0 110px; overflow: hidden; white-space: nowrap;
+  background: #6d84a2; background-image: linear-gradient(to bottom, #b0bccd 0, #889bb3 50%, #8195af 50%, #6d84a2 100%);
+  border-bottom: 1px solid #2d3642; color: #ffffff; font: bold 20px/44px Helvetica, Arial, sans-serif; text-align: center;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5); letter-spacing: 0;
+}
+html[data-retro="ios6"][data-mode="page"][data-form="tablet"] .hero .h-title { left: 220px; }
+html[data-retro="ios6"] .hero { padding-top: 60px; }
+html[data-retro="ios6"] .hero h1 .accent { font-size: 26px; }
+html[data-retro="ios6"] .sys-home {
+  top: 7px; height: 28px; padding: 0 10px; border: 1px solid #375073; border-radius: 5px;
+  background: #4a6c9b; background-image: linear-gradient(to bottom, #8fa5c4 0, #5877a2 50%, #4a6c9b 51%, #3d5f8c 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 1px 0 rgba(255, 255, 255, 0.25);
+  color: #ffffff; font: bold 12px/28px Helvetica, Arial, sans-serif; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5);
+}
+html[data-retro="ios6"] .sys-home svg { display: none; }
+html[data-retro="ios6"][data-mode="page"][data-form="tablet"] .sys-home { left: 228px; }
+html[data-retro="ios6"] .top .ends .round { width: 34px; height: 44px; background: transparent; box-shadow: none; color: #ffffff; }
+html[data-retro="ios6"] .top .ends .round svg, html[data-retro="ios6"] .top .ends #bell .bell-glyph { margin: 12px auto; }
+
+/* android 5 and 4, windows phone: the bar says the page; the arrow home at its start */
+html[data-retro="android5"] .hero .h-title, html[data-retro="android4"] .hero .h-title, html[data-retro="winphone"] .hero .h-title { display: none; }
+html[data-retro="android5"] .hero h1 .accent { font-size: 24px; color: rgba(0, 0, 0, 0.87); -webkit-text-fill-color: rgba(0, 0, 0, 0.87); }
+html[data-retro="android4"] .hero h1 .accent { font-size: 24px; }
+html[data-retro="winphone"] .hero h1 .accent { font-size: 30px; }
+html[data-retro="android5"] .sys-home, html[data-retro="android4"] .sys-home { display: block; position: fixed; z-index: 36; top: 0; left: 0; color: #ffffff; text-decoration: none; }
+html[data-retro="android5"] .sys-home { width: 56px; height: 56px; }
+html[data-retro="android5"] .sys-home svg { display: block; width: 24px; height: 24px; margin: 16px; }
+html[data-retro="android4"] .sys-home { width: 36px; height: 46px; }
+html[data-retro="android4"] .sys-home svg { display: block; width: 18px; height: 18px; margin: 14px 0 0 10px; }
+html[data-retro="android5"] .sys-home span, html[data-retro="android4"] .sys-home span { display: none; }
+html[data-retro="android5"][data-form="phone"] body:before { padding-left: 72px; }
+html[data-retro="android4"][data-form="phone"] body:before { padding-left: 40px; }
+html[data-retro="android5"][data-form="tablet"] .sys-home, html[data-retro="android4"][data-form="tablet"] .sys-home { display: none; }
+/* windows phone: the app bar along the bottom, its round button */
+html[data-retro="winphone"][data-form="phone"] .sys-home {
+  display: block; position: fixed; z-index: 36; left: 0; right: 0; bottom: 0; height: 56px; background: #1f1f1f; text-align: center; color: #ffffff; text-decoration: none;
+}
+html[data-retro="winphone"] .sys-home svg { display: inline-block; width: 20px; height: 20px; margin-top: 6px; padding: 6px; border: 2px solid #ffffff; border-radius: 50%; }
+html[data-retro="winphone"] .sys-home span { display: none; }
+html[data-retro="winphone"][data-mode="page"][data-form="phone"] .page { padding-bottom: 80px; }
+/* blackberry, symbian, palm: the back at the start of their bar */
+html[data-retro="blackberry"][data-form="phone"] .sys-home, html[data-retro="symbian"][data-form="phone"] .sys-home, html[data-retro="palm"][data-form="phone"] .sys-home {
+  display: block; position: fixed; z-index: 36; top: 0; left: 0; height: 44px; padding: 0 12px; color: #ffffff; text-decoration: none; font: bold 14px/44px Arial, sans-serif;
+}
+html[data-retro="palm"][data-form="phone"] .sys-home { height: 50px; line-height: 50px; }
+html[data-retro="blackberry"] .sys-home svg, html[data-retro="symbian"] .sys-home svg, html[data-retro="palm"] .sys-home svg { width: 18px; height: 18px; vertical-align: -4px; }
+html[data-retro="blackberry"] .sys-home span, html[data-retro="palm"] .sys-home span { display: none; }
+
+/* ---------- the old desktops' windows: the title bar across the top of the app, past the sidebar ---------- */
+html[data-retro][data-form="desktop"] .sys-window { display: block; position: fixed; z-index: 45; top: 0; left: 220px; right: 0; }
+html[data-retro="kindle"] .sys-window, html[data-retro="winphone"] .sys-window, html[data-retro="ios7"] .sys-window, html[data-retro="ios6"] .sys-window,
+html[data-retro="android5"] .sys-window, html[data-retro="android4"] .sys-window, html[data-retro="blackberry"] .sys-window, html[data-retro="symbian"] .sys-window, html[data-retro="palm"] .sys-window { display: none !important; }
+/* windows: minimise, maximise, close from the right */
+html[data-retro^="windows"] .win-close, html[data-retro="vista"] .win-close { right: 0; }
+html[data-retro^="windows"] .win-controls a:after, html[data-retro^="windows"] .win-controls button:after,
+html[data-retro="vista"] .win-controls a:after, html[data-retro="vista"] .win-controls button:after { display: block; text-align: center; }
+html[data-retro^="windows"] .win-close:after, html[data-retro="vista"] .win-close:after { content: "\00d7"; }
+html[data-retro^="windows"] .win-min:after, html[data-retro="vista"] .win-min:after { content: "_"; }
+html[data-retro^="windows"] .win-max:after, html[data-retro="vista"] .win-max:after { content: "\25a1"; }
+/* 95 and 98 (me, 2000): navy (98's fading to blue), the gray raised buttons */
+html[data-retro="windows95"] .sys-window, html[data-retro="windows98"] .sys-window { height: 18px; margin: 3px; padding: 0 0 0 4px; background: #000080; }
+html[data-retro="windows98"] .sys-window { background-image: linear-gradient(to right, #000080 0, #1084d0 100%); }
+html[data-retro="windows95"] .win-title, html[data-retro="windows98"] .win-title { color: #ffffff; font: bold 11px/18px Tahoma, "MS Sans Serif", Arial, sans-serif; }
+html[data-retro="windows95"] .win-controls a, html[data-retro="windows95"] .win-controls button, html[data-retro="windows98"] .win-controls a, html[data-retro="windows98"] .win-controls button {
+  top: 2px; width: 16px; height: 14px; -moz-box-sizing: border-box; box-sizing: border-box; background: #c0c0c0;
+  border: 1px solid; border-color: #ffffff #000000 #000000 #ffffff; box-shadow: inset -1px -1px 0 #808080; color: #000000; font: bold 11px/11px Tahoma, Arial, sans-serif;
+}
+html[data-retro="windows95"] .win-close, html[data-retro="windows98"] .win-close { right: 2px !important; }
+html[data-retro="windows95"] .win-max, html[data-retro="windows98"] .win-max { right: 20px; }
+html[data-retro="windows95"] .win-min, html[data-retro="windows98"] .win-min { right: 36px; }
+html[data-retro="windows95"] .win-min:after, html[data-retro="windows98"] .win-min:after { line-height: 6px; }
+/* xp: luna's blue bar, rounded at the top, the red close */
+html[data-retro="windowsxp"] .sys-window {
+  height: 30px; padding: 0 0 0 10px; border-radius: 8px 8px 0 0; background: #0058ee;
+  background-image: linear-gradient(to bottom, #3c8cf5 0, #0058ee 12%, #0054e3 50%, #0050ee 90%, #0242b0 100%);
+}
+html[data-retro="windowsxp"] .win-title { color: #ffffff; font: bold 13px/30px "Trebuchet MS", Tahoma, sans-serif; text-shadow: 1px 1px 0 #0f1089; }
+html[data-retro="windowsxp"] .win-controls a, html[data-retro="windowsxp"] .win-controls button {
+  top: 4px; width: 21px; height: 21px; -moz-box-sizing: border-box; box-sizing: border-box; border: 1px solid #ffffff; border-radius: 3px;
+  background: #2663de; background-image: linear-gradient(to bottom, #5b9bff 0, #2663de 100%); color: #ffffff; font: bold 13px/19px Tahoma, sans-serif;
+}
+html[data-retro="windowsxp"] .win-close { right: 5px !important; background: #e34e2a !important; background-image: linear-gradient(to bottom, #f0a08a 0, #e34e2a 45%, #c8341a 100%) !important; }
+html[data-retro="windowsxp"] .win-max { right: 28px; }
+html[data-retro="windowsxp"] .win-min { right: 51px; }
+/* 7 and vista: the glass, the buttons hanging from the top, the wide red close */
+html[data-retro="windows7"] .sys-window, html[data-retro="vista"] .sys-window { height: 30px; padding: 0 0 0 10px; }
+html[data-retro="windows7"] .sys-window { background: #b9d1ea; background-image: linear-gradient(to bottom, #dbe8f6 0, #b9d1ea 100%); border-bottom: 1px solid #8ea8c7; }
+html[data-retro="vista"] .sys-window { background: #1c2a3a; background-image: linear-gradient(to bottom, #43546a 0, #1c2a3a 50%, #0f1923 100%); }
+html[data-retro="windows7"] .win-title { color: #1e395b; font: 12px/30px "Segoe UI", Tahoma, sans-serif; }
+html[data-retro="vista"] .win-title { color: #ffffff; font: 12px/30px "Segoe UI", Tahoma, sans-serif; }
+html[data-retro="windows7"] .win-controls a, html[data-retro="windows7"] .win-controls button, html[data-retro="vista"] .win-controls a, html[data-retro="vista"] .win-controls button {
+  width: 26px; height: 19px; border: 1px solid rgba(0, 0, 0, 0.45); border-top: 0; border-radius: 0 0 4px 4px; color: #ffffff;
+  background: rgba(255, 255, 255, 0.35); background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.6) 0, rgba(255, 255, 255, 0.15) 100%); font: bold 12px/18px "Segoe UI", sans-serif; text-shadow: 0 0 3px #000000;
+}
+html[data-retro="windows7"] .win-close, html[data-retro="vista"] .win-close { right: 6px !important; width: 45px !important; background: #c74f3a !important; background-image: linear-gradient(to bottom, #e8a493 0, #d2614c 50%, #c74f3a 51%, #d98a6c 100%) !important; }
+html[data-retro="windows7"] .win-max, html[data-retro="vista"] .win-max { right: 51px; }
+html[data-retro="windows7"] .win-min, html[data-retro="vista"] .win-min { right: 77px; }
+/* 8: flat, in the colour, the red close */
+html[data-retro="windows8"] .sys-window { height: 30px; padding: 0; background: #4617b4; text-align: center; }
+html[data-retro="windows8"] .win-title { color: #ffffff; font: 15px/30px "Segoe UI", sans-serif; }
+html[data-retro="windows8"] .win-controls a, html[data-retro="windows8"] .win-controls button { width: 30px; height: 21px; color: #ffffff; font: 14px/21px "Segoe UI", sans-serif; }
+html[data-retro="windows8"] .win-close { right: 6px !important; width: 46px !important; background: #c75050 !important; }
+html[data-retro="windows8"] .win-max { right: 52px; }
+html[data-retro="windows8"] .win-min { right: 82px; }
+html[data-retro^="windows"][data-form="desktop"] .top, html[data-retro="vista"][data-form="desktop"] .top { top: 40px; }
+html[data-retro^="windows"][data-form="desktop"] .hero, html[data-retro="vista"][data-form="desktop"] .hero { padding-top: 48px; }
+/* the mac: the lights on the left, the title in the middle. aqua's glossy, os x's flat, platinum's and system 7's
+   stripes with the close box */
+html[data-retro="macaqua"] .sys-window, html[data-retro="mac10"] .sys-window { height: 22px; text-align: center; border-bottom: 1px solid #a5a5a5; }
+html[data-retro="macaqua"] .sys-window { background: #d6d6d6; background-image: linear-gradient(to bottom, #e8e8e8 0, #bcbcbc 100%); }
+html[data-retro="mac10"] .sys-window { background: #ececec; background-image: linear-gradient(to bottom, #f0f0f0 0, #d6d6d6 100%); }
+html[data-retro="macaqua"] .win-title, html[data-retro="mac10"] .win-title { color: #4d4d4d; font: 13px/22px "Lucida Grande", "Helvetica Neue", sans-serif; }
+html[data-retro="macaqua"] .win-controls a, html[data-retro="macaqua"] .win-controls button, html[data-retro="mac10"] .win-controls a, html[data-retro="mac10"] .win-controls button {
+  top: 5px; width: 12px; height: 12px; border-radius: 50%;
+}
+html[data-retro="macaqua"] .win-close { left: 8px; background: #e0443e !important; background-image: radial-gradient(circle at 50% 30%, #ffb3ae 0, #e0443e 60%, #a3221d 100%) !important; }
+html[data-retro="macaqua"] .win-min { left: 28px; background: #dea123 !important; background-image: radial-gradient(circle at 50% 30%, #ffe8a6 0, #dea123 60%, #9b6b0e 100%) !important; }
+html[data-retro="macaqua"] .win-max { left: 48px; background: #1aab29 !important; background-image: radial-gradient(circle at 50% 30%, #b5f0b5 0, #1aab29 60%, #0b6b14 100%) !important; }
+html[data-retro="mac10"] .win-close { left: 8px; background: #fc605b !important; }
+html[data-retro="mac10"] .win-min { left: 28px; background: #fdbc40 !important; }
+html[data-retro="mac10"] .win-max { left: 48px; background: #34c84a !important; }
+html[data-retro="macaqua"][data-form="desktop"] .top, html[data-retro="mac10"][data-form="desktop"] .top { top: 30px; }
+html[data-retro="macaqua"][data-form="desktop"] .hero, html[data-retro="mac10"][data-form="desktop"] .hero { padding-top: 40px; }
+html[data-retro="mac9"][data-form="desktop"] .sys-window, html[data-retro="system7"][data-form="desktop"] .sys-window {
+  top: 22px; left: 0; height: 19px; border-bottom: 1px solid #000000; text-align: center;
+  background: #dddddd; background-image: repeating-linear-gradient(to bottom, #dddddd 0, #dddddd 1px, #999999 1px, #999999 2px);
+}
+html[data-retro="system7"][data-form="desktop"] .sys-window { background: #ffffff; background-image: repeating-linear-gradient(to bottom, #ffffff 0, #ffffff 1px, #000000 1px, #000000 2px); }
+html[data-retro="mac9"] .win-title, html[data-retro="system7"] .win-title { display: inline-block; padding: 0 8px; background: #dddddd; color: #000000; font: bold 12px/19px Charcoal, Chicago, Geneva, sans-serif; }
+html[data-retro="system7"] .win-title { background: #ffffff; }
+html[data-retro="mac9"] .win-close, html[data-retro="system7"] .win-close { top: 4px !important; left: 8px; width: 11px; height: 11px; border: 1px solid #000000 !important; background: #dddddd !important; }
+html[data-retro="system7"] .win-close { background: #ffffff !important; }
+html[data-retro="mac9"] .win-min, html[data-retro="system7"] .win-min { display: none !important; }
+html[data-retro="mac9"] .win-max, html[data-retro="system7"] .win-max { top: 4px !important; right: 8px; width: 11px; height: 11px; border: 1px solid #000000 !important; background: #dddddd !important; }
+html[data-retro="system7"] .win-max { background: #ffffff !important; }
+html[data-retro="mac9"][data-form="desktop"] .top, html[data-retro="system7"][data-form="desktop"] .top { top: 48px; }
+html[data-retro="mac9"][data-form="desktop"] .hero, html[data-retro="system7"][data-form="desktop"] .hero { padding-top: 46px; }
+/* ios 6: the bar's buttons plain on the bar, not boxed */
+html[data-retro="ios6"] .top .ends { padding: 0; border: 0; background: none; }
+/* blackberry 10: the title bar, dark, the title in its middle, the back at its start */
+html[data-retro="blackberry"] .hero .h-title, html[data-retro="symbian"] .hero .h-title {
+  position: fixed; z-index: 35; top: 0; left: 0; right: 0; height: 44px; padding: 0 110px; overflow: hidden; white-space: nowrap; letter-spacing: 0;
+}
+html[data-retro="blackberry"] .hero .h-title { background: #262626; border-bottom: 2px solid #00a8df; color: #ffffff; font: 20px/44px "Slate Pro", Arial, sans-serif; text-align: center; }
+/* symbian: the blue title bar, its title after the back */
+html[data-retro="symbian"] .hero .h-title { padding-left: 80px; background: #0d47a1; background-image: linear-gradient(to bottom, #3f7fd8 0, #0d47a1 100%); border-bottom: 1px solid #082d66; color: #ffffff; font: bold 17px/44px "Nokia Sans", Tahoma, Arial, sans-serif; text-align: left; }
+html[data-retro="blackberry"][data-form="phone"] .hero, html[data-retro="symbian"][data-form="phone"] .hero { padding-top: 60px; }
+html[data-retro="blackberry"] .top, html[data-retro="symbian"] .top { position: fixed; z-index: 36; top: 0; right: 2px; }
+html[data-retro="blackberry"] .top .ends .round, html[data-retro="symbian"] .top .ends .round { width: 34px; height: 44px; }
+html[data-retro="blackberry"] .top .ends .round svg, html[data-retro="symbian"] .top .ends .round svg, html[data-retro="blackberry"] .top .ends #bell .bell-glyph, html[data-retro="symbian"] .top .ends #bell .bell-glyph { margin: 12px auto; }
+html[data-retro="blackberry"] .top .bell-panel, html[data-retro="symbian"] .top .bell-panel { position: fixed; top: 50px; }
+html[data-retro="blackberry"] .hero h1 .accent, html[data-retro="symbian"] .hero h1 .accent { font-size: 26px; }
+/* windows phone: the look, the bell and help in the app bar along the bottom, beside the way home */
+html[data-retro="winphone"][data-form="phone"] .top { position: fixed; z-index: 37; top: auto; bottom: 4px; right: 12px; }
+html[data-retro="winphone"][data-form="phone"] .top .bell-panel { position: fixed; top: auto; bottom: 64px; }
+html[data-retro="winphone"][data-form="phone"] .sys-home { text-align: left; padding-left: 24px; }
+
+/* the old desktops' title bars span the whole window, the sidebar (xp's task pane, the source list) inside it */
+html[data-retro][data-form="desktop"] .sys-window { left: 0; }
+html[data-retro="windows95"][data-mode="page"][data-form="desktop"] .sys-side, html[data-retro="windows98"][data-mode="page"][data-form="desktop"] .sys-side { top: 24px; }
+html[data-retro="windowsxp"][data-mode="page"][data-form="desktop"] .sys-side, html[data-retro="windows7"][data-mode="page"][data-form="desktop"] .sys-side,
+html[data-retro="vista"][data-mode="page"][data-form="desktop"] .sys-side, html[data-retro="windows8"][data-mode="page"][data-form="desktop"] .sys-side { top: 31px; }
+html[data-retro="macaqua"][data-mode="page"][data-form="desktop"] .sys-side, html[data-retro="mac10"][data-mode="page"][data-form="desktop"] .sys-side { top: 23px; }
+html[data-retro="windowsxp"] .sys-window { border-radius: 0; }

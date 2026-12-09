@@ -552,6 +552,7 @@ html[data-looks] .top .ends #looks {{ display: inline-block; }}
 .look-group {{ display: block; margin: 14px 0 2px; font-size: 13px; font-weight: 700; color: #343434; }}
 .look-fold > summary {{ cursor: pointer; }}
 .look-row.look-off {{ opacity: 0.45; }}
+.hero .h-title {{ font-weight: inherit; }}
 /* home, plainly: the widgets as cards, the apps as a row of icons with their names. the bar is the looks' */
 .home-bar {{ display: none; }}
 .home {{ padding: 24px 0; }}
@@ -1397,6 +1398,10 @@ CLICK_SPOT = (f'<a class="click-spot" href="/idealistic.click/" aria-label="Thin
 
 def hero(eyebrow, h1: str, lead: str, actions: str = "", center=False) -> str:
     h1 = h1.replace("<br><span>", '<br><span class="accent">')
+    # the title's first line on its own, so each system can put it where it goes: a navigation bar's middle, a
+    # toolbar, a header bar, or left where it is as a large title. the line after it stays in the page
+    first, sep, rest = h1.partition("<br>")
+    h1 = f'<b class="h-title">{first}</b>{sep}{rest}'
     top = BY + "\n" + (label(eyebrow) + "\n" if eyebrow else "")
     more = f'\n<div class="sp-8"></div>\n{actions}' if actions else ""
     return f"""<div class="hero{" center" if center else ""}">
