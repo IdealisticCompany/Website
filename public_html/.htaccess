@@ -107,7 +107,8 @@ ErrorDocument 500 /500/index.html
 
     # all legal information lives in /legal, the old addresses (still registered with app stores and Meta, for
     # example) lead on to the new ones; Terms of Service and Terms of Use are the same terms
-    RewriteRule ^legal/?$ /idealistic.legal/ [R=301,L]
+    # the legal pages start at /legal/: idealistic.legal was never ours
+    RewriteRule ^idealistic\.legal(/.*)?$ /legal/ [R=301,L]
     RewriteRule ^(terms/)?terms_of_(use|service)/?$ /legal/terms_of_use/ [R=301,L]
     RewriteRule ^legal/terms_of_service/?$ /legal/terms_of_use/ [R=301,L]
     RewriteRule ^terms/?$ /legal/terms_of_use/ [R=301,L]

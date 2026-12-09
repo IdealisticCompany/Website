@@ -74,7 +74,7 @@ API_HOST = "api.doremi.chat"
 SIGNIN_EMAIL = "noreply@idealistic.enterprises"
 # the domains we own that aren't in the navigation. add new ones here
 OTHER_DOMAINS = {"idealistic.enterprises", "idealistic.email", "idealistic.ai", "idealistic.app", "idealistic.download",
-                 "idealistic.legal", "idealistic.chat", "idealistic.business"}
+                 "idealistic.chat", "idealistic.business"}
 # where a domain without a page of its own leads
 LEADS_TO = {"idealistic.chat": "doremi.chat", "idealistic.business": "our company page"}
 # every domain we own: the navigation's (/<domain>/), doremi.chat, one per plan
@@ -87,7 +87,7 @@ OWNED_DOMAINS = sorted({path.strip("/") for _, _, path in NAV + LEGAL_NAV if re.
 def owned_line(domain):
     """a domain of ours, as a link: to its page here, or to the domain itself when it has none"""
     note = " (coming soon)" if domain in COMING_SOON else f" (leads to {LEADS_TO[domain]})" if domain in LEADS_TO else ""
-    href = "/" if domain == "doremi.chat" else f"/{domain}/" if domain not in OTHER_DOMAINS or domain == "idealistic.legal" else f"https://{domain}"
+    href = "/" if domain == "doremi.chat" else f"/{domain}/" if domain not in OTHER_DOMAINS else f"https://{domain}"
     out = f'<a href="{href}"{NOOPENER if href.startswith("http") else ""}>{domain}</a>'
     return out + note + (f", and {API_HOST}, its backend" if domain == "doremi.chat" else "")
 
@@ -1953,7 +1953,7 @@ MENTIONS = [(r"(?<![\w.@/-])doremi\.chat(?![\w-])", "/"), (r"\bsheer\.wtf\b", "/
 # (idealistic.news); and the legal page that has no one-word name
 for _d in RENTALS:
     MENTIONS.append((r"(?<![\w.@/-])" + re.escape(_d) + r"(?![\w-])", f"/shop/{_d}/"))
-for _, _, _href in NAV + FOOT_NAV + LEGAL_NAV + [("legal", "Legal", "/idealistic.legal/")]:
+for _, _, _href in NAV + FOOT_NAV + LEGAL_NAV + [("legal", "Legal", "/legal/")]:
     if re.fullmatch(r"/idealistic\.[a-z]+/", _href):
         MENTIONS.append((r"(?<![\w.@/-])" + re.escape(_href.strip("/")) + r"(?![\w-])", _href))
 MENTIONS.append((r"\bData deletion\b", "/legal/user_data_deletion/"))
@@ -2336,7 +2336,7 @@ page("/idealistic.ai/", f"AI | {BRAND}", "The AI in our products: Ibot, the help
 
 # ---------- legal: five pages under one set of tabs (terms, privacy, data deletion, the company, the trademark) ----
 def legal_tabs(key):
-    # the hub (idealistic.legal) is where they start: no tab of its own
+    # the hub (/legal/) is where they start: no tab of its own
     return " ".join(pill(text, href, "solid" if k == key else "soft", "s", LEGAL_ICONS[k][0], CURRENT if k == key else "")
                     for k, text, href in LEGAL_NAV)
 
@@ -2385,7 +2385,7 @@ def legal(key: str, path: str, title: str, meta: list, intro: list, sections: li
 
 
 
-# idealistic.legal: where the legal pages start, each of them a card (the pages keep their own addresses)
+# /legal/: where the legal pages start, each of them a card (the pages keep their own addresses)
 LEGAL_ABOUT = {
     "terms_of_use": "The rules for using our websites, doremi.chat and the idealistic.club plans, in plain language.",
     "privacy_policy": "What personal data we collect, why, how long we keep it, and what you can do about it.",
@@ -2401,7 +2401,7 @@ def legal_hub():
 <span class="title"><a href="{href}">{e(text)}</a></span>
 <p class="muted">{e(LEGAL_ABOUT[k])}</p>
 {pill("Read", href, "page", "s", "arrow", label=f"Read the {text}")}""" for k, text, href in LEGAL_NAV]
-    legal_page("legal", "/idealistic.legal/", "Legal<br><span>In one place.</span>",
+    legal_page("legal", "/legal/", "Legal<br><span>In one place.</span>",
                f"The terms, our privacy policy, deleting your data, and the official records of {COMPANY} and its trademark.",
                gap(16) + cards(items, 340), f"The legal information of {COMPANY}: terms, privacy, data deletion, company and trademark.")
 
