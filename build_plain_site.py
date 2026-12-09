@@ -2433,8 +2433,8 @@ def keeper_page():
     steps = [f'<span class="typer ink-seat">{e(cmd)}</span>\n<span class="title">{e(title)}</span>\n<p class="muted">{e(text)}</p>'
              for cmd, title, text in KEEPER_STEPS]
     add = pill("Add to Telegram", TG_ADD, "solid") + " " + pill("Add to Discord", DC_ADD, "soft")
-    more = ('<p class="muted small">It keeps none of your messages. Past 5,000 a day, a <a href="/idealistic.club/">Club</a> '
-            'plan. <a href="/legal/privacy_policy/#groups">Privacy Policy</a> · <a href="/idealistic.ai/#ai-and-statistics">'
+    more = ('<p class="muted small" id="packs">It keeps none of your messages. Past 5,000 a day: 1 million a month with a '
+            '<a href="/idealistic.club/">Club</a> plan, then $10 per million. <a href="/legal/privacy_policy/#groups">Privacy Policy</a> · <a href="/idealistic.ai/#ai-and-statistics">'
             'AI and statistics</a></p>')
     page("/idealistic.chat/", f"idealistic.chat | {BRAND}",
          "idealistic.chat, the topic keeper for owners and admins of Telegram groups and Discord servers: set a topic, and it keeps them on it. Free.",
