@@ -132,17 +132,19 @@ NEWS = [
       "We will announce the launch date here soon.",
       Raw("<b>Want one email when it's out in your apps?</b> Leave your email: we send it a link to confirm, and "
           "every email from the list has a link to leave it.<br>" + release_form("news"))]),
-    ("spartan-anticheat-rewrite", "2026-11-26", "Spartan AntiCheat is being rewritten with machine learning",
-     "We are rebuilding Spartan AntiCheat from the ground up, with machine learning at its core.",
-     ["Spartan AntiCheat, our anti-cheat for Minecraft servers, is being completely rewritten. The work started on "
-      "11 November 2026.",
-      "The new version is built around machine learning. Instead of relying only on fixed rules, it learns how real "
-      "players move and play, so it can tell them apart from cheaters more reliably.",
-      Raw('Spartan stays 100% open source, with no DRM, no obfuscation and lifetime access. You can follow the '
-          'rewrite on GitHub in <a href="https://github.com/Vagdedes/Spartan-AntiCheat-Rewritten">Spartan AntiCheat '
-          'Rewritten</a>, and the version before it stays available as '
-          '<a href="https://github.com/Vagdedes/Spartan-AntiCheat-Legacy">Spartan AntiCheat Legacy</a>.'),
-      "We will share more about the new version, and when it is ready, here and on vagdedes.com."]),
+    ("warren-buffett-in-our-design", "2026-12-09", "Warren Buffett, in how this website is made",
+     "Plain CSS, so this website works even in the oldest browsers: to him, the trajectory always mattered more than the speed.",
+     ["Warren Buffett died on the 1st of December 2026. His website was always plain HTML.",
+      "I went to Warren Buffett’s website to see if it was still plain HTML, because I was making a similar choice: "
+      "plain CSS, so this website works even in the oldest browsers. I made a huge decision for my company based on "
+      "him, on the very day he died, without knowing it at all. When I found out, a deep sense of loss came over me, "
+      "for a man I never met, yet who reached so far that I felt his death as pain.",
+      "That choice is how this website is made. Its CSS is plain, and works even in browsers no one supports anymore, "
+      "Internet Explorer 11 included. Each device's own look, on iPhone and iPad, Android, Mac, Windows and Linux, "
+      "is added on top of it, so a browser that doesn't understand it keeps the plain one, and nothing breaks.",
+      "To him, the trajectory always mattered more than the speed. So nothing goes in that leaves an old browser "
+      "behind, even when it would be quicker.",
+      Raw("<b>In memory of Warren Buffett, always.</b>")]),
 ]
 import os as _os
 if _os.environ.get("NEWS_SAMPLE"):  # only for local testing: never set when building the real site
@@ -1429,7 +1431,10 @@ SYSTEM_DETECT = """(function () {
     var w = form === 'desktop' ? window.innerWidth : Math.min(screen.width, screen.height);
     var base = form === 'phone' ? 393 : form === 'tablet' ? 820 : 1440;
     var z = Math.max(form === 'desktop' ? 0.85 : 0.88, Math.min(form === 'desktop' ? 1.25 : 1.3, w / base));
-    d.style.zoom = Math.round(z * 100) / 100;
+    z = Math.round(z * 100) / 100;
+    d.style.zoom = z;
+    // the screen's height in the page's own (scaled) pixels: what a full-screen chat fills
+    d.style.setProperty('--app-h', Math.round(window.innerHeight / z) + 'px');
   }
   fit();
   window.addEventListener('resize', fit);

@@ -53,12 +53,15 @@
     var w = form === 'desktop' ? window.innerWidth : Math.min(screen.width, screen.height);
     var base = form === 'phone' ? 393 : form === 'tablet' ? 820 : 1440;
     var z = Math.max(form === 'desktop' ? 0.85 : 0.88, Math.min(form === 'desktop' ? 1.25 : 1.3, w / base));
-    d.style.zoom = Math.round(z * 100) / 100;
+    z = Math.round(z * 100) / 100;
+    d.style.zoom = z;
+    // the screen's height in the page's own (scaled) pixels: what a full-screen chat fills
+    d.style.setProperty('--app-h', Math.round(window.innerHeight / z) + 'px');
   }
   fit();
   window.addEventListener('resize', fit);
 })();</script>
-    <link rel="stylesheet" href="/assets/css/system.css?v=7cbf1b0c44" media="(prefers-color-scheme: light), (prefers-color-scheme: dark)">
+    <link rel="stylesheet" href="/assets/css/system.css?v=ec2c7f4d1a" media="(prefers-color-scheme: light), (prefers-color-scheme: dark)">
     <script data-cfasync="false" src="/assets/js/site.js?v=855f8c7fd8"></script>
 </head>
 <body>
@@ -138,6 +141,12 @@
 <h2>The latest from us. <a class="click-spot" href="/idealistic.click/" aria-label="Think it over by the water, on Click" title="Think it over by the water"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-click"/></svg></a></h2>
 <div class="grid g3">
 <div class="cell"><div class="card ends">
+<div class="card-body"><span class="muted small"><time datetime="2026-12-09">9 December 2026</time> · 1 min read</span>
+<span class="title"><a href="/idealistic.news/warren-buffett-in-our-design/">Warren Buffett, in how this website is made</a></span>
+<p class="muted">Plain CSS, so this website works even in the oldest browsers: to him, the trajectory always mattered more than the speed.</p></div>
+<div class="card-end"><a class="btn s plain" href="/idealistic.news/warren-buffett-in-our-design/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-arrow"/></svg>Read the story</a></div>
+</div></div>
+<div class="cell"><div class="card ends">
 <div class="card-body"><span class="muted small"><time datetime="2026-12-07">7 December 2026</time> · 1 min read</span>
 <span class="title"><a href="/idealistic.news/shop-launching-soon/">Shop is launching soon</a></span>
 <p class="muted">Rent a name of your own on one of our domains: a website, a page and an email address, for one small price.</p></div>
@@ -148,12 +157,6 @@
 <span class="title"><a href="/idealistic.news/doremi-chat-launching-soon/">doremi.chat is launching soon</a></span>
 <p class="muted">Meet people who share your interests, right in the messaging apps you already use. The launch date comes soon.</p></div>
 <div class="card-end"><a class="btn s plain" href="/idealistic.news/doremi-chat-launching-soon/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-arrow"/></svg>Read the story</a></div>
-</div></div>
-<div class="cell"><div class="card ends">
-<div class="card-body"><span class="muted small"><time datetime="2026-11-26">26 November 2026</time> · 1 min read</span>
-<span class="title"><a href="/idealistic.news/spartan-anticheat-rewrite/">Spartan AntiCheat is being rewritten with machine learning</a></span>
-<p class="muted">We are rebuilding Spartan AntiCheat from the ground up, with machine learning at its core.</p></div>
-<div class="card-end"><a class="btn s plain" href="/idealistic.news/spartan-anticheat-rewrite/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-arrow"/></svg>Read the story</a></div>
 </div></div>
 </div>
 </section>

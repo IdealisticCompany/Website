@@ -310,3 +310,60 @@ html[data-os] .bell-panel { background: var(--surface); color: var(--label); box
 html[data-os] .bell-panel .note a { color: var(--label); }
 html[data-os] .bell-panel .note a:hover, html[data-os] .bell-panel .note a:focus { background: var(--fill); }
 html[data-os] .note-icon { background: var(--fill); color: var(--accent); }
+
+/* ---------- the chat: each system's messaging app. others' messages in grey (or the system's card), yours in the
+   accent, the message box at the bottom like theirs, and the room filling the screen above the bar ---------- */
+html[data-os="ios"] { --chat-bg: var(--surface); --in: #e9e9eb; --on-in: #000000; --out: var(--accent); --on-out: #ffffff; --r-bubble: 18px; --r-tail: 6px; --composer: var(--glass); --composer-line: rgba(60, 60, 67, 0.18); --r-composer: 999px; }
+html[data-os="android"] { --chat-bg: var(--surface); --in: #e9eef6; --on-in: #1f1f1f; --out: #d3e3fd; --on-out: #041e49; --r-bubble: 20px; --r-tail: 4px; --composer: #e9eef6; --composer-line: transparent; --r-composer: 999px; }
+html[data-os="mac"] { --chat-bg: var(--surface); --in: #e9e9eb; --on-in: rgba(0, 0, 0, 0.85); --out: var(--accent); --on-out: #ffffff; --r-bubble: 16px; --r-tail: 5px; --composer: var(--surface); --composer-line: rgba(0, 0, 0, 0.14); --r-composer: 16px; }
+html[data-os="windows"] { --chat-bg: var(--bg); --in: var(--surface); --on-in: var(--label); --out: var(--accent); --on-out: var(--on-accent); --r-bubble: 8px; --r-tail: 4px; --composer: var(--field); --composer-line: rgba(0, 0, 0, 0.08); --r-composer: 6px; }
+html[data-os="gnome"] { --chat-bg: var(--bg); --in: var(--surface); --on-in: var(--label); --out: var(--accent); --on-out: #ffffff; --r-bubble: 14px; --r-tail: 4px; --composer: var(--field); --composer-line: transparent; --r-composer: 999px; }
+@media (prefers-color-scheme: dark) {
+  html[data-os="ios"] { --in: #262628; --on-in: #ffffff; --composer-line: rgba(255, 255, 255, 0.14); }
+  html[data-os="android"] { --in: #282a2c; --on-in: #e3e3e3; --out: #0842a0; --on-out: #d3e3fd; --composer: #282a2c; }
+  html[data-os="mac"] { --in: #3a3a3c; --on-in: rgba(255, 255, 255, 0.88); --composer: rgba(255, 255, 255, 0.06); --composer-line: rgba(255, 255, 255, 0.14); }
+  html[data-os="windows"] { --composer-line: rgba(255, 255, 255, 0.08); }
+}
+html[data-os] body.chat-page { background: var(--chat-bg); }
+html[data-os] .room { border: 0; background: transparent; padding: 8px 0 0; }
+html[data-os] .chat-page .room { height: calc(var(--app-h, 100vh) - var(--room-cut, 90px)); min-height: 420px; }
+html[data-os][data-mode="page"][data-form="phone"] { --room-cut: 172px; }
+html[data-os][data-mode="app"][data-form="phone"] { --room-cut: 196px; }
+html[data-os][data-mode="app"]:not([data-form="phone"]) { --room-cut: 150px; }
+html[data-os="windows"][data-mode="app"] { --room-cut: 120px; }
+/* the bubbles */
+html[data-os] .bubble, html[data-os] .room .bubble {
+  background: var(--in); background-image: none; color: var(--on-in); box-shadow: none;
+  border-radius: var(--r-bubble) var(--r-bubble) var(--r-bubble) var(--r-tail);
+}
+html[data-os] .msg.mine .bubble, html[data-os] .room .msg.mine .bubble {
+  background: var(--out); background-image: none; color: var(--on-out); border-radius: var(--r-bubble) var(--r-bubble) var(--r-tail) var(--r-bubble);
+}
+html[data-os] .msg.mine .bubble a { color: inherit; }
+html[data-os="windows"] .bubble:not(.msg.mine .bubble), html[data-os="gnome"] .bubble { box-shadow: var(--card-line), var(--card-shadow); }
+html[data-os="gnome"] .msg.mine .bubble, html[data-os="windows"] .msg.mine .bubble { box-shadow: none; }
+html[data-os] .msg .meta, html[data-os] .room .msg .meta, html[data-os] .room .divider { color: var(--label2); font-size: 11px; }
+html[data-os] .bubble .card, html[data-os] .bubble .card.plain { background: var(--chat-bg); }
+html[data-os] .room .card.plain.note { background: var(--surface); border: 0; box-shadow: var(--card-line), var(--card-shadow); border-left: 3px solid var(--accent); }
+html[data-os] .msg .share { color: var(--link); }
+html[data-os] .msg .share:hover, html[data-os] .msg .share:focus { background: var(--fill); }
+html[data-os] #chat-log .square { background: var(--fill); color: var(--label); }
+/* the message box */
+html[data-os] .composer, html[data-os] .room .composer {
+  align-items: flex-end; padding: 5px; border: 0; border-radius: var(--r-composer); background: var(--composer);
+  box-shadow: inset 0 0 0 1px var(--composer-line);
+}
+html[data-os="ios"] .composer { -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+html[data-os="windows"] .composer:focus-within { box-shadow: inset 0 0 0 1px var(--composer-line), inset 0 -2px 0 var(--accent); }
+html[data-os] .composer textarea, html[data-os] .composer .compose-input { color: var(--label); font-size: max(16px, var(--text)); }
+html[data-os] .composer textarea::placeholder, html[data-os] .composer .compose-input::placeholder { color: var(--label2); }
+html[data-os] .composer .round { width: 36px; height: 36px; }
+html[data-os] .composer .round svg { width: 20px; height: 20px; margin: 8px auto; }
+html[data-os] .composer .round.solid { background: var(--accent); color: var(--on-accent); }
+html[data-os="android"] .composer .round.solid { background: var(--accent); }
+html[data-os] .composer .round:not(.solid) { background: transparent; box-shadow: none; color: var(--label2); }
+html[data-os] .composer .btn { height: 36px; min-height: 36px; padding: 0 14px; line-height: 36px; }
+html[data-os] .hints .chip, html[data-os] .chip { background: var(--soft); color: var(--on-soft); box-shadow: var(--soft-line); border: 0; }
+html[data-os] .chip.on { background: var(--tonal); color: var(--on-tonal); }
+html[data-os] .chat-page .top .round, html[data-os] .chat-page .top .btn.soft { background: transparent; box-shadow: none; }
+html[data-os] .chat-page .foot .card { background: var(--surface); box-shadow: var(--card-line), var(--card-shadow); }
