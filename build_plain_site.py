@@ -1748,7 +1748,8 @@ def head(title: str, description: str, path: str, *, index=True, extra="", look=
     <meta name="twitter:image" content="{SITE}/assets/img/share.png">
     <meta name="twitter:title" content="{e(title)}">
     <meta name="twitter:description" content="{e(description)}">
-    <style data-keep>[hidden], .sys-side, .sys-tabs, .sys-window, .sys-home, #looks {{ display: none; }} html[data-html] svg {{ width: 1.25em; height: 1.25em; vertical-align: middle; }}</style>
+    <style data-keep>[hidden], .sys-side, .sys-tabs, .sys-window, .sys-home, #looks {{ display: none; }}</style>
+    <link rel="stylesheet" href="/assets/css/plain-html.css" media="only all" data-keep>
     <link rel="stylesheet" href="/assets/css/site.css" media="only all">
     {SYSTEM_HEAD.replace('__PLACES__', _json.dumps([place[3] for place in SYS_PLACES]))}
 {app_css(path)}

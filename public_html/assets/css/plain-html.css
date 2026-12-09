@@ -1,0 +1,46 @@
+/* plain html, in memory of warren buffett: the pages as the browser draws them on its own, its fonts and colours.
+   only what our markup needs to read like a plain page: words instead of icons, one thing under another, room
+   between. only when it's picked (data-html); every other stylesheet is off then */
+html[data-html] body { max-width: 46em; margin: 1em; line-height: 1.45; }
+
+/* what draws instead of saying: icons, pictures, the click spots, the bars */
+html[data-html] svg, html[data-html] .tile, html[data-html] .art, html[data-html] .click-spot, html[data-html] .bars,
+html[data-html] .bar, html[data-html] .win-min, html[data-html] .win-max, html[data-html] #looks { display: none; }
+
+/* a button or link that was only an icon says its name */
+html[data-html] .round::after { content: attr(aria-label); }
+html[data-html] a.round { margin-right: 1em; }
+
+/* the places, in a line, apart */
+html[data-html] header.top { margin-bottom: 1.5em; padding-bottom: .5em; border-bottom: 1px solid; }
+html[data-html] .nav a { margin-right: 1em; }
+
+/* each part and each card on its own, with room */
+html[data-html] section, html[data-html] .section { margin: 2em 0; }
+html[data-html] .card, html[data-html] .cell, html[data-html] .msg, html[data-html] .lesson-card { display: block; margin: 1em 0; }
+html[data-html] .grid, html[data-html] .columns { display: block; }
+html[data-html] footer { margin-top: 3em; padding-top: .5em; border-top: 1px solid; font-size: smaller; }
+
+/* what the looks size for the screen grows with what's in it here */
+html[data-html] #room { height: auto !important; }
+
+/* lists made of spans, one to a line */
+html[data-html] .app, html[data-html] .app-why { display: block; }
+html[data-html] .app-list { display: block; margin: .5em 0; font-size: smaller; }
+
+/* a card's command and its title, each on its own line */
+html[data-html] .typer { display: block; font-family: monospace; }
+html[data-html] .title { display: block; font-weight: bold; }
+
+/* buttons and links side by side, apart */
+html[data-html] .round, html[data-html] .btn, html[data-html] .pill { margin-right: 1em; }
+
+/* a name stays whole (sheer.wtf, not sheer / .wtf) */
+html[data-html] .nav a { white-space: nowrap; display: inline-block; }
+
+/* a plan: what it's called, its note and its name, its price, each apart */
+html[data-html] .badge, html[data-html] .plan-name { display: block; }
+html[data-html] .badge { font-style: italic; }
+html[data-html] .plan-name { font-weight: bold; font-size: larger; }
+html[data-html] .plan-note, html[data-html] .tick { margin-right: .4em; }
+html[data-html] button.more { margin-left: .4em; }
