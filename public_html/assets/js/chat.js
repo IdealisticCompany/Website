@@ -654,6 +654,60 @@
     flush('');
   }
 
+  // signed out: one of the examples the backend played for real (its /showcase, cases), a different one each visit
+  (function example() {
+    const box = document.getElementById('example');
+
+    if (!box || session) {
+      return;
+    }
+    const lines = document.getElementById('example-lines');
+    const next = document.getElementById('example-next');
+    fetch(api + '/showcase').then(function (r) { return r.json(); }).then(function (body) {
+      const cases = (body && body.cases) || [];
+
+      if (!cases.length) {
+        return;
+      }
+      let at = Math.floor(Math.random() * cases.length);
+
+      function draw() {
+        const c = cases[at % cases.length];
+        document.getElementById('example-title').textContent = c.title;
+        lines.textContent = '';
+        c.lines.forEach(function (l) {
+          const wrap = make('div', 'msg' + (l.kind === 'me' ? ' mine' : ''));
+          wrap.appendChild(make('span', 'meta', l.kind === 'me' ? 'you, in your app' : l.kind === 'note' ? 'a notification, on your phone' : 'doremi.chat'));
+
+          if (l.kind === 'note') {
+            const card = make('div', 'card plain note');
+            card.appendChild(make('b', 'small', l.title));
+            card.appendChild(document.createElement('br'));
+            card.appendChild(document.createTextNode(l.body));
+            wrap.appendChild(card);
+          } else {
+            const bubble = make('span', 'bubble');
+
+            if (l.kind === 'me') {
+              bubble.textContent = l.text;
+            } else {
+              safe(l.html, bubble);
+            }
+            wrap.appendChild(bubble);
+          }
+          lines.appendChild(wrap);
+        });
+        box.hidden = false;
+      }
+      draw();
+      next.hidden = cases.length < 2;
+      next.addEventListener('click', function () {
+        at += 1;
+        draw();
+      });
+    }).catch(function () {});
+  })();
+
   // photos with a message: small, side by side, each opens in full in a new tab
   function pictures(urls) {
     const box = document.createElement('div');

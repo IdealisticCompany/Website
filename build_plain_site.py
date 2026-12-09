@@ -1050,6 +1050,11 @@ html .status-warn a, html .status-warn a:visited, html[data-os] .status-warn a {
 @media (min-width: 700px) {{ .room {{ height: 800px; padding: 22px 22px 18px; }} }}
 /* signed out, the other ways in and what signing in means come under the chat, so the welcome keeps its height */
 .sign-after {{ margin: 12px 2px 0; }}
+/* the example a first visit plays: its lines one under another, like the chat, a little smaller */
+.example-lines {{ margin: 8px 0 0; }}
+.example-lines .msg {{ margin: 0 0 6px; }}
+.example-lines .card.plain.note {{ display: block; max-width: 80%; }}
+.example-lines .bubble, .example-lines .card.plain.note {{ font-size: 13px; line-height: 1.35; padding: 6px 11px; }}
 /* a narrow phone (320 wide): starting without an email gets a line of its own, under the email */
 @media (max-width: 359px) {{
   #sign-in {{ flex-wrap: wrap; }}
@@ -3500,7 +3505,13 @@ def plain_bubble(html):
 
 
 release_bubble = (f'''<div class="msg"><span class="meta">doremi.chat</span><div class="bubble lesson-more"><b>In your apps soon.</b> Want one email when it's out there? We send your email a link to confirm, and every email from the list has a link to leave it.<div class="sp-8"></div>{release_form("chat")}</div></div>''')
-signed_out = (plain_bubble(lesson(0, *LESSONS[0])) + release_bubble + plain_bubble(lesson(0, *LESSONS[-1]))
+# an example, played for real by the backend (api.doremi.chat/showcase, cases): chat.js draws one, a different one each visit
+example_bubble = ('<div class="msg" id="example" hidden><span class="meta">doremi.chat</span><div class="bubble lesson-more">'
+                  '<b>An example:</b> <span id="example-title"></span>'
+                  '<p class="muted small">Played for real: what doremi.chat answered, in a world of its own. The people are '
+                  'examples, their words written by AI.</p><div class="example-lines" id="example-lines"></div><div class="sp-8"></div>'
+                  + action("Another example", "soft", "s", None, ' id="example-next" hidden') + '</div></div>')
+signed_out = (plain_bubble(lesson(0, *LESSONS[0])) + example_bubble + release_bubble + plain_bubble(lesson(0, *LESSONS[-1]))
               + f'''<div class="lesson" id="install" hidden><div class="msg"><span class="meta">doremi.chat</span><div class="bubble lesson-more">{this_device}<div class="sp-10"></div><details id="devices"><summary>How, on each device</summary>{device_cards}</details></div></div></div>''')
 
 # ---------- the tutorial, once you've started: every command, practised on your own account ----------
