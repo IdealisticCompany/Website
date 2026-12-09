@@ -75,10 +75,10 @@ OTHER_DOMAINS = {"idealistic.enterprises", "idealistic.email", "idealistic.ai", 
                  "idealistic.legal", "idealistic.chat", "idealistic.business"}
 # where a domain without a page of its own leads
 LEADS_TO = {"idealistic.chat": "doremi.chat", "idealistic.business": "our company page"}
-# every domain we own: the navigation's (/<domain>/), the footer's (work), doremi.chat, one per plan
+# every domain we own: the navigation's (/<domain>/), doremi.chat, one per plan
 # and the others. every address on them reaches us (cloudflare email routing)
 OWNED_DOMAINS = sorted({path.strip("/") for _, _, path in NAV + LEGAL_NAV if re.fullmatch(r"/[a-z]+\.[a-z]+/", path)}
-                       | {"idealistic.work"} | {"doremi.chat"} | {f"idealistic.{plan}" for plan in PLANS} | OTHER_DOMAINS,
+                       | {"doremi.chat"} | {f"idealistic.{plan}" for plan in PLANS} | OTHER_DOMAINS,
                        key=lambda d: (PRODUCTS.index(d) if d in PRODUCTS else len(PRODUCTS), d))
 
 
@@ -1657,7 +1657,7 @@ SYSTEM_HEAD = (f'<script>{SYSTEM_DETECT}</script>\n'
 APP_CSS = [("/doremi.chat/", "chat"), ("/sheer.wtf/", "sheer"), ("/idealistic.club/", "club"),
            ("/idealistic.shop/", "shop"), ("/shop/", "shop"), ("/idealistic.ai/", "ai"),
            ("/idealistic.news/", "news"), ("/idealistic.help/", "help"),
-           ("/idealistic.status/", "help"), ("/idealistic.work/", "help"), ("/idealistic.click/", "click"), ("/account/", "account"), ("/about/", "account")]
+           ("/idealistic.status/", "help"), ("/idealistic.click/", "click"), ("/account/", "account"), ("/about/", "account")]
 
 
 # each family's finishing touches, last, so they have the final word on their own looks: what makes every page feel
@@ -1880,9 +1880,8 @@ LEGAL_ICONS = {"terms_of_use": ("doc", "doc"), "privacy_policy": ("doc", "doc"),
                "company": ("company", "company"), "trademark": ("trademark", "trademark")}
 # the footer: only what the law and the record ask for, plainly. the legal pages, the company, its trademark, and
 # spartan anticheat, kept in tribute to our creator. warren buffett is remembered in his story on news
-# work: in the footer, before the legal pages (lit on their own page)
-FOOT_NAV = [("faq", "Help", "/idealistic.help/"), ("work", "Work", "/idealistic.work/"),
-            ("status", "Status", "/idealistic.status/")]
+# help and status: in the footer, before the legal pages (lit on their own page)
+FOOT_NAV = [("faq", "Help", "/idealistic.help/"), ("status", "Status", "/idealistic.status/")]
 
 
 def latest_news(path=""):
@@ -2299,16 +2298,14 @@ faq_items = cards([f"""<details data-group="faq">
 <summary>{e(q)}</summary>
 {a if a.startswith("<p>") else f"<p>{a}</p>"}
 </details>""" for q, a in FAQ], 380)
-# ---------- Work ----------
-page("/idealistic.work/", f"Work at {BRAND}",
-     f"Join the humans at {BRAND}. We mostly look for engineers and email support. Apply by email.", "work",
-     hero(None, "Work with<br><span>us.</span>",
-          "We are a small team of humans, and we mostly look for engineers and people for email support. If that sounds like you, write to us.")
-     + section("roles", "Who we look for", "Engineers and email support.", cards([f"""{tile(name, grad, 52)}
+# ---------- Work: sections of the company page (idealistic.work is gone) ----------
+work_sections = (
+     section("work", "Work with us", "Engineers and email support.", cards([f"""{tile(name, grad, 52)}
 <div class="sp-12"></div>
 <span class="title">{e(title)}</span>
 <p class="muted">{e(text)}</p>
-{pill(act, APPLY_LINK + "&body=" + quote(start), "solid", "s")}""" for (title, text, act, start), (name, grad) in zip(roles, [("work", "work"), ("email", "email")])], 420))
+{pill(act, APPLY_LINK + "&body=" + quote(start), "solid", "s")}""" for (title, text, act, start), (name, grad) in zip(roles, [("work", "work"), ("email", "email")])], 420),
+             "We are a small team of humans, and we mostly look for engineers and people for email support. If that sounds like you, write to us.")
      + section("apply", "How to apply", "Write to us.", card(f"""<p class="big">Tell us which role you are interested in, a little about yourself, and share links to your CV and to what you have built or done, such as GitHub or a portfolio. There is no application form and no account to create.</p>
 {pill("Apply by email", APPLY_LINK, icon_name="email")}""")))
 
@@ -2355,7 +2352,7 @@ def legal_page(key, path, h1, lead, body, description):
 
 
 # the company and the trademark: their official records
-def record_page(path, title, h1, lead, lab, heading, facts, action_text, href, description):
+def record_page(path, title, h1, lead, lab, heading, facts, action_text, href, description, more=""):
     rows = "\n".join(f'<tr><td class="muted">{e(name)}</td><td class="big"><b>{value}</b></td></tr>' for name, value in facts)
     key = "company" if "company" in path else "trademark"
     inner = card(f"""{tile(LEGAL_ICONS[key][0], LEGAL_ICONS[key][1], 52)}
@@ -2366,7 +2363,7 @@ def record_page(path, title, h1, lead, lab, heading, facts, action_text, href, d
 {rows}
 </table>
 {pill(action_text, href, icon_name="arrow")}""")
-    legal_page(key, path, h1, lead, f'<div class="sp-16"></div><div class="prose">{inner}</div>', description)
+    legal_page(key, path, h1, lead, f'<div class="sp-16"></div><div class="prose">{inner}</div>{more}', description)
 
 
 # terms, privacy and data deletion: need no javascript
@@ -2802,7 +2799,7 @@ record_page("/idealistic.company/", "Company",
             "Company", "The official record.",
             [("Name", e(COMPANY)), ("Registry code", e(REGISTRY_CODE)), ("Address", e(ADDRESS))],
             "View in the Estonian Business Register", COMPANY_DETAILS,
-            f"{COMPANY}, registry code {REGISTRY_CODE}, registered in Estonia.")
+            f"{COMPANY}, registry code {REGISTRY_CODE}, registered in Estonia.", work_sections)
 record_page("/idealistic.trade/", "Trademark",
             f"{BRAND}<br><span>A registered trademark.</span>",
             f"{BRAND} is an EU trademark, registered with the European Union Intellectual Property Office (EUIPO).",
