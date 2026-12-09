@@ -579,6 +579,10 @@
         const tag = node.tagName.toLowerCase();
         let el = null;
 
+        // the bot's buttons: drawn under its newest message instead (choicesNow)
+        if (tag === 'choice') {
+          return;
+        }
         if (tag === 'b' || tag === 'strong' || tag === 'i' || tag === 'em' || tag === 'code') {
           el = document.createElement(tag);
         } else if (tag === 'a' && isCard(node)) {
@@ -601,6 +605,53 @@
         }
       });
     })(doc.body, into);
+  }
+
+  // the buttons a bot's message comes with: <choice send="Ijoin bread">Join #bread42</choice>, five at most
+  function choicesOf(html) {
+    if (html.indexOf('<choice') === -1) {
+      return [];
+    }
+    const doc = new DOMParser().parseFromString('<body>' + html + '</body>', 'text/html');
+    return Array.prototype.map.call(doc.querySelectorAll('choice'), function (c) {
+      return {send: c.getAttribute('send') || '', label: c.textContent};
+    }).filter(function (c) { return c.send && c.label; }).slice(0, 5);
+  }
+
+  // they're only under the bot's newest message, while nothing newer has come (yours or the bot's): a tap sends
+  // what it says, as your message
+  function choicesNow() {
+    log.querySelectorAll('.choices').forEach(function (c) { c.remove(); });
+    const rows = log.querySelectorAll('[data-n], [data-pending]');
+    const newest = rows[rows.length - 1];
+
+    if (!newest || newest.hasAttribute('data-pending') || !newest._choices || !newest._choices.length) {
+      return;
+    }
+    const box = make('div', 'choices');
+    newest._choices.forEach(function (c) {
+      const b = make('button', 'btn s soft', c.label);
+      b.type = 'button';
+      b.addEventListener('click', function () { tapSend(c.send); });
+      box.appendChild(b);
+    });
+    newest.appendChild(box);
+  }
+
+  // a button's words, as if typed and sent
+  function tapSend(text) {
+    if (!session) {
+      return;
+    }
+    const row = line(true, 0);
+    row.tr.setAttribute('data-pending', '');
+    row.tr.className += ' pending';
+    row.text.textContent = text;
+    log.appendChild(row.tr);
+    toBottom();
+    queue.push({text: text, files: null, el: row.tr});
+    choicesNow();
+    flush('');
   }
 
   // photos with a message: small, side by side, each opens in full in a new tab
@@ -673,6 +724,7 @@
       last = Math.max(last, m.n);
       const row = line(m.mine, m.at);
       safe(m.html, row.text);
+      row.tr._choices = m.mine ? [] : choicesOf(m.html);
 
       if (m.images && m.images.length) {
         row.text.appendChild(pictures(m.images));
@@ -701,6 +753,7 @@
         about(m.n, m.topics);
       }
     });
+    choicesNow();
     // still answering: the dots stay below everything
     if (typing.parentNode) {
       log.appendChild(typing);
@@ -1086,6 +1139,7 @@
     log.appendChild(row.tr);
     toBottom();
     queue.push({text: text.slice(0, 4096), files: files.length ? files : null, el: row.tr});
+    choicesNow();
     buttons();
     flush('');
   });
