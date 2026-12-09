@@ -1554,7 +1554,7 @@ SYSTEM_DETECT = """(function () {
   // the look picked on this device (beside the bell, and in your account): another system's or era's, the plain
   // one, or none, which is always the device's own. the screen's shape stays the device's whichever it is
   function apply(look) {
-    var names = ['data-os', 'data-era', 'data-retro', 'data-form', 'data-mode', 'data-device', 'data-fold'], i;
+    var names = ['data-os', 'data-era', 'data-retro', 'data-form', 'data-mode', 'data-installed', 'data-device', 'data-fold'], i;
     // a look this device can't carry isn't drawn: its own instead (kept picked, for when it can again: unfolded)
     look = look && fits(look) ? look : era;
     for (i = 0; i < names.length; i++) d.removeAttribute(names[i]);
@@ -1563,7 +1563,10 @@ SYSTEM_DETECT = """(function () {
       d.setAttribute(RETRO.test(look) ? 'data-retro' : 'data-os', RETRO.test(look) ? look : familyOf(look));
       if (!RETRO.test(look)) { d.setAttribute('data-era', look); d.style.colorScheme = 'light dark'; }
       d.setAttribute('data-form', form);
-      d.setAttribute('data-mode', app ? 'app' : 'page');
+      // installed or in the browser, an app finds its way around the same: phones by the tab bar, the rest by the
+      // sidebar. the dock is the home screen's, where its system has one
+      d.setAttribute('data-mode', 'page');
+      if (app) d.setAttribute('data-installed', '');
       if (fold) d.setAttribute('data-fold', fold);
       d.setAttribute('data-device', form === 'tv' ? familyOf(look) + '-tv' : familyOf(look) === 'ios' && form === 'tablet' ? 'ipad' : familyOf(look) === 'ios' ? 'iphone' : familyOf(look) + '-' + form);
     }

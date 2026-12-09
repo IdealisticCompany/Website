@@ -33,7 +33,6 @@ html[data-retro] .sys-side a { display: block; margin: 1px 0; padding: 6px 10px;
 html[data-retro] .sys-side a svg { width: 18px; height: 18px; margin: 0 10px 0 0; vertical-align: -4px; }
 html[data-retro][data-mode="page"][data-form="tablet"] .page, html[data-retro][data-mode="page"][data-form="desktop"] .page, html[data-retro][data-mode="page"][data-form="tv"] .page { margin-left: 220px; }
 /* the installed app: the dock, its icons centred along the bottom, each named under it */
-html[data-retro][data-mode="app"] .sys-dock { display: block; position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; text-align: center; }
 html[data-retro] .dock-shelf { display: inline-block; padding: 8px 10px 6px; }
 html[data-retro] .sys-dock a { display: inline-block; width: 68px; margin: 0 2px; vertical-align: top; text-decoration: none; }
 html[data-retro] .sys-dock .tile { width: 54px; height: 54px; }
@@ -41,7 +40,6 @@ html[data-retro] .sys-dock .dock-name { display: block; margin: 3px 0 0; overflo
 html[data-retro] .sys-dock .dock-dot { display: none; }
 html[data-retro][data-form="phone"] .sys-dock .dock-big, html[data-retro][data-form="phone"] .sys-dock .dock-android { display: none; }
 html[data-retro^="android"][data-form="phone"] .sys-dock .dock-android { display: inline-block; }
-html[data-retro][data-mode="app"] .page { padding-bottom: 110px; }
 /* the look's list */
 html[data-retro] .look-row { display: block; padding: 9px 0; }
 html[data-retro] .look-group { margin-top: 12px; }
@@ -401,7 +399,7 @@ html[data-retro="windows7"] .sys-side a:hover { border-color: #b8d6fb; backgroun
 html[data-retro="windows7"] .sys-side a[aria-current] {
   border-color: #84acdd; background: #cce4fa; background-image: -webkit-linear-gradient(top, #dcebfc 0, #c1dbfc 100%); background-image: linear-gradient(to bottom, #dcebfc 0, #c1dbfc 100%);
 }
-html[data-retro="windows7"][data-mode="app"] .sys-dock { text-align: left; }
+html[data-retro="windows7"] .home-page .sys-dock { text-align: left; }
 html[data-retro="windows7"] .dock-shelf {
   display: block; height: 40px; padding: 0 0 0 54px; border-top: 1px solid rgba(255, 255, 255, 0.35);
   background: #1c3b5c; background: rgba(20, 46, 76, 0.85);
@@ -418,7 +416,7 @@ html[data-retro="windows7"] .sys-dock a:hover { border-color: rgba(255, 255, 255
 html[data-retro="windows7"] .sys-dock a[aria-current] { border-color: rgba(255, 255, 255, 0.5); background: rgba(255, 255, 255, 0.22); box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.35); }
 html[data-retro="windows7"] .sys-dock .tile { width: 30px; height: 30px; margin: 4px 0; border-radius: 3px; }
 html[data-retro="windows7"] .sys-dock .dock-name { display: none; }
-html[data-retro="windows7"][data-mode="app"] .page { padding-bottom: 60px; }
+html[data-retro="windows7"] .home-page .page { padding-bottom: 60px; }
 html[data-retro="windows7"] .bubble { background: #f0f0f0; color: #000000; border: 1px solid #cccccc; border-radius: 3px; }
 html[data-retro="windows7"] .msg.mine .bubble { background: #dcebfc; background-image: none; color: #000000; border-color: #84acdd; }
 html[data-retro="windows7"] .room { background: #ffffff; border: 1px solid #a0afc3; }
@@ -457,7 +455,7 @@ html[data-retro="windowsxp"] .sys-side a svg { width: 16px; height: 16px; vertic
 html[data-retro="windowsxp"] .sys-side a:hover { color: #428eff; text-decoration: underline; }
 html[data-retro="windowsxp"] .sys-side a[aria-current] { font-weight: bold; }
 html[data-retro="windowsxp"] .sys-side .sys-gap { background: transparent; }
-html[data-retro="windowsxp"][data-mode="app"] .sys-dock { text-align: left; }
+html[data-retro="windowsxp"] .home-page .sys-dock { text-align: left; }
 html[data-retro="windowsxp"] .dock-shelf {
   display: block; height: 30px; padding: 0 0 0 104px; border-top: 1px solid #3c81f3;
   background: #245edb; background-image: -webkit-linear-gradient(top, #3168d5 0, #4993e6 8%, #2157d7 40%, #2663e0 88%, #1941a5 100%);
@@ -472,7 +470,7 @@ html[data-retro="windowsxp"] .sys-dock a { width: auto; height: 24px; margin: 3p
 html[data-retro="windowsxp"] .sys-dock a[aria-current] { background: #1e52b7; box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.5); }
 html[data-retro="windowsxp"] .sys-dock .tile { width: 16px; height: 16px; margin: 4px 6px 0 0; border-radius: 2px; box-shadow: none; vertical-align: top; }
 html[data-retro="windowsxp"] .sys-dock .dock-name { display: inline-block; margin: 0; color: #ffffff; font-size: 11px; line-height: 24px; vertical-align: top; }
-html[data-retro="windowsxp"][data-mode="app"] .page { padding-bottom: 50px; }
+html[data-retro="windowsxp"] .home-page .page { padding-bottom: 50px; }
 html[data-retro="windowsxp"] .bubble { background: #ffffe1; color: #000000; border: 1px solid #000000; border-radius: 6px; }
 html[data-retro="windowsxp"] .msg.mine .bubble { background: #d6dff7; background-image: none; color: #000000; border-color: #215dc6; }
 html[data-retro="windowsxp"] .room { background: #ffffff; border: 1px solid #7f9db9; }
@@ -730,12 +728,12 @@ html[data-retro="windows8"] .sys-tabs, html[data-retro="windows8"] .sys-side { b
 html[data-retro="windows8"] .sys-tabs a, html[data-retro="windows8"] .sys-side a { color: #ffffff; }
 html[data-retro="windows8"] .sys-side .sys-brand { color: #ffffff; font-weight: 300; font-size: 20px; }
 html[data-retro="windows8"] .sys-tabs a[aria-current], html[data-retro="windows8"] .sys-side a[aria-current] { background: #5b2fd0; }
-html[data-retro="windows8"][data-mode="app"] .sys-dock { text-align: left; }
+html[data-retro="windows8"] .home-page .sys-dock { text-align: left; }
 html[data-retro="windows8"] .dock-shelf { display: block; padding: 12px; background: #180052; }
 html[data-retro="windows8"] .sys-dock a { width: 120px; height: 120px; margin: 0 6px 0 0; background: #4617b4; text-align: left; position: relative; }
 html[data-retro="windows8"] .sys-dock .tile { width: 48px; height: 48px; margin: 24px 36px 0; border-radius: 0; box-shadow: none; background: transparent; }
 html[data-retro="windows8"] .sys-dock .dock-name { position: absolute; left: 8px; bottom: 6px; color: #ffffff; text-align: left; }
-html[data-retro="windows8"][data-mode="app"] .page { padding-bottom: 160px; }
+html[data-retro="windows8"] .home-page .page { padding-bottom: 160px; }
 html[data-retro="windows8"] .bubble { background: #3a3a3a; color: #ffffff; border-radius: 0; }
 html[data-retro="windows8"] .msg.mine .bubble { background: #4617b4; }
 html[data-retro="windows8"] .room { background: #1d1d1d; border: 0; }
@@ -769,7 +767,7 @@ html[data-retro="vista"] .sys-side a[aria-current] { border-color: #7da2ce; back
 html[data-retro="vista"] .sys-tabs { background: #1c2a3a; }
 html[data-retro="vista"] .sys-tabs a { color: #dfe8f2; }
 html[data-retro="vista"] .sys-tabs a[aria-current] { background: rgba(255, 255, 255, 0.18); }
-html[data-retro="vista"][data-mode="app"] .sys-dock { text-align: left; }
+html[data-retro="vista"] .home-page .sys-dock { text-align: left; }
 html[data-retro="vista"] .dock-shelf { display: block; height: 30px; padding: 0 0 0 50px; background: #000000; background-image: linear-gradient(to bottom, #4a4f56 0, #1d2126 50%, #000000 51%, #0d0f12 100%); border-top: 1px solid #6a7179; }
 html[data-retro="vista"] .dock-shelf:before {
   content: ""; position: absolute; left: 6px; bottom: 0; width: 34px; height: 34px; border-radius: 50%;
@@ -779,7 +777,7 @@ html[data-retro="vista"] .sys-dock a { width: auto; height: 24px; margin: 3px 2p
 html[data-retro="vista"] .sys-dock a[aria-current] { background: rgba(255, 255, 255, 0.22); }
 html[data-retro="vista"] .sys-dock .tile { width: 16px; height: 16px; margin: 4px 6px 0 0; border-radius: 2px; box-shadow: none; vertical-align: top; }
 html[data-retro="vista"] .sys-dock .dock-name { display: inline-block; margin: 0; color: #ffffff; font-size: 11px; line-height: 24px; vertical-align: top; }
-html[data-retro="vista"][data-mode="app"] .page { padding-bottom: 50px; }
+html[data-retro="vista"] .home-page .page { padding-bottom: 50px; }
 html[data-retro="vista"] .bubble { background: #f0f0f0; color: #000000; border: 1px solid #cccccc; border-radius: 4px; }
 html[data-retro="vista"] .msg.mine .bubble { background: #dcebfc; border-color: #7da2ce; }
 html[data-retro="vista"] .room { background: #ffffff; border: 1px solid #c5d3e2; }
@@ -816,7 +814,7 @@ html[data-retro="windows98"] .sys-tabs, html[data-retro="windows95"] .sys-tabs {
 html[data-retro="windows98"] .sys-tabs a, html[data-retro="windows95"] .sys-tabs a { color: #000000; }
 html[data-retro="windows98"] .sys-tabs a[aria-current], html[data-retro="windows95"] .sys-tabs a[aria-current] { box-shadow: inset 1px 1px 0 #000000, inset -1px -1px 0 #ffffff; background: #d4d4d4; }
 /* the taskbar: start, then a button for each place */
-html[data-retro="windows98"][data-mode="app"] .sys-dock, html[data-retro="windows95"][data-mode="app"] .sys-dock { text-align: left; }
+html[data-retro="windows98"] .home-page .sys-dock, html[data-retro="windows95"] .home-page .sys-dock { text-align: left; }
 html[data-retro="windows98"] .dock-shelf, html[data-retro="windows95"] .dock-shelf { display: block; height: 28px; padding: 0 0 0 62px; background: #c0c0c0; border-top: 2px solid #ffffff; }
 html[data-retro="windows98"] .dock-shelf:before, html[data-retro="windows95"] .dock-shelf:before {
   content: "Start"; position: absolute; left: 2px; bottom: 2px; width: 54px; height: 22px; color: #000000; font: bold 12px/22px "MS Sans Serif", Tahoma, Arial, sans-serif; text-align: center;
@@ -826,7 +824,7 @@ html[data-retro="windows98"] .sys-dock a, html[data-retro="windows95"] .sys-dock
 html[data-retro="windows98"] .sys-dock a[aria-current], html[data-retro="windows95"] .sys-dock a[aria-current] { border-color: #000000 #ffffff #ffffff #000000; background: #d4d4d4; }
 html[data-retro="windows98"] .sys-dock .tile, html[data-retro="windows95"] .sys-dock .tile { width: 16px; height: 16px; margin: 3px 5px 0 0; border-radius: 0; box-shadow: none; vertical-align: top; }
 html[data-retro="windows98"] .sys-dock .dock-name, html[data-retro="windows95"] .sys-dock .dock-name { display: inline-block; margin: 0; color: #000000; font-size: 11px; line-height: 22px; vertical-align: top; }
-html[data-retro="windows98"][data-mode="app"] .page, html[data-retro="windows95"][data-mode="app"] .page { padding-bottom: 46px; }
+html[data-retro="windows98"] .home-page .page, html[data-retro="windows95"] .home-page .page { padding-bottom: 46px; }
 html[data-retro="windows98"] .bubble, html[data-retro="windows95"] .bubble { background: #ffffff; color: #000000; border: 1px solid #808080; border-radius: 0; }
 html[data-retro="windows98"] .msg.mine .bubble, html[data-retro="windows95"] .msg.mine .bubble { background: #ffffe1; }
 html[data-retro="windows98"] .room, html[data-retro="windows95"] .room { background: #ffffff; border: 2px solid; border-color: #808080 #ffffff #ffffff #808080; }
@@ -1062,3 +1060,4 @@ html[data-retro="windowsxp"][data-mode="page"][data-form="desktop"] .sys-side, h
 html[data-retro="vista"][data-mode="page"][data-form="desktop"] .sys-side, html[data-retro="windows8"][data-mode="page"][data-form="desktop"] .sys-side { top: 31px; }
 html[data-retro="macaqua"][data-mode="page"][data-form="desktop"] .sys-side, html[data-retro="mac10"][data-mode="page"][data-form="desktop"] .sys-side { top: 23px; }
 html[data-retro="windowsxp"] .sys-window { border-radius: 0; }
+html[data-installed][data-form="desktop"] .sys-window { display: none !important; }

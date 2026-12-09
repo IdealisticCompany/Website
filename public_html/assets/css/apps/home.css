@@ -243,3 +243,15 @@ html[data-os="ios"][data-form="phone"] .home-page .top, html[data-os="android"][
 html[data-os="ios"] .home-page .top .ends, html[data-os="android"] .home-page .top .ends { padding: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 html[data-os="ios"] .home-page .top .ends .round, html[data-os="android"] .home-page .top .ends .round { width: 30px; height: 40px; color: #ffffff; background: none; box-shadow: none; }
 html[data-os="ios"] .home-page .top .ends svg, html[data-os="android"] .home-page .top .ends svg { width: 18px; height: 18px; margin: 11px auto; }
+
+/* the dock only where its system has one: the mac's dock, windows' taskbar, chromeos' shelf, ubuntu's dock, kde's,
+   mint's and xfce's panels, elementary's plank, the phones' row along the home screen's bottom. plain gnome and
+   fedora show their dash only in the overview, mac os 9 and system 7 had none, nor windows 8's start screen, windows
+   phone's tiles, blackberry, symbian or the kindle; tvs and consoles have their home row */
+html[data-era="gnome"] .home-page .sys-dock, html[data-era="gnome3"] .home-page .sys-dock, html[data-era="fedora"] .home-page .sys-dock,
+html[data-form="tv"] .home-page .sys-dock, html[data-era="tvos"] .home-page .sys-dock, html[data-era="googletv"] .home-page .sys-dock,
+html[data-era="tizen"] .home-page .sys-dock, html[data-era="lgtv"] .home-page .sys-dock, html[data-era="playstation"] .home-page .sys-dock,
+html[data-era="xbox"] .home-page .sys-dock, html[data-era="switch"] .home-page .sys-dock,
+html[data-retro="mac9"] .home-page .sys-dock, html[data-retro="system7"] .home-page .sys-dock, html[data-retro="windows8"] .home-page .sys-dock,
+html[data-retro="winphone"] .home-page .sys-dock, html[data-retro="blackberry"] .home-page .sys-dock, html[data-retro="symbian"] .home-page .sys-dock,
+html[data-retro="kindle"] .home-page .sys-dock { display: none !important; }

@@ -1405,7 +1405,7 @@
       badge.hidden = left === 0;
       badge.textContent = String(left);
       // installed: the app's icon carries the count too, like any app's
-      if (root.getAttribute('data-mode') === 'app' && navigator.setAppBadge) {
+      if (root.hasAttribute('data-installed') && navigator.setAppBadge) {
         (left ? navigator.setAppBadge(left) : navigator.clearAppBadge()).catch(function () {});
       }
       // news: the bell rings now and then
