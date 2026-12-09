@@ -378,7 +378,8 @@ DOREMI_PRIVACY_LINES = [
     ('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
      "Your messages are kept for 30 days.",
      hint(f"To match you, what you send is turned into numbers that describe its topics, with {EMBEDDER}, "
-          "where doremi.chat runs. We keep those numbers until you delete your account.")),
+          "where doremi.chat runs. First, a language model there spells out its slang and names in one line, "
+          "never kept. We keep those numbers until you delete your account.")),
     ('<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
      "Notifications are encrypted for your browser.",
      hint("Only the browser you turned them on in can read them. The services that deliver them can't.")),
@@ -469,7 +470,8 @@ AI_PRODUCTS = [
         "It reads at most the last 50 messages of each channel you share with the person asking. Anyone "
         "can leave theirs out with Ibot off: they show as \u201c[withheld by its author]\u201d.",
         f"Matching people by interest uses {EMBEDDER}, for everyone, with or without a plan. It happens in "
-        "Cloudflare, where doremi.chat runs.",
+        "Cloudflare, where doremi.chat runs. Gemma 4 spells out each message's slang and names first, in a line "
+        "that's never kept or shown.",
     ]),
 ]
 # a field nothing else draws on: grammarly, 1password, lastpass, bitwarden, dashlane
@@ -2264,7 +2266,7 @@ def rent_link(domain, name="", email=True):
     if not name:
         return "/idealistic.help/?subject=" + quote(f"Rent a name on {domain}")
     body = (f"I'd like to rent {name} on {domain} (€{RENT_PRICE} a month + VAT):\n- {name}.{domain} and {domain}/{name}, "
-            f"taking people to: \n- {name}@{domain}, forwarded to my email: {'yes' if email else 'no'}\n")
+            f"taking people to (a channel of mine, or my link to add me): \n- {name}@{domain}, forwarded to my email: {'yes' if email else 'no'}\n")
     return "/idealistic.help/?subject=" + quote(f"Rent {name}.{domain}") + "&body=" + quote(body)
 
 
@@ -2279,7 +2281,7 @@ def rent_page(domain):
 <input class="field name-field" id="rent-name" maxlength="63" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="{EXAMPLE_NAME}" aria-describedby="rent-rule">
 <p class="muted small" id="rent-rule" role="status">Letters, digits and hyphens, up to 63, not starting or ending with a hyphen.</p>
 <ul class="ticks forms">
-<li><span class="tick bg-shop">{icon("check")}</span><code>{named("{name}")}.{e(domain)}</code><br><span class="muted small">Your subdomain: it takes people to a link you pick</span></li>
+<li><span class="tick bg-shop">{icon("check")}</span><code>{named("{name}")}.{e(domain)}</code><br><span class="muted small">Your subdomain: it takes people to a place of yours in doremi.chat, a channel or your link to add you</span></li>
 <li><span class="tick bg-shop">{icon("check")}</span><code>{e(domain)}/{named("{name}")}</code><br><span class="muted small">Your short address: the same link</span></li>
 <li><span class="tick bg-shop">{icon("check")}</span><label><input type="checkbox" id="rent-email" checked><code>{named("{name}")}@{e(domain)}</code></label><br><span class="muted small">Forwarded to your own email, for receiving only. Optional: untick it if you don't want it</span></li>
 </ul>
@@ -2287,11 +2289,11 @@ def rent_page(domain):
 </form>"""
     price = f"""{label("Price")}
 <span class="price">&euro;{RENT_PRICE}</span> <span class="muted">a month + VAT</span>
-<p class="muted">For one name, all three ways.</p>
+<p class="muted">For one name, all three ways, on top of any <a href="/idealistic.club/">Club</a> plan: names are a Club extra.</p>
 {label("How many")}
 <p class="big"><b>Up to {RENT_CAP:,} names</b> on {e(domain)}, first come.</p>
 {label("Then")}
-<p class="muted">The button starts an email to us with your name and your link in it. We check both and confirm by email, with how to pay. We check the link again whenever you change it.</p>
+<p class="muted">The button starts an email to us with your name and where it should lead. We check both and confirm by email, with how to pay. We check again whenever you change where it leads.</p>
 {label("Rules")}
 <p class="muted">Names of brands, official bodies and ours aren't for rent, nor ones made to look like a sign-in. A name that misleads or harms anyone is taken down.</p>
 <p class="muted">See a name on {e(domain)} misused? <a href="/idealistic.help/?subject={quote("Report a name on " + domain)}">Report it</a>: we look at every report within 24 hours.</p>"""
@@ -2312,7 +2314,7 @@ for _domain in RENTALS:
 
 page("/idealistic.shop/", f"Shop | {BRAND}", f"Rent a name on one of our domains: {', '.join(RENTALS)}.", "shop",
      hero(None, "Shop<br><span>A name of your own.</span>",
-          'Rent a name on one of our domains. Everything else we sell is in <a href="/idealistic.help/#sales">Sales</a>.')
+          'A Club extra: a name on one of our domains, leading to you in doremi.chat. Everything else we sell is in <a href="/idealistic.help/#sales">Sales</a>.')
      + section("domains", "Domains", "Pick a domain.", cards([f"""{badge("For rent")}
 <span class="plan-name"><a href="/shop/{e(d)}/">{e(d)}</a></span>
 <p class="muted">{EXAMPLE_NAME}.{e(d)}</p>
@@ -2466,7 +2468,8 @@ AI_APART = [
      "model, with Meta's Llama 4 Scout when it's busy, both run by Cloudflare. Writing costs, so they're counted, a few a day."),
     ("Embeddings", "Numbers, not words.",
      f"An embedding is a list of numbers that describes what a message is about, made by {EMBEDDER}. It's made with AI, "
-     "but it isn't the AI talking: it writes nothing and decides nothing on its own."),
+     "but it isn't the AI talking: it writes nothing and decides nothing on its own. So it knows slang and names "
+     "too, a language model first spells each message out in one plain line, used only for the numbers and never kept."),
     ("Statistics", "Comparing the numbers.",
      "Matching people, finding channels, keeping a group on its topic and spotting what's never allowed all compare "
      "those numbers: how close two are, what's usual somewhere, and how far a message falls from it. That's statistics "
@@ -2833,7 +2836,10 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
        ("ai", "Matching and AI", [
           "To match you, what you send us is turned into embeddings: lists of numbers that describe what it is about. "
           "This happens in Cloudflare (Workers AI), with EmbeddingGemma, an open-source model made by Google and run by "
-          "Cloudflare: Google does not receive your messages. We use the embeddings to find people and channels with "
+          "Cloudflare: Google does not receive your messages. Just before that, so that slang, nicknames and names are "
+          "understood too, a language model (Gemma 4, with Llama 4 Scout when it's busy, also run by Cloudflare) "
+          "writes one line in plain words about what your message means, and it is turned into numbers with it. That "
+          "line is never kept, never shown to anyone, and is not an answer to you. We use the embeddings to find people and channels with "
           "similar interests, keep them in Cloudflare, and never show them to anyone. When your discoveries are close "
           "to someone else's, either of you may be told, now and then, which channel the other is in: never who they "
           "are, at most a couple of times a day, and never while your notifications are paused. Cloudflare’s terms for "
@@ -3132,6 +3138,9 @@ def club_page(path, picked=None):
                    f'<p class="discount-note">{DISCOUNT_NOTE}</p>' + gap(12)
                    + cards([plan_card(s, picked) for s in PLANS] + [free_card()], 300))
          + section("glance", "At a glance", "Every limit, side by side.", glance())
+         + section("extra", "Extra", "More than a plan.", card(f"""<p class="muted">A name of your own on one of our domains, {', '.join(RENTALS[:-1])} or {RENTALS[-1]}, for members of any plan. It takes people to a place of yours in doremi.chat, a channel or your link to add you, and can forward email to you.</p>
+<p class="muted">&euro;{RENT_PRICE} a month + VAT, on top of your plan.</p>
+{pill("Pick a domain", "/idealistic.shop/", "soft", icon_name="shop")}"""))
          + discount_sections()
          + section("paying", "Paying", "How it works.", card(f"""<p class="muted">Prices are without VAT or sales tax: your country's is added at checkout, and if you buy for a business, you can enter your VAT number there to remove it. Plans renew every month until you cancel. One plan at a time: switching ends the one you had. If a plan ends, nothing is deleted: you just cannot add more until you are back under your limits.</p>
 {pill("What doremi.chat does", "/", "soft", icon_name="doremi")}""")))
@@ -3532,7 +3541,7 @@ saved_box = f"""<span class="title">Your discoveries</span>
 <div id="saved-list"><p class="muted small" id="saved-none">None yet. Write a message and your first discovery starts.</p></div>
 <div class="sp-8"></div>{action("Refresh", "soft", "s", "refresh", ' id="saved-refresh"')} <span class="muted small" id="saved-status" role="status"></span>"""
 names_box = f"""<span class="title">Your names</span>
-<p class="muted small">The names you rent on our domains, on this email. Each takes people to a link you pick, and can forward email to you. Changes and endings go through us, by email.</p>
+<p class="muted small">The names you rent on our domains, on this email. Each takes people to a place of yours in doremi.chat, and can forward email to you. Changes and endings go through us, by email.</p>
 <div id="names-list"><p class="muted small" id="names-none">None yet. A name on {", ".join(RENTALS[:-1])} or {RENTALS[-1]} is &euro;{RENT_PRICE} a month + VAT.</p></div>
 {pill("Rent a name", "/idealistic.shop/", "soft", "s", "arrow")}"""
 data_box = f"""<span class="title">Your data</span>

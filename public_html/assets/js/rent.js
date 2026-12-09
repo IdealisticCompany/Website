@@ -47,7 +47,7 @@
       return '/idealistic.help/?subject=' + encodeURIComponent('Rent a name on ' + domain);
     }
     var body = 'I\'d like to rent ' + name + ' on ' + domain + ' (€' + price + ' a month + VAT):\n'
-      + '- ' + name + '.' + domain + ' and ' + domain + '/' + name + ', taking people to: \n'
+      + '- ' + name + '.' + domain + ' and ' + domain + '/' + name + ', taking people to (a channel of mine, or my link to add me): \n'
       + '- ' + name + '@' + domain + ', forwarded to my email: ' + (email.checked ? 'yes' : 'no') + '\n';
     return '/idealistic.help/?subject=' + encodeURIComponent('Rent ' + name + '.' + domain)
       + '&body=' + encodeURIComponent(body);
