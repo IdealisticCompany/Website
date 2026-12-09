@@ -120,12 +120,12 @@ class Raw(str):
 
 NEWS = [
     ("idealistic-chat-launching-soon", "2026-12-09", "idealistic.chat is launching soon",
-     "Keeps your Telegram groups and Discord channels on their topic. Free for 5,000 messages a day.",
-     ["idealistic.chat is our next product: it keeps your Telegram groups and Discord channels on their topic.",
+     "For owners and admins: keeps your Telegram groups and Discord servers on their topic. Free for 5,000 messages a day.",
+     ["idealistic.chat is our next product, for owners and admins: it keeps your Telegram groups and Discord servers on their topic.",
       "An admin writes /topic and a few words, like /topic jazz guitar. Off the topic? A short nudge, the message "
       "moved out, or a private report to you. You choose.",
       "It's free for 5,000 messages a day in each group, and it keeps none of your messages.",
-      "Not to be confused with doremi.chat, where you meet people who love what you love.",
+      "Not to be confused with doremi.chat, for everyone: where you meet people who love what you love.",
       Raw('More on <a href="/idealistic.chat/">idealistic.chat</a>. We will announce the launch date here soon.')]),
     ("shop-launching-soon", "2026-12-07", "Shop is launching soon",
      "Rent a name of your own on one of our domains: a website, a page and an email address, for one small price.",
@@ -1773,7 +1773,7 @@ def wrappable(text):
 
 # the bell's notes, signed out: one per place, in its own words (its page's headline), each gone once you've been there
 # or said got it (site.js keeps which, on this browser). signed in, the bell is doremi.chat's notifications (chat.js)
-BELL_NOTES = {"doremi": "Meet people who love what you love.", "keeper": "Keeps your groups on their topic.", "sheer": "Coming soon.",
+BELL_NOTES = {"doremi": "Meet people who love what you love.", "keeper": "For owners and admins: keeps your groups on their topic.", "sheer": "Coming soon.",
               "club": "Seven characters. One price, or none.", "shop": "A name of your own.", "news": "Straight from us.",
               "faq": "Questions and answers.", "ai": "In our products.", "click": "Make ripples."}
 # each place's version: a whole number from 0, raised by one whenever something's new there. everyone who saw an
@@ -2437,11 +2437,11 @@ def keeper_page():
             'plan. <a href="/legal/privacy_policy/#groups">Privacy Policy</a> · <a href="/idealistic.ai/#ai-and-statistics">'
             'AI and statistics</a></p>')
     page("/idealistic.chat/", f"idealistic.chat | {BRAND}",
-         "idealistic.chat, the topic keeper for Telegram groups and Discord channels: set a topic, and it keeps them on it. Free.",
+         "idealistic.chat, the topic keeper for owners and admins of Telegram groups and Discord servers: set a topic, and it keeps them on it. Free.",
          "keeper",
          hero(None, "idealistic.chat<br><span>Keeps your groups on their topic.</span>",
-              "For Telegram groups and Discord channels. Free for 5,000 messages a day.", add, art=tile("keeper", "keeper", 88))
-         + '<p class="muted small">Not to be confused with <a href="/">doremi.chat</a>, where you meet people who love what you love.</p>\n'
+              "For owners and admins of Telegram groups and Discord servers. Free for 5,000 messages a day.", add, art=tile("keeper", "keeper", 88))
+         + '<p class="muted small">Not to be confused with <a href="/">doremi.chat</a>, for everyone: where you meet people who love what you love.</p>\n'
          + section("how", "How it works", "Set a topic, and it's kept.", cards(steps, 340) + '<div class="sp-16"></div>' + more))
 
 
@@ -3278,7 +3278,7 @@ privacy = ('<ul class="ticks tiles">'
 ON_OFF = '<span class="badge on-off">on/off</span>'
 LESSONS = [
     ("welcome", "icon:doremi", "Hi, this is doremi.chat", "Meet people who love what you love. Write in the apps you already use, or right here. Start below, free, and this chat walks you through every command, one at a time.",
-     "Not to be confused with <a href=\"/idealistic.chat/\">idealistic.chat</a>, which keeps Telegram groups and Discord channels on their topic.",
+     "Not to be confused with <a href=\"/idealistic.chat/\">idealistic.chat</a>, for owners and admins: it keeps their Telegram groups and Discord servers on their topic.",
      "", [], "".join(WELCOME_ART)),
     ("channels", "icon:join", "Channels", "Anything you write opens a channel, and reaches people into it. A channel's name, or its start, joins it: <code>Ijoin jazz42</code>. <code>Ijoin</code> alone lists yours, <code>Ileave</code> leaves the one you're in. <code>Isave</code> saves your discovery as it is, <code>Irevert</code> comes back to that save, <code>Ireset</code> empties it.",
      "You're in one at a time: joining another leaves the one you've been quiet in the longest.",
