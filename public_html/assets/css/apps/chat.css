@@ -31,7 +31,7 @@ html[data-retro="ios7"] body { background: #ffffff; }
 html[data-retro="ios6"] body { background-color: #dbe2ed; background-image: none; }
 /* android 5 to 11: messenger's blue bar; android 4: messaging, light under the dark bar */
 html[data-retro="android5"] body:before { content: "doremi.chat"; background: #0288d1; color: #ffffff; }
-html[data-retro="android5"] .sys-tabs a[aria-current], html[data-retro="android5"] .sys-side a[aria-current] svg { color: #0288d1; }
+html[data-retro="android5"] .sys-tabs a[aria-current], html[data-retro="android5"] .sys-side a[aria-current] svg { color: #0277bd; }
 
 html[data-retro="android5"] .msg.mine .bubble { background: #b3e5fc; }
 html[data-retro="android4"] body:before { content: "doremi.chat"; background: #222222; color: #ffffff; border-bottom-color: #33b5e5; }

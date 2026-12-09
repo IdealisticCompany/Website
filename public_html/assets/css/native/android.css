@@ -374,25 +374,27 @@ html[data-era="chromeos"][data-form="tablet"] .sys-side > :last-child { margin-b
 /* ---------- spacing as each android's: material's 16 margins on a phone and 24 wider, 24 between sections, 8
    between cards on a phone and 16 wider, its list's items 2 apart (android 16's settings); one ui's and
    harmonyos' 12 margins, their cards 12 apart; chromeos' 24 and 16 ---------- */
+/* these are pages to read, not an app's controls: the room between sections, cards and rows a step roomier than
+   the system's own (about 1.4 times), its page margins kept */
 html:is([data-era="android"], [data-era="android12"])[data-form="phone"] .page { padding-left: 16px; padding-right: 16px; }
 html:is([data-era="android"], [data-era="android12"]):not([data-form="phone"]) .page { padding-left: 24px; padding-right: 24px; }
-html:is([data-era="android"], [data-era="android12"]) .section { padding-top: 24px; }
-html:is([data-era="android"], [data-era="android12"]) .section h2 { margin-bottom: 12px; }
-html:is([data-era="android"], [data-era="android12"]) .grid { margin: -4px; }
-html:is([data-era="android"], [data-era="android12"]) .grid > .cell { padding: 4px; }
-@media (min-width: 600px) { html:is([data-era="android"], [data-era="android12"]) .grid { margin: -8px; } html:is([data-era="android"], [data-era="android12"]) .grid > .cell { padding: 8px; } }
+html:is([data-era="android"], [data-era="android12"]) .section { padding-top: 34px; }
+html:is([data-era="android"], [data-era="android12"]) .section h2 { margin-bottom: 15px; }
+html:is([data-era="android"], [data-era="android12"]) .grid { margin: -6px; }
+html:is([data-era="android"], [data-era="android12"]) .grid > .cell { padding: 6px; }
+@media (min-width: 600px) { html:is([data-era="android"], [data-era="android12"]) .grid { margin: -18px; } html:is([data-era="android"], [data-era="android12"]) .grid > .cell { padding: 12px; } }
 html[data-era="android"] .link-row { margin-bottom: 2px; border-radius: 4px; }
 html[data-era="android"] .link-row:first-child, html[data-era="android"] :not(.link-row) + .link-row { border-top-left-radius: 20px; border-top-right-radius: 20px; }
-html[data-era="android"] .link-row:last-child, html[data-era="android"] .link-row:not(:has(+ .link-row)) { border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; margin-bottom: 12px; }
-html[data-era="android12"] .link-row { margin-bottom: 8px; }
+html[data-era="android"] .link-row:last-child, html[data-era="android"] .link-row:not(:has(+ .link-row)) { border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; margin-bottom: 18px; }
+html[data-era="android12"] .link-row { margin-bottom: 12px; }
 html:is([data-era="oneui"], [data-era="harmony"])[data-form="phone"] .page { padding-left: 12px; padding-right: 12px; }
-html:is([data-era="oneui"], [data-era="harmony"]) .section { padding-top: 28px; }
-html:is([data-era="oneui"], [data-era="harmony"]) .section h2 { margin-bottom: 10px; }
-html:is([data-era="oneui"], [data-era="harmony"]) .grid { margin: -6px; }
-html:is([data-era="oneui"], [data-era="harmony"]) .grid > .cell { padding: 6px; }
-html:is([data-era="oneui"], [data-era="harmony"]) .link-row { margin-bottom: 12px; }
+html:is([data-era="oneui"], [data-era="harmony"]) .section { padding-top: 39px; }
+html:is([data-era="oneui"], [data-era="harmony"]) .section h2 { margin-bottom: 12px; }
+html:is([data-era="oneui"], [data-era="harmony"]) .grid { margin: -9px; }
+html:is([data-era="oneui"], [data-era="harmony"]) .grid > .cell { padding: 9px; }
+html:is([data-era="oneui"], [data-era="harmony"]) .link-row { margin-bottom: 18px; }
 html[data-era="chromeos"]:not([data-form="phone"]) .page { padding-left: 24px; padding-right: 24px; }
-html[data-era="chromeos"] .section { padding-top: 28px; }
-html[data-era="chromeos"] .grid { margin: -8px; }
-html[data-era="chromeos"] .grid > .cell { padding: 8px; }
-html[data-era="chromeos"] .link-row { margin-bottom: 8px; }
+html[data-era="chromeos"] .section { padding-top: 39px; }
+html[data-era="chromeos"] .grid { margin: -12px; }
+html[data-era="chromeos"] .grid > .cell { padding: 12px; }
+html[data-era="chromeos"] .link-row { margin-bottom: 12px; }

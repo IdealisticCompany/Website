@@ -11,10 +11,10 @@ html[data-era="mac"], html[data-era="mac26"], html[data-era="mac11"] { --bg: #ff
 @media (prefers-color-scheme: dark) { html[data-era="mac"], html[data-era="mac26"], html[data-era="mac11"] { --bg: #1e1e1e; --surface: #2a2a2a; --tonal: rgba(255, 214, 10, 0.2); --on-tonal: #ffd60a; } }
 
 /* its yellow, deep enough to read on white */
-html[data-os="ios"] .hero .accent, html[data-os="mac"] .hero .accent { color: #b26a00; -webkit-text-fill-color: #b26a00; }
-@media (prefers-color-scheme: dark) { html[data-os="ios"] .hero .accent, html[data-os="mac"] .hero .accent { color: #f5a300; -webkit-text-fill-color: #f5a300; } }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"], [data-era="mac"], [data-era="mac26"], [data-era="mac11"], [data-era="tvos"]) .hero .accent { color: #975a00; -webkit-text-fill-color: #975a00; }
+@media (prefers-color-scheme: dark) { html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"], [data-era="mac"], [data-era="mac26"], [data-era="mac11"], [data-era="tvos"]) .hero .accent { color: #f5a300; -webkit-text-fill-color: #f5a300; } }
 /* google help: white, plain blue links */
-html[data-era="android"], html[data-era="android12"] { --bg: #ffffff; --surface: #f8f9fa; --accent: #1a73e8; --link: #1a73e8; }
+html[data-era="android"], html[data-era="android12"] { --bg: #ffffff; --surface: #f8f9fa; --accent: #1967d2; --link: #1967d2; }
 @media (prefers-color-scheme: dark) { html[data-era="android"], html[data-era="android12"] { --bg: #131314; --surface: #1e1f20; --accent: #8ab4f8; --link: #8ab4f8; --on-accent: #062e6f; } }
 
 /* get help: windows' accent, the cards in rows */
@@ -28,7 +28,7 @@ html[data-era="gnome"], html[data-era="gnome3"], html[data-era="ubuntu"], html[d
 /* the older helps */
 html[data-retro="ios7"] body { background: #ffffff; }
 html[data-retro="android5"] body:before { content: "Help"; background: #4285f4; color: #ffffff; }
-html[data-retro="android5"] .sys-tabs a[aria-current], html[data-retro="android5"] .sys-side a[aria-current] svg { color: #4285f4; }
+html[data-retro="android5"] .sys-tabs a[aria-current], html[data-retro="android5"] .sys-side a[aria-current] svg { color: #3367d6; }
 
 html[data-retro="android4"] body:before { content: "Help"; background: #222222; color: #ffffff; border-bottom-color: #33b5e5; }
 html[data-retro="android4"] .sys-tabs a[aria-current], html[data-retro="android4"] .sys-side a[aria-current] svg { color: #33b5e5; }

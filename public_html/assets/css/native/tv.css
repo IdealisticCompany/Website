@@ -55,7 +55,7 @@ html[data-era="playstation"] { --chat-bg: transparent; --in: rgba(255, 255, 255,
 html[data-era="xbox"] { --chat-bg: var(--bg); --in: #2b2b2b; --on-in: #ffffff; --out: #107c10; --on-out: #ffffff; --composer: #1f1f1f; --composer-line: #3a3a3a; }
 html[data-era="switch"] { --chat-bg: var(--bg); --in: #ffffff; --on-in: #2d2d2d; --out: #00a6d6; --on-out: #ffffff; --composer: #ffffff; --composer-line: #d0d0d0; }
 @media (prefers-color-scheme: dark) { html[data-era="switch"] { --in: #3c3c3c; --on-in: #ffffff; --composer: #3c3c3c; --composer-line: #4a4a4a; } }
-html[data-era="playstation"] body.chat-page { background: linear-gradient(160deg, #0070d1 0, #00439c 45%, #001f4d 100%) fixed; }
+html[data-era="playstation"] body.chat-page { background: linear-gradient(160deg, #004c9c 0, #00439c 45%, #001f4d 100%) fixed; }
 html[data-era="tvos"] body.chat-page { background: linear-gradient(180deg, #f2f2f4 0, #dcdce0 100%) fixed; }
 @media (prefers-color-scheme: dark) { html[data-era="tvos"] body.chat-page { background: linear-gradient(180deg, #1c1c1e 0, #000000 100%) fixed; } }
 
@@ -418,7 +418,7 @@ html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era=
 
 /* the rows that link somewhere: the tv's own fill, not the light grey, whatever the device says about dark */
 html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .link-row { background: var(--fill); color: var(--label); }
-html[data-era="playstation"] .card .muted { color: rgba(255, 255, 255, 0.85); }
+html[data-era="playstation"] .card .muted { color: rgba(255, 255, 255, 0.94); }
 /* the xbox guide: acrylic over what's behind it */
 html[data-era="xbox"][data-form] .top .bell-panel { background: rgba(31, 31, 31, 0.86); -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); }
 
@@ -426,30 +426,32 @@ html[data-era="xbox"][data-form] .top .bell-panel { background: rgba(31, 31, 31,
    tv's, tizen's and webos' 5%, the consoles' own), tvos' focus room of 40 between things, google tv's 16,
    samsung's and lg's 24, the playstation's 16, the xbox's tiles 8 apart, the switch's 12. on a phone the phone's
    margins ---------- */
+/* these are pages to read, not an app's controls: the room between sections, cards and rows a step roomier than
+   the system's own (about 1.4 times), its page margins kept */
 html[data-era="tvos"][data-form="tv"] .page { padding-left: 90px; padding-right: 90px; }
 html:is([data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"])[data-form="tv"] .page { padding-left: 5vw; padding-right: 5vw; }
 html[data-era="switch"][data-form="tv"] .page { padding-left: 48px; padding-right: 48px; }
-html[data-era="tvos"] .section { padding-top: 48px; }
-html[data-era="tvos"] .grid { margin: -20px; }
-html[data-era="tvos"] .grid > .cell { padding: 20px; }
-html[data-era="tvos"] .link-row { margin-bottom: 20px; }
-html[data-era="googletv"] .section { padding-top: 32px; }
-html[data-era="googletv"] .grid { margin: -8px; }
-html[data-era="googletv"] .grid > .cell { padding: 8px; }
-html[data-era="googletv"] .link-row { margin-bottom: 8px; }
-html:is([data-era="tizen"], [data-era="lgtv"]) .section { padding-top: 36px; }
-html:is([data-era="tizen"], [data-era="lgtv"]) .grid { margin: -12px; }
-html:is([data-era="tizen"], [data-era="lgtv"]) .grid > .cell { padding: 12px; }
-html:is([data-era="tizen"], [data-era="lgtv"]) .link-row { margin-bottom: 12px; }
-html[data-era="playstation"] .section { padding-top: 40px; }
-html[data-era="playstation"] .grid { margin: -8px; }
-html[data-era="playstation"] .grid > .cell { padding: 8px; }
-html[data-era="playstation"] .link-row { margin-bottom: 8px; }
-html[data-era="xbox"] .section { padding-top: 32px; }
-html[data-era="xbox"] .grid { margin: -4px; }
-html[data-era="xbox"] .grid > .cell { padding: 4px; }
-html[data-era="xbox"] .link-row { margin-bottom: 4px; }
-html[data-era="switch"] .section { padding-top: 28px; }
-html[data-era="switch"] .grid { margin: -6px; }
-html[data-era="switch"] .grid > .cell { padding: 6px; }
-html[data-era="switch"] .link-row { margin-bottom: 8px; }
+html[data-era="tvos"] .section { padding-top: 67px; }
+html[data-era="tvos"] .grid { margin: -30px; }
+html[data-era="tvos"] .grid > .cell { padding: 30px; }
+html[data-era="tvos"] .link-row { margin-bottom: 30px; }
+html[data-era="googletv"] .section { padding-top: 45px; }
+html[data-era="googletv"] .grid { margin: -12px; }
+html[data-era="googletv"] .grid > .cell { padding: 12px; }
+html[data-era="googletv"] .link-row { margin-bottom: 12px; }
+html:is([data-era="tizen"], [data-era="lgtv"]) .section { padding-top: 50px; }
+html:is([data-era="tizen"], [data-era="lgtv"]) .grid { margin: -18px; }
+html:is([data-era="tizen"], [data-era="lgtv"]) .grid > .cell { padding: 18px; }
+html:is([data-era="tizen"], [data-era="lgtv"]) .link-row { margin-bottom: 18px; }
+html[data-era="playstation"] .section { padding-top: 56px; }
+html[data-era="playstation"] .grid { margin: -12px; }
+html[data-era="playstation"] .grid > .cell { padding: 12px; }
+html[data-era="playstation"] .link-row { margin-bottom: 12px; }
+html[data-era="xbox"] .section { padding-top: 45px; }
+html[data-era="xbox"] .grid { margin: -6px; }
+html[data-era="xbox"] .grid > .cell { padding: 6px; }
+html[data-era="xbox"] .link-row { margin-bottom: 6px; }
+html[data-era="switch"] .section { padding-top: 39px; }
+html[data-era="switch"] .grid { margin: -9px; }
+html[data-era="switch"] .grid > .cell { padding: 9px; }
+html[data-era="switch"] .link-row { margin-bottom: 12px; }

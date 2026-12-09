@@ -10,8 +10,8 @@ html[data-era="ios"], html[data-era="ios26"], html[data-era="ios18"] { --accent:
 html[data-era="mac"], html[data-era="mac26"], html[data-era="mac11"] { --accent: #8e5cf7; --tonal: rgba(142, 92, 247, 0.12); --on-tonal: #7a3ff0; }
 @media (prefers-color-scheme: dark) { html[data-era="mac"], html[data-era="mac26"], html[data-era="mac11"] { --accent: #a98bff; --on-accent: #1a0b4d; --tonal: rgba(169, 139, 255, 0.18); --on-tonal: #c7b3ff; } }
 
-html[data-os="ios"] .hero .accent, html[data-os="mac"] .hero .accent { background: linear-gradient(90deg, #c93400, #d30f45, #8944ab, #0040dd); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
-@media (prefers-color-scheme: dark) { html[data-os="ios"] .hero .accent, html[data-os="mac"] .hero .accent { background: linear-gradient(90deg, #ff9500, #ff2d55, #af52de, #007aff); -webkit-background-clip: text; background-clip: text; } }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"], [data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .hero .accent { background: linear-gradient(90deg, #c93400, #d30f45, #8944ab, #0040dd); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+@media (prefers-color-scheme: dark) { html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"], [data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .hero .accent { background: linear-gradient(90deg, #ff9500, #ff2d55, #af52de, #007aff); -webkit-background-clip: text; background-clip: text; } }
 html[data-os="ios"] .card, html[data-os="mac"] .card { box-shadow: 0 0 0 1.5px rgba(175, 82, 222, 0.35), 0 6px 24px rgba(255, 45, 85, 0.08); }
 /* gemini: blue into violet, the sparkle's */
 html[data-era="android"], html[data-era="android12"] { --accent: #4f6bed; --link: #4f6bed; --tonal: #e3e5fc; --on-tonal: #1f2a7a; --soft: #e3e5fc; --on-soft: #1f2a7a; }
@@ -34,7 +34,7 @@ html[data-retro="ios7"] .by, html[data-retro="ios6"] .by { color: #aaaaaa; text-
 html[data-retro="ios7"] .muted, html[data-retro="ios6"] .muted, html[data-retro="ios7"] .lead, html[data-retro="ios6"] .lead, html[data-retro="ios6"] .label, html[data-retro="ios7"] .label { color: #aaaaaa; text-shadow: none; }
 /* google now: its blue bar, white cards on gray */
 html[data-retro="android5"] body:before { content: "AI"; background: #4285f4; color: #ffffff; }
-html[data-retro="android5"] .sys-tabs a[aria-current], html[data-retro="android5"] .sys-side a[aria-current] svg { color: #4285f4; }
+html[data-retro="android5"] .sys-tabs a[aria-current], html[data-retro="android5"] .sys-side a[aria-current] svg { color: #3367d6; }
 
 html[data-retro="android5"] body { background: #eeeeee; }
 html[data-retro="android4"] body:before { content: "AI"; background: #4285f4; color: #ffffff; border-bottom-color: #4285f4; }
@@ -47,3 +47,10 @@ html[data-retro="windowsxp"] .hero h1 span, html[data-retro="windowsxp"] h2 { co
 html[data-retro="ios7"] .card, html[data-retro="ios6"] .card { border-color: rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.08); background-image: none; color: #ffffff; box-shadow: none; }
 html[data-retro="ios7"] .card .muted, html[data-retro="ios6"] .card .muted { color: #aaaaaa; }
 html[data-retro="ios6"] .section > .label { color: #aaaaaa; text-shadow: none; }
+/* filled buttons here in the ai's own purple (deeper on light, so white reads), not the system blue */
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"], [data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .btn:not(.soft):not(.plain), html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"], [data-era="mac"], [data-era="mac26"], [data-era="mac11"]) a.btn:not(.soft):not(.plain) { background-color: #7a3ff0; }
+@media (prefers-color-scheme: dark) { html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"], [data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .btn:not(.soft):not(.plain), html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"], [data-era="mac"], [data-era="mac26"], [data-era="mac11"]) a.btn:not(.soft):not(.plain) { background-color: var(--accent); } }
+/* windows: the filled buttons in the ai's own colours too, deeper on light so white reads */
+html[data-era="windows"] .btn:not(.soft):not(.plain), html[data-era="windows"] a.btn:not(.soft):not(.plain) { background-color: #4f52b2; }
+html[data-era="windows10"] .btn:not(.soft):not(.plain), html[data-era="windows10"] a.btn:not(.soft):not(.plain) { background-color: #0063b1; }
+@media (prefers-color-scheme: dark) { html[data-era="windows"] .btn:not(.soft):not(.plain), html[data-era="windows"] a.btn:not(.soft):not(.plain), html[data-era="windows10"] .btn:not(.soft):not(.plain), html[data-era="windows10"] a.btn:not(.soft):not(.plain) { background-color: var(--accent); } }

@@ -104,10 +104,10 @@ html[data-era="ios18"] .top .ends .round { width: 40px; height: 40px; }
 html:is([data-era="ios"], [data-era="ios26"]) .sys-tabs { left: 20px; right: 20px; padding: 4px; box-shadow: inset 0 0 0 0.5px var(--glass-line), inset 0 1px 0 rgba(255, 255, 255, 0.35), var(--glass-shadow); }
 html:is([data-era="ios"], [data-era="ios26"]) .sys-tabs a { padding: 7px 0 6px; font-size: 10px; font-weight: 600; letter-spacing: 0.1px; color: var(--label); }
 html:is([data-era="ios"], [data-era="ios26"]) .sys-tabs a svg { width: 26px; height: 26px; margin-bottom: 1px; }
-html:is([data-era="ios"], [data-era="ios26"]) .sys-tabs a[aria-current] { color: var(--accent); background: var(--fill); }
+html:is([data-era="ios"], [data-era="ios26"]) .sys-tabs a[aria-current] { color: var(--on-tonal); background: var(--fill); }
 html[data-era="ios18"] .sys-tabs a { color: #999999; font-size: 10px; font-weight: 500; letter-spacing: 0.1px; }
 html[data-era="ios18"] .sys-tabs a svg { width: 25px; height: 25px; margin-bottom: 2px; }
-html[data-era="ios18"] .sys-tabs a[aria-current] { color: var(--accent); }
+html[data-era="ios18"] .sys-tabs a[aria-current] { color: var(--on-tonal); }
 @media (prefers-color-scheme: dark) {
   html:is([data-era="ios"], [data-era="ios26"]) .sys-tabs, html:is([data-era="ios"], [data-era="ios26"]) body:not(.home-page) .top .ends { box-shadow: inset 0 0 0 0.5px var(--glass-line), 0 2px 12px rgba(0, 0, 0, 0.4); }
   html[data-era="ios18"] .sys-tabs a:not([aria-current]) { color: #8e8e93; }
@@ -357,21 +357,25 @@ html[data-era="ios18"] .sys-tabs a { color: #7d7d7d; }
 /* ---------- spacing as apple's: ios' layout margins (16, 20 on the bigger phones and the ipad), its grouped
    sections 35 apart with their header just above, 16 between cards. the mac's 20 inside the window, 20 between
    groups, 12 between cards and 6 between rows ---------- */
+/* these are pages to read, not an app's controls: the room between sections, cards and rows a step roomier than
+   the system's own (about 1.4 times), its page margins kept */
 html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"])[data-form="phone"] .page { padding-left: 16px; padding-right: 16px; }
 @media (min-width: 414px) { html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"])[data-form="phone"] .page { padding-left: 20px; padding-right: 20px; } }
-html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .section { padding-top: 35px; }
-html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .section h2 { margin-bottom: 10px; }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .section { padding-top: 49px; }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .section h2 { margin-bottom: 12px; }
 html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .section .label { margin-bottom: 6px; }
-html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .grid { margin: -8px; }
-html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .grid > .cell { padding: 8px; }
-html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .link-row { margin-bottom: 10px; }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .grid { margin: -12px; }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .grid > .cell { padding: 12px; }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .link-row { margin-bottom: 15px; }
 html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]):not([data-form="phone"]) .page { padding-left: 20px; padding-right: 20px; }
-html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .section { padding-top: 24px; }
-html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .grid { margin: -6px; }
-html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .grid > .cell { padding: 6px; }
-html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .link-row { margin-bottom: 6px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .section { padding-top: 34px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .grid { margin: -9px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .grid > .cell { padding: 9px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .link-row { margin-bottom: 9px; }
 html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .foot { margin-top: 32px; }
 
 /* the title in the toolbar, the line under it a description under it, as a mac app's pane says what it is: not a
    second, bigger title answering the first */
 html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"])[data-form="desktop"][data-mode="page"] .hero h1.display .accent { margin: 0; font-size: 15px; line-height: 20px; font-weight: 400; letter-spacing: 0; color: var(--label2); -webkit-text-fill-color: var(--label2); }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .card { padding: 18px 20px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .card.ends { padding-bottom: 20px; }

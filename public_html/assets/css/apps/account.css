@@ -31,10 +31,10 @@ html[data-era="gnome"], html[data-era="gnome3"], html[data-era="ubuntu"], html[d
 
 /* the older ones: settings' gray on ios, its pinstripes on 6, android's settings, system preferences' gray,
    the control panel */
-html[data-retro="android5"] body:before { content: "Settings"; background: #009688; color: #ffffff; }
-html[data-retro="android5"] .sys-tabs a[aria-current], html[data-retro="android5"] .sys-side a[aria-current] svg { color: #009688; }
+html[data-retro="android5"] body:before { content: "Settings"; background: #00796b; color: #ffffff; }
+html[data-retro="android5"] .sys-tabs a[aria-current], html[data-retro="android5"] .sys-side a[aria-current] svg { color: #00796b; }
 
-html[data-retro="android5"] .btn, html[data-retro="android5"] a.btn { background: #009688; } html[data-retro="android5"] a, html[data-retro="android5"] .btn.soft, html[data-retro="android5"] .btn.plain { color: #00796b; background: transparent; }
+html[data-retro="android5"] .btn, html[data-retro="android5"] a.btn { background: #00796b; } html[data-retro="android5"] a, html[data-retro="android5"] .btn.soft, html[data-retro="android5"] .btn.plain { color: #00796b; background: transparent; }
 html[data-retro="android4"] body:before { content: "Settings"; background: #222222; color: #ffffff; border-bottom-color: #33b5e5; }
 html[data-retro="android4"] .sys-tabs a[aria-current], html[data-retro="android4"] .sys-side a[aria-current] svg { color: #33b5e5; }
 html[data-retro="android4"] .sys-tabs a[aria-current] { color: #ffffff; border-bottom-color: #33b5e5; }

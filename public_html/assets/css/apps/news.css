@@ -12,7 +12,7 @@ html[data-era="mac"], html[data-era="mac26"], html[data-era="mac11"] { --bg: #ff
 
 html[data-os="ios"] .card .title, html[data-os="mac"] .card .title { font-weight: 800; letter-spacing: -0.01em; }
 /* google news: white, its blue */
-html[data-era="android"], html[data-era="android12"] { --bg: #ffffff; --surface: #f8f9fa; --accent: #1a73e8; --link: #1a73e8; --tonal: #e8f0fe; --on-tonal: #174ea6; }
+html[data-era="android"], html[data-era="android12"] { --bg: #ffffff; --surface: #f8f9fa; --accent: #1967d2; --link: #1967d2; --tonal: #e8f0fe; --on-tonal: #174ea6; }
 @media (prefers-color-scheme: dark) { html[data-era="android"], html[data-era="android12"] { --bg: #131314; --surface: #1e1f20; --accent: #8ab4f8; --link: #8ab4f8; --on-accent: #062e6f; --tonal: #1e3a5f; --on-tonal: #d2e3fc; } }
 
 /* microsoft start: white cards on a cool gray */
@@ -22,7 +22,7 @@ html[data-era="windows"], html[data-era="windows10"] { --bg: #f1f3f6; --surface:
 /* before: newsstand's wood is too much, so ios 7's white; google news and weather; holo's */
 html[data-retro="ios7"] body { background: #ffffff; } html[data-retro="ios7"] a { color: #ff3b30; }
 html[data-retro="android5"] body:before { content: "News"; background: #4285f4; color: #ffffff; }
-html[data-retro="android5"] .sys-tabs a[aria-current], html[data-retro="android5"] .sys-side a[aria-current] svg { color: #4285f4; }
+html[data-retro="android5"] .sys-tabs a[aria-current], html[data-retro="android5"] .sys-side a[aria-current] svg { color: #3367d6; }
 
 html[data-retro="android4"] body:before { content: "News"; background: #222222; color: #ffffff; border-bottom-color: #33b5e5; }
 html[data-retro="android4"] .sys-tabs a[aria-current], html[data-retro="android4"] .sys-side a[aria-current] svg { color: #33b5e5; }

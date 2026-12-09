@@ -6,15 +6,15 @@
 /* ---------- each system's colours, type and shapes ---------- */
 html[data-os="ios"] {
   --bg: #f2f2f7; --surface: #ffffff; --fill: rgba(120, 120, 128, 0.16); --field: rgba(118, 118, 128, 0.12);
-  --label: #000000; --label2: rgba(60, 60, 67, 0.6); --sep: rgba(60, 60, 67, 0.29);
-  --accent: #007aff; --on-accent: #ffffff; --link: #007aff; --tonal: rgba(0, 122, 255, 0.15); --on-tonal: #007aff;
+  --label: #000000; --label2: rgba(60, 60, 67, 0.82); --sep: rgba(60, 60, 67, 0.29);
+  --accent: #007aff; --on-accent: #ffffff; --link: #0058c2; --tonal: rgba(0, 122, 255, 0.15); --on-tonal: #0058c2;
   --glass: rgba(255, 255, 255, 0.72); --glass-line: rgba(255, 255, 255, 0.6); --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
   --bar: rgba(249, 249, 249, 0.94);
   --font: -apple-system, "SF Pro Text", "SF Pro", system-ui, sans-serif; --text: 17px; --small: 13px;
   --title: 34px; --title-w: 700; --title-ls: 0.01em; --h2: 22px; --h2-w: 700;
   --r-card: 26px; --r-btn: 999px; --r-field: 12px; --r-small: 12px; --btn-h: 44px; --btn-w: 600;
   --card-line: none; --card-shadow: none;
-  --soft: rgba(120, 120, 128, 0.16); --on-soft: #007aff; --soft-line: none;
+  --soft: rgba(120, 120, 128, 0.16); --on-soft: #0058c2; --soft-line: none;
 }
 html[data-os="android"] {
   --bg: #f0f4f9; --surface: #ffffff; --fill: #e9eef6; --field: #e9eef6;
@@ -29,8 +29,8 @@ html[data-os="android"] {
 }
 html[data-os="mac"] {
   --bg: #f5f5f7; --surface: #ffffff; --fill: rgba(0, 0, 0, 0.05); --field: #ffffff;
-  --label: rgba(0, 0, 0, 0.85); --label2: rgba(0, 0, 0, 0.5); --sep: rgba(0, 0, 0, 0.1);
-  --accent: #007aff; --on-accent: #ffffff; --link: #0068da; --tonal: rgba(0, 122, 255, 0.12); --on-tonal: #0068da;
+  --label: rgba(0, 0, 0, 0.85); --label2: rgba(0, 0, 0, 0.58); --sep: rgba(0, 0, 0, 0.1);
+  --accent: #007aff; --on-accent: #ffffff; --link: #005dc4; --tonal: rgba(0, 122, 255, 0.12); --on-tonal: #005dc4;
   --glass: rgba(246, 246, 246, 0.72); --glass-line: rgba(255, 255, 255, 0.55); --glass-shadow: 0 10px 40px rgba(0, 0, 0, 0.16);
   --bar: rgba(246, 246, 246, 0.8);
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; --text: 14px; --small: 12px;
@@ -41,7 +41,7 @@ html[data-os="mac"] {
 }
 html[data-os="windows"] {
   --bg: #f3f3f3; --surface: rgba(255, 255, 255, 0.7); --fill: rgba(0, 0, 0, 0.0373); --field: rgba(255, 255, 255, 0.7);
-  --label: rgba(0, 0, 0, 0.896); --label2: rgba(0, 0, 0, 0.606); --sep: rgba(0, 0, 0, 0.0803);
+  --label: rgba(0, 0, 0, 0.896); --label2: rgba(0, 0, 0, 0.66); --sep: rgba(0, 0, 0, 0.0803);
   --accent: #005fb8; --on-accent: #ffffff; --link: #005fb8; --tonal: rgba(0, 95, 184, 0.1); --on-tonal: #005fb8;
   --glass: rgba(238, 238, 238, 0.86); --glass-line: rgba(0, 0, 0, 0.06); --glass-shadow: none; --bar: rgba(243, 243, 243, 0.86);
   --font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; --text: 14px; --small: 12px;
@@ -52,7 +52,7 @@ html[data-os="windows"] {
 }
 html[data-os="gnome"] {
   --bg: #fafafb; --surface: #ffffff; --fill: rgba(0, 0, 6, 0.08); --field: rgba(0, 0, 6, 0.06);
-  --label: rgba(0, 0, 6, 0.8); --label2: rgba(0, 0, 6, 0.55); --sep: rgba(0, 0, 6, 0.07);
+  --label: rgba(0, 0, 6, 0.8); --label2: rgba(0, 0, 6, 0.58); --sep: rgba(0, 0, 6, 0.07);
   --accent: #3584e4; --on-accent: #ffffff; --link: #1c71d8; --tonal: rgba(53, 132, 228, 0.15); --on-tonal: #1c71d8;
   --glass: rgba(54, 54, 58, 0.86); --glass-line: transparent; --glass-shadow: 0 2px 10px rgba(0, 0, 0, 0.3); --bar: #ebebed;
   --font: "Adwaita Sans", Cantarell, Inter, "Noto Sans", system-ui, sans-serif; --text: 15px; --small: 13px;
@@ -70,9 +70,9 @@ html[data-os="gnome"] {
   html[data-os="ios"] {
     --bg: #000000; --surface: #1c1c1e; --fill: rgba(120, 120, 128, 0.32); --field: rgba(118, 118, 128, 0.24);
     --label: #ffffff; --label2: rgba(235, 235, 245, 0.6); --sep: rgba(84, 84, 88, 0.65);
-    --accent: #0a84ff; --link: #0a84ff; --tonal: rgba(10, 132, 255, 0.22); --on-tonal: #0a84ff;
+    --accent: #0a84ff; --link: #5eb0ff; --tonal: rgba(10, 132, 255, 0.22); --on-tonal: #5eb0ff;
     --glass: rgba(37, 37, 39, 0.72); --glass-line: rgba(255, 255, 255, 0.12); --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.5); --bar: rgba(22, 22, 23, 0.94);
-    --soft: rgba(120, 120, 128, 0.32); --on-soft: #0a84ff;
+    --soft: rgba(120, 120, 128, 0.32); --on-soft: #5eb0ff;
   }
   html[data-os="android"] {
     --bg: #131314; --surface: #1e1f20; --fill: #282a2c; --field: #282a2c;
@@ -82,8 +82,8 @@ html[data-os="gnome"] {
   }
   html[data-os="mac"] {
     --bg: #1e1e1e; --surface: #2a2a2a; --fill: rgba(255, 255, 255, 0.08); --field: rgba(255, 255, 255, 0.06);
-    --label: rgba(255, 255, 255, 0.85); --label2: rgba(255, 255, 255, 0.55); --sep: rgba(255, 255, 255, 0.1);
-    --accent: #0a84ff; --link: #419cff; --tonal: rgba(10, 132, 255, 0.24); --on-tonal: #419cff;
+    --label: rgba(255, 255, 255, 0.85); --label2: rgba(255, 255, 255, 0.64); --sep: rgba(255, 255, 255, 0.1);
+    --accent: #0a84ff; --link: #5eb0ff; --tonal: rgba(10, 132, 255, 0.24); --on-tonal: #5eb0ff;
     --glass: rgba(40, 40, 40, 0.72); --glass-line: rgba(255, 255, 255, 0.1); --glass-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); --bar: rgba(40, 40, 40, 0.8);
     --card-line: 0 0 0 0.5px rgba(255, 255, 255, 0.08); --card-shadow: none;
     --soft: rgba(255, 255, 255, 0.2); --on-soft: rgba(255, 255, 255, 0.85); --soft-line: 0 0 0 0.5px rgba(255, 255, 255, 0.1);
@@ -763,14 +763,14 @@ html[data-era="windows10"] .sys-alert-buttons button.primary { background: var(-
 /* ---------- gnome 3: the adwaita before libadwaita. gradient buttons with a border, a gray window, sharper lists,
    cantarell ---------- */
 html[data-era="gnome3"] {
-  --bg: #f6f5f4; --surface: #ffffff; --fill: #e8e8e7; --field: #ffffff; --label: #2e3436; --label2: #767979; --sep: #cdc7c2;
+  --bg: #f6f5f4; --surface: #ffffff; --fill: #e8e8e7; --field: #ffffff; --label: #2e3436; --label2: #646767; --sep: #cdc7c2;
   --accent: #3584e4; --link: #1b6acb; --bar: #ebebeb; --font: Cantarell, "Noto Sans", system-ui, sans-serif; --text: 15px;
   --title: 26px; --title-w: 700; --r-card: 5px; --r-btn: 5px; --r-field: 5px; --r-small: 5px; --btn-h: 34px;
   --card-line: 0 0 0 1px #cdc7c2; --card-shadow: none; --soft: #f6f5f4; --on-soft: #2e3436; --soft-line: inset 0 0 0 1px #cdc7c2, 0 1px 2px rgba(0, 0, 0, 0.07);
 }
 @media (prefers-color-scheme: dark) {
   html[data-era="gnome3"] {
-    --bg: #353535; --surface: #2d2d2d; --fill: #3d3d3d; --field: #2d2d2d; --label: #eeeeec; --label2: #919190; --sep: #1b1b1b; --link: #62a0ea;
+    --bg: #353535; --surface: #2d2d2d; --fill: #3d3d3d; --field: #2d2d2d; --label: #eeeeec; --label2: #a9a9a8; --sep: #1b1b1b; --link: #62a0ea;
     --bar: #2d2d2d; --card-line: 0 0 0 1px #1b1b1b; --soft: #3a3a3a; --on-soft: #eeeeec; --soft-line: inset 0 0 0 1px #1b1b1b;
   }
 }
@@ -779,7 +779,7 @@ html[data-era="gnome3"] .btn:not(.soft):not(.plain) { background-image: linear-g
 html[data-era="gnome3"] .field { box-shadow: inset 0 0 0 1px #cdc7c2; }
 html[data-era="gnome3"] .field:focus { box-shadow: inset 0 0 0 1px #3584e4, 0 0 0 1px #3584e4; }
 html[data-era="gnome3"] .sys-side a { border-radius: 0; }
-html[data-era="gnome3"] .sys-side a[aria-current] { background: var(--accent); color: #ffffff; }
+html[data-era="gnome3"] .sys-side a[aria-current] { background: #2a6fc9; color: #ffffff; }
 html[data-era="gnome3"] .sys-side a[aria-current] svg { color: #ffffff; }
 html[data-era="gnome3"] .sys-alert { border-radius: 8px; }
 html[data-era="gnome3"] .sys-alert-buttons button { border-radius: 5px; }
@@ -789,7 +789,7 @@ html[data-era="gnome3"] .sys-alert-buttons button { border-radius: 5px; }
 
 /* ---------- ubuntu: yaru, its orange, the ubuntu font, ---------- */
 html[data-era="ubuntu"] {
-  --bg: #fafafa; --surface: #ffffff; --label: #3d3d3d; --label2: #787878; --accent: #e95420; --on-accent: #ffffff; --link: #c7162b;
+  --bg: #fafafa; --surface: #ffffff; --label: #3d3d3d; --label2: #727272; --accent: #e95420; --on-accent: #ffffff; --link: #c7162b;
   --tonal: rgba(233, 84, 32, 0.15); --on-tonal: #c34113; --bar: #ebebeb; --glass: rgba(30, 30, 30, 0.88);
   --font: Ubuntu, "Ubuntu Sans", Cantarell, system-ui, sans-serif; --r-card: 6px; --r-btn: 6px; --r-field: 6px;
 }
@@ -856,14 +856,14 @@ html[data-fold="open"] .page > * { max-width: 760px; }
    ==================================================================================================================== */
 /* ---------- samsung one ui: the big title with the room above it to reach, round cards, samsung one, the blue ---------- */
 html[data-era="oneui"] {
-  --bg: #f6f6f6; --surface: #fcfcfc; --fill: #ececec; --field: #ececec; --label: #000000; --label2: #707070; --sep: #e2e2e2;
-  --accent: #3e91ff; --on-accent: #ffffff; --link: #3e91ff; --tonal: #e3efff; --on-tonal: #0d5fd1; --bar: #f6f6f6; --glass: #f6f6f6;
+  --bg: #f6f6f6; --surface: #fcfcfc; --fill: #ececec; --field: #ececec; --label: #000000; --label2: #696969; --sep: #e2e2e2;
+  --accent: #3e91ff; --on-accent: #ffffff; --link: #1f66c7; --tonal: #e3efff; --on-tonal: #0d5fd1; --bar: #f6f6f6; --glass: #f6f6f6;
   --soft: #ececec; --on-soft: #000000; --font: "SamsungOne", "Samsung Sans", "SamsungOneUI", Roboto, system-ui, sans-serif;
   --title: 38px; --title-w: 400; --h2: 22px; --h2-w: 700; --r-card: 26px; --r-field: 18px; --r-small: 18px;
 }
 @media (prefers-color-scheme: dark) {
   html[data-era="oneui"] { --bg: #000000; --surface: #171717; --fill: #252525; --field: #252525; --label: #fafafa; --label2: #a0a0a0; --sep: #2a2a2a;
-    --accent: #3e91ff; --tonal: #12305a; --on-tonal: #b5d3ff; --bar: #000000; --glass: #000000; --soft: #252525; --on-soft: #fafafa; }
+    --accent: #3e91ff; --link: #6aa8ff; --tonal: #12305a; --on-tonal: #b5d3ff; --bar: #000000; --glass: #000000; --soft: #252525; --on-soft: #fafafa; }
 }
 html[data-era="oneui"][data-form="phone"] .hero { padding-top: 96px; }
 html[data-era="oneui"] .sys-tabs { box-shadow: none; }
@@ -871,25 +871,25 @@ html[data-era="oneui"] input[switch]:checked { background: var(--accent); }
 
 /* ---------- harmonyos: huawei's, the gray behind white cards, its blue, the light rounded type ---------- */
 html[data-era="harmony"] {
-  --bg: #f1f3f5; --surface: #ffffff; --fill: #e5e7ea; --field: #e5e7ea; --label: #182431; --label2: rgba(24, 36, 49, 0.6); --sep: rgba(24, 36, 49, 0.1);
-  --accent: #0a59f7; --on-accent: #ffffff; --link: #0a59f7; --tonal: rgba(10, 89, 247, 0.1); --on-tonal: #0a59f7; --bar: #f1f3f5; --glass: rgba(241, 243, 245, 0.9);
-  --soft: rgba(10, 89, 247, 0.1); --on-soft: #0a59f7; --font: "HarmonyOS Sans", "HarmonyOS Sans SC", Roboto, system-ui, sans-serif;
+  --bg: #f1f3f5; --surface: #ffffff; --fill: #e5e7ea; --field: #e5e7ea; --label: #182431; --label2: rgba(24, 36, 49, 0.76); --sep: rgba(24, 36, 49, 0.1);
+  --accent: #0a59f7; --on-accent: #ffffff; --link: #0048cc; --tonal: rgba(10, 89, 247, 0.1); --on-tonal: #0048cc; --bar: #f1f3f5; --glass: rgba(241, 243, 245, 0.9);
+  --soft: rgba(10, 89, 247, 0.1); --on-soft: #0048cc; --font: "HarmonyOS Sans", "HarmonyOS Sans SC", Roboto, system-ui, sans-serif;
   --title: 30px; --title-w: 500; --r-card: 20px; --r-btn: 999px; --r-field: 20px;
 }
 @media (prefers-color-scheme: dark) {
   html[data-era="harmony"] { --bg: #000000; --surface: #1b1b1b; --fill: #2b2b2b; --field: #2b2b2b; --label: #e5e5e5; --label2: rgba(229, 229, 229, 0.6); --sep: rgba(255, 255, 255, 0.1);
-    --accent: #317af7; --link: #5291ff; --tonal: rgba(49, 122, 247, 0.2); --on-tonal: #5291ff; --bar: #000000; --glass: rgba(0, 0, 0, 0.9); --soft: rgba(49, 122, 247, 0.2); --on-soft: #5291ff; }
+    --accent: #317af7; --link: #7aabff; --tonal: rgba(49, 122, 247, 0.2); --on-tonal: #8ab4ff; --bar: #000000; --glass: rgba(0, 0, 0, 0.9); --soft: rgba(49, 122, 247, 0.2); --on-soft: #8ab4ff; }
 }
 
 /* ---------- chromeos: chrome's white and google blue, the shelf along the bottom, the launcher's round icons ---------- */
 html[data-era="chromeos"] {
   --bg: #ffffff; --surface: #f1f3f4; --fill: #e8eaed; --field: #f1f3f4; --label: #202124; --label2: #5f6368; --sep: #dadce0;
-  --accent: #1a73e8; --on-accent: #ffffff; --link: #1a73e8; --tonal: #e8f0fe; --on-tonal: #1967d2; --bar: #ffffff; --glass: rgba(255, 255, 255, 0.8);
-  --soft: #ffffff; --on-soft: #1a73e8; --soft-line: inset 0 0 0 1px #dadce0; --font: "Google Sans", Roboto, system-ui, sans-serif;
+  --accent: #1967d2; --on-accent: #ffffff; --link: #1967d2; --tonal: #e8f0fe; --on-tonal: #1967d2; --bar: #ffffff; --glass: rgba(255, 255, 255, 0.8);
+  --soft: #ffffff; --on-soft: #1967d2; --soft-line: inset 0 0 0 1px #dadce0; --font: "Google Sans", Roboto, system-ui, sans-serif;
   --text: 14px; --title: 28px; --title-w: 400; --h2: 18px; --r-card: 16px; --r-btn: 999px; --r-field: 8px; --btn-h: 36px;
 }
 @media (prefers-color-scheme: dark) {
-  html[data-era="chromeos"] { --bg: #202124; --surface: #292a2d; --fill: #3c4043; --field: #3c4043; --label: #e8eaed; --label2: #9aa0a6; --sep: #3c4043;
+  html[data-era="chromeos"] { --bg: #202124; --surface: #292a2d; --fill: #3c4043; --field: #3c4043; --label: #e8eaed; --label2: #a7adb3; --sep: #3c4043;
     --accent: #8ab4f8; --on-accent: #202124; --link: #8ab4f8; --tonal: #394457; --on-tonal: #d2e3fc; --bar: #202124; --glass: rgba(32, 33, 36, 0.8); --soft: #292a2d; --on-soft: #8ab4f8; --soft-line: inset 0 0 0 1px #5f6368; }
 }
 html[data-era="chromeos"] .sys-side { width: 232px; padding: 12px 8px; align-items: stretch; }
@@ -904,8 +904,8 @@ html[data-era="chromeos"][data-mode="page"]:not([data-form="phone"]) .page { mar
 html[data-era="fedora"] { --accent: #3c6eb4; --link: #3c6eb4; --tonal: rgba(60, 110, 180, 0.15); --on-tonal: #294172; --font: "Red Hat Text", "Red Hat Display", Cantarell, system-ui, sans-serif; }
 @media (prefers-color-scheme: dark) { html[data-era="fedora"] { --accent: #51a2da; --link: #51a2da; --on-tonal: #8cc4ec; } }
 html[data-era="kde"] {
-  --bg: #eff0f1; --surface: #fcfcfc; --fill: #dee0e2; --field: #ffffff; --label: #232627; --label2: #707d8a; --sep: #bdc3c7;
-  --accent: #3daee9; --on-accent: #ffffff; --link: #2980b9; --tonal: rgba(61, 174, 233, 0.2); --on-tonal: #1d6e9a; --bar: #e3e5e7; --glass: rgba(239, 240, 241, 0.92);
+  --bg: #eff0f1; --surface: #fcfcfc; --fill: #dee0e2; --field: #ffffff; --label: #232627; --label2: #566370; --sep: #bdc3c7;
+  --accent: #3daee9; --on-accent: #ffffff; --link: #1f6797; --tonal: rgba(61, 174, 233, 0.2); --on-tonal: #1d6e9a; --bar: #e3e5e7; --glass: rgba(239, 240, 241, 0.92);
   --soft: #fcfcfc; --on-soft: #232627; --soft-line: inset 0 0 0 1px #b7b9bb; --font: "Noto Sans", "Hack", system-ui, sans-serif;
   --text: 14px; --title: 24px; --title-w: 600; --h2: 17px; --r-card: 5px; --r-btn: 3px; --r-field: 3px; --r-small: 3px; --btn-h: 30px; --btn-w: 400;
   --card-line: 0 0 0 1px rgba(35, 38, 39, 0.12);
@@ -918,7 +918,7 @@ html[data-era="kde"] {
 
 html[data-era="kde"] .sys-side a { border-radius: 3px; }
 html[data-era="kde"] .sys-side a[aria-current] { background: var(--tonal); box-shadow: inset 0 0 0 1px var(--accent); }
-html[data-era="mint"] { --bg: #f0f0f0; --surface: #ffffff; --accent: #35a854; --link: #2c8c47; --tonal: rgba(53, 168, 84, 0.15); --on-tonal: #237238; --r-card: 6px; --r-btn: 4px; --font: Ubuntu, "Noto Sans", Cantarell, system-ui, sans-serif; }
+html[data-era="mint"] { --bg: #f0f0f0; --surface: #ffffff; --accent: #35a854; --link: #237038; --tonal: rgba(53, 168, 84, 0.15); --on-tonal: #237238; --r-card: 6px; --r-btn: 4px; --font: Ubuntu, "Noto Sans", Cantarell, system-ui, sans-serif; }
 @media (prefers-color-scheme: dark) { html[data-era="mint"] { --bg: #2f2f2f; --surface: #383838; --link: #6cc387; --on-tonal: #8fd5a3; } }
 
 html[data-era="elementary"] { --bg: #fafafa; --surface: #ffffff; --accent: #3689e6; --link: #0d52bf; --tonal: rgba(54, 137, 230, 0.15); --on-tonal: #0d52bf; --font: Inter, "Open Sans", system-ui, sans-serif; --r-card: 9px; --r-btn: 5px; --btn-w: 500; }
@@ -932,11 +932,11 @@ html[data-era="xfce"] { --bg: #f5f5f5; --surface: #ffffff; --accent: #2d7bd4; --
 html[data-form="tv"] :focus-visible { outline: 4px solid var(--label); outline-offset: 4px; }
 html[data-form="tv"] a:focus-visible, html[data-form="tv"] button:focus-visible, html[data-form="tv"] .card:has(:focus-visible) { transform: scale(1.06); transition: transform 0.15s; }
 html[data-era="tvos"] {
-  --bg: #e6e6e6; --surface: #ffffff; --label: #000000; --label2: rgba(0, 0, 0, 0.55); --accent: #000000; --on-accent: #ffffff; --link: #000000;
+  --bg: #e6e6e6; --surface: #ffffff; --label: #000000; --label2: rgba(0, 0, 0, 0.58); --accent: #000000; --on-accent: #ffffff; --link: #000000;
   --tonal: rgba(0, 0, 0, 0.08); --on-tonal: #000000; --soft: rgba(255, 255, 255, 0.7); --on-soft: #000000; --title: 48px; --h2: 30px; --r-card: 18px; --r-btn: 14px;
 }
 @media (prefers-color-scheme: dark) {
-  html[data-era="tvos"] { --bg: #000000; --surface: #1c1c1e; --label: #ffffff; --label2: rgba(255, 255, 255, 0.55); --accent: #ffffff; --on-accent: #000000; --link: #ffffff; --tonal: rgba(255, 255, 255, 0.12); --on-tonal: #ffffff; --soft: rgba(255, 255, 255, 0.12); --on-soft: #ffffff; }
+  html[data-era="tvos"] { --bg: #000000; --surface: #1c1c1e; --label: #ffffff; --label2: rgba(255, 255, 255, 0.66); --accent: #ffffff; --on-accent: #000000; --link: #ffffff; --tonal: rgba(255, 255, 255, 0.12); --on-tonal: #ffffff; --soft: rgba(255, 255, 255, 0.12); --on-soft: #ffffff; }
 }
 html[data-era="tvos"] .btn:focus-visible, html[data-era="tvos"] a:focus-visible { background: #ffffff; color: #000000; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35); outline: none; }
 /* google tv: dark, the blue-gray chips, the focused one turns white */
@@ -955,11 +955,11 @@ html[data-era="tizen"], html[data-era="lgtv"] {
 html[data-era="lgtv"] { --accent: #a50034; --tonal: #a50034; --link: #ff7aa3; --surface: #1c1c1e; --bg: #1c1c1e; --font: "LG Smart", "LG EI Text", Roboto, system-ui, sans-serif; }
 /* playstation: the deep blue, white type, the tiles that light up when chosen */
 html[data-era="playstation"] {
-  --bg: #00439c; --surface: rgba(255, 255, 255, 0.1); --fill: rgba(255, 255, 255, 0.14); --field: rgba(255, 255, 255, 0.14); --label: #ffffff; --label2: rgba(255, 255, 255, 0.7); --sep: rgba(255, 255, 255, 0.15);
+  --bg: #00439c; --surface: rgba(255, 255, 255, 0.1); --fill: rgba(255, 255, 255, 0.14); --field: rgba(255, 255, 255, 0.14); --label: #ffffff; --label2: rgba(255, 255, 255, 0.92); --sep: rgba(255, 255, 255, 0.15);
   --accent: #ffffff; --on-accent: #00439c; --link: #ffffff; --tonal: rgba(255, 255, 255, 0.2); --on-tonal: #ffffff; --bar: #002d6a; --glass: rgba(0, 45, 106, 0.9); --soft: rgba(255, 255, 255, 0.14); --on-soft: #ffffff;
   --font: "SST", "Helvetica Neue", Roboto, system-ui, sans-serif; --title-w: 300; --r-card: 6px; --r-btn: 999px; color-scheme: dark;
 }
-html[data-era="playstation"] body { background: linear-gradient(160deg, #0070d1 0, #00439c 45%, #001f4d 100%) fixed; }
+html[data-era="playstation"] body { background: linear-gradient(160deg, #004c9c 0, #00439c 45%, #001f4d 100%) fixed; }
 /* xbox: its green, black behind, the square tiles of the dashboard */
 html[data-era="xbox"] {
   --bg: #0e0e0e; --surface: #1f1f1f; --fill: #2b2b2b; --field: #2b2b2b; --label: #ffffff; --label2: #b3b3b3; --sep: #333333;
@@ -969,12 +969,12 @@ html[data-era="xbox"] {
 html[data-era="xbox"] .card:has(:focus-visible), html[data-era="xbox"] a:focus-visible { box-shadow: 0 0 0 3px #ffffff; outline: none; }
 /* nintendo switch: light gray, white tiles, the cyan ring round the chosen one */
 html[data-era="switch"] {
-  --bg: #ebebeb; --surface: #ffffff; --fill: #dcdcdc; --field: #ffffff; --label: #2d2d2d; --label2: #6e6e6e; --sep: #d0d0d0;
-  --accent: #e60012; --on-accent: #ffffff; --link: #0ab9e6; --tonal: rgba(10, 185, 230, 0.15); --on-tonal: #0089ab; --bar: #ebebeb; --glass: #ebebeb; --soft: #ffffff; --on-soft: #2d2d2d;
+  --bg: #ebebeb; --surface: #ffffff; --fill: #dcdcdc; --field: #ffffff; --label: #2d2d2d; --label2: #5f5f5f; --sep: #d0d0d0;
+  --accent: #e60012; --on-accent: #ffffff; --link: #00738f; --tonal: rgba(10, 185, 230, 0.15); --on-tonal: #006a84; --bar: #ebebeb; --glass: #ebebeb; --soft: #ffffff; --on-soft: #2d2d2d;
   --r-card: 8px; --r-btn: 999px;
 }
 @media (prefers-color-scheme: dark) {
-  html[data-era="switch"] { --bg: #2d2d2d; --surface: #3c3c3c; --fill: #4a4a4a; --field: #3c3c3c; --label: #ffffff; --label2: #b4b4b4; --sep: #4a4a4a; --bar: #2d2d2d; --glass: #2d2d2d; --soft: #3c3c3c; --on-soft: #ffffff; }
+  html[data-era="switch"] { --bg: #2d2d2d; --surface: #3c3c3c; --fill: #4a4a4a; --field: #3c3c3c; --label: #ffffff; --label2: #c8c8c8; --link: #4fd2f5; --on-tonal: #7fdcf5; --sep: #4a4a4a; --bar: #2d2d2d; --glass: #2d2d2d; --soft: #3c3c3c; --on-soft: #ffffff; }
 }
 html[data-era="switch"] a:focus-visible, html[data-era="switch"] .btn:focus-visible { outline: 3px solid #0ab9e6; outline-offset: 3px; }
 
@@ -1301,7 +1301,7 @@ html:is([data-os="gnome"], [data-os="windows"]) .card .ticks li + li { border-to
 html[data-os="android"] .card .ticks li { padding-top: 6px; padding-bottom: 6px; }
 /* the explanation's button: an i in a ring, the accent's on ios and the mac, the quiet grey elsewhere */
 html[data-os] .card .ticks .more, html[data-os] .card .more { width: 18px; height: 18px; border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; font: italic 700 11px/18px Georgia, "Times New Roman", serif; text-align: center; }
-html:is([data-os="ios"], [data-os="mac"]) .card .more { color: var(--accent); }
+html:is([data-os="ios"], [data-os="mac"]) .card .more { color: var(--link); }
 html:is([data-os="android"], [data-os="windows"], [data-os="gnome"]) .card .more { color: var(--label2); font-family: inherit; font-style: normal; }
 /* the plan's character above it: ios' and the mac's group heading (small, grey, ios' in capitals), android's chip,
    gnome's heading, windows' caption */
@@ -1438,3 +1438,49 @@ html[data-os] .win-close[aria-disabled="true"] { pointer-events: none; cursor: d
 
 /* a section that is gone to (help's contact) stops below the bar, not under it */
 html[data-os] .section { scroll-margin-top: calc(64px + env(safe-area-inset-top)); }
+
+/* dark, on apple's: white words on its blue need the deeper blue apple puts behind them, and blue words on grey
+   the lighter one, so both read */
+@media (prefers-color-scheme: dark) {
+  html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"], [data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .btn:not(.soft):not(.plain), html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"], [data-era="mac"], [data-era="mac26"], [data-era="mac11"]) a.btn:not(.soft):not(.plain) { background-color: #0071e3; }
+  html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"], [data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .sys-tabs a[aria-current], html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"], [data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .btn.plain, html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"], [data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .click-spot, html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"], [data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .note-icon { color: var(--link); }
+}
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"], [data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .btn:not(.soft):not(.plain), html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"], [data-era="mac"], [data-era="mac26"], [data-era="mac11"]) a.btn:not(.soft):not(.plain) { background-color: #0068da; }
+@media (prefers-color-scheme: dark) { html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"], [data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .btn:not(.soft):not(.plain), html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"], [data-era="mac"], [data-era="mac26"], [data-era="mac11"]) a.btn:not(.soft):not(.plain) { background-color: #0071e3; } }
+
+/* white words on a filled button: each system's deeper shade of its colour behind them, the one it uses where words
+   sit on it, so they read */
+html:is([data-era="gnome"], [data-era="fedora"]) .btn:not(.soft):not(.plain), html:is([data-era="gnome"], [data-era="fedora"]) a.btn:not(.soft):not(.plain) { background-color: #1c66c4; }
+html[data-era="gnome3"] .btn:not(.soft):not(.plain), html[data-era="gnome3"] a.btn:not(.soft):not(.plain) { background-color: #2e74c9; background-image: linear-gradient(to top, #2563b0 2px, #2e74c9); }
+html[data-era="ubuntu"] .btn:not(.soft):not(.plain), html[data-era="ubuntu"] a.btn:not(.soft):not(.plain) { background-color: #ca481b; }
+html[data-os][data-era="mint"] .btn:not(.soft):not(.plain), html[data-os][data-era="mint"] a.btn:not(.soft):not(.plain) { background-color: #298341; background-image: none; }
+html[data-era="elementary"] .btn:not(.soft):not(.plain), html[data-era="elementary"] a.btn:not(.soft):not(.plain) { background-color: #2d74c3; }
+html[data-os][data-era="xfce"] .btn:not(.soft):not(.plain), html[data-os][data-era="xfce"] a.btn:not(.soft):not(.plain) { background-color: #2f76c0; background-image: none; }
+html[data-era="oneui"] .btn:not(.soft):not(.plain), html[data-era="oneui"] a.btn:not(.soft):not(.plain) { background-color: #3174cc; }
+html[data-era="windows10"] .btn:not(.soft):not(.plain), html[data-era="windows10"] a.btn:not(.soft):not(.plain) { background-color: #0067b8; }
+@media (prefers-color-scheme: dark) { html[data-era="windows10"] { --on-tonal: #8cc8ff; } }
+@media (prefers-color-scheme: dark) { html[data-era="kde"] { --link: #4fb3ea; } }
+/* a row that leads somewhere: on its system's own fill, light enough for its grey words */
+html[data-os] .link-row { background: var(--fill, #ececec); }
+@media (prefers-color-scheme: dark) { html[data-era="elementary"] .muted, html[data-era="elementary"] .tax, html[data-era="elementary"] .money { color: rgba(255, 255, 255, 0.72); } }
+@media (prefers-color-scheme: light) { html[data-era="windows"] .btn:not(.soft):not(.plain), html[data-era="windows"] a.btn:not(.soft):not(.plain) { background-color: #005fb8; } }
+/* the rows a plan doesn't have and the status words, in the system's own secondary grey: light or dark, and on the always-dark tvs */
+html[data-os] .ticks li.con-row, html[data-os] .ticks li.same-row, html[data-os] .status-state { color: var(--label2); }
+
+/* words to read (a lead, a section's intro, a card's paragraphs, an answer) with room between their lines, as each
+   system's own reading views set them, not its controls' tighter lines */
+html[data-os] .hero .lead, html[data-os] .section .intro, html[data-os] .card p, html[data-os] .prose p, html[data-os] details > p, html[data-os] .card .muted { line-height: 1.5; }
+
+/* the page you're on, among the tabs: the system's tonal fill and its words, never the filled colour above */
+html[data-os][data-os] .tabs a.btn[aria-current]:not(.soft):not(.plain) { background: var(--tonal); background-image: none; color: var(--on-tonal); }
+
+/* a button's icon in the middle of its words, on one line or two: a wrapped button keeps its lines close */
+html[data-os] .btn, html[data-os] a.btn { display: inline-flex; align-items: center; justify-content: center; line-height: 1.25; padding-top: 6px; padding-bottom: 6px; }
+html[data-os] .btn.s, html[data-os] a.btn.s { line-height: 1.25; padding-top: 4px; padding-bottom: 4px; }
+html[data-os] .btn .i { flex-shrink: 0; vertical-align: 0; }
+/* the paper plane leans up and right: a pixel back, so it looks centred in its round button */
+html[data-os] button.round[aria-label="Send"] .i { position: relative; left: -1px; top: 1px; }
+/* gnome 3's tabs: the page you're on in its deeper blue, light or dark */
+html[data-era="gnome3"] { --on-tonal: #1a5fb4; }
+@media (prefers-color-scheme: dark) { html[data-era="gnome3"] { --on-tonal: #a4c8f5; } }
+@media (prefers-color-scheme: dark) { html[data-era="harmony"] .btn:not(.soft):not(.plain), html[data-era="harmony"] a.btn:not(.soft):not(.plain) { background-color: #1f62d6; } }

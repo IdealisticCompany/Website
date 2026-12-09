@@ -65,7 +65,7 @@ html[data-retro="ios7"] .sys-side { background: #f7f7f7; border-right: 1px solid
 html[data-retro="ios7"] .sys-side a { color: #000000; }
 html[data-retro="ios7"] .sys-side a svg { color: #007aff; }
 html[data-retro="ios7"] .sys-side a[aria-current] { background: #d9d9d9; }
-html[data-retro="ios7"] .sys-side .sys-brand { color: #6d6d72; font-weight: normal; text-transform: uppercase; }
+html[data-retro="ios7"] .sys-side .sys-brand { color: #65656a; font-weight: normal; text-transform: uppercase; }
 
 html[data-retro="ios7"] .bubble { background: #e5e5ea; color: #000000; border-radius: 18px; }
 html[data-retro="ios7"] .msg.mine .bubble { background: #007aff; background-image: none; color: #ffffff; }
@@ -122,7 +122,7 @@ html[data-retro="ios6"] .sys-tabs {
   background: #111111; background-image: -webkit-linear-gradient(top, #3b3b3b 0, #1b1b1b 50%, #0b0b0b 51%, #000000 100%);
   background-image: linear-gradient(to bottom, #3b3b3b 0, #1b1b1b 50%, #0b0b0b 51%, #000000 100%);
 }
-html[data-retro="ios6"] .sys-tabs a { color: #a0a0a0; border: 2px solid #111111; border-radius: 5px; }
+html[data-retro="ios6"] .sys-tabs a { color: #a8a8a8; border: 2px solid #111111; border-radius: 5px; }
 html[data-retro="ios6"] .sys-tabs a[aria-current] { color: #ffffff; background: rgba(255, 255, 255, 0.15); }
 html[data-retro="ios6"] .sys-tabs a[aria-current] svg { color: #2fb5ff; }
 html[data-retro="ios6"] .sys-side { background: #d7dde5; border-right: 1px solid #a3a9b2; }
@@ -161,9 +161,9 @@ html[data-retro="android5"] .top .ends .round { width: 48px; height: 48px; backg
 html[data-retro="android5"] .top .ends .round svg, html[data-retro="android5"] .top .ends #bell .bell-glyph { margin: 13px auto; }
 html[data-retro="android5"] .top .bell-panel { position: fixed; top: 56px; right: 8px; }
 html[data-retro="android5"] .hero h1 { font-weight: 400; color: rgba(0, 0, 0, 0.87); letter-spacing: 0; }
-html[data-retro="android5"] .hero h1 span { color: rgba(0, 0, 0, 0.54); background: none; -webkit-text-fill-color: rgba(0, 0, 0, 0.54); }
+html[data-retro="android5"] .hero h1 span { color: rgba(0, 0, 0, 0.64); background: none; -webkit-text-fill-color: rgba(0, 0, 0, 0.54); }
 html[data-retro="android5"] h2 { font-weight: 500; color: rgba(0, 0, 0, 0.87); }
-html[data-retro="android5"] .muted, html[data-retro="android5"] .by, html[data-retro="android5"] .label { color: rgba(0, 0, 0, 0.54); }
+html[data-retro="android5"] .muted, html[data-retro="android5"] .by, html[data-retro="android5"] .label { color: rgba(0, 0, 0, 0.64); }
 html[data-retro="android5"] a { color: #3f51b5; }
 html[data-retro="android5"] .card, html[data-retro="android5"] .card.raised, html[data-retro="android5"] .card.plain {
   background: #ffffff; border: 0; border-radius: 2px; box-shadow: 0 2px 2px rgba(0, 0, 0, 0.14), 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 1px 5px rgba(0, 0, 0, 0.12);
@@ -174,19 +174,19 @@ html[data-retro="android5"] .btn, html[data-retro="android5"] a.btn {
 }
 html[data-retro="android5"] .btn.soft, html[data-retro="android5"] .btn.plain { background: transparent; color: #3f51b5; box-shadow: none; }
 html[data-retro="android5"] .btn:active { box-shadow: 0 8px 10px rgba(0, 0, 0, 0.14), 0 3px 14px rgba(0, 0, 0, 0.12); }
-html[data-retro="android5"] .round { background: #ffffff; color: rgba(0, 0, 0, 0.54); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); }
+html[data-retro="android5"] .round { background: #ffffff; color: rgba(0, 0, 0, 0.64); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); }
 html[data-retro="android5"] .round.solid { background: #ff4081; color: #ffffff; box-shadow: 0 3px 5px rgba(0, 0, 0, 0.3); }
 html[data-retro="android5"] .field { background: transparent; border: 0; border-bottom: 1px solid rgba(0, 0, 0, 0.42); border-radius: 0; box-shadow: none; padding-left: 0; padding-right: 0; color: rgba(0, 0, 0, 0.87); }
 html[data-retro="android5"] .field:focus { border-bottom: 2px solid #3f51b5; outline: 0; }
 html[data-retro="android5"] .chip { background: #e0e0e0; color: rgba(0, 0, 0, 0.87); border: 0; border-radius: 16px; box-shadow: none; }
 html[data-retro="android5"] .sys-tabs { background: #ffffff; box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.2); }
-html[data-retro="android5"] .sys-tabs a { padding: 8px 0 8px; color: rgba(0, 0, 0, 0.54); font-size: 12px; }
+html[data-retro="android5"] .sys-tabs a { padding: 8px 0 8px; color: rgba(0, 0, 0, 0.64); font-size: 12px; }
 html[data-retro="android5"] .sys-tabs a svg { width: 24px; height: 24px; }
 html[data-retro="android5"] .sys-tabs a[aria-current] { color: #3f51b5; font-size: 14px; }
 html[data-retro="android5"] .sys-side { top: 56px; background: #ffffff; box-shadow: 1px 0 4px rgba(0, 0, 0, 0.15); padding-top: 8px; }
 html[data-retro="android5"] .sys-side .sys-brand { display: none; }
 html[data-retro="android5"] .sys-side a { padding: 10px 16px; color: rgba(0, 0, 0, 0.87); font-weight: 500; font-size: 14px; }
-html[data-retro="android5"] .sys-side a svg { color: rgba(0, 0, 0, 0.54); margin-right: 32px; }
+html[data-retro="android5"] .sys-side a svg { color: rgba(0, 0, 0, 0.64); margin-right: 32px; }
 html[data-retro="android5"] .sys-side a[aria-current] { background: #eeeeee; color: #3f51b5; }
 html[data-retro="android5"] .sys-side a[aria-current] svg { color: #3f51b5; }
 
@@ -265,8 +265,8 @@ html[data-retro="android4"] input[switch]:checked:before { content: "ON"; left: 
    ==================================================================================================================== */
 html[data-retro="mac10"] body { background: #ececec; color: #000000; font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 13px; }
 html[data-retro="mac10"] .hero h1, html[data-retro="mac10"] h2 { color: #000000; letter-spacing: 0; }
-html[data-retro="mac10"] .hero h1 span { color: #808080; background: none; -webkit-text-fill-color: #808080; }
-html[data-retro="mac10"] .muted, html[data-retro="mac10"] .by, html[data-retro="mac10"] .label { color: #808080; }
+html[data-retro="mac10"] .hero h1 span { color: #636363; background: none; -webkit-text-fill-color: #808080; }
+html[data-retro="mac10"] .muted, html[data-retro="mac10"] .by, html[data-retro="mac10"] .label { color: #636363; }
 html[data-retro="mac10"] a { color: #0068da; }
 html[data-retro="mac10"] .card, html[data-retro="mac10"] .card.raised, html[data-retro="mac10"] .card.plain { background: #ffffff; border: 1px solid #d1d1d1; border-radius: 4px; box-shadow: none; }
 html[data-retro="mac10"] .btn, html[data-retro="mac10"] a.btn {
@@ -296,8 +296,8 @@ html[data-retro="mac10"] .bell-panel { background: #f6f6f6; border: 1px solid #c
    ==================================================================================================================== */
 html[data-retro="macaqua"] body { background: #e8e8e8; color: #000000; font-family: "Lucida Grande", "Lucida Sans Unicode", Geneva, Verdana, sans-serif; font-size: 13px; }
 html[data-retro="macaqua"] .hero h1, html[data-retro="macaqua"] h2 { color: #000000; letter-spacing: 0; text-shadow: 0 1px 0 #ffffff; }
-html[data-retro="macaqua"] .hero h1 span { color: #6e6e6e; background: none; -webkit-text-fill-color: #6e6e6e; }
-html[data-retro="macaqua"] .muted, html[data-retro="macaqua"] .by, html[data-retro="macaqua"] .label { color: #6e6e6e; }
+html[data-retro="macaqua"] .hero h1 span { color: #5d5d5d; background: none; -webkit-text-fill-color: #6e6e6e; }
+html[data-retro="macaqua"] .muted, html[data-retro="macaqua"] .by, html[data-retro="macaqua"] .label { color: #5d5d5d; }
 html[data-retro="macaqua"] a { color: #1d4fb8; }
 html[data-retro="macaqua"] .card, html[data-retro="macaqua"] .card.raised, html[data-retro="macaqua"] .card.plain { background: #ffffff; border: 1px solid #b5b5b5; border-radius: 0; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1); }
 html[data-retro="macaqua"] .btn, html[data-retro="macaqua"] a.btn {
@@ -336,7 +336,7 @@ html[data-retro="windows7"] body { background: #ffffff; color: #1e395b; font-fam
 html[data-retro="windows7"] .hero h1 { color: #1e395b; font-weight: normal; letter-spacing: 0; }
 html[data-retro="windows7"] .hero h1 span { color: #4c607a; background: none; -webkit-text-fill-color: #4c607a; }
 html[data-retro="windows7"] h2 { color: #1e3287; font-weight: normal; }
-html[data-retro="windows7"] .muted, html[data-retro="windows7"] .by, html[data-retro="windows7"] .label { color: #5b6d84; }
+html[data-retro="windows7"] .muted, html[data-retro="windows7"] .by, html[data-retro="windows7"] .label { color: #4b5b6f; }
 html[data-retro="windows7"] a { color: #0066cc; }
 html[data-retro="windows7"] .card, html[data-retro="windows7"] .card.raised, html[data-retro="windows7"] .card.plain {
   background: #ffffff; border: 1px solid #a0afc3; border-radius: 3px; box-shadow: none;
@@ -482,10 +482,10 @@ html[data-retro="winphone"] a { color: #1ba1e2; }
 html[data-retro="winphone"] .title { color: #ffffff; }
 html[data-retro="winphone"] .card, html[data-retro="winphone"] .card.raised, html[data-retro="winphone"] .card.plain { background: #000000; color: #ffffff; border: 0; border-radius: 0; box-shadow: none; }
 html[data-retro="winphone"] .btn, html[data-retro="winphone"] a.btn, html[data-retro="winphone"] .chip { background: transparent; background-image: none; color: #ffffff; border: 3px solid #ffffff; border-radius: 0; box-shadow: none; font-weight: 600; }
-html[data-retro="winphone"] .btn:active, html[data-retro="winphone"] .chip:active { background: #1ba1e2; border-color: #1ba1e2; }
+html[data-retro="winphone"] .btn:active, html[data-retro="winphone"] .chip:active { background: #1479ad; border-color: #1479ad; }
 html[data-retro="winphone"] .round { background: transparent; color: #ffffff; border-radius: 50%; box-shadow: inset 0 0 0 2px #ffffff; }
 html[data-retro="winphone"] .field { background: #ffffff; color: #000000; border: 3px solid #ffffff; border-radius: 0; box-shadow: none; }
-html[data-retro="winphone"] .field:focus { border-color: #1ba1e2; outline: 0; }
+html[data-retro="winphone"] .field:focus { border-color: #1479ad; outline: 0; }
 html[data-retro="winphone"][data-mode="page"][data-form="phone"] .sys-tabs { top: 0; bottom: auto; background: #000000; white-space: nowrap; overflow: hidden; }
 html[data-retro="winphone"] .sys-tabs a { padding: 10px 0 6px; color: #555555; font-size: 22px; line-height: 26px; font-weight: 300; text-transform: lowercase; }
 html[data-retro="winphone"] .sys-tabs a svg { display: none; }
@@ -496,11 +496,11 @@ html[data-retro="winphone"] .sys-side { background: #000000; border-right: 1px s
 html[data-retro="winphone"] .sys-side a { color: #ffffff; font-size: 20px; font-weight: 300; text-transform: lowercase; }
 html[data-retro="winphone"] .sys-side a[aria-current] { color: #1ba1e2; }
 
-html[data-retro="winphone"] .bubble { background: #1ba1e2; color: #ffffff; border-radius: 0; }
+html[data-retro="winphone"] .bubble { background: #1479ad; color: #ffffff; border-radius: 0; }
 html[data-retro="winphone"] .msg.mine .bubble { background: #1279ab; }
 html[data-retro="winphone"] .room { background: #000000; border: 0; }
 html[data-retro="winphone"] .bell-panel { background: #1f1f1f; color: #ffffff; border: 0; border-radius: 0; }
-html[data-retro="winphone"] ::selection { background: #1ba1e2; color: #ffffff; }
+html[data-retro="winphone"] ::selection { background: #1479ad; color: #ffffff; }
 
 /* ======================================================================================================================
    blackberry 10: dark gray, slate, its blue, the action bar along the bottom
@@ -533,20 +533,20 @@ html[data-retro="blackberry"] .bell-panel { background: #262626; color: #f0f0f0;
    ==================================================================================================================== */
 html[data-retro="symbian"] body { background: #0b4ea2; background-image: linear-gradient(to bottom, #1565c0 0, #0b3d82 100%); color: #ffffff; font-family: "Nokia Sans", "Nokia Pure Text", Tahoma, Arial, sans-serif; font-size: 15px; }
 html[data-retro="symbian"] .hero h1, html[data-retro="symbian"] h2, html[data-retro="symbian"] .title { color: #ffffff; letter-spacing: 0; }
-html[data-retro="symbian"] .hero h1 span { color: #a9d1ff; background: none; -webkit-text-fill-color: #a9d1ff; }
-html[data-retro="symbian"] .muted, html[data-retro="symbian"] .by, html[data-retro="symbian"] .label, html[data-retro="symbian"] .lead, html[data-retro="symbian"] .intro { color: #cfe2ff; }
+html[data-retro="symbian"] .hero h1 span { color: #d6e9ff; background: none; -webkit-text-fill-color: #d6e9ff; }
+html[data-retro="symbian"] .muted, html[data-retro="symbian"] .by, html[data-retro="symbian"] .label, html[data-retro="symbian"] .lead, html[data-retro="symbian"] .intro { color: #e8f1ff; }
 html[data-retro="symbian"] a { color: #ffffff; }
 html[data-retro="symbian"] .card, html[data-retro="symbian"] .card.raised, html[data-retro="symbian"] .card.plain { background: rgba(0, 0, 0, 0.25); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 6px; box-shadow: none; }
 html[data-retro="symbian"] .btn, html[data-retro="symbian"] a.btn, html[data-retro="symbian"] .chip { color: #000000; border: 1px solid #5a7fb5; border-radius: 6px; box-shadow: none; background: #e6eef8; background-image: linear-gradient(to bottom, #ffffff 0, #c9daf1 100%); }
-html[data-retro="symbian"] .btn:active { background-image: linear-gradient(to bottom, #6cc04a 0, #3e8f1f 100%); color: #ffffff; }
+html[data-retro="symbian"] .btn:active { background-image: linear-gradient(to bottom, #3c8421 0, #286311 100%); color: #ffffff; }
 html[data-retro="symbian"] .round { background: rgba(255, 255, 255, 0.2); color: #ffffff; box-shadow: none; }
 html[data-retro="symbian"] .field { background: #ffffff; color: #000000; border: 1px solid #5a7fb5; border-radius: 4px; box-shadow: none; }
 html[data-retro="symbian"] .sys-tabs { background: #000000; background-image: linear-gradient(to bottom, #3a3a3a 0, #000000 100%); }
 html[data-retro="symbian"] .sys-tabs a { color: #ffffff; font-size: 12px; }
-html[data-retro="symbian"] .sys-tabs a[aria-current] { background-image: linear-gradient(to bottom, #6cc04a 0, #3e8f1f 100%); }
+html[data-retro="symbian"] .sys-tabs a[aria-current] { background-image: linear-gradient(to bottom, #3c8421 0, #286311 100%); }
 html[data-retro="symbian"] .sys-side { background: rgba(0, 0, 0, 0.3); border-right: 1px solid rgba(255, 255, 255, 0.2); }
 html[data-retro="symbian"] .sys-side a { color: #ffffff; }
-html[data-retro="symbian"] .sys-side a[aria-current] { background-image: linear-gradient(to bottom, #6cc04a 0, #3e8f1f 100%); border-radius: 4px; }
+html[data-retro="symbian"] .sys-side a[aria-current] { background-image: linear-gradient(to bottom, #3c8421 0, #286311 100%); border-radius: 4px; }
 
 html[data-retro="symbian"] .bubble { background: #ffffff; color: #000000; border-radius: 6px; }
 html[data-retro="symbian"] .msg.mine .bubble { background: #c9daf1; }
@@ -640,7 +640,7 @@ html[data-retro="windows8"] .hero h1 { color: #ffffff; font-weight: 300; letter-
 html[data-retro="windows8"] .hero h1 span { color: #b4a7d6; background: none; -webkit-text-fill-color: #b4a7d6; }
 html[data-retro="windows8"] h2, html[data-retro="windows8"] .title { color: #ffffff; font-weight: 300; }
 html[data-retro="windows8"] .muted, html[data-retro="windows8"] .by, html[data-retro="windows8"] .label, html[data-retro="windows8"] .lead, html[data-retro="windows8"] .intro { color: #a6a6a6; }
-html[data-retro="windows8"] a { color: #9e7ddb; }
+html[data-retro="windows8"] a { color: #b9a2ec; }
 html[data-retro="windows8"] .card, html[data-retro="windows8"] .card.raised, html[data-retro="windows8"] .card.plain { background: #2d2d2d; color: #ffffff; border: 0; border-radius: 0; box-shadow: none; }
 html[data-retro="windows8"] .btn, html[data-retro="windows8"] a.btn, html[data-retro="windows8"] .chip { min-height: 0; padding: 4px 16px; background: transparent; background-image: none; color: #ffffff; border: 2px solid #ffffff; border-radius: 0; box-shadow: none; font-weight: 600; }
 html[data-retro="windows8"] .btn:hover, html[data-retro="windows8"] .chip:hover { background: #3a3a3a; }
@@ -668,7 +668,7 @@ html[data-retro="vista"] body { background: #ffffff; color: #000000; font-family
 html[data-retro="vista"] .hero h1 { color: #1e395b; font-weight: normal; letter-spacing: 0; }
 html[data-retro="vista"] .hero h1 span { color: #3c7fb1; background: none; -webkit-text-fill-color: #3c7fb1; }
 html[data-retro="vista"] h2 { color: #003399; font-weight: normal; }
-html[data-retro="vista"] .muted, html[data-retro="vista"] .by, html[data-retro="vista"] .label { color: #5b6d84; }
+html[data-retro="vista"] .muted, html[data-retro="vista"] .by, html[data-retro="vista"] .label { color: #4b5b6f; }
 html[data-retro="vista"] a { color: #0066cc; }
 html[data-retro="vista"] .card, html[data-retro="vista"] .card.raised, html[data-retro="vista"] .card.plain { background: #ffffff; border: 1px solid #c5d3e2; border-radius: 4px; box-shadow: none; background-image: linear-gradient(to bottom, #ffffff 0, #f2f6fb 100%); }
 html[data-retro="vista"] .btn, html[data-retro="vista"] a.btn, html[data-retro="vista"] .chip {
@@ -1010,7 +1010,7 @@ html[data-retro="ios7"] .tour-card { border: 0; border-radius: 8px; background: 
 html[data-retro="ios6"] .tour-card { border: 1px solid #acb3bc; border-radius: 9px; background: #ffffff; color: #000000; box-shadow: 0 1px 0 #ffffff; }
 html[data-retro="android5"] .tour-card { border: 0; border-radius: 2px; background: #ffffff; color: #212121; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.24); }
 html[data-retro="android4"] .tour-card { border: 0; border-top: 2px solid #33b5e5; border-radius: 0; background: #282828; color: #ffffff; box-shadow: none; }
-html[data-retro="winphone"] .tour-card { border: 0; border-radius: 0; background: #1ba1e2; color: #ffffff; box-shadow: none; }
+html[data-retro="winphone"] .tour-card { border: 0; border-radius: 0; background: #1479ad; color: #ffffff; box-shadow: none; }
 html[data-retro="blackberry"] .tour-card { border: 1px solid #3a3a3a; border-radius: 4px; background: #262626; color: #ffffff; box-shadow: none; }
 html[data-retro="symbian"] .tour-card { border: 1px solid #5a7fb5; border-radius: 6px; background: #e6eef8; color: #000000; box-shadow: none; }
 html[data-retro="palm"] .tour-card { border: 0; border-radius: 10px; background: #ffffff; color: #333333; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
@@ -1041,7 +1041,7 @@ html[data-retro="android5"] .emojis { background: #eceff1; }
 html[data-retro="android5"] .emoji-tab { border-radius: 0; }
 html[data-retro="android5"] .emoji-tab.on { background: transparent; box-shadow: inset 0 -2px 0 #009688; }
 html[data-retro="winphone"] .emojis, html[data-retro="blackberry"] .emojis, html[data-retro="windows8"] .emojis { background: #1f1f1f; color: #ffffff; }
-html[data-retro="winphone"] .emoji-tab.on, html[data-retro="windows8"] .emoji-tab.on { background: #1ba1e2; box-shadow: none; }
+html[data-retro="winphone"] .emoji-tab.on, html[data-retro="windows8"] .emoji-tab.on { background: #1479ad; box-shadow: none; }
 html[data-retro="blackberry"] .emoji-tab.on { background: #333333; box-shadow: inset 0 -2px 0 #00a8df; }
 html[data-retro="winphone"] .emoji-kind, html[data-retro="blackberry"] .emoji-kind, html[data-retro="windows8"] .emoji-kind { color: #b3b3b3; }
 html[data-retro="windows95"] .emojis, html[data-retro="windows98"] .emojis { padding: 4px; border: 2px solid; border-color: #ffffff #404040 #404040 #ffffff; background: #c0c0c0; color: #000000; }

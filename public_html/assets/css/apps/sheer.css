@@ -9,7 +9,7 @@ html[data-era="ios"], html[data-era="ios26"], html[data-era="ios18"] { --bg: #ff
 html[data-era="mac"], html[data-era="mac26"], html[data-era="mac11"] { --bg: #ffffff; --surface: #f5f5f7; }
 @media (prefers-color-scheme: dark) { html[data-era="mac"], html[data-era="mac26"], html[data-era="mac11"] { --bg: #1e1e1e; --surface: #2a2a2a; } }
 
-html[data-era="android"], html[data-era="android12"] { --bg: #ffffff; --accent: #1a73e8; --link: #1a73e8; --surface: #f0f4f9; }
+html[data-era="android"], html[data-era="android12"] { --bg: #ffffff; --accent: #1967d2; --link: #1967d2; --surface: #f0f4f9; }
 @media (prefers-color-scheme: dark) { html[data-era="android"], html[data-era="android12"] { --bg: #131314; --accent: #8ab4f8; --link: #8ab4f8; --on-accent: #062e6f; --surface: #1e1f20; } }
 
 html[data-era="windows"], html[data-era="windows10"] { --bg: #f9f9f9; }

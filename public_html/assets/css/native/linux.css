@@ -37,7 +37,7 @@ html[data-era="mint"] { --lx-side: 210px; --lx-tb: 32px; --lx-hb: 42px; --lx-hea
 html[data-era="xfce"] { --lx-side: 200px; --lx-tb: 25px; --lx-hb: 38px; --lx-head: #cecece; --lx-side-bg: #dae0e6; --lx-line: #a8a8a8; --lx-pop: #fcfcfc; --lx-shade: #939393;
   --bg: #fcfcfc; --surface: #ffffff; --label: #212121; --label2: #686868; --accent: #398ee7; --link: #2d71b8; --tonal: rgba(57, 142, 231, 0.18); --on-tonal: #1f5fa6;
   --text: 13.33px; --small: 12px; --title: 22px; --h2: 16px; --r-card: 3px; --r-btn: 3px; --r-field: 3px; --r-small: 0px; --btn-h: 30px; --btn-w: 400; }
-@media (prefers-color-scheme: dark) { html[data-era="xfce"] { --bg: #2d2e30; --surface: #333436; --label: #eeeeec; --label2: #a8a8a8; --accent: #1f6fc5; --link: #6b9ee0; --lx-head: #3b3e3f; --lx-side-bg: #222222; --lx-line: #1e1f20; --lx-pop: #353738; --lx-shade: #111111; } }
+@media (prefers-color-scheme: dark) { html[data-era="xfce"] { --bg: #2d2e30; --surface: #333436; --label: #eeeeec; --label2: #bdbdbd; --accent: #1f6fc5; --link: #6b9ee0; --on-tonal: #9cc4f3; --lx-head: #3b3e3f; --lx-side-bg: #222222; --lx-line: #1e1f20; --lx-pop: #353738; --lx-shade: #111111; } }
 /* installed, the system draws the window's title bar itself: no second one under it */
 html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"], [data-era="kde"], [data-era="mint"], [data-era="elementary"], [data-era="xfce"])[data-installed] { --lx-tb: 0px; }
 
@@ -352,7 +352,7 @@ html[data-era="mint"] .bell-panel .note a:hover .muted, html[data-era="mint"] .b
 /* the title bar: greybird's, light grey under a dark line and a white one, the name bold in grey with a light
    shadow, minimise, maximise and close as plain grey glyphs */
 html[data-era="xfce"][data-form="desktop"] .sys-window { background: #dedede; box-shadow: inset 0 1px 0 #939393, inset 0 2px 0 #ffffff; }
-html[data-era="xfce"][data-form="desktop"] .win-title { padding-top: 1px; font-size: 12px; font-weight: 700; color: #686868; text-shadow: 0 1px 0 #ececec; }
+html[data-era="xfce"][data-form="desktop"] .win-title { padding-top: 1px; font-size: 12px; font-weight: 700; color: #575757; text-shadow: 0 1px 0 #ececec; }
 html[data-era="xfce"] .win-controls { gap: 2px; right: 4px; }
 html[data-era="xfce"] .win-controls :is(.win-close, .win-min, .win-max) { width: 20px; height: 20px; border-radius: 3px; background: transparent; color: #929292; }
 html[data-era="xfce"] .win-controls :is(.win-close, .win-min, .win-max):hover { color: #5a5a5a; background: rgba(255, 255, 255, 0.55); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15); }
@@ -377,7 +377,7 @@ html[data-era="xfce"][data-form="desktop"] .sys-side .sys-brand { margin: 0 0 4p
 html[data-era="xfce"][data-form="desktop"] .sys-side a { min-height: 26px; margin: 0; padding: 0 10px; border-radius: 0; font-size: 13.33px; }
 html[data-era="xfce"][data-form="desktop"] .sys-side a svg { width: 16px; height: 16px; margin-right: 8px; color: var(--label); }
 html[data-era="xfce"] .sys-side a:hover { background: rgba(255, 255, 255, 0.4); }
-html[data-era="xfce"] .sys-side a[aria-current] { background: #398ee7 linear-gradient(to bottom, #4a99ea, #2d84e0); color: #ffffff; font-weight: 400; }
+html[data-era="xfce"] .sys-side a[aria-current] { background: #2a77c9 linear-gradient(to bottom, #2b72c0, #1a5ea8); color: #ffffff; font-weight: 400; }
 html[data-era="xfce"] .sys-side a[aria-current] svg { color: #ffffff; }
 /* toolbar buttons: flat, greybird's raised button under the pointer */
 html[data-era="xfce"][data-form="desktop"] .top .ends .round { border-radius: 3px; }
@@ -386,7 +386,7 @@ html[data-era="xfce"][data-form="desktop"] .top .ends .round[aria-expanded="true
 @media (prefers-color-scheme: dark) { html[data-era="xfce"][data-form="desktop"] .top .ends .round:hover, html[data-era="xfce"][data-form="desktop"] .top .ends .round[aria-expanded="true"] { background: #4a4d4e; box-shadow: inset 0 0 0 1px #1e1f20; } }
 /* greybird's buttons: a light gradient, a grey edge; the main one blue */
 html[data-era="xfce"] .btn.soft, html[data-era="xfce"] .btn.plain, html[data-era="xfce"] a.btn.soft, html[data-era="xfce"] a.btn.plain, html[data-era="xfce"] .round:not(.solid) { background: #f0f0f0 linear-gradient(to bottom, #fcfcfc, #e4e4e4); color: #3c3c3c; box-shadow: inset 0 0 0 1px #9c9c9c, 0 1px 0 rgba(255, 255, 255, 0.6); }
-html[data-era="xfce"] .btn:not(.soft):not(.plain) { background: #398ee7 linear-gradient(to bottom, #4a99ea, #2d84e0); color: #ffffff; box-shadow: inset 0 0 0 1px #1d64b0; }
+html[data-era="xfce"] .btn:not(.soft):not(.plain) { background: #2a77c9 linear-gradient(to bottom, #2b72c0, #1a5ea8); color: #ffffff; box-shadow: inset 0 0 0 1px #1d64b0; }
 @media (prefers-color-scheme: dark) { html[data-era="xfce"] .btn.soft, html[data-era="xfce"] .btn.plain, html[data-era="xfce"] a.btn.soft, html[data-era="xfce"] a.btn.plain, html[data-era="xfce"] .round:not(.solid) { background: #45484a linear-gradient(to bottom, #4c4f51, #3e4142); color: #eeeeec; box-shadow: inset 0 0 0 1px #1e1f20; } }
 html[data-era="xfce"] .top .ends .round, html[data-era="xfce"] .chat-page .top .round { background: transparent; box-shadow: none; }
 html[data-era="xfce"] .field { background: var(--surface); box-shadow: inset 0 0 0 1px #9c9c9c, inset 0 1px 2px rgba(0, 0, 0, 0.1); }
@@ -413,29 +413,31 @@ html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era=
 /* ---------- spacing as each desktop's: libadwaita's 12 margins narrow and 24 wide, its groups 24 apart, 12 between
    cards and 6 between a list's rows; kde's 18 and 6 (kirigami's), mint's and xfce's tighter 12 and 8,
    elementary's roomier 24 and 12 ---------- */
+/* these are pages to read, not an app's controls: the room between sections, cards and rows a step roomier than
+   the system's own (about 1.4 times), its page margins kept */
 html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"])[data-form="phone"] .page { padding-left: 12px; padding-right: 12px; }
 html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"]):not([data-form="phone"]) .page { padding-left: 24px; padding-right: 24px; }
-html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"]) .section { padding-top: 24px; }
-html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"]) .section h2 { margin-bottom: 12px; }
-html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"]) .grid { margin: -6px; }
-html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"]) .grid > .cell { padding: 6px; }
-html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"]) .link-row { margin-bottom: 6px; }
+html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"]) .section { padding-top: 34px; }
+html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"]) .section h2 { margin-bottom: 15px; }
+html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"]) .grid { margin: -9px; }
+html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"]) .grid > .cell { padding: 9px; }
+html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"]) .link-row { margin-bottom: 9px; }
 html[data-era="kde"]:not([data-form="phone"]) .page { padding-left: 18px; padding-right: 18px; }
-html[data-era="kde"] .section { padding-top: 18px; }
-html[data-era="kde"] .grid { margin: -3px; }
-html[data-era="kde"] .grid > .cell { padding: 3px; }
-html[data-era="kde"] .link-row { margin-bottom: 4px; }
+html[data-era="kde"] .section { padding-top: 25px; }
+html[data-era="kde"] .grid { margin: -4px; }
+html[data-era="kde"] .grid > .cell { padding: 4px; }
+html[data-era="kde"] .link-row { margin-bottom: 6px; }
 html:is([data-era="mint"], [data-era="xfce"]):not([data-form="phone"]) .page { padding-left: 12px; padding-right: 12px; }
-html:is([data-era="mint"], [data-era="xfce"]) .section { padding-top: 18px; }
-html:is([data-era="mint"], [data-era="xfce"]) .section h2 { margin-bottom: 8px; }
-html:is([data-era="mint"], [data-era="xfce"]) .grid { margin: -4px; }
-html:is([data-era="mint"], [data-era="xfce"]) .grid > .cell { padding: 4px; }
-html:is([data-era="mint"], [data-era="xfce"]) .link-row { margin-bottom: 4px; }
+html:is([data-era="mint"], [data-era="xfce"]) .section { padding-top: 25px; }
+html:is([data-era="mint"], [data-era="xfce"]) .section h2 { margin-bottom: 10px; }
+html:is([data-era="mint"], [data-era="xfce"]) .grid { margin: -6px; }
+html:is([data-era="mint"], [data-era="xfce"]) .grid > .cell { padding: 6px; }
+html:is([data-era="mint"], [data-era="xfce"]) .link-row { margin-bottom: 6px; }
 html[data-era="elementary"]:not([data-form="phone"]) .page { padding-left: 24px; padding-right: 24px; }
-html[data-era="elementary"] .section { padding-top: 30px; }
-html[data-era="elementary"] .grid { margin: -6px; }
-html[data-era="elementary"] .grid > .cell { padding: 6px; }
-html[data-era="elementary"] .link-row { margin-bottom: 6px; }
+html[data-era="elementary"] .section { padding-top: 42px; }
+html[data-era="elementary"] .grid { margin: -9px; }
+html[data-era="elementary"] .grid > .cell { padding: 9px; }
+html[data-era="elementary"] .link-row { margin-bottom: 9px; }
 
 /* the title in the header bar, the line under it a description, as an adwaita status page's or a preferences
    page's: not a second, bigger title answering the first */

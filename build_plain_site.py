@@ -507,10 +507,10 @@ GRADS = {
     "navy": ["#26389c", "#000080", "#00002e"], "pink": ["#ff9fd0", "#e0338a"], "blue": ["#67d8ff", "#0284c7"],
 }
 # words in a plan's colour, light and dark
-INKS = {"plus": ("#1675b4", "#5cb8ff"), "pro": ("#000080", "#8ea2ff"), "vip": ("#9a6416", "#f0b44c"),
-        "red": ("#c81e1e", "#ff6b6b"), "free": ("#6e6e73", "#a1a1a6"), "la": ("#9a6416", "#f0b44c"),
-        "si": ("#c81e1e", "#ff6b6b"), "seat": ("#000080", "#8ea2ff"), "green": ("#1a7f37", "#4ade80"),
-        "navy": ("#000080", "#a5b4fc"), "pink": ("#c2185b", "#ff9fd0"), "blue": ("#0369a1", "#67d8ff")}
+INKS = {"plus": ("#126399", "#5cb8ff"), "pro": ("#000080", "#96a9ff"), "vip": ("#835512", "#f0b44c"),
+        "red": ("#b81b1b", "#ff8b8b"), "free": ("#5d5d61", "#ababb0"), "la": ("#835512", "#f0b44c"),
+        "si": ("#b81b1b", "#ff8b8b"), "seat": ("#000080", "#96a9ff"), "green": ("#166e2f", "#4ade80"),
+        "navy": ("#000080", "#a5b4fc"), "pink": ("#b61655", "#ff9fd0"), "blue": ("#026297", "#67d8ff")}
 # the looks that are always dark, whatever the device says: a plan's dark colour
 DARK_LOOKS = [("data-retro", l) for l in ("android4", "blackberry", "winphone", "windows8")] + [("data-era", l) for l in ("xbox", "lgtv", "googletv", "tizen")]
 # grey windows (95, 98, the older macs): the light ones aren't deep enough on them
@@ -519,8 +519,7 @@ DEEP_INKS = {"plus": "#0a5d94", "vip": "#7a4f00", "la": "#7a4f00", "red": "#a116
 # a blue all over (playstation, symbian): no plan's colour reads on it, its words in the page's own
 BLUE_LOOKS = [("data-era", "playstation"), ("data-retro", "symbian")]
 # white words on a plan's colour (its note, picked): the deeper half of it, so they read
-NOTE_GRADS = {"plus": ["#1f8fd1", "#1a6fa8"], "vip": ["#b7791f", "#8f5c12"], "red": ["#e03a3a", "#b01a1a"],
-              "pink": ["#d6337f", "#b0175a"], "blue": ["#0b8ad0", "#0369a1"]}
+NOTE_GRADS = {"plus": ["#187ab3", "#1a6fa8"], "vip": ["#9f6719", "#8f5c12"], "red": ["#d63636", "#b01a1a"], "pink": ["#d1317c", "#b0175a"], "blue": ["#067bba", "#0369a1"]}
 
 # the gaps between things, in pixels: gap() picks the closest
 SPACES = (8, 10, 12, 16, 20, 24, 32)
@@ -738,10 +737,12 @@ a.btn, a.btn:visited {{ color: #ffffff; }}
               for n in (28, 32, 40, 48, 52, 56, 64, 88)) + f""".tile-28 {{ border-radius: {R_S}px; box-shadow: none; }}
 """ + "".join(f".bg-{k} {{ {gradient(v, '45deg' if k in ('instagram', 'messenger') else '135deg' if k == 'brand' else '180deg')} }}\n" for k, v in GRADS.items()) \
     + "".join(f".ink-{k} {{ color: {a}; }}\n" for k, (a, b) in INKS.items()) \
-    + "".join(f".plan-note.bg-{k}, .badge.on.bg-{k} {{ {gradient(v)} }}\n" for k, v in NOTE_GRADS.items()) \
+    + "".join(f".plan-note.bg-{k}, .badge.on.bg-{k}, .btn.bg-{k} {{ {gradient(v)} }}\n" for k, v in NOTE_GRADS.items()) \
     + "".join(f"{', '.join(f'html[{at}={chr(34)}{o}{chr(34)}] .ink-{k}' for at, o in DARK_LOOKS)} {{ color: {b}; }}\n" for k, (a, b) in INKS.items()) \
     + "".join(f"{', '.join(f'html[{at}={chr(34)}{o}{chr(34)}] .ink-{k}' for at, o in GREY_LOOKS)} {{ color: {c}; }}\n" for k, c in DEEP_INKS.items()) \
-    + f"{', '.join(f'html[{at}={chr(34)}{o}{chr(34)}] [class*={chr(34)}ink-{chr(34)}]' for at, o in BLUE_LOOKS)} {{ color: inherit; }}\n" + f"""
+    + f"{', '.join(f'html[{at}={chr(34)}{o}{chr(34)}] [class*={chr(34)}ink-{chr(34)}]' for at, o in BLUE_LOOKS)} {{ color: inherit; }}\n" \
+    + f"{', '.join(f'html[{at}={chr(34)}{o}{chr(34)}] {x}' for at, o in DARK_LOOKS for x in ('.ticks li.con-row', '.ticks li.same-row', '.status-state', '.msg .meta'))} {{ color: #b0b0b0; }}\n" \
+    + f"{', '.join(f'html[{at}={chr(34)}{o}{chr(34)}] .status-state.up' for at, o in DARK_LOOKS)} {{ color: #4ade80; }}\n" + f"""
 /* words */
 .label {{ display: block; margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #000080; }}
 .label.muted {{ color: #343434; }}
@@ -926,7 +927,10 @@ code {{ display: inline-block; padding: 0 5px; margin: 1px 0; border: 1px solid 
 .picks .label {{ display: block; margin: 0 0 6px; padding: 0; }}
 .pick {{ display: inline-block; margin: 0 8px 8px 0; cursor: pointer; }}
 /* a promotion code: capitals, in a box to copy, green like what it saves */
-code.promo {{ display: inline-block; padding: 2px 8px; border: 1px dashed #1a7f37; border-radius: {R_S}px; background: #dbdbdb; color: #1a7f37; font-size: 14px; font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; }}
+/* a price's "a month + VAT" and its (i) stay together on one line */
+.per {{ white-space: nowrap; }}
+.per .more-text {{ white-space: normal; }}
+code.promo {{ display: inline-block; padding: 2px 8px; border: 1px dashed #116329; border-radius: {R_S}px; background: #dbdbdb; color: #116329; font-size: 14px; font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; }}
 .bars code.promo {{ padding: 0 6px; font-size: 12px; }}
 .pick code {{ display: inline-block; padding: 2px 8px; border: 1px solid #bbbbbb; border-radius: {R_S}px; background: #dbdbdb; color: #0a0a0a; font-size: 14px; }}
 /* click: water, a gradient with a slow shine across it, and ripples where you touch it and where you move */
@@ -951,14 +955,16 @@ code.promo {{ display: inline-block; padding: 2px 8px; border: 1px dashed #1a7f3
 .status-list {{ margin: 8px 0 0; padding: 0; list-style: none; }}
 .status-list li {{ overflow: hidden; padding: 8px 0; border-top: 1px solid #c4c4c4; font-size: 15px; }}
 .status-list li:first-child {{ border-top: 0; }}
-.status-state {{ float: right; color: #6e6e73; font-size: 14px; }}
+.status-state {{ float: right; color: #555559; font-size: 14px; }}
 .status-state:before {{ content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 6px 1px 0; border-radius: 50%; background: #a3a3a3; }}
-.status-state.up {{ color: #116b2e; }}
+.status-state.up {{ color: #0d5a26; }}
 .status-state.up:before {{ background: #1fae4b; }}
 .status-state.down {{ color: #a11616; font-weight: 700; }}
 .status-state.down:before {{ background: #e5262f; }}
 /* the warning on every page when something's down (site.js) */
 .status-warn {{ margin: 12px 0 0; padding: 10px 16px; border-radius: {R_M}px; background: #f3dcae; color: #3d2600; font-size: 14px; }}
+/* its link in its own dark brown, whatever the look's link colour */
+html .status-warn a, html .status-warn a:visited, html[data-os] .status-warn a {{ color: #3d2600; text-decoration: underline; }}
 .status-warn p {{ margin: 0; }}
 .status-warn p + p {{ margin-top: 4px; }}
 .status-warn a {{ color: #3d2600; font-weight: 700; }}
@@ -2863,7 +2869,7 @@ def plan_card(slug, picked):
            if slug in CHECKOUT else '<span class="btn soon" aria-disabled="true">Soon</span>')
     return f"""<span id="{slug}"></span>{badge(who)}{mark}
 <span class="plan-name ink-{slug}"><span class="plan-note bg-{slug}" title="Its note">{PLAN_NOTE[slug]}</span>idealistic.{slug}</span>
-<span class="price">{money(PLAN_PRICE)}</span> <span class="muted">a month + <span class="tax">VAT</span></span>{hint(VAT_HINT)}
+<span class="price">{money(PLAN_PRICE)}</span> <span class="per"><span class="muted">a month + <span class="tax">VAT</span></span>{hint(VAT_HINT)}</span>
 <ul class="ticks">
 {rows}
 </ul>
@@ -2928,7 +2934,7 @@ def club_page(path, picked=None):
                        + ", ".join(f"{s} ({CHARACTER[s][0]})" for s in PLANS) + ". Prices without VAT.")
     page(path, title, description,
          "club",
-         hero(None, "Seven characters.<br><span>One price, or none.</span>",
+         hero(None, "Club<br><span>Seven characters. One price, or none.</span>",
               f"Seven plans at {money(PLAN_PRICE)} a month, a note each, do to si, and FREE at nothing. Each has its own "
               "character: what it's great at, and what it gives up. None is perfect, that's why the plans cost the "
               "same. Every one gives you 150 AI answers a day about your messages, not 50. One at a time: pick the one that "
