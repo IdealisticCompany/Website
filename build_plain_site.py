@@ -71,6 +71,16 @@ PRODUCTS = ["doremi.chat", "idealistic.chat"] + COMING_SOON
 # (alice.needs.mom, needs.mom/alice, alice@needs.mom). each has its page, /shop/<domain>/
 RENTALS = ["needs.mom", "dms.exposed", "cringe.rip", "argument.win"]
 RENT_PRICE = "1.99"
+# names no one rents: brands, official bodies, words that pass for us or for a sign-in, and our own. a name that has
+# one of the RESERVED_PARTS in it is out too (paypal-login, apple-support). the worker has the same (Constants.RESERVED)
+RESERVED = ["idealistic", "doremi", "sheer", "admin", "administrator", "root", "www", "mail", "email", "api", "app", "abuse",
+            "postmaster", "hostmaster", "webmaster", "noreply", "no-reply", "info", "help", "support", "billing", "account",
+            "accounts", "security", "police", "gov", "government", "president", "official", "court", "army", "nhs", "irs",
+            "fbi", "cia", "un", "eu", "who", "apple", "google", "gmail", "microsoft", "outlook", "amazon", "meta", "facebook",
+            "instagram", "whatsapp", "messenger", "telegram", "discord", "tiktok", "snapchat", "x", "twitter", "youtube",
+            "netflix", "spotify", "paypal", "stripe", "visa", "mastercard", "amex", "revolut", "binance", "coinbase",
+            "cloudflare", "hetzner", "openai", "chatgpt", "anthropic", "claude", "samsung", "sony", "nintendo", "steam"]
+RESERVED_PARTS = ["login", "signin", "verify", "secure", "official", "support", "bank", "wallet", "password", "recovery"]
 # names each domain takes at most
 RENT_CAP = 3400
 # doremi.chat's backend: the chat, the examples and notifications
@@ -2253,8 +2263,8 @@ def rent_link(domain, name="", email=True):
     """the contact page, started with the rental (rent.js keeps it up to date as the name changes)"""
     if not name:
         return "/idealistic.help/?subject=" + quote(f"Rent a name on {domain}")
-    body = (f"I'd like to rent {name} on {domain} (€{RENT_PRICE} a month + VAT):\n- {name}.{domain}\n"
-            f"- {domain}/{name}\n- {name}@{domain}, forwarded to my email: {'yes' if email else 'no'}\n")
+    body = (f"I'd like to rent {name} on {domain} (€{RENT_PRICE} a month + VAT):\n- {name}.{domain} and {domain}/{name}, "
+            f"taking people to: \n- {name}@{domain}, forwarded to my email: {'yes' if email else 'no'}\n")
     return "/idealistic.help/?subject=" + quote(f"Rent {name}.{domain}") + "&body=" + quote(body)
 
 
@@ -2264,14 +2274,14 @@ def named(text):
 
 def rent_page(domain):
     others = [d for d in RENTALS if d != domain]
-    form = f"""<form id="rent" data-domain="{e(domain)}" data-price="{RENT_PRICE}" onsubmit="return false">
+    form = f"""<form id="rent" data-domain="{e(domain)}" data-price="{RENT_PRICE}" data-reserved="{e(" ".join(RESERVED))}" data-reserved-parts="{e(" ".join(RESERVED_PARTS))}" onsubmit="return false">
 {label('<label for="rent-name">Your name</label>')}
 <input class="field name-field" id="rent-name" maxlength="63" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="{EXAMPLE_NAME}" aria-describedby="rent-rule">
 <p class="muted small" id="rent-rule" role="status">Letters, digits and hyphens, up to 63, not starting or ending with a hyphen.</p>
 <ul class="ticks forms">
-<li><span class="tick bg-shop">{icon("check")}</span><code>{named("{name}")}.{e(domain)}</code><br><span class="muted small">Your subdomain</span></li>
-<li><span class="tick bg-shop">{icon("check")}</span><code>{e(domain)}/{named("{name}")}</code><br><span class="muted small">Your page address</span></li>
-<li><span class="tick bg-shop">{icon("check")}</span><label><input type="checkbox" id="rent-email" checked><code>{named("{name}")}@{e(domain)}</code></label><br><span class="muted small">Forwarded to your own email. Optional: untick it if you don't want it</span></li>
+<li><span class="tick bg-shop">{icon("check")}</span><code>{named("{name}")}.{e(domain)}</code><br><span class="muted small">Your subdomain: it takes people to a link you pick</span></li>
+<li><span class="tick bg-shop">{icon("check")}</span><code>{e(domain)}/{named("{name}")}</code><br><span class="muted small">Your short address: the same link</span></li>
+<li><span class="tick bg-shop">{icon("check")}</span><label><input type="checkbox" id="rent-email" checked><code>{named("{name}")}@{e(domain)}</code></label><br><span class="muted small">Forwarded to your own email, for receiving only. Optional: untick it if you don't want it</span></li>
 </ul>
 {pill(f"Rent a name on {domain}", rent_link(domain), icon_name="email", size="l", attrs=' id="rent-go"')}
 </form>"""
@@ -2281,7 +2291,10 @@ def rent_page(domain):
 {label("How many")}
 <p class="big"><b>Up to {RENT_CAP:,} names</b> on {e(domain)}, first come.</p>
 {label("Then")}
-<p class="muted">The button starts an email to us with your name in it. We check it and confirm by email, with how to pay.</p>"""
+<p class="muted">The button starts an email to us with your name and your link in it. We check both and confirm by email, with how to pay. We check the link again whenever you change it.</p>
+{label("Rules")}
+<p class="muted">Names of brands, official bodies and ours aren't for rent, nor ones made to look like a sign-in. A name that misleads or harms anyone is taken down.</p>
+<p class="muted">See a name on {e(domain)} misused? <a href="/idealistic.help/?subject={quote("Report a name on " + domain)}">Report it</a>: we look at every report within 24 hours.</p>"""
     more = cards([f"""<span class="title"><a href="/shop/{e(d)}/">{e(d)}</a></span>
 <p class="muted small">{EXAMPLE_NAME}.{e(d)}</p>
 {pill(f"See {d}", f"/shop/{d}/", "page", "s", "arrow")}""" for d in others], 420)
@@ -3519,7 +3532,7 @@ saved_box = f"""<span class="title">Your discoveries</span>
 <div id="saved-list"><p class="muted small" id="saved-none">None yet. Write a message and your first discovery starts.</p></div>
 <div class="sp-8"></div>{action("Refresh", "soft", "s", "refresh", ' id="saved-refresh"')} <span class="muted small" id="saved-status" role="status"></span>"""
 names_box = f"""<span class="title">Your names</span>
-<p class="muted small">The names you rent on our domains, on this email. Each is a website, a page and an email address. Changes and endings go through us, by email.</p>
+<p class="muted small">The names you rent on our domains, on this email. Each takes people to a link you pick, and can forward email to you. Changes and endings go through us, by email.</p>
 <div id="names-list"><p class="muted small" id="names-none">None yet. A name on {", ".join(RENTALS[:-1])} or {RENTALS[-1]} is &euro;{RENT_PRICE} a month + VAT.</p></div>
 {pill("Rent a name", "/idealistic.shop/", "soft", "s", "arrow")}"""
 data_box = f"""<span class="title">Your data</span>

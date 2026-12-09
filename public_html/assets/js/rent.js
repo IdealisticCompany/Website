@@ -20,6 +20,23 @@
   var price = form.getAttribute('data-price');
   // like a dns label: letters, digits and hyphens, 1 to 63, no hyphen at either end
   var LABEL = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
+  // names no one rents (brands, official bodies, ours, sign-in lookalikes): the build's RESERVED
+  var reserved = (form.getAttribute('data-reserved') || '').split(' ');
+  var parts = (form.getAttribute('data-reserved-parts') || '').split(' ');
+
+  function taken(name) {
+    for (var i = 0; i < reserved.length; i++) {
+      if (reserved[i] && name === reserved[i]) {
+        return true;
+      }
+    }
+    for (var j = 0; j < parts.length; j++) {
+      if (parts[j] && name.indexOf(parts[j]) !== -1) {
+        return true;
+      }
+    }
+    return false;
+  }
 
   function clean(value) {
     return value.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 63);
@@ -30,8 +47,7 @@
       return '/idealistic.help/?subject=' + encodeURIComponent('Rent a name on ' + domain);
     }
     var body = 'I\'d like to rent ' + name + ' on ' + domain + ' (€' + price + ' a month + VAT):\n'
-      + '- ' + name + '.' + domain + '\n'
-      + '- ' + domain + '/' + name + '\n'
+      + '- ' + name + '.' + domain + ' and ' + domain + '/' + name + ', taking people to: \n'
       + '- ' + name + '@' + domain + ', forwarded to my email: ' + (email.checked ? 'yes' : 'no') + '\n';
     return '/idealistic.help/?subject=' + encodeURIComponent('Rent ' + name + '.' + domain)
       + '&body=' + encodeURIComponent(body);
@@ -43,13 +59,15 @@
     if (typed !== input.value) {
       input.value = typed;
     }
-    var ok = LABEL.test(typed);
+    var shape = LABEL.test(typed);
+    var ok = shape && !taken(typed);
 
     for (var i = 0; i < spots.length; i++) {
       spots[i].textContent = typed || example;
     }
     rule.className = 'small ' + (typed && !ok ? 'error' : 'muted');
-    rule.textContent = typed && !ok ? 'A name can\'t start or end with a hyphen.' : ruleText;
+    rule.textContent = typed && !shape ? 'A name can\'t start or end with a hyphen.'
+      : typed && !ok ? 'That name isn\'t for rent: it belongs to a brand, an official body or us, or looks like a sign-in.' : ruleText;
     go.href = contact(ok ? typed : '');
     go.lastChild.textContent = ok ? 'Rent ' + typed + '.' + domain : 'Rent a name on ' + domain;
   }
@@ -65,7 +83,7 @@
     } catch (error) {
       name = '';
     }
-    if (LABEL.test(name)) {
+    if (LABEL.test(name) && !taken(name)) {
       input.value = name;
       document.getElementById('rent-top').textContent = domain + '/' + name;
       var accent = document.querySelector('#rent-top ~ .accent');
