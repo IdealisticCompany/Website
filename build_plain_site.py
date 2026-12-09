@@ -551,6 +551,7 @@ html[data-looks] .top .ends #looks {{ display: inline-block; }}
 .look-panel {{ max-height: 480px; overflow-y: auto; }}
 .look-group {{ display: block; margin: 14px 0 2px; font-size: 13px; font-weight: 700; color: #343434; }}
 .look-fold > summary {{ cursor: pointer; }}
+.look-row.look-off {{ opacity: 0.45; }}
 /* home, plainly: the widgets as cards, the apps as a row of icons with their names. the bar is the looks' */
 .home-bar {{ display: none; }}
 .home {{ padding: 24px 0; }}
@@ -1511,6 +1512,20 @@ SYSTEM_DETECT = """(function () {
     else fold = folding ? (short < 600 ? 'cover' : 'open') : '';
   }
   shape();
+  // what this device can carry: a bigger screen draws a smaller one's look (a mac an iphone's), never the other way
+  // round (an iphone a mac's). computers' looks want a computer, tvs' a big screen, windows 8's, chromeos' and the
+  // switch's a tablet at least. the newer looks want a browser that draws them; the older eras draw anywhere
+  var COMPUTER = /^(mac|mac11|mac10|macaqua|mac9|system7|windows|windows10|windows7|vista|windowsxp|windows98|windows95|gnome|gnome3|ubuntu|fedora|kde|mint|elementary|xfce)$/;
+  var BIG = /^(tvos|googletv|tizen|lgtv|playstation|xbox)$/;
+  function fits(look) {
+    if (!look || look === 'plain' || look === era) return true;
+    if (!RETRO.test(look) && !modern) return false;
+    if (COMPUTER.test(look)) return form === 'desktop';
+    if (BIG.test(look)) return form === 'desktop' || form === 'tv';
+    if (/^(windows8|chromeos|switch)$/.test(look)) return form !== 'phone';
+    return true;
+  }
+  window.idealisticFits = function (look) { return fits(look) ? '' : !RETRO.test(look) && !modern ? 'browser' : 'screen'; };
   function familyOf(look) { return KIN[look] || (look.indexOf('ios') === 0 ? 'ios' : look.indexOf('android') === 0 ? 'android' : look.indexOf('mac') === 0 ? 'mac' : look.indexOf('windows') === 0 ? 'windows' : 'gnome'); }
   window.idealisticFamily = familyOf;
   // everything in proportion to the screen: a bigger one (the newer phones, tablets, screens) gets bigger everything,
@@ -1536,7 +1551,8 @@ SYSTEM_DETECT = """(function () {
   // one, or none, which is always the device's own. the screen's shape stays the device's whichever it is
   function apply(look) {
     var names = ['data-os', 'data-era', 'data-retro', 'data-form', 'data-mode', 'data-device', 'data-fold'], i;
-    look = look || era;
+    // a look this device can't carry isn't drawn: its own instead (kept picked, for when it can again: unfolded)
+    look = look && fits(look) ? look : era;
     for (i = 0; i < names.length; i++) d.removeAttribute(names[i]);
     d.style.colorScheme = '';
     if (look !== 'plain' && (RETRO.test(look) || modern)) {

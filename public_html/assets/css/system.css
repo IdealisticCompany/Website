@@ -1191,3 +1191,6 @@ html[data-os][data-form="tv"] .sys-home { padding: 8px 16px; border-radius: 999p
 html[data-os][data-form="phone"] .page > .hero:first-child, html[data-os][data-form="phone"] .hero { padding-top: calc(50px + env(safe-area-inset-top)); }
 html[data-era="oneui"][data-form="phone"] .hero { padding-top: 96px; }
 html[data-os="android"][data-form="phone"] .sys-home { top: calc(6px + env(safe-area-inset-top)); left: 6px; }
+/* the looks this device can't carry: there, dimmed, saying why */
+html[data-os] .look-row.look-off { opacity: 0.45; }
+html[data-os] .look-row.look-off input { cursor: not-allowed; }

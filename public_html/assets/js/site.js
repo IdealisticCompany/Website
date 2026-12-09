@@ -353,8 +353,27 @@
     var own = lookName(root.getAttribute('data-looks'));
     var i;
     var says;
+    var off;
+    var why;
 
+    // the looks this device can't carry can't be picked: a phone can't be a computer, an old browser can't draw the
+    // newer ones. one picked before (on the open foldable, say) shows as automatic until it fits again
+    if (now && window.idealisticFits && window.idealisticFits(now)) {
+      now = '';
+    }
     for (i = 0; i < picks.length; i++) {
+      off = window.idealisticFits ? window.idealisticFits(picks[i].value) : '';
+      picks[i].disabled = !!off;
+      picks[i].parentNode.className = off ? 'look-row look-off' : 'look-row';
+      why = picks[i].parentNode.querySelector('.look-why');
+      if (off && !why) {
+        why = document.createElement('span');
+        why.className = 'muted small look-says look-why';
+        picks[i].parentNode.querySelector('.look-name').appendChild(why);
+      }
+      if (why) {
+        why.textContent = off === 'browser' ? 'Needs a newer browser.' : off ? 'Needs a bigger screen.' : '';
+      }
       picks[i].checked = picks[i].value === now;
       // the group with the look in use (or the device's own) open, the rest folded
       if (picks[i].parentNode.parentNode.tagName === 'DETAILS' && (picks[i].checked || (!now && picks[i].value === root.getAttribute('data-looks')))) {
@@ -377,6 +396,8 @@
       return;
     }
     looksShow();
+    // folding or unfolding changes what fits
+    window.addEventListener('resize', looksShow);
     for (i = 0; i < picks.length; i++) {
       picks[i].onchange = function () {
         if (this.checked) {

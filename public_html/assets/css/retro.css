@@ -865,3 +865,4 @@ html[data-retro="winphone"][data-mode="page"][data-form="phone"] .top { top: 54p
 
 /* in the older eras too, pages end with their own content (the footer is the about app) */
 html[data-retro] #footer, html[data-retro] #latest { display: none; }
+html[data-retro] .look-row.look-off { opacity: 0.45; }

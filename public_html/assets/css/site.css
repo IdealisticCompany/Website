@@ -24,6 +24,7 @@ html[data-looks] .top .ends #looks { display: inline-block; }
 .look-panel { max-height: 480px; overflow-y: auto; }
 .look-group { display: block; margin: 14px 0 2px; font-size: 13px; font-weight: 700; color: #343434; }
 .look-fold > summary { cursor: pointer; }
+.look-row.look-off { opacity: 0.45; }
 /* home, plainly: the widgets as cards, the apps as a row of icons with their names. the bar is the looks' */
 .home-bar { display: none; }
 .home { padding: 24px 0; }
