@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""idealistic.enterprises with css that internet explorer 11 understands too. usage: build_plain_site.py <output folder>"""
+"""idealistic.company with css that internet explorer 11 understands too. usage: build_plain_site.py <output folder>"""
 import json as _json
 import re
 import sys
@@ -9,7 +9,7 @@ from urllib.parse import quote
 
 ROOT = Path(sys.argv[1])
 
-SITE = "https://idealistic.enterprises"
+SITE = "https://idealistic.company"
 BRAND = "iDEALISTIC®"
 COMPANY = "Idealistic OÜ"
 COMPANY_DETAILS = "https://ariregister.rik.ee/eng/company/17320016/Idealistic-OÜ"
@@ -54,7 +54,7 @@ LEGAL_NAV = [
     ("terms_of_use", "Terms of Use", "/legal/terms_of_use/"),
     ("privacy_policy", "Privacy Policy", "/legal/privacy_policy/"),
     ("user_data_deletion", "Data deletion", "/legal/user_data_deletion/"),
-    ("company", "Company", "/idealistic.company/"),
+    ("company", "Company", "/company/"),
 ]
 # ---------- what's ours: the help page's faq lists it all ----------
 # products that aren't out yet: their pages say coming soon
@@ -70,9 +70,9 @@ RENT_CAP = 3400
 # doremi.chat's backend: the chat, the examples and notifications
 API_HOST = "api.doremi.chat"
 # doremi.chat's sign-in and confirmation emails come from here (the backend's wrangler.jsonc, EMAIL_FROM)
-SIGNIN_EMAIL = "noreply@idealistic.enterprises"
+SIGNIN_EMAIL = "noreply@idealistic.company"
 # the domains we own that aren't in the navigation. add new ones here
-OTHER_DOMAINS = {"idealistic.enterprises", "idealistic.email", "idealistic.ai", "idealistic.app", "idealistic.download",
+OTHER_DOMAINS = {"idealistic.company", "idealistic.email", "idealistic.ai", "idealistic.app", "idealistic.download",
                  "idealistic.chat", "idealistic.business"}
 # where a domain without a page of its own leads
 LEADS_TO = {"idealistic.chat": "doremi.chat", "idealistic.business": "our company page"}
@@ -250,7 +250,7 @@ HINTS = {
 }
 VAT_HINT = ("Prices are without VAT or sales tax. Your country's is added at checkout; if you buy for a business, "
             "enter your VAT number there to remove it.")
-# every plan has its own address (idealistic.enterprises/idealistic.pro/): the club page with that plan picked
+# every plan has its own address (idealistic.company/idealistic.pro/): the club page with that plan picked
 # notifications for people writing in their messaging apps: web notifications (no app stores, they take far too big
 # a cut), turned on in doremi.chat's Chat tab once per device and browser: install.js works out which pair you're on
 INSTALL_DEVICES = [
@@ -535,7 +535,7 @@ def gradient(stops, way="180deg"):
 # bubbles and panels 20, the big frames (the chat, its message box, the pond) 28. pills and circles round all the way
 R_S, R_M, R_L, R_XL = 8, 12, 20, 28
 
-CSS = f"""/* idealistic.enterprises: everything here works in internet explorer 11 too. no variables, no grid, no clamp.
+CSS = f"""/* idealistic.company: everything here works in internet explorer 11 too. no variables, no grid, no clamp.
    one theme, grey, between white and black: fifty shades of it, and every grey here is one of them */
 html, body {{ margin: 0; padding: 0; }}
 article, aside, details, footer, header, hgroup, main, nav, section, summary {{ display: block; }}
@@ -1394,7 +1394,7 @@ def muted(html, small=False) -> str:
 
 
 # our name, in each page's introduction: by iDEALISTIC®, to the company
-BY = f'<a class="by" href="/idealistic.company/">by <b>{BRAND}</b></a>'
+BY = f'<a class="by" href="/company/">by <b>{BRAND}</b></a>'
 
 
 # click, here and there on every page: its icon, a tap away from the water. the page you were on comes with you,
@@ -2809,7 +2809,7 @@ trademark_card = record_card("trademark", "Trademark", "The official record.",
                              [("Trademark", BRAND), ("Number", e(TRADEMARK_NUMBER)), ("Office", "EUIPO, European Union"), ("Owner", e(COMPANY))],
                              "View on EUIPO", TRADEMARK_URL,
                              f"{BRAND} is an EU trademark, registered with the European Union Intellectual Property Office (EUIPO).")
-record_page("/idealistic.company/", "Company",
+record_page("/company/", "Company",
             f"{e(COMPANY)}<br><span>Registered in Estonia.</span>",
             f"{BRAND} is made by {e(COMPANY)}, a company registered in the Estonian Business Register.",
             "Company", "The official record.",
@@ -3502,12 +3502,12 @@ NOTE_TROUBLE_PAGES = {
                 "Said no when the browser asked, or blocked them later? The browser remembers it for this website "
                 "until you allow them again. Find yours, then tap the bell and Turn on notifications.",
                 [("Chrome on a computer", ["Click the icon left of the address (a slider or a lock).", "Turn on Notifications, or choose Allow next to it.", "Reload the page."]),
-                 ("Chrome on Android", ["Tap ⋮, then Settings, then Site settings, then Notifications.", "Find idealistic.enterprises and choose Allow.", "If it's still quiet: Android's Settings, Apps, Chrome, Notifications: on."]),
-                 ("Safari on a Mac", ["Safari, then Settings, then Websites, then Notifications.", "Find idealistic.enterprises and choose Allow."]),
+                 ("Chrome on Android", ["Tap ⋮, then Settings, then Site settings, then Notifications.", "Find idealistic.company and choose Allow.", "If it's still quiet: Android's Settings, Apps, Chrome, Notifications: on."]),
+                 ("Safari on a Mac", ["Safari, then Settings, then Websites, then Notifications.", "Find idealistic.company and choose Allow."]),
                  ("iPhone and iPad", ["Settings, then Notifications.", "Find doremi.chat (the one on your Home Screen) and turn on Allow Notifications."]),
                  ("Firefox", ["Click the icon left of the address, then the cross next to Send notifications: Blocked.", "Reload the page."]),
                  ("Edge", ["Click the icon left of the address, then Permissions for this site.", "Set Notifications to Allow, and reload."]),
-                 ("Samsung Internet", ["Tap ⋮, then Settings, then Sites and downloads, then Notifications.", "Find idealistic.enterprises and allow it."])]),
+                 ("Samsung Internet", ["Tap ⋮, then Settings, then Sites and downloads, then Notifications.", "Find idealistic.company and allow it."])]),
     "iphone": ("iPhone and iPad<br><span>From the Home Screen.</span>",
                "Apple lets websites send notifications only once they're on your Home Screen, from iOS and iPadOS "
                "16.4 on. It takes a minute, once.",
@@ -3520,7 +3520,7 @@ NOTE_TROUBLE_PAGES = {
                 [("Inside an app", ["Instagram, Facebook, TikTok, Telegram and other apps open links in a browser of their own, which can't show notifications.", "Tap ⋯ (or Share) and choose Open in Safari, or Open in Chrome."]),
                  ("A private window", ["Private and incognito windows forget everything when they close, notifications too.", "Open doremi.chat in a normal window."]),
                  ("Brave", ["Open Settings, then Privacy and security.", "Turn on Use Google services for push messaging, then restart Brave."]),
-                 ("Site data blocked", ["If the browser blocks cookies and site data for every website, it can't keep notifications either.", "Allow site data for idealistic.enterprises in the browser's settings."]),
+                 ("Site data blocked", ["If the browser blocks cookies and site data for every website, it can't keep notifications either.", "Allow site data for idealistic.company in the browser's settings."]),
                  ("An old browser", ["Internet Explorer and old versions of others can't show them.", "Use a current Chrome, Edge, Firefox, Safari or Samsung Internet."]),
                  ("A device without them", ["Some devices have no web notifications at all: iPhones and iPads before iOS 16.4, e-readers, smart TVs, game consoles and cars.", "Turn them on on your phone or computer instead: each device turns them on by itself."]),
                  ("No Google services", ["Some Android phones come without Google's services, so Chrome there can't get notifications.", "Firefox gets them anyway: open doremi.chat in Firefox and turn them on there."])]),
