@@ -877,12 +877,15 @@
     }
   }
 
+  var inviting = false; // var: hints may come before this line has run
+
   function useInvite() {
     const invite = pendingInvite();
 
     if (!invite || !session) {
       return;
     }
+    inviting = true;
     try {
       sessionStorage.removeItem('doremi-invite');
     } catch (error) {
@@ -892,7 +895,9 @@
     if (note) {
       note.remove();
     }
-    post('/web/invite', {inbox: session.inbox, token: session.token, invite: invite}).catch(function () {});
+    post('/web/invite', {inbox: session.inbox, token: session.token, invite: invite}).catch(function () {}).then(function () {
+      inviting = false;
+    });
   }
 
   function inviteNote() {
@@ -1341,7 +1346,8 @@
         requests: h.requests || [], discovery: Boolean(h.discovery)
       };
       suggest();
-      useTour(h.tour);
+      // an invite on its way in ends the tutorial (the backend), so its card doesn't show meanwhile
+      useTour(inviting || pendingInvite() ? null : h.tour);
       useDrift(h.drift);
     }
   }

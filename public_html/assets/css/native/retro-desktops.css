@@ -1,1 +1,811 @@
-/* the older computers: os x, aqua, mac os 8 and 9, system 7, windows 8, 7, vista, xp, 98 and 95. plain css, so their own browsers draw it: what makes every page feel its system's own, after everything else */
+/* the older computers: os x, aqua, mac os 8 and 9, system 7, windows 8, 7, vista, xp, 98 and 95. plain css, so their own browsers draw it: what makes every page feel its system's own, after everything else.
+   each app is a maximised window: the title bar, under it the toolbar with the look, the bell and help (and the way back on its left),
+   under that the sidebar and the page. nothing of ours along the bottom: the device has its own */
+
+/* ---------- what they all share ---------- */
+/* their buttons didn't float up under the pointer */
+html[data-retro="mac10"] .btn:hover, html[data-retro="mac10"] .chip:hover, html[data-retro="mac10"] .btn:active, html[data-retro="mac10"] .round:active svg, html[data-retro="mac10"] .click-spot:hover, html[data-retro="macaqua"] .btn:hover, html[data-retro="macaqua"] .chip:hover, html[data-retro="macaqua"] .btn:active, html[data-retro="macaqua"] .round:active svg, html[data-retro="macaqua"] .click-spot:hover, html[data-retro="mac9"] .btn:hover, html[data-retro="mac9"] .chip:hover, html[data-retro="mac9"] .btn:active, html[data-retro="mac9"] .round:active svg, html[data-retro="mac9"] .click-spot:hover, html[data-retro="system7"] .btn:hover, html[data-retro="system7"] .chip:hover, html[data-retro="system7"] .btn:active, html[data-retro="system7"] .round:active svg, html[data-retro="system7"] .click-spot:hover, html[data-retro="windows8"] .btn:hover, html[data-retro="windows8"] .chip:hover, html[data-retro="windows8"] .btn:active, html[data-retro="windows8"] .round:active svg, html[data-retro="windows8"] .click-spot:hover, html[data-retro="windows7"] .btn:hover, html[data-retro="windows7"] .chip:hover, html[data-retro="windows7"] .btn:active, html[data-retro="windows7"] .round:active svg, html[data-retro="windows7"] .click-spot:hover, html[data-retro="vista"] .btn:hover, html[data-retro="vista"] .chip:hover, html[data-retro="vista"] .btn:active, html[data-retro="vista"] .round:active svg, html[data-retro="vista"] .click-spot:hover, html[data-retro="windowsxp"] .btn:hover, html[data-retro="windowsxp"] .chip:hover, html[data-retro="windowsxp"] .btn:active, html[data-retro="windowsxp"] .round:active svg, html[data-retro="windowsxp"] .click-spot:hover, html[data-retro="windows98"] .btn:hover, html[data-retro="windows98"] .chip:hover, html[data-retro="windows98"] .btn:active, html[data-retro="windows98"] .round:active svg, html[data-retro="windows98"] .click-spot:hover, html[data-retro="windows95"] .btn:hover, html[data-retro="windows95"] .chip:hover, html[data-retro="windows95"] .btn:active, html[data-retro="windows95"] .round:active svg, html[data-retro="windows95"] .click-spot:hover { -webkit-transform: none; transform: none; }
+html[data-retro="mac10"] .btn, html[data-retro="mac10"] .chip, html[data-retro="mac10"] .round, html[data-retro="mac10"] .click-spot, html[data-retro="macaqua"] .btn, html[data-retro="macaqua"] .chip, html[data-retro="macaqua"] .round, html[data-retro="macaqua"] .click-spot, html[data-retro="mac9"] .btn, html[data-retro="mac9"] .chip, html[data-retro="mac9"] .round, html[data-retro="mac9"] .click-spot, html[data-retro="system7"] .btn, html[data-retro="system7"] .chip, html[data-retro="system7"] .round, html[data-retro="system7"] .click-spot, html[data-retro="windows8"] .btn, html[data-retro="windows8"] .chip, html[data-retro="windows8"] .round, html[data-retro="windows8"] .click-spot, html[data-retro="windows7"] .btn, html[data-retro="windows7"] .chip, html[data-retro="windows7"] .round, html[data-retro="windows7"] .click-spot, html[data-retro="vista"] .btn, html[data-retro="vista"] .chip, html[data-retro="vista"] .round, html[data-retro="vista"] .click-spot, html[data-retro="windowsxp"] .btn, html[data-retro="windowsxp"] .chip, html[data-retro="windowsxp"] .round, html[data-retro="windowsxp"] .click-spot, html[data-retro="windows98"] .btn, html[data-retro="windows98"] .chip, html[data-retro="windows98"] .round, html[data-retro="windows98"] .click-spot, html[data-retro="windows95"] .btn, html[data-retro="windows95"] .chip, html[data-retro="windows95"] .round, html[data-retro="windows95"] .click-spot { -webkit-transition: none; transition: none; }
+html[data-retro="mac10"] .top .ends .round svg, html[data-retro="macaqua"] .top .ends .round svg, html[data-retro="mac9"] .top .ends .round svg, html[data-retro="system7"] .top .ends .round svg, html[data-retro="windows8"] .top .ends .round svg, html[data-retro="windows7"] .top .ends .round svg, html[data-retro="vista"] .top .ends .round svg, html[data-retro="windowsxp"] .top .ends .round svg, html[data-retro="windows98"] .top .ends .round svg, html[data-retro="windows95"] .top .ends .round svg { -webkit-transition: none; transition: none; }
+/* the toolbar along the top of the window, below its title bar; the panels drop from it */
+html[data-retro="mac10"][data-mode="page"][data-form="desktop"] .top, html[data-retro="macaqua"][data-mode="page"][data-form="desktop"] .top, html[data-retro="mac9"][data-mode="page"][data-form="desktop"] .top, html[data-retro="system7"][data-mode="page"][data-form="desktop"] .top, html[data-retro="windows8"][data-mode="page"][data-form="desktop"] .top, html[data-retro="windows7"][data-mode="page"][data-form="desktop"] .top, html[data-retro="vista"][data-mode="page"][data-form="desktop"] .top, html[data-retro="windowsxp"][data-mode="page"][data-form="desktop"] .top, html[data-retro="windows98"][data-mode="page"][data-form="desktop"] .top, html[data-retro="windows95"][data-mode="page"][data-form="desktop"] .top { position: fixed; z-index: 46; left: 0; right: 0; padding: 0; text-align: right; -moz-box-sizing: border-box; box-sizing: border-box; }
+html[data-retro="mac10"][data-mode="page"][data-form="desktop"] .top .ends, html[data-retro="macaqua"][data-mode="page"][data-form="desktop"] .top .ends, html[data-retro="mac9"][data-mode="page"][data-form="desktop"] .top .ends, html[data-retro="system7"][data-mode="page"][data-form="desktop"] .top .ends, html[data-retro="windows8"][data-mode="page"][data-form="desktop"] .top .ends, html[data-retro="windows7"][data-mode="page"][data-form="desktop"] .top .ends, html[data-retro="vista"][data-mode="page"][data-form="desktop"] .top .ends, html[data-retro="windowsxp"][data-mode="page"][data-form="desktop"] .top .ends, html[data-retro="windows98"][data-mode="page"][data-form="desktop"] .top .ends, html[data-retro="windows95"][data-mode="page"][data-form="desktop"] .top .ends { display: inline-block; vertical-align: top; }
+html[data-retro="mac10"][data-mode="page"][data-form="desktop"] .top .bell-panel, html[data-retro="macaqua"][data-mode="page"][data-form="desktop"] .top .bell-panel, html[data-retro="mac9"][data-mode="page"][data-form="desktop"] .top .bell-panel, html[data-retro="system7"][data-mode="page"][data-form="desktop"] .top .bell-panel, html[data-retro="windows8"][data-mode="page"][data-form="desktop"] .top .bell-panel, html[data-retro="windows7"][data-mode="page"][data-form="desktop"] .top .bell-panel, html[data-retro="vista"][data-mode="page"][data-form="desktop"] .top .bell-panel, html[data-retro="windowsxp"][data-mode="page"][data-form="desktop"] .top .bell-panel, html[data-retro="windows98"][data-mode="page"][data-form="desktop"] .top .bell-panel, html[data-retro="windows95"][data-mode="page"][data-form="desktop"] .top .bell-panel { position: absolute; top: 100%; right: 4px; margin-top: 0; text-align: left; white-space: normal; }
+/* the way back: a toolbar button on the left */
+html[data-retro="mac10"][data-mode="page"][data-form="desktop"] .sys-home, html[data-retro="macaqua"][data-mode="page"][data-form="desktop"] .sys-home, html[data-retro="mac9"][data-mode="page"][data-form="desktop"] .sys-home, html[data-retro="system7"][data-mode="page"][data-form="desktop"] .sys-home, html[data-retro="windows8"][data-mode="page"][data-form="desktop"] .sys-home, html[data-retro="windows7"][data-mode="page"][data-form="desktop"] .sys-home, html[data-retro="vista"][data-mode="page"][data-form="desktop"] .sys-home, html[data-retro="windowsxp"][data-mode="page"][data-form="desktop"] .sys-home, html[data-retro="windows98"][data-mode="page"][data-form="desktop"] .sys-home, html[data-retro="windows95"][data-mode="page"][data-form="desktop"] .sys-home { display: block; position: fixed; z-index: 47; left: 8px; text-decoration: none; white-space: nowrap; overflow: hidden; }
+html[data-retro="mac10"][data-mode="page"][data-form="desktop"] .sys-home svg, html[data-retro="macaqua"][data-mode="page"][data-form="desktop"] .sys-home svg, html[data-retro="mac9"][data-mode="page"][data-form="desktop"] .sys-home svg, html[data-retro="system7"][data-mode="page"][data-form="desktop"] .sys-home svg, html[data-retro="windows8"][data-mode="page"][data-form="desktop"] .sys-home svg, html[data-retro="windows7"][data-mode="page"][data-form="desktop"] .sys-home svg, html[data-retro="vista"][data-mode="page"][data-form="desktop"] .sys-home svg, html[data-retro="windowsxp"][data-mode="page"][data-form="desktop"] .sys-home svg, html[data-retro="windows98"][data-mode="page"][data-form="desktop"] .sys-home svg, html[data-retro="windows95"][data-mode="page"][data-form="desktop"] .sys-home svg { display: none; }
+html[data-retro="mac10"][data-mode="page"][data-form="desktop"] .sys-home span, html[data-retro="macaqua"][data-mode="page"][data-form="desktop"] .sys-home span, html[data-retro="mac9"][data-mode="page"][data-form="desktop"] .sys-home span, html[data-retro="system7"][data-mode="page"][data-form="desktop"] .sys-home span, html[data-retro="windows8"][data-mode="page"][data-form="desktop"] .sys-home span, html[data-retro="windows7"][data-mode="page"][data-form="desktop"] .sys-home span, html[data-retro="vista"][data-mode="page"][data-form="desktop"] .sys-home span, html[data-retro="windowsxp"][data-mode="page"][data-form="desktop"] .sys-home span, html[data-retro="windows98"][data-mode="page"][data-form="desktop"] .sys-home span, html[data-retro="windows95"][data-mode="page"][data-form="desktop"] .sys-home span { margin: 0; }
+/* the page's own words open the window, a little room under the toolbar */
+html[data-retro="mac10"][data-mode="page"][data-form="desktop"] .hero, html[data-retro="macaqua"][data-mode="page"][data-form="desktop"] .hero, html[data-retro="mac9"][data-mode="page"][data-form="desktop"] .hero, html[data-retro="system7"][data-mode="page"][data-form="desktop"] .hero, html[data-retro="windows8"][data-mode="page"][data-form="desktop"] .hero, html[data-retro="windows7"][data-mode="page"][data-form="desktop"] .hero, html[data-retro="vista"][data-mode="page"][data-form="desktop"] .hero, html[data-retro="windowsxp"][data-mode="page"][data-form="desktop"] .hero, html[data-retro="windows98"][data-mode="page"][data-form="desktop"] .hero, html[data-retro="windows95"][data-mode="page"][data-form="desktop"] .hero { padding-top: 18px; }
+html[data-retro="mac10"] .hero h1 .accent, html[data-retro="macaqua"] .hero h1 .accent, html[data-retro="mac9"] .hero h1 .accent, html[data-retro="system7"] .hero h1 .accent, html[data-retro="windows8"] .hero h1 .accent, html[data-retro="windows7"] .hero h1 .accent, html[data-retro="vista"] .hero h1 .accent, html[data-retro="windowsxp"] .hero h1 .accent, html[data-retro="windows98"] .hero h1 .accent, html[data-retro="windows95"] .hero h1 .accent { display: block; }
+html[data-retro="mac10"] .display, html[data-retro="macaqua"] .display, html[data-retro="mac9"] .display, html[data-retro="system7"] .display, html[data-retro="windows8"] .display, html[data-retro="windows7"] .display, html[data-retro="vista"] .display, html[data-retro="windowsxp"] .display, html[data-retro="windows98"] .display, html[data-retro="windows95"] .display { margin: 4px 0 10px; letter-spacing: 0; }
+html[data-retro="mac10"] .section h2, html[data-retro="mac10"] .title, html[data-retro="mac10"] .price, html[data-retro="mac10"] .plan-name, html[data-retro="mac10"] .by b, html[data-retro="macaqua"] .section h2, html[data-retro="macaqua"] .title, html[data-retro="macaqua"] .price, html[data-retro="macaqua"] .plan-name, html[data-retro="macaqua"] .by b, html[data-retro="mac9"] .section h2, html[data-retro="mac9"] .title, html[data-retro="mac9"] .price, html[data-retro="mac9"] .plan-name, html[data-retro="mac9"] .by b, html[data-retro="system7"] .section h2, html[data-retro="system7"] .title, html[data-retro="system7"] .price, html[data-retro="system7"] .plan-name, html[data-retro="system7"] .by b, html[data-retro="windows8"] .section h2, html[data-retro="windows8"] .title, html[data-retro="windows8"] .price, html[data-retro="windows8"] .plan-name, html[data-retro="windows8"] .by b, html[data-retro="windows7"] .section h2, html[data-retro="windows7"] .title, html[data-retro="windows7"] .price, html[data-retro="windows7"] .plan-name, html[data-retro="windows7"] .by b, html[data-retro="vista"] .section h2, html[data-retro="vista"] .title, html[data-retro="vista"] .price, html[data-retro="vista"] .plan-name, html[data-retro="vista"] .by b, html[data-retro="windowsxp"] .section h2, html[data-retro="windowsxp"] .title, html[data-retro="windowsxp"] .price, html[data-retro="windowsxp"] .plan-name, html[data-retro="windowsxp"] .by b, html[data-retro="windows98"] .section h2, html[data-retro="windows98"] .title, html[data-retro="windows98"] .price, html[data-retro="windows98"] .plan-name, html[data-retro="windows98"] .by b, html[data-retro="windows95"] .section h2, html[data-retro="windows95"] .title, html[data-retro="windows95"] .price, html[data-retro="windows95"] .plan-name, html[data-retro="windows95"] .by b { letter-spacing: 0; }
+html[data-retro="mac10"] .lead, html[data-retro="mac10"] .section .intro, html[data-retro="macaqua"] .lead, html[data-retro="macaqua"] .section .intro, html[data-retro="mac9"] .lead, html[data-retro="mac9"] .section .intro, html[data-retro="system7"] .lead, html[data-retro="system7"] .section .intro, html[data-retro="windows8"] .lead, html[data-retro="windows8"] .section .intro, html[data-retro="windows7"] .lead, html[data-retro="windows7"] .section .intro, html[data-retro="vista"] .lead, html[data-retro="vista"] .section .intro, html[data-retro="windowsxp"] .lead, html[data-retro="windowsxp"] .section .intro, html[data-retro="windows98"] .lead, html[data-retro="windows98"] .section .intro, html[data-retro="windows95"] .lead, html[data-retro="windows95"] .section .intro { max-width: 760px; }
+/* the forms' own heights give way to each system's field and button */
+html[data-retro="mac10"] .release .field, html[data-retro="mac10"] .composer .btn, html[data-retro="mac10"] .release .btn, html[data-retro="macaqua"] .release .field, html[data-retro="macaqua"] .composer .btn, html[data-retro="macaqua"] .release .btn, html[data-retro="mac9"] .release .field, html[data-retro="mac9"] .composer .btn, html[data-retro="mac9"] .release .btn, html[data-retro="system7"] .release .field, html[data-retro="system7"] .composer .btn, html[data-retro="system7"] .release .btn, html[data-retro="windows8"] .release .field, html[data-retro="windows8"] .composer .btn, html[data-retro="windows8"] .release .btn, html[data-retro="windows7"] .release .field, html[data-retro="windows7"] .composer .btn, html[data-retro="windows7"] .release .btn, html[data-retro="vista"] .release .field, html[data-retro="vista"] .composer .btn, html[data-retro="vista"] .release .btn, html[data-retro="windowsxp"] .release .field, html[data-retro="windowsxp"] .composer .btn, html[data-retro="windowsxp"] .release .btn, html[data-retro="windows98"] .release .field, html[data-retro="windows98"] .composer .btn, html[data-retro="windows98"] .release .btn, html[data-retro="windows95"] .release .field, html[data-retro="windows95"] .composer .btn, html[data-retro="windows95"] .release .btn { height: auto; }
+/* a disabled minimise doesn't answer the pointer */
+html[data-retro="mac10"] .win-min[disabled], html[data-retro="macaqua"] .win-min[disabled], html[data-retro="mac9"] .win-min[disabled], html[data-retro="system7"] .win-min[disabled], html[data-retro="windows8"] .win-min[disabled], html[data-retro="windows7"] .win-min[disabled], html[data-retro="vista"] .win-min[disabled], html[data-retro="windowsxp"] .win-min[disabled], html[data-retro="windows98"] .win-min[disabled], html[data-retro="windows95"] .win-min[disabled] { cursor: default; }
+
+/* ======================================================================================================================
+   os x 10.10 to macos 10.15: yosemite. helvetica neue 13, the light gray title bar and toolbar in one, the sidebar's
+   vibrancy below it, white push buttons, the blue default one
+   ==================================================================================================================== */
+html[data-retro="mac10"] body { background: #ececec; font: 13px/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+/* the window: its title in a 22px strip, the toolbar under it, one light gradient */
+html[data-retro="mac10"][data-mode="page"][data-form="desktop"] .sys-window { height: 54px; border-bottom: 1px solid #b6b6b6; background: #dcdcdc; background-image: -webkit-linear-gradient(top, #ececec 0, #d4d4d4 100%); background-image: linear-gradient(to bottom, #ececec 0, #d4d4d4 100%); }
+html[data-retro="mac10"] .win-title { color: #4d4d4d; font: 13px/22px "Helvetica Neue", Helvetica, Arial, sans-serif; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; padding: 0 70px; }
+html[data-retro="mac10"] .win-controls a, html[data-retro="mac10"] .win-controls button { top: 5px; width: 12px; height: 12px; -moz-box-sizing: border-box; box-sizing: border-box; border-radius: 50%; }
+html[data-retro="mac10"] .win-close { border: 1px solid #e2463f !important; }
+html[data-retro="mac10"] .win-min { border: 1px solid #e1a116 !important; }
+html[data-retro="mac10"] .win-max { border: 1px solid #2dac2f !important; }
+/* pointed at, the lights show what they do */
+html[data-retro="mac10"] .win-controls:hover a:after, html[data-retro="mac10"] .win-controls:hover button:after { display: block; color: rgba(0, 0, 0, 0.55); font: bold 9px/10px "Helvetica Neue", Arial, sans-serif; text-align: center; }
+html[data-retro="mac10"] .win-controls:hover .win-close:after { content: "\00d7"; }
+html[data-retro="mac10"] .win-controls:hover .win-min:after { content: "\2013"; }
+html[data-retro="mac10"] .win-controls:hover .win-max:after { content: "+"; }
+/* a disabled one is plain gray */
+html[data-retro="mac10"] .win-min[disabled] { background: #d1d0d1 !important; border-color: #bebdbe !important; }
+html[data-retro="mac10"] .win-controls:hover .win-min[disabled]:after { content: ""; }
+/* the toolbar's buttons: white, rounded, a hairline round them */
+html[data-retro="mac10"][data-mode="page"][data-form="desktop"] .top { top: 22px; height: 32px; padding-right: 8px; }
+html[data-retro="mac10"][data-mode="page"][data-form="desktop"] .top .ends .round { width: 36px; height: 23px; margin: 4px 0 0 8px; border-radius: 4px; background: #ffffff; color: #5e5e5e; border: 1px solid #c4c4c4; border-bottom-color: #b0b0b0; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04); -moz-box-sizing: border-box; box-sizing: border-box; }
+html[data-retro="mac10"][data-mode="page"][data-form="desktop"] .top .ends .round svg, html[data-retro="mac10"][data-mode="page"][data-form="desktop"] .top .ends #bell .bell-glyph { width: 16px; height: 16px; margin: 2px auto; }
+html[data-retro="mac10"][data-mode="page"][data-form="desktop"] .top .ends .round:active, html[data-retro="mac10"][data-mode="page"][data-form="desktop"] .top .ends .round.on { background: #e1e1e1; }
+html[data-retro="mac10"][data-mode="page"][data-form="desktop"] .sys-home { top: 26px; height: 23px; padding: 0 10px 0 8px; border: 1px solid #c4c4c4; border-bottom-color: #b0b0b0; border-radius: 4px; background: #ffffff; color: #4d4d4d; font: 13px/21px "Helvetica Neue", Arial, sans-serif; -moz-box-sizing: border-box; box-sizing: border-box; }
+html[data-retro="mac10"][data-mode="page"][data-form="desktop"] .sys-home:before { content: "\2039"; margin-right: 6px; font-size: 20px; line-height: 19px; vertical-align: top; }
+/* the sidebar: below the toolbar, translucent, its heading small and gray */
+html[data-retro="mac10"][data-mode="page"][data-form="desktop"] .sys-side { top: 55px; padding: 10px 0; background: #f0f0f0; background: rgba(240, 240, 240, 0.86); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border-right: 1px solid #d0d0d0; }
+html[data-retro="mac10"] .sys-side .sys-brand { padding: 4px 10px 2px; color: #8e8e8e; font-size: 11px; font-weight: bold; }
+html[data-retro="mac10"] .sys-side a { margin: 0; padding: 1px 10px 1px 14px; color: #262626; font-size: 13px; line-height: 20px; border-radius: 0; }
+html[data-retro="mac10"] .sys-side a svg { width: 16px; height: 16px; margin-right: 6px; color: #3b8df5; vertical-align: -3px; }
+html[data-retro="mac10"] .sys-side a[aria-current] { background: #d4d4d4; background: rgba(0, 0, 0, 0.13); }
+html[data-retro="mac10"] .sys-side .sys-gap { height: 10px; }
+html[data-retro="mac10"][data-mode="page"][data-form="desktop"] .page { padding-top: 55px; }
+/* the words: small and even, headings bold, no shouting */
+html[data-retro="mac10"] .hero h1, html[data-retro="mac10"] .hero h1.display { color: #000000; font-size: 22px; font-weight: 500; line-height: 1.2; }
+html[data-retro="mac10"] .hero h1 .accent { margin-top: 2px; color: #808080; font-size: 13px; font-weight: normal; -webkit-text-fill-color: #808080; }
+html[data-retro="mac10"] .by { font-size: 11px; color: #808080; }
+html[data-retro="mac10"] .by b { color: #4d4d4d; font-weight: bold; }
+html[data-retro="mac10"] .lead, html[data-retro="mac10"] .section .intro { color: #4d4d4d; font-size: 13px; line-height: 1.45; }
+html[data-retro="mac10"] .section { padding-top: 26px; }
+html[data-retro="mac10"] .section h2 { margin-bottom: 10px; color: #000000; font-size: 15px; font-weight: bold; line-height: 1.3; }
+html[data-retro="mac10"] .label { color: #808080; font-size: 11px; font-weight: bold; text-transform: none; letter-spacing: 0; margin-bottom: 3px; }
+html[data-retro="mac10"] .title { font-size: 13px; font-weight: bold; margin-bottom: 4px; }
+html[data-retro="mac10"] .small { font-size: 11px; }
+html[data-retro="mac10"] .big { font-size: 15px; }
+html[data-retro="mac10"] .muted { color: #808080; }
+html[data-retro="mac10"] .price { font-size: 26px; font-weight: 500; }
+html[data-retro="mac10"] .plan-name { font-size: 17px; font-weight: 500; }
+html[data-retro="mac10"] details summary { font-size: 13px; }
+html[data-retro="mac10"] .story p { font-size: 13px; line-height: 1.5; }
+/* boxes: the light gray inset group box of its preferences */
+html[data-retro="mac10"] .card, html[data-retro="mac10"] .card.raised, html[data-retro="mac10"] .card.plain { padding: 14px 16px; background: #e3e3e3; background: rgba(0, 0, 0, 0.045); border: 1px solid #cfcfcf; border-color: rgba(0, 0, 0, 0.1); border-radius: 5px; box-shadow: none; }
+html[data-retro="mac10"] .card.ends { padding-bottom: 16px; }
+html[data-retro="mac10"] .grid { margin: -6px; }
+html[data-retro="mac10"] .grid > .cell { padding: 6px; }
+html[data-retro="mac10"] .badge:not(.on) { background: #dadada; color: #4d4d4d; }
+/* push buttons: 21px, rounded 4, the default one blue */
+html[data-retro="mac10"] .btn, html[data-retro="mac10"] a.btn, html[data-retro="mac10"] .btn.s { padding: 1px 14px; font-size: 13px; line-height: 19px; }
+html[data-retro="mac10"] .chip { padding: 1px 10px; font-size: 12px; line-height: 18px; border-radius: 4px; }
+html[data-retro="mac10"] .btn:active { background: #1878f0; background-image: none; }
+html[data-retro="mac10"] .btn.soft:active, html[data-retro="mac10"] .btn.plain:active, html[data-retro="mac10"] .chip:active { background: #e1e1e1; }
+html[data-retro="mac10"] .round { width: 28px; height: 28px; background: #ffffff; color: #4d4d4d; border-radius: 50%; box-shadow: 0 0 0 1px #c8c8c8; }
+html[data-retro="mac10"] .round svg { width: 16px; height: 16px; margin: 6px auto; }
+html[data-retro="mac10"] .field { padding: 3px 6px; font-size: 13px; line-height: 18px; }
+html[data-retro="mac10"] .click-spot { width: 22px; height: 22px; background: transparent; color: #3b8df5; }
+html[data-retro="mac10"] .click-spot svg { width: 16px; height: 16px; margin: 3px auto; }
+html[data-retro="mac10"] .more { background: #dadada; color: #4d4d4d; }
+html[data-retro="mac10"] kbd { border-radius: 3px; background: #ffffff; border: 1px solid #c8c8c8; }
+/* the bell and the look: a popover from their button, white, rounded, its shadow */
+html[data-retro="mac10"] .bell-panel { padding: 10px; background: #f7f7f7; background: rgba(250, 250, 250, 0.97); border: 1px solid #c8c8c8; border-color: rgba(0, 0, 0, 0.18); border-radius: 6px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22); font-size: 13px; }
+html[data-retro="mac10"][data-mode="page"][data-form="desktop"] .top .bell-panel { margin-top: 6px; }
+html[data-retro="mac10"] .bell-panel .note a { border-radius: 4px; color: #000000; }
+html[data-retro="mac10"] .bell-panel .note a:hover { background: #3b8df5; color: #ffffff; }
+html[data-retro="mac10"] .bell-panel .note a:hover .muted { color: #ffffff; }
+html[data-retro="mac10"] .look-row { padding: 4px 0; border-top: 0; }
+html[data-retro="mac10"] .look-group { font-size: 11px; color: #808080; }
+/* the chat: messages, its white transcript, the round field along the bottom */
+html[data-retro="mac10"] .room { border-radius: 0; padding: 14px 14px 10px; }
+html[data-retro="mac10"] .composer { padding: 3px 4px; border: 1px solid #c8c8c8; border-radius: 15px; background: #ffffff; }
+html[data-retro="mac10"] .composer textarea, html[data-retro="mac10"] .composer .compose-input { font-size: 13px; }
+html[data-retro="mac10"] .composer .round { width: 24px; height: 24px; box-shadow: none; background: transparent; color: #8e8e8e; }
+html[data-retro="mac10"] .composer .round svg { width: 16px; height: 16px; margin: 4px auto; }
+html[data-retro="mac10"] .composer .round.solid { background: #3b8df5; color: #ffffff; }
+html[data-retro="mac10"] .bubble { padding: 6px 12px; border-radius: 16px; font-size: 13px; }
+html[data-retro="mac10"] .meta { color: #8e8e8e; font-size: 11px; }
+
+/* ======================================================================================================================
+   mac os x 10.0 to 10.9: aqua. lucida grande 13, the pinstripes, the unified title bar and toolbar's gray gradient,
+   the glossy gel buttons (the default one blue, pulsing), the blue-gray source list
+   ==================================================================================================================== */
+html[data-retro="macaqua"] body { background-color: #ededed; background-image: -webkit-repeating-linear-gradient(top, #f2f2f2 0, #f2f2f2 2px, #e7e7e7 2px, #e7e7e7 4px); background-image: repeating-linear-gradient(to bottom, #f2f2f2 0, #f2f2f2 2px, #e7e7e7 2px, #e7e7e7 4px); font: 13px/1.45 "Lucida Grande", "Lucida Sans Unicode", Geneva, Verdana, sans-serif; }
+html[data-retro="macaqua"][data-mode="page"][data-form="desktop"] .sys-window { height: 56px; border-bottom: 1px solid #555555; background: #c4c4c4; background-image: -webkit-linear-gradient(top, #e8e8e8 0, #cfcfcf 55%, #a8a8a8 100%); background-image: linear-gradient(to bottom, #e8e8e8 0, #cfcfcf 55%, #a8a8a8 100%); box-shadow: inset 0 1px 0 #f6f6f6; }
+html[data-retro="macaqua"] .win-title { color: #222222; font: 13px/22px "Lucida Grande", "Lucida Sans Unicode", Geneva, sans-serif; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 70px; }
+/* the gems: 13px, glossy, a dark rim */
+html[data-retro="macaqua"] .win-controls a, html[data-retro="macaqua"] .win-controls button { top: 4px; width: 13px; height: 13px; -moz-box-sizing: border-box; box-sizing: border-box; border-radius: 50%; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.6); }
+html[data-retro="macaqua"] .win-close { border: 1px solid #8f1b16 !important; }
+html[data-retro="macaqua"] .win-min { border: 1px solid #8a5d0a !important; }
+html[data-retro="macaqua"] .win-max { border: 1px solid #1c6a17 !important; }
+html[data-retro="macaqua"] .win-controls:hover a:after, html[data-retro="macaqua"] .win-controls:hover button:after { display: block; color: rgba(0, 0, 0, 0.6); font: bold 9px/11px "Lucida Grande", Arial, sans-serif; text-align: center; }
+html[data-retro="macaqua"] .win-controls:hover .win-close:after { content: "\00d7"; }
+html[data-retro="macaqua"] .win-controls:hover .win-min:after { content: "\2013"; }
+html[data-retro="macaqua"] .win-controls:hover .win-max:after { content: "+"; }
+/* a disabled gem: empty graphite */
+html[data-retro="macaqua"] .win-min[disabled] { border-color: #8a8a8a !important; background: #c8c8c8 !important; background-image: -webkit-radial-gradient(50% 30%, circle, #f2f2f2 0, #c4c4c4 60%, #9a9a9a 100%) !important; background-image: radial-gradient(circle at 50% 30%, #f2f2f2 0, #c4c4c4 60%, #9a9a9a 100%) !important; }
+html[data-retro="macaqua"] .win-controls:hover .win-min[disabled]:after { content: ""; }
+/* the toolbar's textured buttons */
+html[data-retro="macaqua"][data-mode="page"][data-form="desktop"] .top { top: 22px; height: 34px; padding-right: 8px; }
+html[data-retro="macaqua"][data-mode="page"][data-form="desktop"] .top .ends .round { width: 34px; height: 23px; margin: 5px 0 0 8px; border: 1px solid #6a6a6a; border-radius: 5px; color: #333333; -moz-box-sizing: border-box; box-sizing: border-box;
+  background: #e6e6e6; background-image: -webkit-linear-gradient(top, #fdfdfd 0, #e9e9e9 50%, #dadada 51%, #ececec 100%); background-image: linear-gradient(to bottom, #fdfdfd 0, #e9e9e9 50%, #dadada 51%, #ececec 100%); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4); }
+html[data-retro="macaqua"][data-mode="page"][data-form="desktop"] .top .ends .round svg, html[data-retro="macaqua"][data-mode="page"][data-form="desktop"] .top .ends #bell .bell-glyph { width: 15px; height: 15px; margin: 3px auto; }
+html[data-retro="macaqua"][data-mode="page"][data-form="desktop"] .top .ends .round:active, html[data-retro="macaqua"][data-mode="page"][data-form="desktop"] .top .ends .round.on { background: #bdbdbd; background-image: -webkit-linear-gradient(top, #a9a9a9 0, #c9c9c9 100%); background-image: linear-gradient(to bottom, #a9a9a9 0, #c9c9c9 100%); }
+html[data-retro="macaqua"][data-mode="page"][data-form="desktop"] .sys-home { top: 27px; height: 23px; padding: 0 10px 0 8px; border: 1px solid #6a6a6a; border-radius: 5px; color: #222222; font: 12px/21px "Lucida Grande", Geneva, sans-serif; -moz-box-sizing: border-box; box-sizing: border-box;
+  background: #e6e6e6; background-image: -webkit-linear-gradient(top, #fdfdfd 0, #e9e9e9 50%, #dadada 51%, #ececec 100%); background-image: linear-gradient(to bottom, #fdfdfd 0, #e9e9e9 50%, #dadada 51%, #ececec 100%); }
+html[data-retro="macaqua"][data-mode="page"][data-form="desktop"] .sys-home:before { content: "\25c0"; margin-right: 6px; font-size: 9px; vertical-align: top; }
+/* the source list: blue-gray, its headings small capitals, the selection a blue gradient */
+html[data-retro="macaqua"][data-mode="page"][data-form="desktop"] .sys-side { top: 57px; padding: 8px 0; background: #e0e6ed; border-right: 1px solid #a8a8a8; }
+html[data-retro="macaqua"] .sys-side .sys-brand { padding: 4px 10px 3px; color: #6f7e8f; font-size: 11px; font-weight: bold; text-transform: uppercase; text-shadow: 0 1px 0 #ffffff; }
+html[data-retro="macaqua"] .sys-side a { margin: 0; padding: 1px 10px 1px 18px; border-top: 1px solid transparent; color: #000000; font-size: 12px; line-height: 19px; border-radius: 0; }
+html[data-retro="macaqua"] .sys-side a svg { width: 16px; height: 16px; margin-right: 6px; color: #4a5c74; vertical-align: -4px; }
+html[data-retro="macaqua"] .sys-side a[aria-current] { padding-left: 18px; border-top: 1px solid #4580c8; background: #3d6ac4; background-image: -webkit-linear-gradient(top, #6c9de0 0, #2f68c8 100%); background-image: linear-gradient(to bottom, #6c9de0 0, #2f68c8 100%); }
+html[data-retro="macaqua"] .sys-side .sys-gap { height: 10px; }
+html[data-retro="macaqua"][data-mode="page"][data-form="desktop"] .page { padding-top: 57px; }
+html[data-retro="macaqua"] .hero h1, html[data-retro="macaqua"] .hero h1.display { color: #000000; font-size: 20px; font-weight: bold; line-height: 1.25; }
+html[data-retro="macaqua"] .hero h1 .accent { margin-top: 2px; color: #6e6e6e; font-size: 13px; font-weight: normal; -webkit-text-fill-color: #6e6e6e; }
+html[data-retro="macaqua"] .by { font-size: 11px; color: #6e6e6e; }
+html[data-retro="macaqua"] .by b { color: #333333; }
+html[data-retro="macaqua"] .lead, html[data-retro="macaqua"] .section .intro { color: #333333; font-size: 13px; line-height: 1.45; }
+html[data-retro="macaqua"] .section { padding-top: 26px; }
+html[data-retro="macaqua"] .section h2 { margin-bottom: 10px; font-size: 14px; font-weight: bold; line-height: 1.3; }
+html[data-retro="macaqua"] .label { color: #6f7e8f; font-size: 11px; font-weight: bold; letter-spacing: 0; margin-bottom: 3px; text-shadow: 0 1px 0 #ffffff; }
+html[data-retro="macaqua"] .title { font-size: 13px; font-weight: bold; margin-bottom: 4px; }
+html[data-retro="macaqua"] .small { font-size: 11px; }
+html[data-retro="macaqua"] .big { font-size: 14px; }
+html[data-retro="macaqua"] .muted { color: #6e6e6e; }
+html[data-retro="macaqua"] .price { font-size: 26px; }
+html[data-retro="macaqua"] .plan-name { font-size: 16px; }
+html[data-retro="macaqua"] details summary { font-size: 13px; }
+html[data-retro="macaqua"] .story p { font-size: 13px; line-height: 1.5; }
+/* group boxes: sunk a shade into the stripes, a fine rim, rounded 5 */
+html[data-retro="macaqua"] .card, html[data-retro="macaqua"] .card.raised, html[data-retro="macaqua"] .card.plain { padding: 14px 16px; background: #e4e4e4; background: rgba(0, 0, 0, 0.055); border: 1px solid #b4b4b4; border-color: rgba(0, 0, 0, 0.2) rgba(0, 0, 0, 0.12) rgba(0, 0, 0, 0.1); border-radius: 5px; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06); }
+html[data-retro="macaqua"] .card.ends { padding-bottom: 16px; }
+html[data-retro="macaqua"] .grid { margin: -6px; }
+html[data-retro="macaqua"] .grid > .cell { padding: 6px; }
+html[data-retro="macaqua"] .badge:not(.on) { background: #d4d4d4; color: #333333; }
+/* gel buttons: 21px capsules; the default one blue, throbbing */
+html[data-retro="macaqua"] .btn, html[data-retro="macaqua"] a.btn, html[data-retro="macaqua"] .btn.s { padding: 1px 18px; font-size: 13px; line-height: 19px; border-radius: 11px; }
+html[data-retro="macaqua"] .btn:not(.soft):not(.plain) { border-color: #2f4f8a; background-color: #6d9fe8; background-image: -webkit-linear-gradient(top, rgba(255, 255, 255, 0.85) 0, rgba(255, 255, 255, 0.35) 45%, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.45) 100%); background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.85) 0, rgba(255, 255, 255, 0.35) 45%, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.45) 100%); -webkit-animation: rdesk-aqua 1.6s ease-in-out infinite alternate; animation: rdesk-aqua 1.6s ease-in-out infinite alternate; }
+html[data-retro="macaqua"] .chip { padding: 1px 12px; font-size: 12px; line-height: 18px; border-radius: 11px; }
+html[data-retro="macaqua"] .btn:active, html[data-retro="macaqua"] .chip:active { background-color: #3b72cc; -webkit-animation: none; animation: none; }
+html[data-retro="macaqua"] .round { width: 28px; height: 28px; }
+html[data-retro="macaqua"] .round svg { width: 16px; height: 16px; margin: 6px auto; }
+html[data-retro="macaqua"] .field { padding: 3px 5px; font-size: 13px; line-height: 18px; }
+html[data-retro="macaqua"] .click-spot { width: 22px; height: 22px; background: transparent; color: #2f68c8; }
+html[data-retro="macaqua"] .click-spot svg { width: 16px; height: 16px; margin: 3px auto; }
+html[data-retro="macaqua"] .more { background: #d4d4d4; color: #333333; }
+/* the bell and the look: aqua's menu, near white, rounded at the bottom */
+html[data-retro="macaqua"] .bell-panel { padding: 6px 12px; background: #f4f4f4; background: rgba(246, 246, 246, 0.96); border: 1px solid #9a9a9a; border-radius: 0 0 6px 6px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35); font-size: 13px; }
+html[data-retro="macaqua"] .bell-panel .note { margin-left: -12px; margin-right: -12px; }
+html[data-retro="macaqua"] .bell-panel .note a { border-radius: 0; color: #000000; }
+html[data-retro="macaqua"] .bell-panel .note a:hover { color: #ffffff; background: #3d6ac4; background-image: -webkit-linear-gradient(top, #6c9de0 0, #2f68c8 100%); background-image: linear-gradient(to bottom, #6c9de0 0, #2f68c8 100%); }
+html[data-retro="macaqua"] .bell-panel .note a:hover .muted { color: #ffffff; }
+html[data-retro="macaqua"] .look-row { padding: 4px 0; border-top: 0; }
+/* the chat: ichat's balloons, glossy, on white */
+html[data-retro="macaqua"] .room { border-radius: 0; padding: 14px 14px 10px; }
+html[data-retro="macaqua"] .bubble { padding: 6px 13px; border-radius: 14px; font-size: 13px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 2px rgba(0, 0, 0, 0.15); }
+html[data-retro="macaqua"] .meta { color: #6e6e6e; font-size: 11px; }
+html[data-retro="macaqua"] .composer { padding: 3px 4px; border: 1px solid #8a8a8a; border-top-color: #6e6e6e; border-radius: 0; background: #ffffff; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2); }
+html[data-retro="macaqua"] .composer textarea, html[data-retro="macaqua"] .composer .compose-input { font-size: 13px; }
+html[data-retro="macaqua"] .composer .round { width: 24px; height: 24px; box-shadow: none; background: transparent; color: #555555; }
+html[data-retro="macaqua"] .composer .round svg { width: 16px; height: 16px; margin: 4px auto; }
+html[data-retro="macaqua"] .composer .round.solid { color: #2f68c8; }
+@-webkit-keyframes rdesk-aqua { from { background-color: #5b93e6; } to { background-color: #a6cbf8; } }
+@keyframes rdesk-aqua { from { background-color: #5b93e6; } to { background-color: #a6cbf8; } }
+
+/* ======================================================================================================================
+   mac os 8 and 9: platinum. system 7: black and white. the menu bar along the top of the screen (the places), each
+   window's striped title bar with its close box on the left, the zoom box (and platinum's collapse box) on the right,
+   the window header under it, chicago and charcoal for the system, geneva for the rest
+   ==================================================================================================================== */
+html[data-retro="mac9"] body { background: #dddddd; font: 12px/1.45 Geneva, Charcoal, "Charcoal CY", Verdana, sans-serif; }
+html[data-retro="system7"] body { background: #ffffff; font: 12px/1.45 Geneva, Chicago, ChicagoFLF, Verdana, sans-serif; }
+/* the menu bar: 20px, the places as its menus, the app's own name in bold at its right end, as the application menu */
+html[data-retro="mac9"][data-mode="page"][data-form="desktop"] .sys-side, html[data-retro="system7"][data-mode="page"][data-form="desktop"] .sys-side { top: 0; left: 0; right: 0; bottom: auto; width: auto; height: 20px; padding: 0 6px; overflow: hidden; white-space: nowrap; }
+html[data-retro="mac9"][data-mode="page"][data-form="desktop"] .sys-side { background: #dddddd; background-image: none; border-bottom: 1px solid #000000; box-shadow: inset 0 1px 0 #ffffff, inset 0 -1px 0 #999999; }
+html[data-retro="system7"][data-mode="page"][data-form="desktop"] .sys-side { background: #ffffff; border-bottom: 1px solid #000000; }
+html[data-retro="mac9"] .sys-side .sys-brand, html[data-retro="system7"] .sys-side .sys-brand { float: right; padding: 0 10px; font: bold 12px/20px Charcoal, Chicago, ChicagoFLF, Verdana, sans-serif; color: #000000; }
+html[data-retro="mac9"] .sys-side a, html[data-retro="system7"] .sys-side a { padding: 0 9px; font: 12px/20px Charcoal, Chicago, ChicagoFLF, Verdana, sans-serif; color: #000000; text-decoration: none; }
+html[data-retro="mac9"] .sys-side a:hover, html[data-retro="mac9"] .sys-side a[aria-current] { background: #3333cc; color: #ffffff; }
+html[data-retro="system7"] .sys-side a:hover, html[data-retro="system7"] .sys-side a[aria-current] { background: #000000; color: #ffffff; }
+html[data-retro="mac9"] .sys-side .sys-gap, html[data-retro="system7"] .sys-side .sys-gap { display: inline-block; width: 12px; height: 20px; vertical-align: top; }
+/* the window's title bar: under the menu bar, its stripes, the title on a plain patch in the middle */
+html[data-retro="mac9"][data-mode="page"][data-form="desktop"] .sys-window, html[data-retro="system7"][data-mode="page"][data-form="desktop"] .sys-window { top: 21px; height: 20px; padding: 0 30px; border-bottom: 1px solid #000000; text-align: center; overflow: hidden; }
+html[data-retro="mac9"][data-mode="page"][data-form="desktop"] .sys-window { background-color: #dddddd; background-image: -webkit-repeating-linear-gradient(top, #dddddd 0, #dddddd 3px, #ffffff 3px, #ffffff 4px, #999999 4px, #999999 5px); background-image: repeating-linear-gradient(to bottom, #dddddd 0, #dddddd 3px, #ffffff 3px, #ffffff 4px, #999999 4px, #999999 5px); background-size: 100% 20px; box-shadow: inset 1px 1px 0 #ffffff, inset -1px 0 0 #999999; }
+html[data-retro="system7"][data-mode="page"][data-form="desktop"] .sys-window { background-color: #ffffff; background-image: -webkit-repeating-linear-gradient(top, #ffffff 0, #ffffff 3px, #000000 3px, #000000 4px); background-image: repeating-linear-gradient(to bottom, #ffffff 0, #ffffff 3px, #000000 3px, #000000 4px); background-size: 100% 18px; background-position: 0 1px; background-repeat: no-repeat; }
+html[data-retro="mac9"] .win-title, html[data-retro="system7"] .win-title { display: inline-block; max-width: 70%; padding: 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #000000; font: bold 12px/20px Charcoal, Chicago, ChicagoFLF, Verdana, sans-serif; vertical-align: top; }
+html[data-retro="mac9"] .win-title { background: #dddddd; }
+html[data-retro="system7"] .win-title { background: #ffffff; }
+/* the boxes: platinum's sunk square, a bevel inside; system 7's plain square in its white gap */
+html[data-retro="mac9"] .win-controls a, html[data-retro="mac9"] .win-controls button, html[data-retro="system7"] .win-controls a, html[data-retro="system7"] .win-controls button { top: 4px !important; width: 13px; height: 13px; -moz-box-sizing: border-box; box-sizing: border-box; border: 1px solid #000000 !important; }
+html[data-retro="mac9"] .win-controls a, html[data-retro="mac9"] .win-controls button { background: #cccccc !important; box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #777777, 1px 1px 0 #ffffff, -1px -1px 0 #888888; }
+html[data-retro="system7"] .win-controls a, html[data-retro="system7"] .win-controls button { top: 3px !important; width: 13px; height: 13px; background: #ffffff !important; box-shadow: 0 0 0 2px #ffffff; }
+html[data-retro="mac9"] .win-close, html[data-retro="system7"] .win-close { left: 9px; }
+html[data-retro="mac9"] .win-max { left: auto; right: 26px; }
+html[data-retro="mac9"] .win-min { display: block !important; left: auto; right: 8px; }
+html[data-retro="system7"] .win-max { left: auto; right: 9px; }
+/* the zoom box's smaller square; the collapse box's bar */
+html[data-retro="mac9"] .win-max:after, html[data-retro="system7"] .win-max:after { content: ""; display: block; width: 4px; height: 4px; margin: 1px; border: 1px solid #000000; }
+html[data-retro="mac9"] .win-min:after { content: ""; display: block; height: 2px; margin: 4px 1px 0; border-top: 1px solid #000000; border-bottom: 1px solid #000000; }
+html[data-retro="mac9"] .win-close:active, html[data-retro="mac9"] .win-max:active, html[data-retro="system7"] .win-close:active, html[data-retro="system7"] .win-max:active { background: #666666 !important; }
+/* a disabled box: no bevel, its lines gray */
+html[data-retro="mac9"] .win-min[disabled] { border-color: #999999 !important; box-shadow: none; background: #dddddd !important; }
+html[data-retro="mac9"] .win-min[disabled]:after { border-color: #aaaaaa; }
+/* the window header: a strip under the title bar, the bevel buttons along its right */
+html[data-retro="mac9"][data-mode="page"][data-form="desktop"] .top, html[data-retro="system7"][data-mode="page"][data-form="desktop"] .top { top: 42px; height: 26px; padding-right: 6px; }
+html[data-retro="mac9"][data-mode="page"][data-form="desktop"] .top { background: #dddddd; border-bottom: 1px solid #888888; box-shadow: inset 0 1px 0 #ffffff, 0 1px 0 #ffffff; }
+html[data-retro="system7"][data-mode="page"][data-form="desktop"] .top { background: #ffffff; border-bottom: 1px solid #000000; }
+html[data-retro="mac9"][data-mode="page"][data-form="desktop"] .top .ends .round, html[data-retro="system7"][data-mode="page"][data-form="desktop"] .top .ends .round { width: 30px; height: 20px; margin: 3px 0 0 4px; border-radius: 0; -moz-box-sizing: border-box; box-sizing: border-box; color: #000000; }
+html[data-retro="mac9"][data-mode="page"][data-form="desktop"] .top .ends .round { border: 1px solid #555555; background: #dddddd; box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #999999; }
+html[data-retro="system7"][data-mode="page"][data-form="desktop"] .top .ends .round { border: 1px solid #000000; background: #ffffff; box-shadow: none; }
+html[data-retro="mac9"][data-mode="page"][data-form="desktop"] .top .ends .round svg, html[data-retro="mac9"][data-mode="page"][data-form="desktop"] .top .ends #bell .bell-glyph, html[data-retro="system7"][data-mode="page"][data-form="desktop"] .top .ends .round svg, html[data-retro="system7"][data-mode="page"][data-form="desktop"] .top .ends #bell .bell-glyph { width: 14px; height: 14px; margin: 2px auto; }
+html[data-retro="mac9"][data-mode="page"][data-form="desktop"] .top .ends .round:active, html[data-retro="mac9"][data-mode="page"][data-form="desktop"] .top .ends .round.on { background: #888888; color: #ffffff; box-shadow: inset 1px 1px 0 #555555, inset -1px -1px 0 #aaaaaa; }
+html[data-retro="system7"][data-mode="page"][data-form="desktop"] .top .ends .round:active, html[data-retro="system7"][data-mode="page"][data-form="desktop"] .top .ends .round.on { background: #000000; color: #ffffff; }
+html[data-retro="mac9"][data-mode="page"][data-form="desktop"] .sys-home, html[data-retro="system7"][data-mode="page"][data-form="desktop"] .sys-home { top: 45px; height: 20px; padding: 0 8px; color: #000000; font: 12px/18px Charcoal, Chicago, ChicagoFLF, Verdana, sans-serif; -moz-box-sizing: border-box; box-sizing: border-box; }
+html[data-retro="mac9"][data-mode="page"][data-form="desktop"] .sys-home { border: 1px solid #555555; background: #dddddd; box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #999999; }
+html[data-retro="system7"][data-mode="page"][data-form="desktop"] .sys-home { border: 1px solid #000000; background: #ffffff; }
+html[data-retro="mac9"][data-mode="page"][data-form="desktop"] .sys-home:before, html[data-retro="system7"][data-mode="page"][data-form="desktop"] .sys-home:before { content: "\25c4"; margin-right: 5px; font-size: 9px; }
+html[data-retro="mac9"][data-mode="page"][data-form="desktop"] .page, html[data-retro="system7"][data-mode="page"][data-form="desktop"] .page { margin-left: 0; padding-top: 69px; }
+/* the places are the menu bar here, so the phones' tab bar stays away */
+html[data-retro="mac9"][data-mode="page"][data-form="desktop"] .sys-tabs, html[data-retro="system7"][data-mode="page"][data-form="desktop"] .sys-tabs { display: none; }
+/* the words: charcoal and chicago for headings, geneva for the rest */
+html[data-retro="mac9"] .hero h1, html[data-retro="mac9"] .hero h1.display, html[data-retro="system7"] .hero h1, html[data-retro="system7"] .hero h1.display { color: #000000; font: bold 18px/1.25 Charcoal, Chicago, ChicagoFLF, Verdana, sans-serif; }
+html[data-retro="mac9"] .hero h1 .accent, html[data-retro="system7"] .hero h1 .accent { margin-top: 2px; font: 12px/1.4 Geneva, Verdana, sans-serif; }
+html[data-retro="mac9"] .hero h1 .accent { color: #444444; -webkit-text-fill-color: #444444; }
+html[data-retro="system7"] .hero h1 .accent { color: #000000; -webkit-text-fill-color: #000000; text-decoration: none; }
+html[data-retro="mac9"] .by, html[data-retro="system7"] .by { font-size: 10px; color: #444444; }
+html[data-retro="mac9"] .by b, html[data-retro="system7"] .by b { color: #000000; }
+html[data-retro="mac9"] .lead, html[data-retro="mac9"] .section .intro, html[data-retro="system7"] .lead, html[data-retro="system7"] .section .intro { color: #000000; font-size: 12px; line-height: 1.45; }
+html[data-retro="mac9"] .section, html[data-retro="system7"] .section { padding-top: 24px; }
+html[data-retro="mac9"] .section h2, html[data-retro="system7"] .section h2 { margin-bottom: 8px; color: #000000; font: bold 14px/1.3 Charcoal, Chicago, ChicagoFLF, Verdana, sans-serif; }
+html[data-retro="mac9"] .label, html[data-retro="system7"] .label { color: #444444; font: bold 10px/1.4 Geneva, Verdana, sans-serif; text-transform: none; letter-spacing: 0; margin-bottom: 3px; }
+html[data-retro="system7"] .label { color: #000000; }
+html[data-retro="mac9"] .title, html[data-retro="system7"] .title { font: bold 12px/1.35 Charcoal, Chicago, ChicagoFLF, Verdana, sans-serif; margin-bottom: 4px; }
+html[data-retro="mac9"] .small, html[data-retro="system7"] .small { font-size: 10px; }
+html[data-retro="mac9"] .big, html[data-retro="system7"] .big { font-size: 13px; }
+html[data-retro="mac9"] .muted { color: #444444; }
+html[data-retro="system7"] .muted { color: #000000; }
+html[data-retro="mac9"] .price, html[data-retro="system7"] .price { font: bold 24px/1.2 Charcoal, Chicago, ChicagoFLF, Verdana, sans-serif; }
+html[data-retro="mac9"] .plan-name, html[data-retro="system7"] .plan-name { font: bold 15px/1.3 Charcoal, Chicago, ChicagoFLF, Verdana, sans-serif; }
+html[data-retro="mac9"] details summary, html[data-retro="system7"] details summary { font: bold 12px/1.4 Charcoal, Chicago, ChicagoFLF, Verdana, sans-serif; }
+html[data-retro="mac9"] .story p, html[data-retro="system7"] .story p { font-size: 12px; line-height: 1.5; }
+/* group boxes: platinum's etched line, system 7's black one */
+html[data-retro="mac9"] .card, html[data-retro="mac9"] .card.raised, html[data-retro="mac9"] .card.plain { padding: 14px; background: transparent; border: 1px solid #999999; border-radius: 0; box-shadow: inset 1px 1px 0 #ffffff, 1px 1px 0 #ffffff; }
+html[data-retro="system7"] .card, html[data-retro="system7"] .card.raised, html[data-retro="system7"] .card.plain { padding: 14px; background: #ffffff; border: 1px solid #000000; border-radius: 0; box-shadow: none; }
+html[data-retro="mac9"] .card.ends, html[data-retro="system7"] .card.ends { padding-bottom: 14px; }
+html[data-retro="mac9"] .grid, html[data-retro="system7"] .grid { margin: -6px; }
+html[data-retro="mac9"] .grid > .cell, html[data-retro="system7"] .grid > .cell { padding: 6px; }
+html[data-retro="mac9"] .badge:not(.on) { background: #cccccc; color: #000000; border-radius: 3px; }
+html[data-retro="system7"] .badge:not(.on) { background: #ffffff; color: #000000; border: 1px solid #000000; border-radius: 3px; }
+/* push buttons: rounded, the default one in its heavy ring */
+html[data-retro="mac9"] .btn, html[data-retro="mac9"] a.btn, html[data-retro="mac9"] .btn.s, html[data-retro="mac9"] .chip, html[data-retro="system7"] .btn, html[data-retro="system7"] a.btn, html[data-retro="system7"] .btn.s, html[data-retro="system7"] .chip { min-width: 60px; padding: 1px 12px; font: 12px/18px Charcoal, Chicago, ChicagoFLF, Verdana, sans-serif; text-align: center; }
+html[data-retro="mac9"] .btn, html[data-retro="mac9"] a.btn, html[data-retro="mac9"] .chip { background: #dddddd; background-image: -webkit-linear-gradient(top, #f4f4f4 0, #d6d6d6 100%); background-image: linear-gradient(to bottom, #f4f4f4 0, #d6d6d6 100%); }
+html[data-retro="mac9"] .btn:not(.soft):not(.plain), html[data-retro="system7"] .btn:not(.soft):not(.plain) { margin: 5px 6px; }
+html[data-retro="mac9"] .btn:active, html[data-retro="mac9"] .chip:active { background: #555555; background-image: none; color: #ffffff; }
+/* bevel buttons, square */
+html[data-retro="mac9"] .round { width: 30px; height: 26px; border-radius: 0; background: #dddddd; color: #000000; border: 1px solid #555555; box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #999999; -moz-box-sizing: border-box; box-sizing: border-box; }
+html[data-retro="system7"] .round { width: 30px; height: 26px; border-radius: 0; background: #ffffff; color: #000000; border: 1px solid #000000; -moz-box-sizing: border-box; box-sizing: border-box; }
+html[data-retro="mac9"] .round svg, html[data-retro="system7"] .round svg { width: 16px; height: 16px; margin: 4px auto; }
+html[data-retro="mac9"] .field, html[data-retro="system7"] .field { padding: 3px 4px; font: 12px/16px Geneva, Verdana, sans-serif; }
+html[data-retro="mac9"] .field { border: 1px solid #000000; box-shadow: inset 1px 1px 0 #999999, 1px 1px 0 #ffffff, -1px -1px 0 #999999; }
+html[data-retro="mac9"] .click-spot, html[data-retro="system7"] .click-spot { width: 20px; height: 20px; border-radius: 0; background: transparent; color: #000000; }
+html[data-retro="mac9"] .click-spot svg, html[data-retro="system7"] .click-spot svg { width: 16px; height: 16px; margin: 2px auto; }
+html[data-retro="mac9"] .more, html[data-retro="system7"] .more { border-radius: 0; background: #ffffff; color: #000000; border: 1px solid #000000; line-height: 16px; }
+html[data-retro="mac9"] kbd, html[data-retro="system7"] kbd { border-radius: 3px; background: #ffffff; border: 1px solid #000000; }
+html[data-retro="mac9"] a { color: #0000cc; }
+/* the bell and the look: a menu pulled down from its button, the item under the pointer lit */
+html[data-retro="mac9"] .bell-panel, html[data-retro="system7"] .bell-panel { padding: 4px 10px; font-size: 12px; border-radius: 0; }
+html[data-retro="mac9"] .bell-panel { background: #dddddd; border: 1px solid #000000; box-shadow: inset 1px 1px 0 #ffffff, 2px 2px 0 rgba(0, 0, 0, 0.5); }
+html[data-retro="system7"] .bell-panel { background: #ffffff; border: 1px solid #000000; box-shadow: 2px 2px 0 #000000; }
+html[data-retro="mac9"] .bell-panel .note, html[data-retro="system7"] .bell-panel .note { margin-left: -10px; margin-right: -10px; }
+html[data-retro="mac9"] .bell-panel .note a, html[data-retro="mac9"] .bell-panel .note-x, html[data-retro="system7"] .bell-panel .note a, html[data-retro="system7"] .bell-panel .note-x { border-radius: 0; color: #000000; }
+html[data-retro="mac9"] .bell-panel .note a:hover, html[data-retro="mac9"] .bell-panel .note-x:hover { background: #3333cc; color: #ffffff; }
+html[data-retro="system7"] .bell-panel .note a:hover, html[data-retro="system7"] .bell-panel .note-x:hover { background: #000000; color: #ffffff; }
+html[data-retro="mac9"] .bell-panel .note a:hover .muted, html[data-retro="system7"] .bell-panel .note a:hover .muted { color: #ffffff; }
+html[data-retro="mac9"] .note-icon, html[data-retro="system7"] .note-icon { border-radius: 0; background: transparent; }
+html[data-retro="mac9"] .look-row, html[data-retro="system7"] .look-row { padding: 3px 0; border-top: 0; }
+html[data-retro="mac9"] .look-group, html[data-retro="system7"] .look-group { font: bold 12px/1.4 Charcoal, Chicago, ChicagoFLF, Verdana, sans-serif; color: #000000; }
+/* the chat: a plain transcript in a white window, who wrote in bold over each message, the field along the bottom */
+html[data-retro="mac9"] .room, html[data-retro="system7"] .room { border-radius: 0; padding: 10px 12px 8px; }
+html[data-retro="mac9"] .room { box-shadow: inset 1px 1px 0 #999999; }
+html[data-retro="mac9"] .bubble, html[data-retro="mac9"] .msg.mine .bubble, html[data-retro="system7"] .bubble, html[data-retro="system7"] .msg.mine .bubble { max-width: 100%; padding: 0 0 0 12px; background: transparent; color: #000000; border: 0; border-radius: 0; box-shadow: none; font-size: 12px; }
+html[data-retro="mac9"] .room .bubble, html[data-retro="system7"] .room .bubble { box-shadow: none; }
+html[data-retro="mac9"] .meta, html[data-retro="system7"] .meta { color: #000000; font: bold 12px/1.4 Geneva, Verdana, sans-serif; }
+html[data-retro="mac9"] .composer, html[data-retro="system7"] .composer { padding: 2px 3px; border: 1px solid #000000; border-radius: 0; background: #ffffff; }
+html[data-retro="mac9"] .composer { box-shadow: inset 1px 1px 0 #999999; }
+html[data-retro="mac9"] .composer textarea, html[data-retro="mac9"] .composer .compose-input, html[data-retro="system7"] .composer textarea, html[data-retro="system7"] .composer .compose-input { font: 12px/16px Geneva, Verdana, sans-serif; }
+html[data-retro="mac9"] .composer .round, html[data-retro="system7"] .composer .round { width: 26px; height: 22px; }
+html[data-retro="mac9"] .composer .round svg, html[data-retro="system7"] .composer .round svg { width: 14px; height: 14px; margin: 3px auto; }
+/* the scroll bars: platinum's lavender thumb on its gray track; system 7's white box on the gray dither */
+html[data-retro="mac9"] ::-webkit-scrollbar { width: 16px; height: 16px; background: #eeeeee; }
+html[data-retro="mac9"] ::-webkit-scrollbar-track { background: #cccccc; box-shadow: inset 1px 1px 0 #999999, inset -1px -1px 0 #ffffff; border-left: 1px solid #000000; }
+html[data-retro="mac9"] ::-webkit-scrollbar-thumb { border: 1px solid #000000; background: #ccccff; box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #6666cc; }
+html[data-retro="system7"] ::-webkit-scrollbar { width: 16px; height: 16px; background: #ffffff; }
+html[data-retro="system7"] ::-webkit-scrollbar-track { border-left: 1px solid #000000; background-color: #ffffff; background-image: -webkit-linear-gradient(45deg, #000000 25%, transparent 25%, transparent 75%, #000000 75%), -webkit-linear-gradient(45deg, #000000 25%, transparent 25%, transparent 75%, #000000 75%); background-image: linear-gradient(45deg, #000000 25%, transparent 25%, transparent 75%, #000000 75%), linear-gradient(45deg, #000000 25%, transparent 25%, transparent 75%, #000000 75%); background-size: 2px 2px; background-position: 0 0, 1px 1px; }
+html[data-retro="system7"] ::-webkit-scrollbar-thumb { border: 1px solid #000000; background: #ffffff; }
+
+/* ======================================================================================================================
+   windows 8 and 8.1: a modern app, full screen. no frame: its title bar hides at the top of the screen until the
+   pointer goes there (8.1's update). segoe ui, the page header big and light, flat colour, the app bar's round buttons
+   ==================================================================================================================== */
+html[data-retro="windows8"] body { background: #1d1d1d; color: #ffffff; font: 15px/1.45 "Segoe UI", "Segoe UI Web", Tahoma, Arial, sans-serif; }
+/* the title bar: there, but out of sight until the pointer reaches the top */
+html[data-retro="windows8"][data-mode="page"][data-form="desktop"] .sys-window { top: 0; height: 32px; padding: 0 0 0 12px; text-align: left; background: #000000; opacity: 0; -webkit-transition: opacity 0.2s ease; transition: opacity 0.2s ease; z-index: 60; }
+html[data-retro="windows8"][data-mode="page"][data-form="desktop"] .sys-window:hover { opacity: 1; }
+html[data-retro="windows8"] .win-title { color: #ffffff; font: 12px/32px "Segoe UI", Tahoma, sans-serif; }
+html[data-retro="windows8"] .win-controls a, html[data-retro="windows8"] .win-controls button { top: 0; width: 46px; height: 32px; color: #ffffff; font: 15px/30px "Segoe UI", Tahoma, sans-serif; background: transparent; }
+html[data-retro="windows8"] .win-close { right: 0 !important; width: 46px !important; background: transparent !important; }
+html[data-retro="windows8"] .win-close:hover { background: #e81123 !important; }
+html[data-retro="windows8"] .win-max { right: 46px; }
+html[data-retro="windows8"] .win-min { right: 92px; }
+html[data-retro="windows8"] .win-max:hover, html[data-retro="windows8"] .win-min:hover { background: #333333; }
+html[data-retro="windows8"] .win-min[disabled] { color: #5a5a5a; }
+html[data-retro="windows8"] .win-min[disabled]:hover { background: transparent; }
+/* the nav pane: the app's colour down the left, words big and white */
+html[data-retro="windows8"][data-mode="page"][data-form="desktop"] .sys-side, html[data-retro="windows8"][data-mode="page"][data-form="tablet"] .sys-side { top: 0; width: 260px; padding: 36px 0 20px; background: #4617b4; border: 0; }
+html[data-retro="windows8"] .sys-side .sys-brand { padding: 0 24px 22px; color: #ffffff; font: 300 28px/1.15 "Segoe UI Light", "Segoe UI", Tahoma, sans-serif; }
+html[data-retro="windows8"] .sys-side a { margin: 0; padding: 8px 24px; color: #ffffff; font: 15px/22px "Segoe UI", Tahoma, sans-serif; }
+html[data-retro="windows8"] .sys-side a svg { width: 20px; height: 20px; margin-right: 14px; vertical-align: -5px; }
+html[data-retro="windows8"] .sys-side a:hover { background: #5b31c4; }
+html[data-retro="windows8"] .sys-side a[aria-current] { background: #6c45d0; }
+html[data-retro="windows8"] .sys-side .sys-gap { height: 24px; }
+/* the page: its header 42pt light, 120px in from the left, the content under it on the same line */
+html[data-retro="windows8"][data-mode="page"][data-form="desktop"] .page, html[data-retro="windows8"][data-mode="page"][data-form="tablet"] .page { margin-left: 260px; padding: 0 40px 60px 80px; }
+html[data-retro="windows8"][data-mode="page"][data-form="desktop"] .hero, html[data-retro="windows8"][data-mode="page"][data-form="tablet"] .hero { padding-top: 92px; }
+html[data-retro="windows8"] .hero h1, html[data-retro="windows8"] .hero h1.display { color: #ffffff; font: 200 54px/1.1 "Segoe UI Light", "Segoe UI", Tahoma, sans-serif; }
+html[data-retro="windows8"] .hero h1 .accent { margin-top: 6px; color: #b9a4f0; font: 300 20px/1.3 "Segoe UI Light", "Segoe UI", Tahoma, sans-serif; -webkit-text-fill-color: #b9a4f0; }
+html[data-retro="windows8"] .by { font-size: 12px; color: #a6a6a6; }
+html[data-retro="windows8"] .by b { color: #ffffff; }
+html[data-retro="windows8"] .lead, html[data-retro="windows8"] .section .intro { color: #c8c8c8; font-size: 15px; line-height: 1.45; }
+html[data-retro="windows8"] .section { padding-top: 40px; }
+html[data-retro="windows8"] .section h2 { margin-bottom: 14px; color: #ffffff; font: 300 26px/1.2 "Segoe UI Light", "Segoe UI", Tahoma, sans-serif; }
+html[data-retro="windows8"] .label { color: #b9a4f0; font: 600 12px/1.4 "Segoe UI", Tahoma, sans-serif; letter-spacing: 0.04em; margin-bottom: 4px; }
+html[data-retro="windows8"] .title { font: 300 20px/1.3 "Segoe UI Light", "Segoe UI", Tahoma, sans-serif; margin-bottom: 6px; }
+html[data-retro="windows8"] .small { font-size: 13px; }
+html[data-retro="windows8"] .big { font-size: 18px; }
+html[data-retro="windows8"] .price { font: 200 40px/1.15 "Segoe UI Light", "Segoe UI", Tahoma, sans-serif; }
+html[data-retro="windows8"] .plan-name { font: 300 24px/1.2 "Segoe UI Light", "Segoe UI", Tahoma, sans-serif; }
+html[data-retro="windows8"] details summary { font: 300 20px/1.3 "Segoe UI Light", "Segoe UI", Tahoma, sans-serif; }
+html[data-retro="windows8"] .story p { font-size: 15px; line-height: 1.55; }
+/* tiles: flat, square, edge to edge but for a small gutter */
+html[data-retro="windows8"] .card, html[data-retro="windows8"] .card.raised, html[data-retro="windows8"] .card.plain { padding: 16px 18px; background: #2b2b2b; border: 0; border-radius: 0; box-shadow: none; }
+html[data-retro="windows8"] .card.ends { padding-bottom: 18px; }
+html[data-retro="windows8"] .grid { margin: -5px; }
+html[data-retro="windows8"] .grid > .cell { padding: 5px; }
+html[data-retro="windows8"] .badge:not(.on) { background: #4617b4; color: #ffffff; border-radius: 0; }
+html[data-retro="windows8"] .badge { border-radius: 0; }
+/* buttons: white outlines on the dark, filled under the pointer; the main one in the colour */
+html[data-retro="windows8"] .btn, html[data-retro="windows8"] a.btn, html[data-retro="windows8"] .btn.s, html[data-retro="windows8"] .chip { min-width: 90px; padding: 4px 14px; font: 600 15px/20px "Segoe UI", Tahoma, sans-serif; text-align: center; }
+html[data-retro="windows8"] .btn:not(.soft):not(.plain) { background: #4617b4; border-color: #4617b4; }
+html[data-retro="windows8"] .btn:not(.soft):not(.plain):hover { background: #5b31c4; border-color: #5b31c4; }
+html[data-retro="windows8"] .round { width: 34px; height: 34px; }
+html[data-retro="windows8"] .round svg { width: 16px; height: 16px; margin: 9px auto; }
+html[data-retro="windows8"] .field { padding: 5px 8px; font-size: 15px; line-height: 20px; }
+html[data-retro="windows8"] .click-spot { width: 30px; height: 30px; background: transparent; color: #b9a4f0; border-radius: 50%; box-shadow: inset 0 0 0 2px #b9a4f0; }
+html[data-retro="windows8"] .click-spot svg { margin: 6px auto; }
+html[data-retro="windows8"] .more { background: transparent; color: #ffffff; box-shadow: inset 0 0 0 1px #ffffff; }
+html[data-retro="windows8"] kbd { border-radius: 0; background: #3a3a3a; color: #ffffff; }
+html[data-retro="windows8"] .muted { color: #a6a6a6; }
+/* the look, the bell and help: the app bar's round buttons, top right; they scroll away with the header */
+html[data-retro="windows8"][data-mode="page"][data-form="desktop"] .top, html[data-retro="windows8"][data-mode="page"][data-form="tablet"] .top { position: absolute; z-index: 46; top: 40px; left: auto; right: 40px; height: 48px; background: transparent; }
+html[data-retro="windows8"][data-mode="page"][data-form="desktop"] .top .ends .round, html[data-retro="windows8"][data-mode="page"][data-form="tablet"] .top .ends .round { width: 40px; height: 40px; margin: 0 0 0 14px; border-radius: 50%; background: transparent; color: #ffffff; box-shadow: inset 0 0 0 2px #ffffff; }
+html[data-retro="windows8"][data-mode="page"][data-form="desktop"] .top .ends .round svg, html[data-retro="windows8"][data-mode="page"][data-form="desktop"] .top .ends #bell .bell-glyph, html[data-retro="windows8"][data-mode="page"][data-form="tablet"] .top .ends .round svg, html[data-retro="windows8"][data-mode="page"][data-form="tablet"] .top .ends #bell .bell-glyph { width: 18px; height: 18px; margin: 11px auto; }
+html[data-retro="windows8"][data-mode="page"][data-form="desktop"] .top .ends .round:hover, html[data-retro="windows8"][data-mode="page"][data-form="tablet"] .top .ends .round:hover { background: #3a3a3a; }
+html[data-retro="windows8"][data-mode="page"][data-form="desktop"] .top .ends .round:active, html[data-retro="windows8"][data-mode="page"][data-form="desktop"] .top .ends .round.on, html[data-retro="windows8"][data-mode="page"][data-form="tablet"] .top .ends .round:active, html[data-retro="windows8"][data-mode="page"][data-form="tablet"] .top .ends .round.on { background: #ffffff; color: #000000; }
+/* the way back: the round arrow over the page's header, where it goes beside it */
+html[data-retro="windows8"][data-mode="page"][data-form="desktop"] .sys-home, html[data-retro="windows8"][data-mode="page"][data-form="tablet"] .sys-home { display: block; position: absolute; z-index: 47; top: 38px; left: 80px; height: 40px; padding: 0; color: #ffffff; font: 15px/40px "Segoe UI", Tahoma, sans-serif; text-decoration: none; }
+html[data-retro="windows8"][data-mode="page"][data-form="desktop"] .sys-home svg, html[data-retro="windows8"][data-mode="page"][data-form="tablet"] .sys-home svg { display: none; }
+html[data-retro="windows8"][data-mode="page"][data-form="desktop"] .sys-home:before, html[data-retro="windows8"][data-mode="page"][data-form="tablet"] .sys-home:before { content: "\2190"; display: inline-block; width: 36px; height: 36px; margin-right: 10px; border: 2px solid #ffffff; border-radius: 50%; text-align: center; font: 20px/35px "Segoe UI Symbol", "Segoe UI", Tahoma, sans-serif; vertical-align: top; }
+html[data-retro="windows8"][data-mode="page"][data-form="desktop"] .sys-home:hover:before, html[data-retro="windows8"][data-mode="page"][data-form="tablet"] .sys-home:hover:before { background: #3a3a3a; }
+/* the bell and the look: a flyout down the right edge, full height, its title in the app's colour */
+html[data-retro="windows8"][data-mode="page"][data-form="desktop"] .top .bell-panel, html[data-retro="windows8"][data-mode="page"][data-form="tablet"] .top .bell-panel { position: fixed; top: 0; right: 0; bottom: 0; width: 346px; max-height: none; margin: 0; padding: 0 26px 26px; overflow-y: auto; -moz-box-sizing: border-box; box-sizing: border-box; background: #1f1f1f; color: #ffffff; border: 0; border-left: 1px solid #4617b4; border-radius: 0; box-shadow: none; }
+html[data-retro="windows8"] .bell-panel > .label:first-child, html[data-retro="windows8"] .bell-panel > div:first-child + .label, html[data-retro="windows8"] .look-panel > .label { display: block; margin: 0 -26px 16px; padding: 30px 26px 16px; background: #4617b4; color: #ffffff; font: 300 24px/1.2 "Segoe UI Light", "Segoe UI", Tahoma, sans-serif; letter-spacing: 0; text-transform: none; }
+html[data-retro="windows8"] .bell-panel .note a { border-radius: 0; color: #ffffff; }
+html[data-retro="windows8"] .bell-panel .note a:hover { background: #3a3a3a; }
+html[data-retro="windows8"] .note-icon { border-radius: 0; background: #4617b4; color: #ffffff; }
+html[data-retro="windows8"] .note-x { border-radius: 0; color: #ffffff; }
+html[data-retro="windows8"] .look-row { padding: 6px 0; border-top: 0; }
+html[data-retro="windows8"] .look-group { color: #ffffff; font: 300 18px/1.3 "Segoe UI Light", "Segoe UI", Tahoma, sans-serif; }
+/* the chat: messaging, the dark conversation, square bubbles, the field along the bottom */
+html[data-retro="windows8"] .room { padding: 16px 16px 12px; background: #1d1d1d; border: 0; border-radius: 0; }
+html[data-retro="windows8"] .bubble { padding: 8px 12px; border-radius: 0; font-size: 15px; box-shadow: none; }
+html[data-retro="windows8"] .room .bubble { box-shadow: none; }
+html[data-retro="windows8"] .meta { color: #a6a6a6; font-size: 12px; }
+html[data-retro="windows8"] .composer { padding: 0 0 0 4px; border: 2px solid #ffffff; border-radius: 0; background: #ffffff; color: #000000; }
+html[data-retro="windows8"] .composer textarea, html[data-retro="windows8"] .composer .compose-input { color: #000000; font-size: 15px; }
+html[data-retro="windows8"] .composer .btn { margin: 4px; background: #4617b4; color: #ffffff; border-color: #4617b4; }
+html[data-retro="windows8"] .composer .round { width: 36px; height: 36px; border-radius: 0; box-shadow: none; background: transparent; color: #4617b4; }
+html[data-retro="windows8"] .composer .round.solid { background: #4617b4; color: #ffffff; }
+html[data-retro="windows8"] .composer .round svg { margin: 10px auto; }
+html[data-retro="windows8"] ::selection { background: #4617b4; color: #ffffff; }
+html[data-retro="windows8"] ::-webkit-scrollbar { width: 12px; height: 12px; background: #1d1d1d; }
+html[data-retro="windows8"] ::-webkit-scrollbar-thumb { background: #5c5c5c; border: 3px solid #1d1d1d; }
+
+/* ======================================================================================================================
+   windows 7 and vista: aero. the glass title bar, explorer's command bar under it (7's pale blue, vista's dark), the
+   navigation pane, segoe ui 9pt, the glossy buttons, the pale blue selection, menus with their gutter
+   ==================================================================================================================== */
+html[data-retro="windows7"] body, html[data-retro="vista"] body { font: 12px/1.5 "Segoe UI", Tahoma, Arial, sans-serif; }
+/* the glass: 7's sky blue, vista's dark when maximised; the title on the left with its glow */
+html[data-retro="windows7"][data-mode="page"][data-form="desktop"] .sys-window, html[data-retro="vista"][data-mode="page"][data-form="desktop"] .sys-window { height: 30px; padding: 0 140px 0 10px; text-align: left; }
+html[data-retro="windows7"][data-mode="page"][data-form="desktop"] .sys-window { border-bottom: 1px solid #6d8bb3; background: #a9c5e6; background-image: -webkit-linear-gradient(top, #bcd3ef 0, #a3c0e6 45%, #8db1dd 55%, #9cbde4 100%); background-image: linear-gradient(to bottom, #bcd3ef 0, #a3c0e6 45%, #8db1dd 55%, #9cbde4 100%); }
+html[data-retro="vista"][data-mode="page"][data-form="desktop"] .sys-window { border-bottom: 1px solid #000000; }
+html[data-retro="windows7"] .win-title, html[data-retro="vista"] .win-title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 12px/30px "Segoe UI", Tahoma, sans-serif; }
+html[data-retro="windows7"] .win-title { color: #000000; text-shadow: 0 0 8px #ffffff, 0 0 4px #ffffff; }
+/* the caption buttons hang from the top edge; a disabled one's glyph faint */
+html[data-retro="windows7"] .win-controls a, html[data-retro="windows7"] .win-controls button, html[data-retro="vista"] .win-controls a, html[data-retro="vista"] .win-controls button { top: 0; -moz-box-sizing: border-box; box-sizing: border-box; height: 20px; font: bold 12px/18px "Segoe UI", Tahoma, sans-serif; }
+html[data-retro="windows7"] .win-controls a:hover, html[data-retro="windows7"] .win-controls button:hover, html[data-retro="vista"] .win-controls a:hover, html[data-retro="vista"] .win-controls button:hover { background-color: #6fb2e8; background-image: -webkit-linear-gradient(top, rgba(255, 255, 255, 0.75) 0, rgba(140, 200, 250, 0.6) 50%, rgba(40, 130, 220, 0.7) 51%, rgba(110, 200, 255, 0.8) 100%); background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.75) 0, rgba(140, 200, 250, 0.6) 50%, rgba(40, 130, 220, 0.7) 51%, rgba(110, 200, 255, 0.8) 100%); }
+html[data-retro="windows7"] .win-controls .win-close:hover, html[data-retro="vista"] .win-controls .win-close:hover { background: #e04343 !important; background-image: -webkit-linear-gradient(top, #f4b3a6 0, #e7745f 50%, #d93e1f 51%, #f0a080 100%) !important; background-image: linear-gradient(to bottom, #f4b3a6 0, #e7745f 50%, #d93e1f 51%, #f0a080 100%) !important; }
+html[data-retro="windows7"] .win-min[disabled], html[data-retro="windows7"] .win-min[disabled]:hover, html[data-retro="vista"] .win-min[disabled], html[data-retro="vista"] .win-min[disabled]:hover { color: rgba(255, 255, 255, 0.45); text-shadow: none; background: rgba(255, 255, 255, 0.25); background-image: none; }
+/* the command bar: across the window under the title, its buttons flat until the pointer lights them */
+html[data-retro="windows7"][data-mode="page"][data-form="desktop"] .top, html[data-retro="vista"][data-mode="page"][data-form="desktop"] .top { top: 31px; height: 32px; padding-right: 8px; }
+html[data-retro="windows7"][data-mode="page"][data-form="desktop"] .top { border-bottom: 1px solid #a0afc3; background: #e3ecf7; background-image: -webkit-linear-gradient(top, #f6f9fd 0, #e9f0f9 50%, #dbe6f5 51%, #d2e0f2 100%); background-image: linear-gradient(to bottom, #f6f9fd 0, #e9f0f9 50%, #dbe6f5 51%, #d2e0f2 100%); }
+html[data-retro="vista"][data-mode="page"][data-form="desktop"] .top { border-bottom: 1px solid #0d1d2c; background: #2c4660; background-image: -webkit-linear-gradient(top, #6c879f 0, #3e5a74 50%, #24405a 51%, #1f3b55 100%); background-image: linear-gradient(to bottom, #6c879f 0, #3e5a74 50%, #24405a 51%, #1f3b55 100%); }
+html[data-retro="windows7"][data-mode="page"][data-form="desktop"] .top .ends .round, html[data-retro="vista"][data-mode="page"][data-form="desktop"] .top .ends .round { width: 30px; height: 24px; margin: 4px 0 0 2px; border: 1px solid transparent; border-radius: 3px; background: transparent; box-shadow: none; -moz-box-sizing: border-box; box-sizing: border-box; }
+html[data-retro="windows7"][data-mode="page"][data-form="desktop"] .top .ends .round { color: #1e395b; }
+html[data-retro="vista"][data-mode="page"][data-form="desktop"] .top .ends .round { color: #ffffff; }
+html[data-retro="windows7"][data-mode="page"][data-form="desktop"] .top .ends .round svg, html[data-retro="windows7"][data-mode="page"][data-form="desktop"] .top .ends #bell .bell-glyph, html[data-retro="vista"][data-mode="page"][data-form="desktop"] .top .ends .round svg, html[data-retro="vista"][data-mode="page"][data-form="desktop"] .top .ends #bell .bell-glyph { width: 16px; height: 16px; margin: 3px auto; }
+html[data-retro="windows7"][data-mode="page"][data-form="desktop"] .top .ends .round:hover, html[data-retro="windows7"][data-mode="page"][data-form="desktop"] .top .ends .round.on { border-color: #a8c4e2; background: #e5eef9; background-image: -webkit-linear-gradient(top, #fbfdff 0, #e8f0fa 50%, #d4e3f4 51%, #dce9f7 100%); background-image: linear-gradient(to bottom, #fbfdff 0, #e8f0fa 50%, #d4e3f4 51%, #dce9f7 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7); }
+html[data-retro="vista"][data-mode="page"][data-form="desktop"] .top .ends .round:hover, html[data-retro="vista"][data-mode="page"][data-form="desktop"] .top .ends .round.on { border-color: rgba(255, 255, 255, 0.55); background: rgba(255, 255, 255, 0.18); background-image: -webkit-linear-gradient(top, rgba(255, 255, 255, 0.35) 0, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.04) 51%, rgba(255, 255, 255, 0.2) 100%); background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.35) 0, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.04) 51%, rgba(255, 255, 255, 0.2) 100%); }
+/* back: the round blue arrow, and where it goes */
+html[data-retro="windows7"][data-mode="page"][data-form="desktop"] .sys-home, html[data-retro="vista"][data-mode="page"][data-form="desktop"] .sys-home { top: 34px; height: 26px; padding: 0 8px 0 2px; border-radius: 3px; font: 12px/26px "Segoe UI", Tahoma, sans-serif; }
+html[data-retro="windows7"][data-mode="page"][data-form="desktop"] .sys-home { color: #1e395b; }
+html[data-retro="vista"][data-mode="page"][data-form="desktop"] .sys-home { color: #ffffff; }
+html[data-retro="windows7"][data-mode="page"][data-form="desktop"] .sys-home:before, html[data-retro="vista"][data-mode="page"][data-form="desktop"] .sys-home:before { content: "\2190"; display: inline-block; width: 22px; height: 22px; margin: 2px 6px 0 0; border: 1px solid #1b4d8d; border-radius: 50%; color: #ffffff; font: bold 13px/21px "Segoe UI", Tahoma, sans-serif; text-align: center; vertical-align: top; background: #2a6bc6; background-image: -webkit-linear-gradient(top, #8fc2f5 0, #3d86dc 50%, #1d5bb6 51%, #3f9ae8 100%); background-image: linear-gradient(to bottom, #8fc2f5 0, #3d86dc 50%, #1d5bb6 51%, #3f9ae8 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4); }
+/* the navigation pane: under the command bar */
+html[data-retro="windows7"][data-mode="page"][data-form="desktop"] .sys-side, html[data-retro="vista"][data-mode="page"][data-form="desktop"] .sys-side { top: 64px; padding: 8px 4px; }
+html[data-retro="windows7"] .sys-side .sys-brand, html[data-retro="vista"] .sys-side .sys-brand { padding: 4px 8px 4px 10px; font-size: 12px; font-weight: normal; }
+html[data-retro="windows7"] .sys-side .sys-brand { color: #1e395b; }
+html[data-retro="vista"] .sys-side .sys-brand { color: #1e3287; }
+html[data-retro="windows7"] .sys-side a, html[data-retro="vista"] .sys-side a { margin: 0 0 1px; padding: 1px 8px 1px 22px; font-size: 12px; line-height: 20px; }
+html[data-retro="windows7"] .sys-side a svg, html[data-retro="vista"] .sys-side a svg { margin-right: 7px; }
+html[data-retro="windows7"] .sys-side .sys-gap, html[data-retro="vista"] .sys-side .sys-gap { height: 12px; }
+html[data-retro="windows7"][data-mode="page"][data-form="desktop"] .page, html[data-retro="vista"][data-mode="page"][data-form="desktop"] .page { padding-top: 64px; }
+html[data-retro="windows7"] body { background: #ffffff; background-image: none; }
+html[data-retro="vista"] body { background: #ffffff; background-image: none; }
+/* the words: 9pt, the main instruction 12pt in its dark blue */
+html[data-retro="windows7"] .hero h1, html[data-retro="windows7"] .hero h1.display, html[data-retro="vista"] .hero h1, html[data-retro="vista"] .hero h1.display { font: 21px/1.3 "Segoe UI", Tahoma, sans-serif; }
+html[data-retro="windows7"] .hero h1, html[data-retro="windows7"] .hero h1.display { color: #1e3287; }
+html[data-retro="vista"] .hero h1, html[data-retro="vista"] .hero h1.display { color: #003399; }
+html[data-retro="windows7"] .hero h1 .accent, html[data-retro="vista"] .hero h1 .accent { margin-top: 2px; color: #4c607a; font: 13px/1.4 "Segoe UI", Tahoma, sans-serif; -webkit-text-fill-color: #4c607a; }
+html[data-retro="windows7"] .by, html[data-retro="vista"] .by { font-size: 11px; color: #5b6d84; }
+html[data-retro="windows7"] .by b, html[data-retro="vista"] .by b { color: #1e395b; }
+html[data-retro="windows7"] .lead, html[data-retro="windows7"] .section .intro, html[data-retro="vista"] .lead, html[data-retro="vista"] .section .intro { color: #000000; font-size: 12px; line-height: 1.5; }
+html[data-retro="windows7"] .section, html[data-retro="vista"] .section { padding-top: 26px; }
+html[data-retro="windows7"] .section h2, html[data-retro="vista"] .section h2 { margin-bottom: 10px; font: 16px/1.3 "Segoe UI", Tahoma, sans-serif; }
+html[data-retro="windows7"] .section h2 { color: #1e3287; }
+html[data-retro="vista"] .section h2 { color: #003399; }
+/* the group's heading: explorer's, a line running on from it */
+html[data-retro="windows7"] .label, html[data-retro="vista"] .label { font: 12px/1.5 "Segoe UI", Tahoma, sans-serif; text-transform: none; letter-spacing: 0; margin-bottom: 4px; }
+html[data-retro="windows7"] .label { color: #1e3287; }
+html[data-retro="vista"] .label { color: #003399; }
+html[data-retro="windows7"] .section > .label, html[data-retro="vista"] .section > .label { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center; }
+html[data-retro="windows7"] .section > .label:after, html[data-retro="vista"] .section > .label:after { content: ""; display: block; -webkit-box-flex: 1; -webkit-flex: 1 1 auto; flex: 1 1 auto; height: 1px; margin: 0 0 0 8px; background: #e2e8f0; background-image: -webkit-linear-gradient(left, #c5d3e2 0, #ffffff 100%); background-image: linear-gradient(to right, #c5d3e2 0, #ffffff 100%); }
+html[data-retro="windows7"] .title, html[data-retro="vista"] .title { font: 15px/1.35 "Segoe UI", Tahoma, sans-serif; margin-bottom: 4px; }
+html[data-retro="windows7"] .title { color: #1e3287; }
+html[data-retro="vista"] .title { color: #003399; }
+html[data-retro="windows7"] .small, html[data-retro="vista"] .small { font-size: 11px; }
+html[data-retro="windows7"] .big, html[data-retro="vista"] .big { font-size: 15px; }
+html[data-retro="windows7"] .muted, html[data-retro="vista"] .muted { color: #5b6d84; }
+html[data-retro="windows7"] .price, html[data-retro="vista"] .price { font: 28px/1.2 "Segoe UI", Tahoma, sans-serif; }
+html[data-retro="windows7"] .plan-name, html[data-retro="vista"] .plan-name { font: 18px/1.3 "Segoe UI", Tahoma, sans-serif; }
+html[data-retro="windows7"] details summary, html[data-retro="vista"] details summary { font: 13px/1.4 "Segoe UI", Tahoma, sans-serif; color: #1e3287; }
+html[data-retro="windows7"] .story p, html[data-retro="vista"] .story p { font-size: 12px; line-height: 1.6; }
+/* group boxes: a light rim, rounded 3 */
+html[data-retro="windows7"] .card, html[data-retro="windows7"] .card.raised, html[data-retro="windows7"] .card.plain, html[data-retro="vista"] .card, html[data-retro="vista"] .card.raised, html[data-retro="vista"] .card.plain { padding: 12px 14px; background: #ffffff; background-image: none; border: 1px solid #d5dfe5; border-radius: 3px; box-shadow: none; }
+html[data-retro="windows7"] .card.ends, html[data-retro="vista"] .card.ends { padding-bottom: 14px; }
+html[data-retro="windows7"] .grid, html[data-retro="vista"] .grid { margin: -6px; }
+html[data-retro="windows7"] .grid > .cell, html[data-retro="vista"] .grid > .cell { padding: 6px; }
+html[data-retro="windows7"] .badge:not(.on), html[data-retro="vista"] .badge:not(.on) { background: #e4ecf7; color: #1e395b; border-radius: 2px; }
+html[data-retro="windows7"] .badge, html[data-retro="vista"] .badge { border-radius: 2px; }
+/* buttons: 23px, at least 75 wide; the default one glows blue */
+html[data-retro="windows7"] .btn, html[data-retro="windows7"] a.btn, html[data-retro="windows7"] .btn.s, html[data-retro="windows7"] .chip, html[data-retro="vista"] .btn, html[data-retro="vista"] a.btn, html[data-retro="vista"] .btn.s, html[data-retro="vista"] .chip { min-width: 75px; padding: 2px 12px; font: 12px/17px "Segoe UI", Tahoma, sans-serif; text-align: center; }
+html[data-retro="windows7"] .btn:active, html[data-retro="windows7"] .chip:active, html[data-retro="vista"] .btn:active, html[data-retro="vista"] .chip:active { border-color: #2c628b; background: #a3d4f1; background-image: -webkit-linear-gradient(top, #e5f4fc 0, #c4e5f6 50%, #98d1ef 51%, #68b3db 100%); background-image: linear-gradient(to bottom, #e5f4fc 0, #c4e5f6 50%, #98d1ef 51%, #68b3db 100%); }
+html[data-retro="windows7"] .round, html[data-retro="vista"] .round { width: 28px; height: 28px; }
+html[data-retro="windows7"] .round svg, html[data-retro="vista"] .round svg { width: 16px; height: 16px; margin: 6px auto; }
+html[data-retro="windows7"] .field, html[data-retro="vista"] .field { padding: 3px 5px; font-size: 12px; line-height: 17px; }
+html[data-retro="windows7"] .click-spot, html[data-retro="vista"] .click-spot { width: 22px; height: 22px; background: transparent; color: #1e6fcd; }
+html[data-retro="windows7"] .click-spot svg, html[data-retro="vista"] .click-spot svg { width: 16px; height: 16px; margin: 3px auto; }
+html[data-retro="windows7"] .more, html[data-retro="vista"] .more { background: #e4ecf7; color: #1e395b; }
+html[data-retro="windows7"] kbd, html[data-retro="vista"] kbd { border-radius: 2px; background: #f0f0f0; border: 1px solid #a0a0a0; }
+/* the bell and the look: a menu, its gray, the gutter down the left, the pale blue under the pointer */
+html[data-retro="windows7"] .bell-panel, html[data-retro="vista"] .bell-panel { padding: 4px 6px 4px 32px; font-size: 12px; color: #000000; background: #f0f0f0; background-image: -webkit-linear-gradient(left, #f1f1f1 0, #f1f1f1 26px, #e2e3e3 26px, #e2e3e3 27px, #ffffff 27px, #ffffff 28px, #f0f0f0 28px); background-image: linear-gradient(to right, #f1f1f1 0, #f1f1f1 26px, #e2e3e3 26px, #e2e3e3 27px, #ffffff 27px, #ffffff 28px, #f0f0f0 28px); border: 1px solid #979797; border-radius: 0; box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.35); }
+html[data-retro="windows7"] .bell-panel .note, html[data-retro="vista"] .bell-panel .note { margin-left: -30px; margin-right: -4px; }
+html[data-retro="windows7"] .bell-panel .note a, html[data-retro="vista"] .bell-panel .note a { border: 1px solid transparent; border-radius: 3px; color: #000000; }
+html[data-retro="windows7"] .bell-panel .note a:hover, html[data-retro="windows7"] .bell-panel .note a:focus, html[data-retro="vista"] .bell-panel .note a:hover, html[data-retro="vista"] .bell-panel .note a:focus { border-color: #aecff7; background: #e8f1fb; background-image: -webkit-linear-gradient(top, #f2f7fd 0, #dcebfc 100%); background-image: linear-gradient(to bottom, #f2f7fd 0, #dcebfc 100%); }
+html[data-retro="windows7"] .note-icon, html[data-retro="vista"] .note-icon { width: 24px; height: 24px; margin-right: 10px; background: transparent; }
+html[data-retro="windows7"] .note-x, html[data-retro="vista"] .note-x { border-radius: 3px; }
+html[data-retro="windows7"] .look-row, html[data-retro="vista"] .look-row { padding: 3px 0; border-top: 0; }
+html[data-retro="windows7"] .look-group, html[data-retro="vista"] .look-group { font: 12px/1.5 "Segoe UI", Tahoma, sans-serif; color: #1e3287; }
+/* the chat: windows live messenger. no bubbles: who wrote, then what, the field in its box along the bottom */
+html[data-retro="windows7"] .room, html[data-retro="vista"] .room { padding: 10px 12px 8px; border-radius: 3px; }
+html[data-retro="windows7"] .bubble, html[data-retro="windows7"] .msg.mine .bubble, html[data-retro="vista"] .bubble, html[data-retro="vista"] .msg.mine .bubble { max-width: 100%; padding: 0 0 0 14px; background: transparent; background-image: none; color: #000000; border: 0; border-radius: 0; box-shadow: none; font-size: 12px; }
+html[data-retro="windows7"] .room .bubble, html[data-retro="vista"] .room .bubble { box-shadow: none; }
+html[data-retro="windows7"] .meta, html[data-retro="vista"] .meta { color: #6d6d6d; font-size: 12px; }
+html[data-retro="windows7"] .composer, html[data-retro="vista"] .composer { padding: 2px 3px; border: 1px solid #a0afc3; border-radius: 3px; background: #ffffff; }
+html[data-retro="windows7"] .composer textarea, html[data-retro="windows7"] .composer .compose-input, html[data-retro="vista"] .composer textarea, html[data-retro="vista"] .composer .compose-input { font-size: 12px; }
+html[data-retro="windows7"] .composer .round, html[data-retro="vista"] .composer .round { width: 26px; height: 24px; border-radius: 3px; box-shadow: none; background: transparent; color: #1e395b; }
+html[data-retro="windows7"] .composer .round svg, html[data-retro="vista"] .composer .round svg { margin: 4px auto; }
+html[data-retro="vista"] ::-webkit-scrollbar { width: 17px; height: 17px; background: #f0f0f0; }
+html[data-retro="vista"] ::-webkit-scrollbar-thumb { border: 1px solid #959595; border-radius: 3px; background: #e8e8e8; background-image: linear-gradient(to right, #f5f5f5 0, #e3e3e3 50%, #d6d6d6 100%); }
+
+/* ======================================================================================================================
+   windows xp: luna. the blue title bar, the beige toolbar under it, explorer's task pane down the left in its blue
+   with its groups, the white page, tahoma 8pt, buttons rounded with the orange line under the pointer
+   ==================================================================================================================== */
+html[data-retro="windowsxp"] body { background: #ffffff; font: 11px/1.5 Tahoma, Verdana, Arial, sans-serif; }
+html[data-retro="windowsxp"][data-mode="page"][data-form="desktop"] .sys-window { padding: 0 90px 0 8px; }
+html[data-retro="windowsxp"] .win-title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-retro="windowsxp"] .win-controls a:hover, html[data-retro="windowsxp"] .win-controls button:hover { background: #3c80f6; background-image: -webkit-linear-gradient(top, #8cbaff 0, #3c80f6 100%); background-image: linear-gradient(to bottom, #8cbaff 0, #3c80f6 100%); }
+html[data-retro="windowsxp"] .win-controls .win-close:hover { background: #f06c4a !important; background-image: -webkit-linear-gradient(top, #f8b8a0 0, #f06c4a 45%, #d8452a 100%) !important; background-image: linear-gradient(to bottom, #f8b8a0 0, #f06c4a 45%, #d8452a 100%) !important; }
+/* a disabled one: paler, its glyph faint */
+html[data-retro="windowsxp"] .win-min[disabled], html[data-retro="windowsxp"] .win-min[disabled]:hover { color: #8eaef0; border-color: #a6c0f2; background: #4d81e6; background-image: -webkit-linear-gradient(top, #78a2ef 0, #4d81e6 100%); background-image: linear-gradient(to bottom, #78a2ef 0, #4d81e6 100%); }
+/* the toolbar: beige, flat buttons that rise under the pointer */
+html[data-retro="windowsxp"][data-mode="page"][data-form="desktop"] .top { top: 30px; height: 38px; padding-right: 6px; border-bottom: 1px solid #c4c1ad; background: #ece9d8; background-image: -webkit-linear-gradient(top, #fbfaf6 0, #efede2 60%, #e3e0cc 100%); background-image: linear-gradient(to bottom, #fbfaf6 0, #efede2 60%, #e3e0cc 100%); box-shadow: inset 0 1px 0 #ffffff; }
+html[data-retro="windowsxp"][data-mode="page"][data-form="desktop"] .top .ends .round { width: 34px; height: 32px; margin: 3px 0 0 2px; border: 1px solid transparent; border-radius: 3px; background: transparent; color: #1f3b78; box-shadow: none; -moz-box-sizing: border-box; box-sizing: border-box; }
+html[data-retro="windowsxp"][data-mode="page"][data-form="desktop"] .top .ends .round svg, html[data-retro="windowsxp"][data-mode="page"][data-form="desktop"] .top .ends #bell .bell-glyph { width: 20px; height: 20px; margin: 5px auto; }
+html[data-retro="windowsxp"][data-mode="page"][data-form="desktop"] .top .ends .round:hover { border-color: #c2bfb0; background: #fbfbf9; background-image: -webkit-linear-gradient(top, #ffffff 0, #f4f3ee 70%, #e2dfd2 100%); background-image: linear-gradient(to bottom, #ffffff 0, #f4f3ee 70%, #e2dfd2 100%); }
+html[data-retro="windowsxp"][data-mode="page"][data-form="desktop"] .top .ends .round:active, html[data-retro="windowsxp"][data-mode="page"][data-form="desktop"] .top .ends .round.on { border-color: #9d9d92; background: #e1dfd3; background-image: none; box-shadow: inset 1px 1px 1px rgba(0, 0, 0, 0.15); }
+/* back: the green round arrow, and its word */
+html[data-retro="windowsxp"][data-mode="page"][data-form="desktop"] .sys-home { top: 33px; height: 32px; padding: 0 8px 0 3px; border: 1px solid transparent; border-radius: 3px; color: #000000; font: 11px/32px Tahoma, Verdana, sans-serif; -moz-box-sizing: border-box; box-sizing: border-box; }
+html[data-retro="windowsxp"][data-mode="page"][data-form="desktop"] .sys-home:hover { border-color: #c2bfb0; background: #fbfbf9; }
+html[data-retro="windowsxp"][data-mode="page"][data-form="desktop"] .sys-home:before { content: "\2190"; display: inline-block; width: 24px; height: 24px; margin: 3px 6px 0 0; border-radius: 50%; color: #ffffff; font: bold 15px/23px Tahoma, sans-serif; text-align: center; vertical-align: top; background: #3a9a28; background-image: -webkit-radial-gradient(40% 30%, circle, #b4ef8e 0, #4cb52e 45%, #1f7a12 100%); background-image: radial-gradient(circle at 40% 30%, #b4ef8e 0, #4cb52e 45%, #1f7a12 100%); box-shadow: 0 1px 1px rgba(0, 0, 0, 0.35); }
+/* the task pane: its blue, the first group's dark heading in white, the others' light; each group's links */
+html[data-retro="windowsxp"][data-mode="page"][data-form="desktop"] .sys-side { top: 69px; width: 220px; padding: 12px 12px; background: #6375d6; background-image: -webkit-linear-gradient(top, #7ba2e7 0, #6375d6 100%); background-image: linear-gradient(to bottom, #7ba2e7 0, #6375d6 100%); }
+html[data-retro="windowsxp"] .sys-side .sys-brand { margin: 0; padding: 0 10px; height: 25px; border-radius: 3px 3px 0 0; color: #ffffff; font: bold 11px/25px Tahoma, Verdana, sans-serif; background: #0c32a8; background-image: -webkit-linear-gradient(left, #0c32a8 0, #2d62de 100%); background-image: linear-gradient(to right, #0c32a8 0, #2d62de 100%); }
+html[data-retro="windowsxp"] .sys-side a { margin: 0; padding: 3px 12px 3px 12px; border-left: 1px solid #ffffff; border-right: 1px solid #ffffff; background: #d6dff7; color: #0c32a8; font: 11px/16px Tahoma, Verdana, sans-serif; }
+html[data-retro="windowsxp"] .sys-side .sys-brand + a { padding-top: 10px; }
+html[data-retro="windowsxp"] .sys-side a svg { width: 16px; height: 16px; margin-right: 7px; vertical-align: -4px; color: #2d5fc8; }
+html[data-retro="windowsxp"] .sys-side a:hover { color: #428eff; text-decoration: underline; background: #d6dff7; }
+html[data-retro="windowsxp"] .sys-side a[aria-current] { font-weight: bold; background: #d6dff7; color: #0c32a8; }
+/* the gap closes the first group; the account sits in its own, a light heading on top */
+html[data-retro="windowsxp"] .sys-side .sys-gap { height: 4px; margin: 0 0 15px; padding: 0; border: 1px solid #ffffff; border-top: 0; background: #d6dff7; -moz-box-sizing: content-box; box-sizing: content-box; }
+html[data-retro="windowsxp"] .sys-side .sys-gap + a { padding-top: 8px; padding-bottom: 8px; border-top: 1px solid #ffffff; border-bottom: 1px solid #ffffff; border-radius: 3px 3px 0 0; box-shadow: inset 0 4px 0 #c6d3f7; }
+html[data-retro="windowsxp"][data-mode="page"][data-form="desktop"] .page { padding-top: 69px; }
+/* the words: tahoma 8pt, headings in luna's blue */
+html[data-retro="windowsxp"] .hero h1, html[data-retro="windowsxp"] .hero h1.display { color: #000000; font: bold 20px/1.25 "Trebuchet MS", Tahoma, sans-serif; }
+html[data-retro="windowsxp"] .hero h1 .accent { margin-top: 2px; color: #215dc6; font: bold 13px/1.4 "Trebuchet MS", Tahoma, sans-serif; -webkit-text-fill-color: #215dc6; }
+html[data-retro="windowsxp"] .by { font-size: 11px; color: #555555; }
+html[data-retro="windowsxp"] .by b { color: #000000; }
+html[data-retro="windowsxp"] .lead, html[data-retro="windowsxp"] .section .intro { color: #000000; font-size: 12px; line-height: 1.5; }
+html[data-retro="windowsxp"] .section { padding-top: 24px; }
+html[data-retro="windowsxp"] .section h2 { margin-bottom: 8px; color: #215dc6; font: bold 15px/1.3 "Trebuchet MS", Tahoma, sans-serif; }
+/* the group's heading: bold blue, the line under it fading out */
+html[data-retro="windowsxp"] .label { padding-bottom: 2px; color: #215dc6; font: bold 11px/1.5 Tahoma, Verdana, sans-serif; text-transform: none; letter-spacing: 0; margin-bottom: 4px; }
+html[data-retro="windowsxp"] .section > .label { background: -webkit-linear-gradient(left, #7a96df 0, #ffffff 70%) no-repeat left bottom; background: linear-gradient(to right, #7a96df 0, #ffffff 70%) no-repeat left bottom; background-size: 100% 1px; }
+html[data-retro="windowsxp"] .title { color: #0046d5; font: bold 12px/1.4 Tahoma, Verdana, sans-serif; margin-bottom: 4px; }
+html[data-retro="windowsxp"] .small { font-size: 11px; }
+html[data-retro="windowsxp"] .big { font-size: 13px; }
+html[data-retro="windowsxp"] .muted { color: #555555; }
+html[data-retro="windowsxp"] .price { font: bold 24px/1.2 "Trebuchet MS", Tahoma, sans-serif; }
+html[data-retro="windowsxp"] .plan-name { font: bold 16px/1.3 "Trebuchet MS", Tahoma, sans-serif; }
+html[data-retro="windowsxp"] details summary { font: bold 12px/1.5 Tahoma, Verdana, sans-serif; color: #0046d5; }
+html[data-retro="windowsxp"] .story p { font-size: 12px; line-height: 1.6; }
+/* group boxes: a light olive rim, rounded 3, the title in blue */
+html[data-retro="windowsxp"] .card, html[data-retro="windowsxp"] .card.raised, html[data-retro="windowsxp"] .card.plain { padding: 12px 14px; background: #ffffff; border: 1px solid #d0d0bf; border-radius: 3px; box-shadow: none; }
+html[data-retro="windowsxp"] .card.ends { padding-bottom: 14px; }
+html[data-retro="windowsxp"] .grid { margin: -6px; }
+html[data-retro="windowsxp"] .grid > .cell { padding: 6px; }
+html[data-retro="windowsxp"] .badge:not(.on) { background: #ece9d8; color: #000000; border-radius: 2px; }
+html[data-retro="windowsxp"] .badge { border-radius: 2px; }
+/* buttons: 23px, at least 75 wide, rounded 3; the default one's blue inner rim; the orange line under the pointer */
+html[data-retro="windowsxp"] .btn, html[data-retro="windowsxp"] a.btn, html[data-retro="windowsxp"] .btn.s, html[data-retro="windowsxp"] .chip { min-width: 75px; padding: 3px 10px; font: 11px/15px Tahoma, Verdana, sans-serif; text-align: center; }
+html[data-retro="windowsxp"] .btn:active, html[data-retro="windowsxp"] .chip:active { background: #e3e2da; background-image: -webkit-linear-gradient(top, #e0dfd6 0, #ebeae3 100%); background-image: linear-gradient(to bottom, #e0dfd6 0, #ebeae3 100%); }
+html[data-retro="windowsxp"] .btn:not(.soft):not(.plain):hover { box-shadow: inset 0 -2px 0 #e5a01a, inset 0 2px 0 #ffd57a, inset 2px 0 0 #f8b636, inset -2px 0 0 #f8b636; }
+html[data-retro="windowsxp"] .round { width: 28px; height: 28px; }
+html[data-retro="windowsxp"] .round svg { width: 16px; height: 16px; margin: 6px auto; }
+html[data-retro="windowsxp"] .field { padding: 3px 4px; font-size: 11px; line-height: 15px; }
+html[data-retro="windowsxp"] .click-spot { width: 22px; height: 22px; background: transparent; color: #215dc6; }
+html[data-retro="windowsxp"] .click-spot svg { width: 16px; height: 16px; margin: 3px auto; }
+html[data-retro="windowsxp"] .more { background: #ece9d8; color: #000000; }
+html[data-retro="windowsxp"] kbd { border-radius: 2px; background: #ece9d8; border: 1px solid #aca899; }
+/* the bell and the look: xp's menu, white with its gray rim and the navy selection */
+html[data-retro="windowsxp"] .bell-panel { padding: 3px 6px; font-size: 11px; color: #000000; background: #ffffff; border: 1px solid #aca899; border-radius: 0; box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.4); }
+html[data-retro="windowsxp"] .bell-panel .note { margin-left: -4px; margin-right: -4px; }
+html[data-retro="windowsxp"] .bell-panel .note a, html[data-retro="windowsxp"] .bell-panel .note-x { border-radius: 0; color: #000000; }
+html[data-retro="windowsxp"] .bell-panel .note a:hover, html[data-retro="windowsxp"] .bell-panel .note a:focus, html[data-retro="windowsxp"] .bell-panel .note-x:hover { background: #316ac5; color: #ffffff; }
+html[data-retro="windowsxp"] .bell-panel .note a:hover .muted { color: #ffffff; }
+html[data-retro="windowsxp"] .note-icon { width: 24px; height: 24px; background: transparent; }
+html[data-retro="windowsxp"] .look-row { padding: 3px 0; border-top: 0; }
+html[data-retro="windowsxp"] .look-group { font: bold 11px/1.5 Tahoma, Verdana, sans-serif; color: #215dc6; }
+/* the chat: msn messenger. its pale blue frame, the transcript white, who says what, the field in its box */
+html[data-retro="windowsxp"] .room { padding: 10px 12px 8px; border-radius: 0; }
+html[data-retro="windowsxp"] .bubble, html[data-retro="windowsxp"] .msg.mine .bubble { max-width: 100%; padding: 0 0 0 14px; background: transparent; background-image: none; color: #000000; border: 0; border-radius: 0; box-shadow: none; font-size: 12px; }
+html[data-retro="windowsxp"] .room .bubble { box-shadow: none; }
+html[data-retro="windowsxp"] .meta { color: #6d6d6d; font-size: 11px; }
+html[data-retro="windowsxp"] .composer { padding: 2px 3px; border: 1px solid #7f9db9; border-radius: 0; background: #ffffff; }
+html[data-retro="windowsxp"] .composer textarea, html[data-retro="windowsxp"] .composer .compose-input { font-size: 12px; }
+html[data-retro="windowsxp"] .composer .round { width: 26px; height: 24px; border-radius: 3px; box-shadow: none; background: transparent; color: #1f3b78; }
+html[data-retro="windowsxp"] .composer .round svg { margin: 4px auto; }
+
+/* ======================================================================================================================
+   windows 98, me, 2000 and 95: the gray, the raised and sunken edges, ms sans serif 8pt, the navy title bar (a fade
+   from 98 on), the toolbar under it, the folders' tree in its sunken white pane, group boxes, menus raised
+   ==================================================================================================================== */
+html[data-retro="windows98"] body, html[data-retro="windows95"] body { background: #c0c0c0; font: 11px/1.45 Tahoma, "MS Sans Serif", "Microsoft Sans Serif", Arial, sans-serif; }
+html[data-retro="windows98"][data-mode="page"][data-form="desktop"] .sys-window, html[data-retro="windows95"][data-mode="page"][data-form="desktop"] .sys-window { padding: 0 60px 0 4px; }
+html[data-retro="windows98"] .win-title, html[data-retro="windows95"] .win-title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-retro="windows98"] .win-controls a:active, html[data-retro="windows98"] .win-controls button:active, html[data-retro="windows95"] .win-controls a:active, html[data-retro="windows95"] .win-controls button:active { border-color: #000000 #ffffff #ffffff #000000; box-shadow: inset 1px 1px 0 #808080; }
+/* a disabled one: its glyph gray, etched */
+html[data-retro="windows98"] .win-min[disabled], html[data-retro="windows98"] .win-min[disabled]:active, html[data-retro="windows95"] .win-min[disabled], html[data-retro="windows95"] .win-min[disabled]:active { color: #808080; text-shadow: 1px 1px 0 #ffffff; border-color: #ffffff #000000 #000000 #ffffff; box-shadow: inset -1px -1px 0 #808080; }
+/* the toolbar: a band with its etched edges, 98's flat buttons rising under the pointer, 95's raised */
+html[data-retro="windows98"][data-mode="page"][data-form="desktop"] .top, html[data-retro="windows95"][data-mode="page"][data-form="desktop"] .top { top: 24px; left: 3px; right: 3px; height: 30px; padding-right: 4px; background: #c0c0c0; border-top: 1px solid #ffffff; border-bottom: 1px solid #808080; box-shadow: 0 1px 0 #ffffff, inset 0 -1px 0 #dfdfdf; }
+html[data-retro="windows98"][data-mode="page"][data-form="desktop"] .top .ends .round, html[data-retro="windows95"][data-mode="page"][data-form="desktop"] .top .ends .round { width: 28px; height: 24px; margin: 3px 0 0 2px; border-radius: 0; background: #c0c0c0; color: #000000; border: 1px solid transparent; box-shadow: none; -moz-box-sizing: border-box; box-sizing: border-box; }
+html[data-retro="windows95"][data-mode="page"][data-form="desktop"] .top .ends .round { width: 26px; height: 24px; border: 1px solid; border-color: #ffffff #000000 #000000 #ffffff; box-shadow: inset -1px -1px 0 #808080; }
+html[data-retro="windows98"][data-mode="page"][data-form="desktop"] .top .ends .round svg, html[data-retro="windows98"][data-mode="page"][data-form="desktop"] .top .ends #bell .bell-glyph, html[data-retro="windows95"][data-mode="page"][data-form="desktop"] .top .ends .round svg, html[data-retro="windows95"][data-mode="page"][data-form="desktop"] .top .ends #bell .bell-glyph { width: 16px; height: 16px; margin: 3px auto; }
+html[data-retro="windows98"][data-mode="page"][data-form="desktop"] .top .ends .round:hover { border-color: #ffffff #808080 #808080 #ffffff; }
+html[data-retro="windows98"][data-mode="page"][data-form="desktop"] .top .ends .round:active, html[data-retro="windows98"][data-mode="page"][data-form="desktop"] .top .ends .round.on, html[data-retro="windows95"][data-mode="page"][data-form="desktop"] .top .ends .round:active, html[data-retro="windows95"][data-mode="page"][data-form="desktop"] .top .ends .round.on { border-color: #808080 #ffffff #ffffff #808080; box-shadow: none; background: #d4d4d4; }
+html[data-retro="windows98"][data-mode="page"][data-form="desktop"] .sys-home, html[data-retro="windows95"][data-mode="page"][data-form="desktop"] .sys-home { top: 28px; left: 8px; height: 24px; padding: 0 8px 0 4px; color: #000000; font: 11px/22px Tahoma, "MS Sans Serif", sans-serif; border: 1px solid transparent; -moz-box-sizing: border-box; box-sizing: border-box; }
+html[data-retro="windows98"][data-mode="page"][data-form="desktop"] .sys-home:hover { border-color: #ffffff #808080 #808080 #ffffff; }
+html[data-retro="windows95"][data-mode="page"][data-form="desktop"] .sys-home { border-color: #ffffff #000000 #000000 #ffffff; box-shadow: inset -1px -1px 0 #808080; }
+html[data-retro="windows98"][data-mode="page"][data-form="desktop"] .sys-home:before, html[data-retro="windows95"][data-mode="page"][data-form="desktop"] .sys-home:before { content: "\2190"; margin-right: 5px; font: bold 14px/20px Tahoma, Arial, sans-serif; vertical-align: top; }
+/* the folders' pane: sunken white, a tree with its dotted lines, the place you're in in navy */
+html[data-retro="windows98"][data-mode="page"][data-form="desktop"] .sys-side, html[data-retro="windows95"][data-mode="page"][data-form="desktop"] .sys-side { top: 58px; left: 3px; bottom: 3px; width: 214px; padding: 6px 4px; background: #ffffff; border: 2px solid; border-color: #808080 #ffffff #ffffff #808080; box-shadow: inset 1px 1px 0 #000000; }
+html[data-retro="windows98"] .sys-side .sys-brand, html[data-retro="windows95"] .sys-side .sys-brand { padding: 0 4px 2px; color: #000000; background: transparent; font: 11px/18px Tahoma, "MS Sans Serif", sans-serif; }
+html[data-retro="windows98"] .sys-side a, html[data-retro="windows95"] .sys-side a { position: relative; margin: 0 0 0 10px; padding: 1px 0 1px 14px; border-left: 1px dotted #808080; color: #000000; font: 11px/16px Tahoma, "MS Sans Serif", sans-serif; background: transparent; }
+html[data-retro="windows98"] .sys-side a:before, html[data-retro="windows95"] .sys-side a:before { content: ""; position: absolute; left: 0; top: 9px; width: 10px; border-top: 1px dotted #808080; }
+html[data-retro="windows98"] .sys-side a svg, html[data-retro="windows95"] .sys-side a svg { width: 16px; height: 16px; margin-right: 4px; vertical-align: -4px; color: #000080; }
+html[data-retro="windows98"] .sys-side a span, html[data-retro="windows95"] .sys-side a span { padding: 0 2px; }
+html[data-retro="windows98"] .sys-side a[aria-current], html[data-retro="windows95"] .sys-side a[aria-current] { background: transparent; color: #000000; }
+html[data-retro="windows98"] .sys-side a[aria-current] span, html[data-retro="windows95"] .sys-side a[aria-current] span { background: #000080; color: #ffffff; outline: 1px dotted #ffff00; }
+html[data-retro="windows98"] .sys-side .sys-gap, html[data-retro="windows95"] .sys-side .sys-gap { height: 8px; margin-left: 10px; border-left: 1px dotted #808080; }
+html[data-retro="windows98"][data-mode="page"][data-form="desktop"] .page, html[data-retro="windows95"][data-mode="page"][data-form="desktop"] .page { margin-left: 220px; padding-top: 56px; }
+/* the words: 8pt; the headings bold */
+html[data-retro="windows98"] .hero h1, html[data-retro="windows98"] .hero h1.display, html[data-retro="windows95"] .hero h1, html[data-retro="windows95"] .hero h1.display { color: #000000; font: bold 16px/1.3 Verdana, Tahoma, sans-serif; }
+html[data-retro="windows98"] .hero h1 .accent, html[data-retro="windows95"] .hero h1 .accent { margin-top: 2px; color: #000080; font: 11px/1.4 Tahoma, "MS Sans Serif", sans-serif; -webkit-text-fill-color: #000080; }
+html[data-retro="windows98"] .by, html[data-retro="windows95"] .by { font-size: 11px; color: #404040; }
+html[data-retro="windows98"] .by b, html[data-retro="windows95"] .by b { color: #000000; }
+html[data-retro="windows98"] .lead, html[data-retro="windows98"] .section .intro, html[data-retro="windows95"] .lead, html[data-retro="windows95"] .section .intro { color: #000000; font-size: 11px; line-height: 1.5; }
+html[data-retro="windows98"] .section, html[data-retro="windows95"] .section { padding-top: 22px; }
+html[data-retro="windows98"] .section h2, html[data-retro="windows95"] .section h2 { margin-bottom: 8px; color: #000000; font: bold 13px/1.3 Verdana, Tahoma, sans-serif; }
+html[data-retro="windows98"] .label, html[data-retro="windows95"] .label { color: #000080; font: bold 11px/1.5 Tahoma, "MS Sans Serif", sans-serif; text-transform: none; letter-spacing: 0; margin-bottom: 3px; }
+html[data-retro="windows98"] .title, html[data-retro="windows95"] .title { font: bold 11px/1.45 Tahoma, "MS Sans Serif", sans-serif; margin-bottom: 4px; }
+html[data-retro="windows98"] .small, html[data-retro="windows95"] .small { font-size: 11px; }
+html[data-retro="windows98"] .big, html[data-retro="windows95"] .big { font-size: 12px; }
+html[data-retro="windows98"] .muted, html[data-retro="windows95"] .muted { color: #404040; }
+html[data-retro="windows98"] .price, html[data-retro="windows95"] .price { font: bold 22px/1.2 Verdana, Tahoma, sans-serif; }
+html[data-retro="windows98"] .plan-name, html[data-retro="windows95"] .plan-name { font: bold 14px/1.3 Verdana, Tahoma, sans-serif; }
+html[data-retro="windows98"] details summary, html[data-retro="windows95"] details summary { font: bold 11px/1.5 Tahoma, "MS Sans Serif", sans-serif; }
+html[data-retro="windows98"] .story p, html[data-retro="windows95"] .story p { font-size: 11px; line-height: 1.6; }
+/* group boxes: the etched line, nothing raised; the sunken white for lists */
+html[data-retro="windows98"] .card, html[data-retro="windows98"] .card.raised, html[data-retro="windows98"] .card.plain, html[data-retro="windows95"] .card, html[data-retro="windows95"] .card.raised, html[data-retro="windows95"] .card.plain { position: static; padding: 12px; background: transparent; border: 1px solid #808080; border-radius: 0; box-shadow: inset 1px 1px 0 #ffffff, 1px 1px 0 #ffffff; }
+html[data-retro="windows98"] .card:before, html[data-retro="windows95"] .card:before { display: none; }
+html[data-retro="windows98"] .card.ends, html[data-retro="windows95"] .card.ends { padding-bottom: 12px; }
+html[data-retro="windows98"] .grid, html[data-retro="windows95"] .grid { margin: -5px; }
+html[data-retro="windows98"] .grid > .cell, html[data-retro="windows95"] .grid > .cell { padding: 5px; }
+html[data-retro="windows98"] .badge:not(.on), html[data-retro="windows95"] .badge:not(.on) { background: #ffffff; color: #000000; border: 1px solid #808080; border-radius: 0; }
+html[data-retro="windows98"] .badge, html[data-retro="windows95"] .badge { border-radius: 0; }
+/* buttons: 23px, at least 75 wide, raised; the default one with its black rim */
+html[data-retro="windows98"] .btn, html[data-retro="windows98"] a.btn, html[data-retro="windows98"] .btn.s, html[data-retro="windows98"] .chip, html[data-retro="windows95"] .btn, html[data-retro="windows95"] a.btn, html[data-retro="windows95"] .btn.s, html[data-retro="windows95"] .chip { min-width: 75px; padding: 3px 10px; font: 11px/15px Tahoma, "MS Sans Serif", sans-serif; text-align: center; }
+html[data-retro="windows98"] .btn:not(.soft):not(.plain), html[data-retro="windows95"] .btn:not(.soft):not(.plain) { outline: 1px solid #000000; outline-offset: 0; }
+html[data-retro="windows98"] .round, html[data-retro="windows95"] .round { width: 26px; height: 24px; border-radius: 0; border: 1px solid; border-color: #ffffff #000000 #000000 #ffffff; box-shadow: inset -1px -1px 0 #808080; -moz-box-sizing: border-box; box-sizing: border-box; }
+html[data-retro="windows98"] .round svg, html[data-retro="windows95"] .round svg { width: 16px; height: 16px; margin: 3px auto; }
+html[data-retro="windows98"] .round:active, html[data-retro="windows95"] .round:active { border-color: #000000 #ffffff #ffffff #000000; box-shadow: inset 1px 1px 0 #808080; }
+html[data-retro="windows98"] .field, html[data-retro="windows95"] .field { padding: 3px 4px; font-size: 11px; line-height: 15px; }
+html[data-retro="windows98"] .click-spot, html[data-retro="windows95"] .click-spot { width: 20px; height: 20px; border-radius: 0; background: transparent; color: #000080; }
+html[data-retro="windows98"] .click-spot svg, html[data-retro="windows95"] .click-spot svg { width: 16px; height: 16px; margin: 2px auto; }
+html[data-retro="windows98"] .more, html[data-retro="windows95"] .more { border-radius: 0; background: #c0c0c0; color: #000000; border: 1px solid; border-color: #ffffff #000000 #000000 #ffffff; line-height: 16px; }
+html[data-retro="windows98"] kbd, html[data-retro="windows95"] kbd { border-radius: 0; background: #c0c0c0; border: 1px solid; border-color: #ffffff #808080 #808080 #ffffff; }
+/* the bell and the look: a menu, raised gray, navy under the pointer */
+html[data-retro="windows98"] .bell-panel, html[data-retro="windows95"] .bell-panel { padding: 2px 6px; font-size: 11px; box-shadow: inset 1px 1px 0 #dfdfdf, inset -1px -1px 0 #808080; }
+html[data-retro="windows98"] .bell-panel .note, html[data-retro="windows95"] .bell-panel .note { margin-left: -4px; margin-right: -4px; }
+html[data-retro="windows98"] .bell-panel .note a, html[data-retro="windows98"] .bell-panel .note-x, html[data-retro="windows95"] .bell-panel .note a, html[data-retro="windows95"] .bell-panel .note-x { border-radius: 0; color: #000000; }
+html[data-retro="windows98"] .bell-panel .note a:hover, html[data-retro="windows98"] .bell-panel .note a:focus, html[data-retro="windows98"] .bell-panel .note-x:hover, html[data-retro="windows95"] .bell-panel .note a:hover, html[data-retro="windows95"] .bell-panel .note a:focus, html[data-retro="windows95"] .bell-panel .note-x:hover { background: #000080; color: #ffffff; }
+html[data-retro="windows98"] .bell-panel .note a:hover .muted, html[data-retro="windows95"] .bell-panel .note a:hover .muted { color: #ffffff; }
+html[data-retro="windows98"] .note-icon, html[data-retro="windows95"] .note-icon { width: 24px; height: 24px; border-radius: 0; background: transparent; }
+html[data-retro="windows98"] .look-row, html[data-retro="windows95"] .look-row { padding: 2px 0; border-top: 0; }
+html[data-retro="windows98"] .look-group, html[data-retro="windows95"] .look-group { font: bold 11px/1.5 Tahoma, "MS Sans Serif", sans-serif; color: #000000; }
+/* the chat: msn messenger's first ones. the transcript sunken white, who says what, the field sunken too */
+html[data-retro="windows98"] .room, html[data-retro="windows95"] .room { padding: 8px 10px 6px; border-radius: 0; box-shadow: inset 1px 1px 0 #000000; }
+html[data-retro="windows98"] .bubble, html[data-retro="windows98"] .msg.mine .bubble, html[data-retro="windows95"] .bubble, html[data-retro="windows95"] .msg.mine .bubble { max-width: 100%; padding: 0 0 0 14px; background: transparent; color: #000000; border: 0; border-radius: 0; box-shadow: none; font-size: 11px; }
+html[data-retro="windows98"] .room .bubble, html[data-retro="windows95"] .room .bubble { box-shadow: none; }
+html[data-retro="windows98"] .meta, html[data-retro="windows95"] .meta { color: #404040; font-size: 11px; }
+html[data-retro="windows98"] .composer, html[data-retro="windows95"] .composer { padding: 2px; background: #ffffff; border: 2px solid; border-color: #808080 #ffffff #ffffff #808080; border-radius: 0; box-shadow: inset 1px 1px 0 #000000; }
+html[data-retro="windows98"] .composer textarea, html[data-retro="windows98"] .composer .compose-input, html[data-retro="windows95"] .composer textarea, html[data-retro="windows95"] .composer .compose-input { font-size: 11px; }
+html[data-retro="windows98"] .composer .round, html[data-retro="windows95"] .composer .round { width: 26px; height: 24px; }
+
+/* ---------- the chat's lessons and field: each system's own size of words, the field one line high ---------- */
+html[data-retro="mac10"] #lessons .lesson-card, html[data-retro="mac10"] #lessons .bubble, html[data-retro="mac10"] #lessons .examples .bubble, html[data-retro="macaqua"] #lessons .lesson-card, html[data-retro="macaqua"] #lessons .bubble, html[data-retro="macaqua"] #lessons .examples .bubble { font-size: 13px; line-height: 1.4; }
+html[data-retro="mac10"] .lesson-card h1.big, html[data-retro="mac10"] #lessons .lesson-card .big, html[data-retro="macaqua"] .lesson-card h1.big, html[data-retro="macaqua"] #lessons .lesson-card .big { font-size: 14px; }
+html[data-retro="mac9"] #lessons .lesson-card, html[data-retro="mac9"] #lessons .bubble, html[data-retro="mac9"] #lessons .examples .bubble, html[data-retro="system7"] #lessons .lesson-card, html[data-retro="system7"] #lessons .bubble, html[data-retro="system7"] #lessons .examples .bubble { font-size: 12px; line-height: 1.4; }
+html[data-retro="mac9"] .lesson-card h1.big, html[data-retro="mac9"] #lessons .lesson-card .big, html[data-retro="system7"] .lesson-card h1.big, html[data-retro="system7"] #lessons .lesson-card .big { font: bold 13px/1.4 Charcoal, Chicago, ChicagoFLF, Verdana, sans-serif; }
+html[data-retro="windows8"] #lessons .lesson-card, html[data-retro="windows8"] #lessons .bubble, html[data-retro="windows8"] #lessons .examples .bubble { font-size: 15px; line-height: 1.4; }
+html[data-retro="windows8"] .lesson-card h1.big, html[data-retro="windows8"] #lessons .lesson-card .big { font: 300 20px/1.3 "Segoe UI Light", "Segoe UI", Tahoma, sans-serif; }
+html[data-retro="windows7"] #lessons .lesson-card, html[data-retro="windows7"] #lessons .bubble, html[data-retro="windows7"] #lessons .examples .bubble, html[data-retro="vista"] #lessons .lesson-card, html[data-retro="vista"] #lessons .bubble, html[data-retro="vista"] #lessons .examples .bubble { font-size: 12px; line-height: 1.45; }
+html[data-retro="windows7"] .lesson-card h1.big, html[data-retro="windows7"] #lessons .lesson-card .big, html[data-retro="vista"] .lesson-card h1.big, html[data-retro="vista"] #lessons .lesson-card .big { font-size: 14px; font-weight: normal; }
+html[data-retro="windows7"] .lesson-card h1.big, html[data-retro="windows7"] #lessons .lesson-card .big { color: #1e3287; }
+html[data-retro="vista"] .lesson-card h1.big, html[data-retro="vista"] #lessons .lesson-card .big { color: #003399; }
+html[data-retro="windowsxp"] #lessons .lesson-card, html[data-retro="windowsxp"] #lessons .bubble, html[data-retro="windowsxp"] #lessons .examples .bubble { font-size: 12px; line-height: 1.45; }
+html[data-retro="windowsxp"] .lesson-card h1.big, html[data-retro="windowsxp"] #lessons .lesson-card .big { font-size: 13px; }
+html[data-retro="windows98"] #lessons .lesson-card, html[data-retro="windows98"] #lessons .bubble, html[data-retro="windows98"] #lessons .examples .bubble, html[data-retro="windows95"] #lessons .lesson-card, html[data-retro="windows95"] #lessons .bubble, html[data-retro="windows95"] #lessons .examples .bubble { font-size: 11px; line-height: 1.45; }
+html[data-retro="windows98"] .lesson-card h1.big, html[data-retro="windows98"] #lessons .lesson-card .big, html[data-retro="windows95"] .lesson-card h1.big, html[data-retro="windows95"] #lessons .lesson-card .big { font-size: 12px; }
+html[data-retro="mac10"] .composer textarea, html[data-retro="mac10"] .composer .compose-input, html[data-retro="macaqua"] .composer textarea, html[data-retro="macaqua"] .composer .compose-input, html[data-retro="mac9"] .composer textarea, html[data-retro="mac9"] .composer .compose-input, html[data-retro="system7"] .composer textarea, html[data-retro="system7"] .composer .compose-input, html[data-retro="windows8"] .composer textarea, html[data-retro="windows8"] .composer .compose-input, html[data-retro="windows7"] .composer textarea, html[data-retro="windows7"] .composer .compose-input, html[data-retro="vista"] .composer textarea, html[data-retro="vista"] .composer .compose-input, html[data-retro="windowsxp"] .composer textarea, html[data-retro="windowsxp"] .composer .compose-input, html[data-retro="windows98"] .composer textarea, html[data-retro="windows98"] .composer .compose-input, html[data-retro="windows95"] .composer textarea, html[data-retro="windows95"] .composer .compose-input { padding: 3px 6px; line-height: 18px; }
+html[data-retro="mac10"] .composer textarea, html[data-retro="macaqua"] .composer textarea, html[data-retro="mac9"] .composer textarea, html[data-retro="system7"] .composer textarea, html[data-retro="windows8"] .composer textarea, html[data-retro="windows7"] .composer textarea, html[data-retro="vista"] .composer textarea, html[data-retro="windowsxp"] .composer textarea, html[data-retro="windows98"] .composer textarea, html[data-retro="windows95"] .composer textarea { height: 18px; max-height: 18px; }
+html[data-retro="mac10"] .composer, html[data-retro="macaqua"] .composer, html[data-retro="mac9"] .composer, html[data-retro="system7"] .composer, html[data-retro="windows8"] .composer, html[data-retro="windows7"] .composer, html[data-retro="vista"] .composer, html[data-retro="windowsxp"] .composer, html[data-retro="windows98"] .composer, html[data-retro="windows95"] .composer { -webkit-box-align: center; -webkit-align-items: center; align-items: center; }
+/* windows 8: the conversation under the app bar's buttons */
+html[data-retro="windows8"][data-mode="page"][data-form="desktop"] .chat-page #main, html[data-retro="windows8"][data-mode="page"][data-form="tablet"] .chat-page #main { padding-top: 76px; }
+/* windows 8 on a tablet: the pane a little narrower, the page closer to it */
+html[data-retro="windows8"][data-mode="page"][data-form="tablet"] .sys-side { width: 220px; }
+html[data-retro="windows8"][data-mode="page"][data-form="tablet"] .page { margin-left: 220px; padding: 0 28px 60px 40px; }
+html[data-retro="windows8"][data-mode="page"][data-form="tablet"] .sys-home { left: 40px; }
+html[data-retro="windows8"][data-mode="page"][data-form="tablet"] .top { right: 28px; }
+
+/* ---------- the bigger words some apps have (the address to write to, the typed commands, a group's name): each at its system's heading size ---------- */
+html[data-retro="mac10"] .address, html[data-retro="mac10"] .typer { font-size: 17px; letter-spacing: 0; }
+html[data-retro="mac10"] .group { font-size: 13px; font-weight: bold; color: #4d4d4d; }
+html[data-retro="macaqua"] .address, html[data-retro="macaqua"] .typer { font-size: 16px; letter-spacing: 0; }
+html[data-retro="macaqua"] .group { font-size: 13px; font-weight: bold; color: #333333; }
+html[data-retro="mac9"] .address, html[data-retro="mac9"] .typer, html[data-retro="system7"] .address, html[data-retro="system7"] .typer { font-size: 15px; letter-spacing: 0; }
+html[data-retro="mac9"] .group, html[data-retro="system7"] .group { font: bold 12px/1.4 Charcoal, Chicago, ChicagoFLF, Verdana, sans-serif; color: #000000; }
+html[data-retro="windows8"] .address, html[data-retro="windows8"] .typer { font-size: 26px; font-weight: 300; letter-spacing: 0; }
+html[data-retro="windows8"] .group { font: 300 20px/1.3 "Segoe UI Light", "Segoe UI", Tahoma, sans-serif; color: #ffffff; }
+html[data-retro="windows7"] .address, html[data-retro="windows7"] .typer, html[data-retro="vista"] .address, html[data-retro="vista"] .typer { font-size: 18px; font-weight: normal; letter-spacing: 0; }
+html[data-retro="windows7"] .group, html[data-retro="vista"] .group { font: 15px/1.35 "Segoe UI", Tahoma, sans-serif; color: #1e3287; }
+html[data-retro="windowsxp"] .address, html[data-retro="windowsxp"] .typer { font-size: 16px; letter-spacing: 0; }
+html[data-retro="windowsxp"] .group { font: bold 13px/1.4 Tahoma, Verdana, sans-serif; color: #215dc6; }
+html[data-retro="windows98"] .address, html[data-retro="windows98"] .typer, html[data-retro="windows95"] .address, html[data-retro="windows95"] .typer { font-size: 14px; letter-spacing: 0; }
+html[data-retro="windows98"] .group, html[data-retro="windows95"] .group { font: bold 12px/1.4 Tahoma, "MS Sans Serif", sans-serif; color: #000000; }
+
+/* ---------- rows that open something (the mail apps): each system's list row, lit under the pointer ---------- */
+html[data-retro="mac10"] .link-row:hover, html[data-retro="macaqua"] .link-row:hover, html[data-retro="mac9"] .link-row:hover, html[data-retro="system7"] .link-row:hover, html[data-retro="windows8"] .link-row:hover, html[data-retro="windows7"] .link-row:hover, html[data-retro="vista"] .link-row:hover, html[data-retro="windowsxp"] .link-row:hover, html[data-retro="windows98"] .link-row:hover, html[data-retro="windows95"] .link-row:hover { -webkit-transform: none; transform: none; }
+html[data-retro="mac10"] .link-row, html[data-retro="macaqua"] .link-row, html[data-retro="mac9"] .link-row, html[data-retro="system7"] .link-row, html[data-retro="windows8"] .link-row, html[data-retro="windows7"] .link-row, html[data-retro="vista"] .link-row, html[data-retro="windowsxp"] .link-row, html[data-retro="windows98"] .link-row, html[data-retro="windows95"] .link-row { -webkit-transition: none; transition: none; }
+html[data-retro="mac10"] .link-row .title, html[data-retro="macaqua"] .link-row .title, html[data-retro="mac9"] .link-row .title, html[data-retro="system7"] .link-row .title, html[data-retro="windows8"] .link-row .title, html[data-retro="windows7"] .link-row .title, html[data-retro="vista"] .link-row .title, html[data-retro="windowsxp"] .link-row .title, html[data-retro="windows98"] .link-row .title, html[data-retro="windows95"] .link-row .title { font-size: inherit; }
+html[data-retro="mac10"] .link-row .tile, html[data-retro="macaqua"] .link-row .tile, html[data-retro="mac9"] .link-row .tile, html[data-retro="system7"] .link-row .tile, html[data-retro="windows8"] .link-row .tile, html[data-retro="windows7"] .link-row .tile, html[data-retro="vista"] .link-row .tile, html[data-retro="windowsxp"] .link-row .tile, html[data-retro="windows98"] .link-row .tile, html[data-retro="windows95"] .link-row .tile { width: 32px; height: 32px; margin-right: 10px; }
+html[data-retro="mac10"] .link-row { padding: 6px 8px; margin: 0 0 4px; border: 1px solid #d6d6d6; border-radius: 5px; background: #ffffff; box-shadow: none; }
+html[data-retro="mac10"] .link-row:hover { border-color: #3b8df5; background: #3b8df5; color: #ffffff; box-shadow: none; }
+html[data-retro="mac10"] .link-row:hover .muted { color: #ffffff; }
+html[data-retro="macaqua"] .link-row { padding: 6px 8px; margin: 0 0 4px; border: 1px solid #b9b9b9; border-radius: 4px; background: #ffffff; box-shadow: none; }
+html[data-retro="macaqua"] .link-row:hover { color: #ffffff; border-color: #2f68c8; background: #3d6ac4; background-image: -webkit-linear-gradient(top, #6c9de0 0, #2f68c8 100%); background-image: linear-gradient(to bottom, #6c9de0 0, #2f68c8 100%); box-shadow: none; }
+html[data-retro="macaqua"] .link-row:hover .muted { color: #ffffff; }
+html[data-retro="mac9"] .link-row, html[data-retro="system7"] .link-row { padding: 5px 8px; margin: 0 0 4px; border: 1px solid #000000; border-radius: 0; background: #ffffff; color: #000000; box-shadow: none; }
+html[data-retro="mac9"] .link-row:hover { background: #3333cc; color: #ffffff; box-shadow: none; }
+html[data-retro="system7"] .link-row:hover { background: #000000; color: #ffffff; box-shadow: none; }
+html[data-retro="mac9"] .link-row:hover .muted, html[data-retro="system7"] .link-row:hover .muted { color: #ffffff; }
+html[data-retro="windows8"] .link-row { padding: 10px 12px; margin: 0 0 6px; border-radius: 0; background: #2b2b2b; color: #ffffff; box-shadow: none; }
+html[data-retro="windows8"] a.link-row, html[data-retro="windows8"] a.link-row:visited { color: #ffffff; }
+html[data-retro="windows8"] .link-row:hover { background: #3a3a3a; box-shadow: none; }
+/* 7 and vista: command links, plain until the pointer draws their pale blue box */
+html[data-retro="windows7"] .link-row, html[data-retro="vista"] .link-row { padding: 6px 8px; margin: 0 0 2px; border: 1px solid transparent; border-radius: 3px; background: transparent; box-shadow: none; }
+html[data-retro="windows7"] .link-row .title { color: #1e3287; }
+html[data-retro="vista"] .link-row .title { color: #003399; }
+html[data-retro="windows7"] .link-row:hover, html[data-retro="vista"] .link-row:hover { border-color: #b8d6fb; background: #f2f8fe; background-image: -webkit-linear-gradient(top, #fafdff 0, #e4f0fd 100%); background-image: linear-gradient(to bottom, #fafdff 0, #e4f0fd 100%); box-shadow: none; }
+html[data-retro="windowsxp"] .link-row { padding: 6px 8px; margin: 0 0 4px; border: 1px solid #d0d0bf; border-radius: 3px; background: #ffffff; box-shadow: none; }
+html[data-retro="windowsxp"] .link-row .title { color: #0046d5; }
+html[data-retro="windowsxp"] .link-row:hover { border-color: #316ac5; background: #eef3fc; box-shadow: none; }
+html[data-retro="windows98"] .link-row, html[data-retro="windows95"] .link-row { padding: 4px 6px; margin: 0 0 2px; border: 0; border-radius: 0; background: #ffffff; color: #000000; box-shadow: none; }
+html[data-retro="windows98"] .link-row:hover, html[data-retro="windows95"] .link-row:hover { background: #000080; color: #ffffff; box-shadow: none; }
+html[data-retro="windows98"] .link-row:hover .muted, html[data-retro="windows95"] .link-row:hover .muted { color: #ffffff; }
+
+/* ---------- installed, the system draws the window and its title bar itself: the toolbar moves up to the top ---------- */
+html[data-retro="mac10"][data-mode="page"][data-form="desktop"][data-installed] .top { top: 0; }
+html[data-retro="mac10"][data-mode="page"][data-form="desktop"][data-installed] .sys-home { top: 4px; }
+html[data-retro="mac10"][data-mode="page"][data-form="desktop"][data-installed] .sys-side { top: 33px; }
+html[data-retro="mac10"][data-mode="page"][data-form="desktop"][data-installed] .page { padding-top: 33px; }
+html[data-retro="macaqua"][data-mode="page"][data-form="desktop"][data-installed] .top { top: 0; }
+html[data-retro="macaqua"][data-mode="page"][data-form="desktop"][data-installed] .sys-home { top: 5px; }
+html[data-retro="macaqua"][data-mode="page"][data-form="desktop"][data-installed] .sys-side { top: 35px; }
+html[data-retro="macaqua"][data-mode="page"][data-form="desktop"][data-installed] .page { padding-top: 35px; }
+html[data-retro="mac9"][data-mode="page"][data-form="desktop"][data-installed] .top, html[data-retro="system7"][data-mode="page"][data-form="desktop"][data-installed] .top { top: 21px; }
+html[data-retro="mac9"][data-mode="page"][data-form="desktop"][data-installed] .sys-home, html[data-retro="system7"][data-mode="page"][data-form="desktop"][data-installed] .sys-home { top: 24px; }
+html[data-retro="mac9"][data-mode="page"][data-form="desktop"][data-installed] .page, html[data-retro="system7"][data-mode="page"][data-form="desktop"][data-installed] .page { padding-top: 48px; }
+html[data-retro="windows7"][data-mode="page"][data-form="desktop"][data-installed] .top, html[data-retro="vista"][data-mode="page"][data-form="desktop"][data-installed] .top { top: 0; }
+html[data-retro="windows7"][data-mode="page"][data-form="desktop"][data-installed] .sys-home, html[data-retro="vista"][data-mode="page"][data-form="desktop"][data-installed] .sys-home { top: 3px; }
+html[data-retro="windows7"][data-mode="page"][data-form="desktop"][data-installed] .sys-side, html[data-retro="vista"][data-mode="page"][data-form="desktop"][data-installed] .sys-side { top: 33px; }
+html[data-retro="windows7"][data-mode="page"][data-form="desktop"][data-installed] .page, html[data-retro="vista"][data-mode="page"][data-form="desktop"][data-installed] .page { padding-top: 33px; }
+html[data-retro="windowsxp"][data-mode="page"][data-form="desktop"][data-installed] .top { top: 0; }
+html[data-retro="windowsxp"][data-mode="page"][data-form="desktop"][data-installed] .sys-home { top: 3px; }
+html[data-retro="windowsxp"][data-mode="page"][data-form="desktop"][data-installed] .sys-side { top: 39px; }
+html[data-retro="windowsxp"][data-mode="page"][data-form="desktop"][data-installed] .page { padding-top: 39px; }
+html[data-retro="windows98"][data-mode="page"][data-form="desktop"][data-installed] .top, html[data-retro="windows95"][data-mode="page"][data-form="desktop"][data-installed] .top { top: 3px; }
+html[data-retro="windows98"][data-mode="page"][data-form="desktop"][data-installed] .sys-home, html[data-retro="windows95"][data-mode="page"][data-form="desktop"][data-installed] .sys-home { top: 7px; }
+html[data-retro="windows98"][data-mode="page"][data-form="desktop"][data-installed] .sys-side, html[data-retro="windows95"][data-mode="page"][data-form="desktop"][data-installed] .sys-side { top: 37px; }
+html[data-retro="windows98"][data-mode="page"][data-form="desktop"][data-installed] .page, html[data-retro="windows95"][data-mode="page"][data-form="desktop"][data-installed] .page { padding-top: 35px; }

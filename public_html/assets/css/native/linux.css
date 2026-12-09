@@ -1,1 +1,411 @@
 /* linux: gnome, gnome 3, ubuntu, fedora, kde plasma, linux mint, elementary os, xfce: what makes every page feel its system's own, after everything else */
+
+/* ======================================================================================================================
+   the window's measures, each desktop's. the sidebar's width, the title bar the window manager draws (kde, mint and
+   xfce draw theirs; gnome and elementary apps draw a header bar of their own instead), the header bar or toolbar under
+   it, and the colours they're drawn in
+   ==================================================================================================================== */
+html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"], [data-era="kde"], [data-era="mint"], [data-era="elementary"], [data-era="xfce"]) { --lx-side: 232px; --lx-tb: 0px; --lx-hb: 47px; --lx-btn: 34px; --lx-head: var(--bg); --lx-side-bg: var(--bar); --lx-line: var(--sep); --lx-pop: var(--surface); --lx-shade: var(--sep); }
+/* gnome 47 and 48 (libadwaita): the split view's sidebar 260 wide, the content's header bar on the window's own white,
+   a shade under it only once the page has scrolled under it */
+html:is([data-era="gnome"], [data-era="fedora"], [data-era="ubuntu"]) { --lx-side: 260px; --lx-head: var(--bg); --lx-side-bg: #ebebed; --lx-line: rgba(0, 0, 6, 0.07); --lx-pop: #ffffff; --lx-shade: rgba(0, 0, 6, 0.12); }
+html[data-era="gnome"], html[data-era="fedora"] { --bg: #fafafb; --surface: #ffffff; --bar: #ebebed; }
+@media (prefers-color-scheme: dark) {
+  html:is([data-era="gnome"], [data-era="fedora"], [data-era="ubuntu"]) { --lx-side-bg: #2e2e32; --lx-line: rgba(0, 0, 6, 0.36); --lx-pop: #36363a; --lx-shade: rgba(0, 0, 6, 0.36); }
+  html[data-era="gnome"], html[data-era="fedora"] { --bg: #222226; --surface: #333337; --bar: #2e2e32; }
+}
+/* fedora: stock gnome, so gnome's own type; its blue stays */
+html[data-era="fedora"] { --font: "Adwaita Sans", Cantarell, Inter, "Noto Sans", system-ui, sans-serif; }
+/* ubuntu: yaru's grey sidebar and the round corners it keeps from adwaita */
+html[data-era="ubuntu"] { --lx-side-bg: #f0f0f0; --lx-line: rgba(0, 0, 0, 0.1); --r-card: 12px; --r-btn: 6px; }
+@media (prefers-color-scheme: dark) { html[data-era="ubuntu"] { --lx-side-bg: #303030; --lx-line: rgba(0, 0, 0, 0.36); --lx-pop: #383838; } }
+/* gnome 3 (3.32 on): one header bar across the window, flat grey, a light edge on top and a darker line under it */
+html[data-era="gnome3"] { --lx-hb: 46px; --lx-head: #e1dedb; --lx-side-bg: #fbfafa; --lx-line: #cdc7c2; --lx-pop: #ffffff; --lx-shade: #bfb8b1; }
+@media (prefers-color-scheme: dark) { html[data-era="gnome3"] { --lx-head: #2b2b2b; --lx-side-bg: #313131; --lx-line: #1b1b1b; --lx-pop: #383838; --lx-shade: #070707; } }
+/* elementary os 8: the header bar on the window, the sidebar a shade darker, inter */
+html[data-era="elementary"] { --lx-side: 240px; --lx-hb: 48px; --lx-head: #fafafa; --lx-side-bg: #f0f0f0; --lx-line: rgba(0, 0, 0, 0.1); --lx-pop: #fafafa; --lx-shade: rgba(0, 0, 0, 0.1); --text: 14px; --r-card: 6px; --r-btn: 6px; --r-field: 6px; }
+@media (prefers-color-scheme: dark) { html[data-era="elementary"] { --lx-head: #333333; --lx-side-bg: #2b2b2b; --lx-line: rgba(0, 0, 0, 0.35); --lx-pop: #3d3d3d; --lx-shade: rgba(0, 0, 0, 0.35); } }
+/* kde plasma 6 (breeze): the title bar and the toolbar one header in breeze's header colour, the window under it,
+   noto sans 10pt */
+html[data-era="kde"] { --lx-tb: 30px; --lx-hb: 44px; --lx-head: #dee0e2; --lx-side-bg: #eff0f1; --lx-line: #c4c7ca; --lx-pop: #ffffff; --lx-shade: #c4c7ca; --surface: #ffffff; --text: 13.33px; --small: 12px; --r-card: 5px; --r-btn: 5px; --r-field: 5px; --r-small: 4px; --btn-h: 32px; }
+@media (prefers-color-scheme: dark) { html[data-era="kde"] { --bg: #202326; --surface: #141618; --lx-head: #292c30; --lx-side-bg: #202326; --lx-line: #3f4347; --lx-pop: #292c30; --lx-shade: #3f4347; } }
+/* linux mint (cinnamon, mint-y): muffin's title bar in mint-y's header grey, the window a shade lighter, ubuntu 10 */
+html[data-era="mint"] { --lx-side: 210px; --lx-tb: 32px; --lx-hb: 42px; --lx-head: #ebebed; --lx-side-bg: #f3f3f4; --lx-line: #dfdfdf; --lx-pop: #ffffff; --lx-shade: #bdbdbd;
+  --bg: #f8f8f9; --label: rgba(0, 0, 0, 0.87); --text: 13.33px; --small: 12px; --r-card: 5px; --r-btn: 4px; --r-field: 4px; --r-small: 0px; --btn-h: 32px; --btn-w: 400; }
+@media (prefers-color-scheme: dark) { html[data-era="mint"] { --bg: #2e2e33; --surface: #333339; --label: rgba(255, 255, 255, 0.87); --lx-head: #222226; --lx-side-bg: #2b2b30; --lx-line: #26262a; --lx-pop: #333339; --lx-shade: #1b1b1e; } }
+/* xfce 4.18 and 4.20 (greybird): xfwm4's narrow title bar, a grey toolbar, the view white, the side pane blue-grey */
+html[data-era="xfce"] { --lx-side: 200px; --lx-tb: 25px; --lx-hb: 38px; --lx-head: #cecece; --lx-side-bg: #dae0e6; --lx-line: #a8a8a8; --lx-pop: #fcfcfc; --lx-shade: #939393;
+  --bg: #fcfcfc; --surface: #ffffff; --label: #212121; --label2: #686868; --accent: #398ee7; --link: #2d71b8; --tonal: rgba(57, 142, 231, 0.18); --on-tonal: #1f5fa6;
+  --text: 13.33px; --small: 12px; --title: 22px; --h2: 16px; --r-card: 3px; --r-btn: 3px; --r-field: 3px; --r-small: 0px; --btn-h: 30px; --btn-w: 400; }
+@media (prefers-color-scheme: dark) { html[data-era="xfce"] { --bg: #2d2e30; --surface: #333436; --label: #eeeeec; --label2: #a8a8a8; --accent: #1f6fc5; --link: #6b9ee0; --lx-head: #3b3e3f; --lx-side-bg: #222222; --lx-line: #1e1f20; --lx-pop: #353738; --lx-shade: #111111; } }
+/* installed, the system draws the window's title bar itself: no second one under it */
+html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"], [data-era="kde"], [data-era="mint"], [data-era="elementary"], [data-era="xfce"])[data-installed] { --lx-tb: 0px; }
+
+/* ======================================================================================================================
+   the window's parts, placed by those measures (computers)
+   ==================================================================================================================== */
+/* the sidebar: under the title bar where there is one, its own colour, a hairline at its edge */
+html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"], [data-era="kde"], [data-era="mint"], [data-era="elementary"], [data-era="xfce"])[data-form="desktop"] .sys-side { top: var(--lx-tb); width: var(--lx-side); padding: 0 6px 6px; background: var(--lx-side-bg); box-shadow: inset -1px 0 0 var(--lx-line); }
+html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"], [data-era="kde"], [data-era="mint"], [data-era="elementary"], [data-era="xfce"])[data-mode="page"][data-form="desktop"] .page { margin-left: var(--lx-side); }
+/* the sidebar's top: its half of the header bar, the brand as its title, in the middle and bold */
+html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"], [data-era="kde"], [data-era="mint"], [data-era="elementary"], [data-era="xfce"])[data-form="desktop"] .sys-side .sys-brand { flex: none; box-sizing: border-box; height: var(--lx-hb); margin: 0 -6px 6px; padding: 0 12px; overflow: hidden; font-size: 15px; font-weight: 700; line-height: var(--lx-hb); color: var(--label); text-align: center; white-space: nowrap; text-overflow: ellipsis; }
+html[data-era="elementary"][data-form="desktop"] .sys-side { padding-top: 0; }
+/* the header bar (or the toolbar under the title bar): the page's title in it */
+html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"], [data-era="kde"], [data-era="mint"], [data-era="elementary"], [data-era="xfce"])[data-form="desktop"][data-mode="page"] .hero .h-title {
+  top: var(--lx-tb); left: var(--lx-side); height: var(--lx-hb); padding: 0 200px; line-height: var(--lx-hb); overflow: hidden; text-overflow: ellipsis;
+  background: var(--lx-head); box-shadow: 0 1px 0 var(--lx-shade);
+}
+html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"], [data-era="kde"], [data-era="mint"], [data-era="elementary"], [data-era="xfce"])[data-form="desktop"][data-mode="page"] .hero { padding-top: calc(var(--lx-tb) + var(--lx-hb) + 18px); }
+/* the header bar's buttons: there while the page scrolls, flat, in a row at its end */
+html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"], [data-era="kde"], [data-era="mint"], [data-era="elementary"], [data-era="xfce"])[data-form="desktop"] .top { position: fixed; top: calc(var(--lx-tb) + (var(--lx-hb) - var(--lx-btn)) / 2); right: var(--lx-right, 46px); }
+html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"], [data-era="kde"], [data-era="mint"], [data-era="elementary"], [data-era="xfce"])[data-form="desktop"] .top .ends { gap: 6px; }
+html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"], [data-era="kde"], [data-era="mint"], [data-era="elementary"], [data-era="xfce"])[data-form="desktop"] .top .ends .round { position: relative; width: var(--lx-btn); height: var(--lx-btn); border-radius: 6px; color: var(--label); }
+html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"], [data-era="kde"], [data-era="mint"], [data-era="elementary"], [data-era="xfce"])[data-form="desktop"] .top .ends .round svg, html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"], [data-era="kde"], [data-era="mint"], [data-era="elementary"], [data-era="xfce"])[data-form="desktop"] .top .ends #bell .bell-glyph { width: 16px; height: 16px; margin: calc((var(--lx-btn) - 16px) / 2) auto; }
+html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"], [data-era="kde"], [data-era="mint"], [data-era="elementary"], [data-era="xfce"])[data-form="desktop"] .top .ends #bell .bell-glyph svg { width: 16px; height: 16px; }
+html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"], [data-era="kde"], [data-era="mint"], [data-era="elementary"], [data-era="xfce"])[data-form="desktop"] .top .ends .round:hover { background: rgba(0, 0, 6, 0.07); color: var(--label); }
+html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"], [data-era="kde"], [data-era="mint"], [data-era="elementary"], [data-era="xfce"])[data-form="desktop"] .top .ends .round[aria-expanded="true"] { background: rgba(0, 0, 6, 0.1); color: var(--label); }
+@media (prefers-color-scheme: dark) {
+  html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"], [data-era="kde"], [data-era="mint"], [data-era="elementary"], [data-era="xfce"])[data-form="desktop"] .top .ends .round:hover { background: rgba(255, 255, 255, 0.07); }
+  html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"], [data-era="kde"], [data-era="mint"], [data-era="elementary"], [data-era="xfce"])[data-form="desktop"] .top .ends .round[aria-expanded="true"] { background: rgba(255, 255, 255, 0.1); }
+}
+/* the chat: its name where the page's title would be */
+html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"], [data-era="kde"], [data-era="mint"], [data-era="elementary"], [data-era="xfce"])[data-form="desktop"] .chat-page .win-title { top: var(--lx-tb); left: var(--lx-side); height: var(--lx-hb); line-height: var(--lx-hb); background: var(--lx-head); box-shadow: 0 1px 0 var(--lx-shade); overflow: hidden; text-overflow: ellipsis; }
+html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"], [data-era="kde"], [data-era="mint"], [data-era="elementary"], [data-era="xfce"])[data-form="desktop"] .chat-page .room { padding-top: calc(var(--lx-tb) + var(--lx-hb) + 9px); }
+/* the window's own close: the minimise that can't be used here greyed, as a desktop greys what it can't do */
+html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"], [data-era="kde"], [data-era="mint"], [data-era="elementary"], [data-era="xfce"]) .win-controls .win-min:disabled { opacity: 0.35; pointer-events: none; }
+html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"], [data-era="kde"], [data-era="mint"], [data-era="elementary"], [data-era="xfce"]) .win-controls :is(.win-close, .win-min, .win-max) { transition: background-color 0.1s ease; }
+
+/* the way back (pages below a place): the header bar's back button at its start */
+html:is([data-era="gnome"], [data-era="fedora"], [data-era="ubuntu"], [data-era="gnome3"], [data-era="kde"], [data-era="elementary"], [data-era="mint"], [data-era="xfce"])[data-form="desktop"] .sys-home {
+  display: inline-flex; align-items: center; justify-content: center; position: fixed; z-index: 26; top: calc(var(--lx-tb) + (var(--lx-hb) - 34px) / 2); left: calc(var(--lx-side) + 6px);
+  box-sizing: border-box; min-width: 34px; height: 34px; padding: 0; border-radius: 6px; color: var(--label); text-decoration: none; font-size: var(--text);
+}
+html:is([data-era="gnome"], [data-era="fedora"], [data-era="ubuntu"], [data-era="gnome3"], [data-era="kde"], [data-era="elementary"], [data-era="mint"], [data-era="xfce"])[data-form="desktop"] .sys-home svg { width: 16px; height: 16px; margin: 0; }
+html:is([data-era="gnome"], [data-era="fedora"], [data-era="ubuntu"], [data-era="gnome3"], [data-era="kde"], [data-era="elementary"], [data-era="mint"], [data-era="xfce"])[data-form="desktop"] .sys-home:hover { background: rgba(0, 0, 6, 0.07); }
+@media (prefers-color-scheme: dark) { html:is([data-era="gnome"], [data-era="fedora"], [data-era="ubuntu"], [data-era="gnome3"], [data-era="kde"], [data-era="elementary"], [data-era="mint"], [data-era="xfce"])[data-form="desktop"] .sys-home:hover { background: rgba(255, 255, 255, 0.07); } }
+/* gnome, kde, mint and xfce: the arrow alone, the parent's name its tooltip (and the sidebar shows where it is) */
+html:is([data-era="gnome"], [data-era="fedora"], [data-era="ubuntu"], [data-era="gnome3"], [data-era="kde"], [data-era="mint"], [data-era="xfce"])[data-form="desktop"] .sys-home span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+html:is([data-era="gnome"], [data-era="fedora"], [data-era="ubuntu"], [data-era="gnome3"], [data-era="kde"], [data-era="elementary"], [data-era="mint"], [data-era="xfce"])[data-form="desktop"][data-installed] .sys-home { top: calc((var(--lx-hb) - 34px) / 2); }
+
+/* ======================================================================================================================
+   gnome 47 and 48, fedora and ubuntu: libadwaita
+   ==================================================================================================================== */
+/* the header bar: on the window's own colour, flat; the shade comes in once the page scrolls under it */
+@supports (animation-timeline: scroll()) {
+  html:is([data-era="gnome"], [data-era="fedora"], [data-era="ubuntu"], [data-era="elementary"])[data-form="desktop"][data-mode="page"] .hero .h-title { box-shadow: 0 1px 0 transparent; animation: lx-raise linear both; animation-timeline: scroll(root); animation-range: 0 12px; }
+}
+@keyframes lx-raise { to { box-shadow: 0 1px 0 var(--lx-shade), 0 2px 4px var(--lx-shade); } }
+/* the sidebar's rows: navigation-sidebar, rounded, the chosen one a grey fill, never bold */
+html:is([data-era="gnome"], [data-era="fedora"], [data-era="ubuntu"])[data-form="desktop"] .sys-side a { min-height: 40px; margin: 1px 0; padding: 0 10px; border-radius: 6px; font-size: 15px; }
+html:is([data-era="gnome"], [data-era="fedora"], [data-era="ubuntu"])[data-form="desktop"] .sys-side a svg { width: 16px; height: 16px; margin-right: 12px; color: var(--label); }
+html:is([data-era="gnome"], [data-era="fedora"], [data-era="ubuntu"]) .sys-side a:hover { background: rgba(0, 0, 6, 0.04); }
+html:is([data-era="gnome"], [data-era="fedora"], [data-era="ubuntu"]) .sys-side a[aria-current] { background: rgba(0, 0, 6, 0.1); font-weight: 400; color: var(--label); }
+@media (prefers-color-scheme: dark) {
+  html:is([data-era="gnome"], [data-era="fedora"], [data-era="ubuntu"]) .sys-side a:hover { background: rgba(255, 255, 255, 0.04); }
+  html:is([data-era="gnome"], [data-era="fedora"], [data-era="ubuntu"]) .sys-side a[aria-current] { background: rgba(255, 255, 255, 0.1); }
+}
+html[data-era="ubuntu"] .sys-side a[aria-current] svg { color: var(--label); }
+/* a group's title above its boxed list: 'heading', 15px bold; what it's about over it, small and dim, as written */
+html:is([data-era="gnome"], [data-era="fedora"], [data-era="ubuntu"], [data-era="gnome3"], [data-era="elementary"]) .section h2 { font-size: 15px; font-weight: 700; line-height: 1.35; }
+html:is([data-era="gnome"], [data-era="fedora"], [data-era="ubuntu"], [data-era="gnome3"], [data-era="elementary"]) .label { margin-bottom: 4px; font-size: 13px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--label2); }
+/* the window's close: a round grey button on the right of the header bar; ubuntu's three, the close one orange */
+html:is([data-era="gnome"], [data-era="fedora"], [data-era="ubuntu"])[data-form="desktop"] .sys-window { top: calc((var(--lx-hb) - 24px) / 2); right: 11px; }
+html[data-era="gnome"], html[data-era="fedora"] { --lx-right: 46px; }
+html[data-era="ubuntu"] { --lx-right: 112px; }
+html:is([data-era="gnome"], [data-era="fedora"], [data-era="ubuntu"]) .win-controls { gap: 10px; }
+html:is([data-era="gnome"], [data-era="fedora"], [data-era="ubuntu"]) .win-controls :is(.win-close, .win-min, .win-max) { background: rgba(0, 0, 6, 0.1); color: var(--label); }
+html:is([data-era="gnome"], [data-era="fedora"], [data-era="ubuntu"]) .win-controls :is(.win-close, .win-min, .win-max):hover { background: rgba(0, 0, 6, 0.15); }
+@media (prefers-color-scheme: dark) {
+  html:is([data-era="gnome"], [data-era="fedora"], [data-era="ubuntu"]) .win-controls :is(.win-close, .win-min, .win-max) { background: rgba(255, 255, 255, 0.1); }
+  html:is([data-era="gnome"], [data-era="fedora"], [data-era="ubuntu"]) .win-controls :is(.win-close, .win-min, .win-max):hover { background: rgba(255, 255, 255, 0.15); }
+}
+/* fedora as it comes: the close button alone, like gnome */
+html[data-era="fedora"] .win-min, html[data-era="fedora"] .win-max { display: none !important; }
+html[data-era="ubuntu"] .win-controls .win-close, html[data-era="ubuntu"] .win-controls .win-close:hover { background: #e95420; color: #ffffff; }
+html[data-era="ubuntu"] .win-controls .win-close:hover { background: #f06b3c; }
+/* popovers: the bell's and the look's, white with round corners and the arrow up to their button */
+html:is([data-era="gnome"], [data-era="fedora"], [data-era="ubuntu"], [data-era="gnome3"], [data-era="elementary"])[data-form="desktop"] .top .bell-panel { top: calc(100% + 9px); right: -6px; padding: 12px; border-radius: 12px; background: var(--lx-pop); box-shadow: 0 0 0 1px rgba(0, 0, 6, 0.14), 0 1px 5px 1px rgba(0, 0, 6, 0.09), 0 2px 14px 3px rgba(0, 0, 6, 0.05); }
+html:is([data-era="gnome"], [data-era="fedora"], [data-era="ubuntu"], [data-era="gnome3"], [data-era="elementary"])[data-form="desktop"] .top .ends .round[aria-expanded="true"]::after {
+  content: ""; position: absolute; z-index: 21; left: 50%; top: calc(100% + 4px); width: 12px; height: 12px; margin-left: -6px;
+  background: var(--lx-pop); transform: rotate(45deg); box-shadow: -1px -1px 0 rgba(0, 0, 6, 0.14); border-radius: 2px 0 0 0;
+}
+html:is([data-era="gnome"], [data-era="fedora"], [data-era="ubuntu"], [data-era="gnome3"], [data-era="elementary"])[data-form="desktop"] .top .bell-panel .note a { border-radius: 6px; }
+html:is([data-era="gnome"], [data-era="fedora"], [data-era="ubuntu"], [data-era="gnome3"], [data-era="elementary"]) .bell-panel .note-x { border-radius: 50%; }
+/* dialogs: libadwaita's alert, its two pill-less buttons side by side */
+html:is([data-era="gnome"], [data-era="fedora"], [data-era="ubuntu"]) .sys-alert { max-width: 372px; border-radius: 18px; background: var(--lx-pop); }
+html:is([data-era="gnome"], [data-era="fedora"], [data-era="ubuntu"]) .sys-alert-buttons button { border-radius: 9px; height: 40px; }
+
+/* ======================================================================================================================
+   gnome 3: adwaita for gtk 3, the header bar across the whole window, flat since 3.32
+   ==================================================================================================================== */
+html[data-era="gnome3"] { --lx-right: 46px; }
+html[data-era="gnome3"][data-form="desktop"] .sys-side { padding: 0 0 6px; }
+html[data-era="gnome3"][data-form="desktop"] .sys-side .sys-brand { margin: 0 0 0; background: var(--lx-head); box-shadow: inset 0 1px rgba(255, 255, 255, 0.8), inset 0 -1px 0 var(--lx-shade), inset -1px 0 0 var(--lx-shade); }
+html[data-era="gnome3"][data-form="desktop"][data-mode="page"] .hero .h-title, html[data-era="gnome3"][data-form="desktop"] .chat-page .win-title {
+  background: var(--lx-head); box-shadow: inset 0 1px rgba(255, 255, 255, 0.8), inset 0 -1px 0 var(--lx-shade); color: #2e3436;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-era="gnome3"][data-form="desktop"] .sys-side .sys-brand { background: var(--lx-head); box-shadow: inset 0 1px rgba(238, 238, 236, 0.07), inset 0 -1px 0 var(--lx-shade), inset -1px 0 0 var(--lx-shade); }
+  html[data-era="gnome3"][data-form="desktop"][data-mode="page"] .hero .h-title, html[data-era="gnome3"][data-form="desktop"] .chat-page .win-title {
+    background: var(--lx-head); box-shadow: inset 0 1px rgba(238, 238, 236, 0.07), inset 0 -1px 0 var(--lx-shade); color: #eeeeec;
+  }
+}
+/* the sidebar: gtk's list, white-ish, square rows, the chosen one in the accent */
+html[data-era="gnome3"][data-form="desktop"] .sys-side a { min-height: 40px; margin: 0; padding: 0 14px; border-radius: 0; font-size: 15px; }
+html[data-era="gnome3"][data-form="desktop"] .sys-side a svg { width: 16px; height: 16px; margin-right: 12px; color: var(--label); }
+html[data-era="gnome3"] .sys-side a:hover { background: rgba(0, 0, 0, 0.04); }
+html[data-era="gnome3"] .sys-side a[aria-current] { font-weight: 400; }
+/* the header bar's buttons and close: flat until the pointer is on them, then the gtk 3 button */
+html[data-era="gnome3"][data-form="desktop"] .sys-window { top: calc((var(--lx-hb) - 24px) / 2); right: 11px; }
+html[data-era="gnome3"] .win-controls :is(.win-close, .win-min, .win-max) { background: transparent; color: #2e3436; }
+html[data-era="gnome3"] .win-controls :is(.win-close, .win-min, .win-max):hover,
+html[data-era="gnome3"][data-form="desktop"] .top .ends .round:hover, html[data-era="gnome3"][data-form="desktop"] .sys-home:hover {
+  background: #f6f5f4 linear-gradient(to top, #edebe9 2px, #f6f5f4); box-shadow: inset 0 0 0 1px #cdc7c2, inset 0 1px #ffffff;
+}
+html[data-era="gnome3"][data-form="desktop"] .top .ends .round[aria-expanded="true"] { background: #d6d1cd; box-shadow: inset 0 0 0 1px #bfb8b1; }
+@media (prefers-color-scheme: dark) {
+  html[data-era="gnome3"] .win-controls :is(.win-close, .win-min, .win-max) { color: #eeeeec; }
+  html[data-era="gnome3"] .win-controls :is(.win-close, .win-min, .win-max):hover,
+  html[data-era="gnome3"][data-form="desktop"] .top .ends .round:hover, html[data-era="gnome3"][data-form="desktop"] .sys-home:hover {
+    background: #373737 linear-gradient(to top, #323232 2px, #353535); box-shadow: inset 0 0 0 1px #1b1b1b;
+  }
+  html[data-era="gnome3"][data-form="desktop"] .top .ends .round[aria-expanded="true"] { background: #1e1e1e; box-shadow: inset 0 0 0 1px #1b1b1b; }
+}
+html[data-era="gnome3"][data-form="desktop"] .top .ends .round { border-radius: 5px; }
+/* its popovers: a thin border, smaller corners, the arrow */
+html[data-era="gnome3"][data-form="desktop"] .top .bell-panel { border-radius: 9px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.23), 0 1px 2px rgba(0, 0, 0, 0.3); }
+html[data-era="gnome3"][data-form="desktop"] .top .ends .round[aria-expanded="true"]::after { box-shadow: -1px -1px 0 rgba(0, 0, 0, 0.23); }
+/* lists and cards: gtk 3's frames, white with a line round them */
+html[data-era="gnome3"] .look-row, html[data-era="gnome3"] .look-fold > summary.look-group { border-color: #cdc7c2; }
+
+/* ======================================================================================================================
+   elementary os 8: pantheon. close on the left, maximise on the right, the header bar's title bold in the middle
+   ==================================================================================================================== */
+html[data-era="elementary"] { --lx-right: 50px; }
+html[data-era="elementary"][data-form="desktop"] .sys-window { top: 0; left: 0; right: 0; height: var(--lx-hb); pointer-events: none; }
+html[data-era="elementary"][data-form="desktop"] .win-controls { position: absolute; inset: 0; z-index: 30; justify-content: space-between; align-items: center; padding: 0 12px; pointer-events: none; }
+html[data-era="elementary"] .win-controls :is(.win-close, .win-min, .win-max) { pointer-events: auto; width: 24px; height: 24px; border-radius: 50%; background: rgba(0, 0, 0, 0.62); color: #ffffff; }
+html[data-era="elementary"] .win-controls :is(.win-close, .win-min, .win-max):hover { background: rgba(0, 0, 0, 0.75); }
+html[data-era="elementary"] .win-controls .win-close { order: 0; }
+html[data-era="elementary"] .win-controls .win-max { order: 2; }
+html[data-era="elementary"] .win-controls .win-close:after { font-size: 10px; }
+/* maximise: the two arrows apart */
+html[data-era="elementary"] .win-controls .win-max:after { content: "\2922"; font-size: 16px !important; font-weight: 700; }
+@media (prefers-color-scheme: dark) {
+  html[data-era="elementary"] .win-controls :is(.win-close, .win-min, .win-max) { background: rgba(255, 255, 255, 0.72); color: #333333; }
+  html[data-era="elementary"] .win-controls :is(.win-close, .win-min, .win-max):hover { background: rgba(255, 255, 255, 0.85); }
+}
+/* the sidebar's top: the close sits there, the brand beside it in the middle */
+html[data-era="elementary"][data-form="desktop"] .sys-side .sys-brand { padding: 0 44px; }
+html[data-era="elementary"][data-form="desktop"] .sys-side a { min-height: 34px; margin: 1px 0; padding: 0 10px; border-radius: 6px; font-size: 14px; }
+html[data-era="elementary"][data-form="desktop"] .sys-side a svg { width: 16px; height: 16px; margin-right: 10px; color: var(--accent); }
+html[data-era="elementary"] .sys-side a[aria-current] { background: rgba(0, 0, 0, 0.08); font-weight: 600; }
+@media (prefers-color-scheme: dark) { html[data-era="elementary"] .sys-side a[aria-current] { background: rgba(255, 255, 255, 0.08); } }
+/* the header bar: its title bold, a light edge under it */
+html[data-era="elementary"][data-form="desktop"][data-mode="page"] .hero .h-title, html[data-era="elementary"][data-form="desktop"] .chat-page .win-title { font-size: 14px; font-weight: 700; }
+/* the back button: granite's, the parent's name in it, pointed at its start */
+html[data-era="elementary"][data-form="desktop"] .sys-home { height: 28px; top: calc(var(--lx-tb) + (var(--lx-hb) - 28px) / 2); left: calc(var(--lx-side) + 10px); padding: 0 10px 0 6px; border-radius: 6px; font-size: 13px; font-weight: 600;
+  background: var(--surface); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15), 0 1px 2px rgba(0, 0, 0, 0.1), inset 0 1px rgba(255, 255, 255, 0.5); }
+html[data-era="elementary"][data-form="desktop"] .sys-home svg { margin-right: 4px; }
+html[data-era="elementary"][data-form="desktop"] .sys-home:hover { background: var(--surface); filter: brightness(0.97); }
+/* buttons: raised a little, a light line on top, the accent one coloured */
+html[data-era="elementary"] .btn.soft, html[data-era="elementary"] .btn.plain, html[data-era="elementary"] a.btn.soft, html[data-era="elementary"] a.btn.plain { background: var(--surface); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15), 0 1px 2px rgba(0, 0, 0, 0.1), inset 0 1px rgba(255, 255, 255, 0.5); }
+html[data-era="elementary"] .btn:not(.soft):not(.plain) { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.12), inset 0 1px rgba(255, 255, 255, 0.25); }
+html[data-era="elementary"] .field { background: var(--surface); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18), inset 0 1px 2px rgba(0, 0, 0, 0.06); }
+html[data-era="elementary"] .field:focus { box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+/* cards: granite's card, white on the window, a soft shadow */
+html[data-era="elementary"] .card, html[data-era="elementary"] .card.raised { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.12), 0 3px 8px rgba(0, 0, 0, 0.04); }
+html[data-era="elementary"][data-form="desktop"] .top .bell-panel { border-radius: 9px; }
+
+/* ======================================================================================================================
+   kde, mint and xfce: the window manager's title bar across the top, the app's name in its middle, the buttons on its
+   right; the app's toolbar under it with the page's title
+   ==================================================================================================================== */
+html:is([data-era="kde"], [data-era="mint"], [data-era="xfce"])[data-form="desktop"] .sys-window { top: 0; left: 0; right: 0; height: var(--lx-tb); background: var(--lx-head); }
+html:is([data-era="kde"], [data-era="mint"], [data-era="xfce"])[data-form="desktop"] .win-title, html:is([data-era="kde"], [data-era="mint"], [data-era="xfce"])[data-form="desktop"] .chat-page .win-title {
+  display: block; position: absolute; z-index: 1; top: 0; left: 0; right: 0; height: var(--lx-tb); padding: 0 140px; box-sizing: border-box;
+  font-size: 13.33px; font-weight: 400; line-height: var(--lx-tb); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: var(--label); background: none; box-shadow: none; pointer-events: none;
+}
+html:is([data-era="kde"], [data-era="mint"], [data-era="xfce"])[data-form="desktop"] .win-controls { position: absolute; z-index: 30; top: 0; right: 6px; height: var(--lx-tb); align-items: center; }
+html:is([data-era="kde"], [data-era="mint"], [data-era="xfce"]) .win-controls .win-min { order: 1; }
+html:is([data-era="kde"], [data-era="mint"], [data-era="xfce"]) .win-controls .win-max { order: 2; }
+html:is([data-era="kde"], [data-era="mint"], [data-era="xfce"]) .win-controls .win-close { order: 3; }
+/* the toolbar: the page's title at its start */
+html:is([data-era="kde"], [data-era="mint"], [data-era="xfce"])[data-form="desktop"][data-mode="page"] .hero .h-title { padding: 0 160px 0 16px; text-align: left; }
+html:is([data-era="kde"], [data-era="mint"], [data-era="xfce"])[data-form="desktop"] .page:has(> .sys-home) .hero .h-title { padding-left: 50px; }
+html:is([data-era="kde"], [data-era="mint"], [data-era="xfce"]) { --lx-right: 8px; }
+/* the chat: the title bar says whose it is; the toolbar has nothing more to say */
+html:is([data-era="kde"], [data-era="mint"], [data-era="xfce"])[data-form="desktop"] .chat-page .room { padding-top: calc(var(--lx-tb) + 12px); }
+html:is([data-era="kde"], [data-era="mint"], [data-era="xfce"])[data-form="desktop"] .chat-page .top { top: calc(var(--lx-tb) + 6px); }
+html:is([data-era="kde"], [data-era="mint"], [data-era="xfce"]) .top .ends .round:hover { color: var(--label); }
+
+/* ---------- kde plasma 6: breeze ---------- */
+/* the title bar: the name in the middle, minimise, maximise and close as plain glyphs on the right, close red under
+   the pointer */
+html[data-era="kde"][data-form="desktop"] .win-title { font-size: 13.33px; }
+html[data-era="kde"] .win-controls { gap: 6px; }
+html[data-era="kde"] .win-controls :is(.win-close, .win-min, .win-max) { width: 20px; height: 20px; border-radius: 50%; background: transparent; color: var(--label); }
+html[data-era="kde"] .win-controls :is(.win-close, .win-min, .win-max):hover { background: rgba(35, 38, 41, 0.15); }
+html[data-era="kde"] .win-controls .win-close:hover { background: #da4453; color: #ffffff; }
+html[data-era="kde"] .win-controls a:after, html[data-era="kde"] .win-controls button:after { font: 400 13px/20px "Noto Sans", system-ui, sans-serif; }
+html[data-era="kde"] .win-controls .win-close:after { content: "\2715"; font-size: 11px; }
+/* breeze's minimise and maximise: a chevron down, a chevron up */
+html[data-era="kde"] .win-controls .win-min:after, html[data-era="kde"] .win-controls .win-max:after {
+  content: ""; inset: auto; left: 6px; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+}
+html[data-era="kde"] .win-controls .win-min:after { top: 5px; }
+html[data-era="kde"] .win-controls .win-max:after { top: 8px; transform: rotate(-135deg); }
+@media (prefers-color-scheme: dark) { html[data-era="kde"] .win-controls :is(.win-close, .win-min, .win-max):hover { background: rgba(252, 252, 252, 0.15); } }
+/* the toolbar under it, one header with it; kirigami's page title */
+html[data-era="kde"][data-form="desktop"][data-mode="page"] .hero .h-title { font-size: 17px; font-weight: 600; }
+html[data-era="kde"][data-form="desktop"] .sys-side .sys-brand { margin: 0 -6px 6px; padding: 0 14px; background: var(--lx-head); box-shadow: inset 0 -1px 0 var(--lx-shade), inset -1px 0 0 var(--lx-line); font-size: 13.33px; font-weight: 600; text-align: left; }
+html[data-era="kde"][data-form="desktop"] .sys-side { box-shadow: inset -1px 0 0 var(--lx-line); }
+/* the sidebar: kirigami's list, the chosen one tinted blue with a blue edge */
+html[data-era="kde"][data-form="desktop"] .sys-side a { min-height: 34px; margin: 1px 0; padding: 0 8px; border-radius: 4px; font-size: 13.33px; }
+html[data-era="kde"][data-form="desktop"] .sys-side a svg { width: 16px; height: 16px; margin-right: 10px; color: var(--label); }
+html[data-era="kde"] .sys-side a:hover { background: rgba(61, 174, 233, 0.12); }
+html[data-era="kde"] .sys-side a[aria-current] { background: rgba(61, 174, 233, 0.25); box-shadow: inset 0 0 0 1px #3daee9; font-weight: 400; color: var(--label); }
+/* toolbar buttons: flat, a blue edge and tint under the pointer */
+html[data-era="kde"][data-form="desktop"] .top .ends .round { border-radius: 4px; }
+html[data-era="kde"][data-form="desktop"] .top .ends .round:hover, html[data-era="kde"][data-form="desktop"] .sys-home:hover { background: rgba(61, 174, 233, 0.15); box-shadow: inset 0 0 0 1px #3daee9; }
+html[data-era="kde"][data-form="desktop"] .top .ends .round[aria-expanded="true"] { background: rgba(61, 174, 233, 0.3); box-shadow: inset 0 0 0 1px #3daee9; }
+/* breeze's buttons: no gradient, a thin outline; the default one tinted blue, its outline blue */
+html[data-era="kde"] .btn, html[data-era="kde"] a.btn { font-weight: 400; }
+html[data-era="kde"] .btn.soft, html[data-era="kde"] .btn.plain, html[data-era="kde"] a.btn.soft, html[data-era="kde"] a.btn.plain, html[data-era="kde"] .round:not(.solid) { background: #fcfcfc; color: var(--label); box-shadow: inset 0 0 0 1px #b7b9bb, 0 1px 1px rgba(0, 0, 0, 0.06); }
+html[data-era="kde"] .btn:not(.soft):not(.plain) { background: #d3ecfa; color: #232629; box-shadow: inset 0 0 0 1px #3daee9, 0 1px 1px rgba(0, 0, 0, 0.06); }
+html[data-era="kde"] .btn:hover, html[data-era="kde"] .btn.soft:hover, html[data-era="kde"] .round:not(.solid):hover { filter: none; box-shadow: inset 0 0 0 1px #3daee9; }
+html[data-era="kde"] .btn:active { background: #3daee9; color: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  html[data-era="kde"] .btn.soft, html[data-era="kde"] .btn.plain, html[data-era="kde"] a.btn.soft, html[data-era="kde"] a.btn.plain, html[data-era="kde"] .round:not(.solid) { background: #292c30; color: #fcfcfc; box-shadow: inset 0 0 0 1px #4d5157; }
+  html[data-era="kde"] .btn:not(.soft):not(.plain) { background: #1e5774; color: #fcfcfc; box-shadow: inset 0 0 0 1px #3daee9; }
+}
+html[data-era="kde"] .top .ends .round, html[data-era="kde"] .chat-page .top .round { background: transparent; box-shadow: none; }
+/* fields: white, outlined, blue when typing in */
+html[data-era="kde"] .field { background: var(--field); box-shadow: inset 0 0 0 1px #b7b9bb; }
+html[data-era="kde"] .field:focus { box-shadow: inset 0 0 0 1px #3daee9, 0 0 0 1px rgba(61, 174, 233, 0.35); }
+@media (prefers-color-scheme: dark) { html[data-era="kde"] .field { box-shadow: inset 0 0 0 1px #4d5157; } }
+/* cards: kirigami's, the view's white with a thin frame and a small shadow */
+html[data-era="kde"] .card, html[data-era="kde"] .card.raised { background: var(--surface); box-shadow: 0 0 0 1px rgba(35, 38, 41, 0.14), 0 1px 3px rgba(0, 0, 0, 0.08); }
+@media (prefers-color-scheme: dark) { html[data-era="kde"] .card, html[data-era="kde"] .card.raised { box-shadow: 0 0 0 1px rgba(252, 252, 252, 0.1); } }
+html[data-era="kde"] .section h2 { font-size: 16px; font-weight: 600; }
+html[data-era="kde"] .label { font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--label2); }
+/* breeze's switch: a small blue track, a round knob with an outline */
+html[data-era="kde"] input[switch] { width: 36px; height: 18px; background: #d1d5d9; }
+html[data-era="kde"] input[switch]::before { top: 0; left: 0; width: 18px; height: 18px; background: #fcfcfc; box-shadow: inset 0 0 0 1px #b7b9bb; }
+html[data-era="kde"] input[switch]:checked { background: #3daee9; }
+html[data-era="kde"] input[switch]:checked::before { transform: translateX(18px); box-shadow: inset 0 0 0 1px #3daee9; }
+/* menus: plasma's, a white sheet with a frame and a shadow, no arrow */
+html[data-era="kde"][data-form="desktop"] .top .bell-panel { top: calc(100% + 6px); right: -4px; border-radius: 5px; background: var(--lx-pop); box-shadow: 0 0 0 1px rgba(35, 38, 41, 0.2), 0 4px 14px rgba(0, 0, 0, 0.2); }
+html[data-era="kde"] .bell-panel .note a { border-radius: 4px; }
+html[data-era="kde"] .bell-panel .note a:hover { background: rgba(61, 174, 233, 0.2); }
+@media (prefers-color-scheme: dark) { html[data-era="kde"][data-form="desktop"] .top .bell-panel { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 4px 14px rgba(0, 0, 0, 0.4); } }
+
+/* ---------- linux mint: cinnamon with mint-y ---------- */
+/* the title bar: muffin's, the name in the middle, the close a green circle, minimise and maximise plain */
+html[data-era="mint"][data-form="desktop"] .sys-window { box-shadow: inset 0 -1px 0 var(--lx-shade); }
+html[data-era="mint"][data-form="desktop"] .win-title { font-weight: 500; }
+html[data-era="mint"] .win-controls { gap: 8px; right: 8px; }
+html[data-era="mint"] .win-controls :is(.win-close, .win-min, .win-max) { width: 20px; height: 20px; border-radius: 50%; background: transparent; color: #404040; }
+html[data-era="mint"] .win-controls :is(.win-close, .win-min, .win-max):hover { background: #fdfdff; }
+html[data-era="mint"] .win-controls .win-close, html[data-era="mint"] .win-controls .win-close:hover { background: #35a854; color: #f8f8f8; }
+html[data-era="mint"] .win-controls .win-close:hover { background: #3fbc61; }
+html[data-era="mint"] .win-controls a:after, html[data-era="mint"] .win-controls button:after { font: 700 10px/20px Ubuntu, system-ui, sans-serif; }
+html[data-era="mint"] .win-controls .win-max:after { font-size: 12px !important; }
+@media (prefers-color-scheme: dark) {
+  html[data-era="mint"] .win-controls :is(.win-close, .win-min, .win-max) { color: #c4c7cc; }
+  html[data-era="mint"] .win-controls :is(.win-close, .win-min, .win-max):hover { background: #4c4c50; }
+}
+/* the toolbar: on the window, a line under it */
+html[data-era="mint"][data-form="desktop"][data-mode="page"] .hero .h-title { font-size: 15px; font-weight: 700; }
+/* the side pane: nemo's places, square rows, the chosen one in the green */
+html[data-era="mint"][data-form="desktop"] .sys-side { padding: 0 0 6px; }
+html[data-era="mint"][data-form="desktop"] .sys-side .sys-brand { margin: 0 0 4px; padding: 0 12px; font-size: 13.33px; font-weight: 700; text-align: left; color: var(--label2); box-shadow: inset -1px 0 0 var(--lx-line); }
+html[data-era="mint"][data-form="desktop"] .sys-side a { min-height: 30px; margin: 0; padding: 0 12px; border-radius: 0; font-size: 13.33px; }
+html[data-era="mint"][data-form="desktop"] .sys-side a svg { width: 16px; height: 16px; margin-right: 8px; color: var(--label); }
+html[data-era="mint"] .sys-side a:hover { background: rgba(0, 0, 0, 0.05); }
+html[data-era="mint"] .sys-side a[aria-current] { background: #35a854; color: #ffffff; font-weight: 400; }
+html[data-era="mint"] .sys-side a[aria-current] svg { color: #ffffff; }
+html[data-era="mint"][data-form="desktop"] .top .ends .round { border-radius: 4px; }
+html[data-era="mint"][data-form="desktop"] .top .ends .round:hover, html[data-era="mint"][data-form="desktop"] .top .ends .round[aria-expanded="true"] { background: #ffffff; box-shadow: inset 0 0 0 1px #cacacd; }
+@media (prefers-color-scheme: dark) { html[data-era="mint"][data-form="desktop"] .top .ends .round:hover, html[data-era="mint"][data-form="desktop"] .top .ends .round[aria-expanded="true"] { background: #38383e; box-shadow: inset 0 0 0 1px #26262a; } }
+/* mint-y's buttons: flat, a grey outline; the main one green */
+html[data-era="mint"] .btn.soft, html[data-era="mint"] .btn.plain, html[data-era="mint"] a.btn.soft, html[data-era="mint"] a.btn.plain, html[data-era="mint"] .round:not(.solid) { background: #fcfcfc; color: var(--label); box-shadow: inset 0 0 0 1px #cacacd; }
+html[data-era="mint"] .btn:not(.soft):not(.plain) { background: #35a854; color: #ffffff; box-shadow: inset 0 0 0 1px #2c8c46; }
+@media (prefers-color-scheme: dark) { html[data-era="mint"] .btn.soft, html[data-era="mint"] .btn.plain, html[data-era="mint"] a.btn.soft, html[data-era="mint"] a.btn.plain, html[data-era="mint"] .round:not(.solid) { background: #3a3a40; box-shadow: inset 0 0 0 1px #26262a; } }
+html[data-era="mint"] .top .ends .round, html[data-era="mint"] .chat-page .top .round { background: transparent; box-shadow: none; }
+html[data-era="mint"] .field { background: var(--surface); box-shadow: inset 0 0 0 1px #bababa; }
+html[data-era="mint"] .field:focus { box-shadow: inset 0 0 0 1px #35a854; }
+@media (prefers-color-scheme: dark) { html[data-era="mint"] .field { box-shadow: inset 0 0 0 1px #26262a; } }
+html[data-era="mint"] .card, html[data-era="mint"] .card.raised { box-shadow: 0 0 0 1px #dcdcdf, 0 1px 2px rgba(0, 0, 0, 0.05); }
+@media (prefers-color-scheme: dark) { html[data-era="mint"] .card, html[data-era="mint"] .card.raised { box-shadow: 0 0 0 1px #26262a; } }
+html[data-era="mint"] .section h2 { font-size: 16px; font-weight: 700; }
+html[data-era="mint"] .label { font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--label2); }
+html[data-era="mint"] input[switch]:checked { background: #35a854; }
+/* menus: mint-y's, white, a thin grey edge, the row under the pointer green */
+html[data-era="mint"][data-form="desktop"] .top .bell-panel { top: calc(100% + 4px); right: -4px; border-radius: 5px; background: var(--lx-pop); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15), 0 3px 10px rgba(0, 0, 0, 0.18); }
+html[data-era="mint"] .bell-panel .note a { border-radius: 3px; }
+html[data-era="mint"] .bell-panel .note a:hover, html[data-era="mint"] .bell-panel .note a:focus { background: #35a854; color: #ffffff; }
+html[data-era="mint"] .bell-panel .note a:hover .muted, html[data-era="mint"] .bell-panel .note a:focus .muted { color: rgba(255, 255, 255, 0.85); }
+
+/* ---------- xfce: xfwm4 and greybird ---------- */
+/* the title bar: greybird's, light grey under a dark line and a white one, the name bold in grey with a light
+   shadow, minimise, maximise and close as plain grey glyphs */
+html[data-era="xfce"][data-form="desktop"] .sys-window { background: #dedede; box-shadow: inset 0 1px 0 #939393, inset 0 2px 0 #ffffff; }
+html[data-era="xfce"][data-form="desktop"] .win-title { padding-top: 1px; font-size: 12px; font-weight: 700; color: #686868; text-shadow: 0 1px 0 #ececec; }
+html[data-era="xfce"] .win-controls { gap: 2px; right: 4px; }
+html[data-era="xfce"] .win-controls :is(.win-close, .win-min, .win-max) { width: 20px; height: 20px; border-radius: 3px; background: transparent; color: #929292; }
+html[data-era="xfce"] .win-controls :is(.win-close, .win-min, .win-max):hover { color: #5a5a5a; background: rgba(255, 255, 255, 0.55); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15); }
+html[data-era="xfce"] .win-controls a:after, html[data-era="xfce"] .win-controls button:after { font: 700 11px/20px "DejaVu Sans", system-ui, sans-serif; }
+html[data-era="xfce"] .win-controls .win-min:after { content: "\2581"; font-size: 9px; }
+@media (prefers-color-scheme: dark) {
+  html[data-era="xfce"][data-form="desktop"] .sys-window { background: #3b3e3f; box-shadow: inset 0 1px 0 #111111, inset 0 2px 0 #4a4d4e; }
+  html[data-era="xfce"][data-form="desktop"] .win-title { color: #bbbbbb; text-shadow: 0 1px 0 #222222; }
+  html[data-era="xfce"] .win-controls :is(.win-close, .win-min, .win-max) { color: #a8a8a8; }
+  html[data-era="xfce"] .win-controls :is(.win-close, .win-min, .win-max):hover { color: #eeeeec; background: rgba(255, 255, 255, 0.08); }
+}
+/* the toolbar: greybird's grey, lighter at the top, a line under it */
+html[data-era="xfce"][data-form="desktop"][data-mode="page"] .hero .h-title, html[data-era="xfce"][data-form="desktop"] .sys-side .sys-brand { background: #cecece linear-gradient(to bottom, #dadada, #cecece); }
+html[data-era="xfce"][data-form="desktop"][data-mode="page"] .hero .h-title { font-size: 14px; font-weight: 700; color: #3c3c3c; box-shadow: 0 1px 0 var(--lx-line); }
+@media (prefers-color-scheme: dark) {
+  html[data-era="xfce"][data-form="desktop"][data-mode="page"] .hero .h-title, html[data-era="xfce"][data-form="desktop"] .sys-side .sys-brand { background: #3b3e3f linear-gradient(to bottom, #424546, #393c3d); }
+  html[data-era="xfce"][data-form="desktop"][data-mode="page"] .hero .h-title { color: #eeeeec; }
+}
+/* the side pane: thunar's shortcuts, blue-grey, square rows, the chosen one greybird's blue */
+html[data-era="xfce"][data-form="desktop"] .sys-side { padding: 0 0 6px; }
+html[data-era="xfce"][data-form="desktop"] .sys-side .sys-brand { margin: 0 0 4px; padding: 0 10px; font-size: 13.33px; font-weight: 700; text-align: left; color: var(--label); box-shadow: inset 0 -1px 0 var(--lx-line), inset -1px 0 0 var(--lx-line); }
+html[data-era="xfce"][data-form="desktop"] .sys-side a { min-height: 26px; margin: 0; padding: 0 10px; border-radius: 0; font-size: 13.33px; }
+html[data-era="xfce"][data-form="desktop"] .sys-side a svg { width: 16px; height: 16px; margin-right: 8px; color: var(--label); }
+html[data-era="xfce"] .sys-side a:hover { background: rgba(255, 255, 255, 0.4); }
+html[data-era="xfce"] .sys-side a[aria-current] { background: #398ee7 linear-gradient(to bottom, #4a99ea, #2d84e0); color: #ffffff; font-weight: 400; }
+html[data-era="xfce"] .sys-side a[aria-current] svg { color: #ffffff; }
+/* toolbar buttons: flat, greybird's raised button under the pointer */
+html[data-era="xfce"][data-form="desktop"] .top .ends .round { border-radius: 3px; }
+html[data-era="xfce"][data-form="desktop"] .top .ends .round:hover, html[data-era="xfce"][data-form="desktop"] .top .ends .round[aria-expanded="true"] { background: #f0f0f0 linear-gradient(to bottom, #fcfcfc, #e4e4e4); box-shadow: inset 0 0 0 1px #9c9c9c; color: var(--label); }
+html[data-era="xfce"][data-form="desktop"] .top .ends .round[aria-expanded="true"] { background: #c4c4c4; box-shadow: inset 0 0 0 1px #8c8c8c, inset 0 1px 2px rgba(0, 0, 0, 0.2); }
+@media (prefers-color-scheme: dark) { html[data-era="xfce"][data-form="desktop"] .top .ends .round:hover, html[data-era="xfce"][data-form="desktop"] .top .ends .round[aria-expanded="true"] { background: #4a4d4e; box-shadow: inset 0 0 0 1px #1e1f20; } }
+/* greybird's buttons: a light gradient, a grey edge; the main one blue */
+html[data-era="xfce"] .btn.soft, html[data-era="xfce"] .btn.plain, html[data-era="xfce"] a.btn.soft, html[data-era="xfce"] a.btn.plain, html[data-era="xfce"] .round:not(.solid) { background: #f0f0f0 linear-gradient(to bottom, #fcfcfc, #e4e4e4); color: #3c3c3c; box-shadow: inset 0 0 0 1px #9c9c9c, 0 1px 0 rgba(255, 255, 255, 0.6); }
+html[data-era="xfce"] .btn:not(.soft):not(.plain) { background: #398ee7 linear-gradient(to bottom, #4a99ea, #2d84e0); color: #ffffff; box-shadow: inset 0 0 0 1px #1d64b0; }
+@media (prefers-color-scheme: dark) { html[data-era="xfce"] .btn.soft, html[data-era="xfce"] .btn.plain, html[data-era="xfce"] a.btn.soft, html[data-era="xfce"] a.btn.plain, html[data-era="xfce"] .round:not(.solid) { background: #45484a linear-gradient(to bottom, #4c4f51, #3e4142); color: #eeeeec; box-shadow: inset 0 0 0 1px #1e1f20; } }
+html[data-era="xfce"] .top .ends .round, html[data-era="xfce"] .chat-page .top .round { background: transparent; box-shadow: none; }
+html[data-era="xfce"] .field { background: var(--surface); box-shadow: inset 0 0 0 1px #9c9c9c, inset 0 1px 2px rgba(0, 0, 0, 0.1); }
+html[data-era="xfce"] .field:focus { box-shadow: inset 0 0 0 1px #398ee7; }
+@media (prefers-color-scheme: dark) { html[data-era="xfce"] .field { box-shadow: inset 0 0 0 1px #1e1f20; } }
+html[data-era="xfce"] .card, html[data-era="xfce"] .card.raised { box-shadow: 0 0 0 1px #c4c4c4; }
+@media (prefers-color-scheme: dark) { html[data-era="xfce"] .card, html[data-era="xfce"] .card.raised { box-shadow: 0 0 0 1px #1e1f20; } }
+html[data-era="xfce"] .section h2 { font-weight: 700; }
+html[data-era="xfce"] .label { font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--label2); }
+html[data-era="xfce"] input[switch]:checked { background: #398ee7; }
+/* menus: the classic one, square, a grey edge and a shadow, the row under the pointer blue */
+html[data-era="xfce"][data-form="desktop"] .top .bell-panel { top: calc(100% + 2px); right: -4px; border-radius: 0; background: var(--lx-pop); box-shadow: 0 0 0 1px #a0a0a0, 2px 3px 8px rgba(0, 0, 0, 0.25); }
+html[data-era="xfce"] .bell-panel .note a { border-radius: 0; }
+html[data-era="xfce"] .bell-panel .note a:hover, html[data-era="xfce"] .bell-panel .note a:focus { background: #398ee7; color: #ffffff; }
+html[data-era="xfce"] .bell-panel .note a:hover .muted, html[data-era="xfce"] .bell-panel .note a:focus .muted { color: rgba(255, 255, 255, 0.85); }
+html[data-era="xfce"] .sys-alert { border-radius: 3px; }
+html[data-era="xfce"] .sys-alert-buttons button { border-radius: 3px; height: 30px; }
+
+/* ======================================================================================================================
+   on a tv: the cards two across, wide enough to read from the sofa
+   ==================================================================================================================== */
+html:is([data-era="gnome"], [data-era="gnome3"], [data-era="ubuntu"], [data-era="fedora"], [data-era="kde"], [data-era="mint"], [data-era="elementary"], [data-era="xfce"])[data-form="tv"] :is(.g3, .g4, .g4w, .g6) > .cell { width: 50%; }

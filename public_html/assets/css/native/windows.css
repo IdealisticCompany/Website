@@ -1,1 +1,458 @@
 /* windows as it is now: 11 and 10: what makes every page feel its system's own, after everything else */
+
+/* ======================================================================================================================
+   the glyphs both draw in their caption buttons and lists (segoe fluent icons on 11, mdl2 assets on 10), drawn
+   here so every browser shows the same ones
+   ==================================================================================================================== */
+html[data-era="windows"], html[data-era="windows10"] {
+  --w-min: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect y='4.5' width='10' height='1'/%3E%3C/svg%3E");
+  --w-max: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect x='.5' y='.5' width='9' height='9' rx='1.6' fill='none' stroke='black'/%3E%3C/svg%3E");
+  --w-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M.6.6l8.8 8.8M9.4.6L.6 9.4' fill='none' stroke='black' stroke-width='1.05'/%3E%3C/svg%3E");
+  --w-back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M7.5 2.5L2 8l5.5 5.5M2.3 8H14' fill='none' stroke='black' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --w-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 5.75l5 5 5-5' fill='none' stroke='black' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --w-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5.75 3l5 5-5 5' fill='none' stroke='black' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --w-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='black' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+/* 10: mdl2's square ones, the window's box with sharp corners, the arrow plain */
+html[data-era="windows10"] {
+  --w-max: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect x='.5' y='.5' width='9' height='9' fill='none' stroke='black'/%3E%3C/svg%3E");
+  --w-back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M7.5 2.5L2 8l5.5 5.5M2 8h13' fill='none' stroke='black' stroke-width='1.1'/%3E%3C/svg%3E");
+  --w-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 5.5L8 11l5.5-5.5' fill='none' stroke='black' stroke-width='1.1'/%3E%3C/svg%3E");
+  --w-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5.5 2.5L11 8l-5.5 5.5' fill='none' stroke='black' stroke-width='1.1'/%3E%3C/svg%3E");
+}
+
+/* ======================================================================================================================
+   windows 11: fluent 2, winui 3. mica under the title bar and the navigation pane, the page on its layer with the
+   rounded corner, cards, settings rows, flyouts of acrylic
+   ==================================================================================================================== */
+/* its colours: the layer the page sits on, the flyouts' acrylic, the strokes */
+html[data-era="windows"] {
+  --w-layer: rgba(255, 255, 255, 0.5); --w-layer-line: rgba(0, 0, 0, 0.0578);
+  --w-flyout: rgba(252, 252, 252, 0.85); --w-flyout-line: rgba(0, 0, 0, 0.0578); --w-flyout-shadow: 0 8px 16px rgba(0, 0, 0, 0.14);
+  --w-subtle: rgba(0, 0, 0, 0.0373); --w-subtle-down: rgba(0, 0, 0, 0.0241);
+  --w-control: rgba(255, 255, 255, 0.7); --w-control-hover: rgba(249, 249, 249, 0.5); --w-control-down: rgba(249, 249, 249, 0.3);
+  --w-strong: rgba(0, 0, 0, 0.4458); --w-off: rgba(0, 0, 0, 0.3614); --w-divider: rgba(0, 0, 0, 0.0803);
+  --w-input: #ffffff; --w-label3: rgba(0, 0, 0, 0.4458);
+}
+@media (prefers-color-scheme: dark) {
+  html[data-era="windows"] {
+    --w-layer: rgba(58, 58, 58, 0.3); --w-layer-line: rgba(0, 0, 0, 0.1);
+    --w-flyout: rgba(44, 44, 44, 0.96); --w-flyout-line: rgba(0, 0, 0, 0.2); --w-flyout-shadow: 0 8px 16px rgba(0, 0, 0, 0.26);
+    --w-subtle: rgba(255, 255, 255, 0.0605); --w-subtle-down: rgba(255, 255, 255, 0.0419);
+    --w-control: rgba(255, 255, 255, 0.0605); --w-control-hover: rgba(255, 255, 255, 0.0837); --w-control-down: rgba(255, 255, 255, 0.0326);
+    --w-strong: rgba(255, 255, 255, 0.5442); --w-off: rgba(255, 255, 255, 0.3628); --w-divider: rgba(255, 255, 255, 0.0837);
+    --w-input: #1e1e1e; --w-label3: rgba(255, 255, 255, 0.5442);
+  }
+}
+
+/* ---------- the title bar: 48 tall, on mica, the app's name small at the left, the caption buttons 46 wide ---------- */
+html[data-era="windows"][data-form="desktop"] .sys-window { height: 48px; background: var(--bg); }
+html[data-era="windows"] .win-controls a, html[data-era="windows"] .win-controls button { width: 46px; height: 48px; color: var(--label); transition: background-color 0.083s linear; }
+html[data-era="windows"] .win-controls a:hover, html[data-era="windows"] .win-controls button:hover { background: var(--w-subtle); }
+html[data-era="windows"] .win-controls a:active, html[data-era="windows"] .win-controls button:active { background: var(--w-subtle-down); color: var(--label2); }
+html[data-era="windows"] .win-controls .win-close:hover { background: #c42b1c; color: #ffffff; }
+html[data-era="windows"] .win-controls .win-close:active { background: rgba(196, 43, 28, 0.9); color: rgba(255, 255, 255, 0.7); }
+html[data-era="windows"] .win-title { left: 16px; font-size: 12px; line-height: 48px; color: var(--label); }
+/* the caption buttons' glyphs, 10 across */
+html[data-era="windows"] .win-controls a:after, html[data-era="windows"] .win-controls button:after,
+html[data-era="windows10"] .win-controls a:after, html[data-era="windows10"] .win-controls button:after {
+  content: ""; inset: auto; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; background: currentColor;
+  -webkit-mask: var(--w-max) center / 10px 10px no-repeat; mask: var(--w-max) center / 10px 10px no-repeat;
+}
+html[data-era="windows"] .win-controls .win-close:after, html[data-era="windows10"] .win-controls .win-close:after { -webkit-mask-image: var(--w-close); mask-image: var(--w-close); }
+html[data-era="windows"] .win-controls .win-min:after, html[data-era="windows10"] .win-controls .win-min:after { -webkit-mask-image: var(--w-min); mask-image: var(--w-min); }
+/* a caption button that can't be used: its glyph greyed, nothing under the pointer */
+html[data-era="windows"] .win-controls :disabled, html[data-era="windows"] .win-controls [aria-disabled="true"] { color: var(--w-off); background: none !important; pointer-events: none; }
+html[data-era="windows10"] .win-controls :disabled, html[data-era="windows10"] .win-controls [aria-disabled="true"] { color: var(--label2); opacity: 0.45; background: none !important; pointer-events: none; }
+
+/* the back arrow at the title bar's start, as settings and the store: a subtle button, the title after it */
+html[data-era="windows"][data-form="desktop"] .sys-home {
+  display: flex; align-items: center; justify-content: center; position: fixed; z-index: 55; top: 6px; left: 4px; width: 40px; height: 36px;
+  border-radius: 4px; color: var(--label); text-decoration: none; transition: background-color 0.083s linear;
+}
+html[data-era="windows"][data-form="desktop"] .sys-home:hover { background: var(--w-subtle); }
+html[data-era="windows"][data-form="desktop"] .sys-home:active { background: var(--w-subtle-down); color: var(--label2); }
+html[data-era="windows"][data-form="desktop"] .sys-home svg, html[data-era="windows10"][data-form="desktop"] .sys-home svg { display: none; }
+html[data-era="windows"][data-form="desktop"] .sys-home:before, html[data-era="windows10"][data-form="desktop"] .sys-home:before {
+  content: ""; width: 16px; height: 16px; background: currentColor; -webkit-mask: var(--w-back) center / 16px 16px no-repeat; mask: var(--w-back) center / 16px 16px no-repeat;
+}
+/* the parent's name is the button's tooltip, as windows says it; kept for the screen reader */
+html[data-era="windows"][data-form="desktop"] .sys-home span, html[data-era="windows10"][data-form="desktop"] .sys-home span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+html[data-era="windows"][data-form="desktop"] .page:has(> .sys-home) .win-title { left: 56px; }
+/* installed, the system draws the window: the arrow goes with ours */
+html[data-era="windows"][data-installed][data-form="desktop"] .sys-home, html[data-era="windows10"][data-installed][data-form="desktop"] .sys-home { display: none; }
+
+/* the look, bell and help: in the title bar beside the caption buttons, as the store and teams put theirs */
+html[data-era="windows"][data-form="desktop"]:not([data-installed]) .top { position: fixed; top: 8px; right: 146px; z-index: 60; }
+html[data-era="windows"][data-form="desktop"]:not([data-installed]) .top .ends { gap: 4px; }
+html[data-era="windows"][data-form="desktop"] .top .ends .round { width: 40px; height: 32px; border-radius: 4px; background: transparent; box-shadow: none; color: var(--label); transition: background-color 0.083s linear; }
+html[data-era="windows"][data-form="desktop"] .top .ends .round:hover { background: var(--w-subtle); filter: none; }
+html[data-era="windows"][data-form="desktop"] .top .ends .round:active { background: var(--w-subtle-down); color: var(--label2); opacity: 1; }
+html[data-era="windows"][data-form="desktop"] .top .ends .round[aria-expanded="true"] { background: var(--w-subtle); }
+html[data-era="windows"][data-form="desktop"] .top .ends .round svg, html[data-era="windows"][data-form="desktop"] .top .ends #bell .bell-glyph,
+html[data-era="windows"][data-form="desktop"] .top .ends #bell .bell-glyph svg { width: 16px; height: 16px; }
+html[data-era="windows"][data-form="desktop"] .top .ends .round svg, html[data-era="windows"][data-form="desktop"] .top .ends #bell .bell-glyph { margin: 8px auto; }
+html[data-era="windows"][data-form="desktop"] .top .ends #bell .bell-glyph svg { margin: 0; }
+html[data-era="windows"][data-form="desktop"]:not([data-installed]) .top .bell-panel { top: calc(100% + 8px); }
+
+/* ---------- the navigation pane: on mica, 36 tall items with 4 round them, the icon 16 in its own column, the
+   chosen one on a subtle fill with the accent's pill 3 by 16 ---------- */
+html[data-era="windows"][data-form="desktop"] .sys-side { padding-top: 48px; }
+html[data-era="windows"][data-installed][data-form="desktop"] .sys-side { padding-top: 8px; }
+html[data-era="windows"] .sys-side { padding-left: 4px; padding-right: 4px; background: transparent; }
+html[data-era="windows"] .sys-side .sys-brand { padding: 10px 16px 12px; font-size: 12px; font-weight: 600; color: var(--label2); }
+html[data-era="windows"] .sys-side a { min-height: 36px; margin: 2px 0; padding: 0 12px 0 16px; border-radius: 4px; font-size: 14px; font-weight: 400; color: var(--label); transition: background-color 0.083s linear; }
+html[data-era="windows"] .sys-side a svg { width: 16px; height: 16px; margin-right: 16px; color: var(--label); }
+html[data-era="windows"] .sys-side a:hover { background: var(--w-subtle); }
+html[data-era="windows"] .sys-side a:active { background: var(--w-subtle-down); color: var(--label2); }
+html[data-era="windows"] .sys-side a[aria-current] { background: var(--w-subtle); font-weight: 400; }
+html[data-era="windows"] .sys-side a[aria-current]:before { left: 0; width: 3px; height: 16px; margin-top: -8px; border-radius: 1.5px; background: var(--accent); }
+
+/* ---------- the page's layer: lighter than mica, from under the title bar to the window's edges, its top left
+   corner rounded 8, a hairline round it ---------- */
+html[data-era="windows"][data-form="desktop"][data-mode="page"] body:not(.home-page) .page:before {
+  content: ""; position: fixed; z-index: -1; top: 48px; left: 232px; right: 0; bottom: 0; pointer-events: none;
+  background: var(--w-layer); border-top-left-radius: 8px; box-shadow: inset 1px 1px 0 var(--w-layer-line);
+}
+html[data-era="windows"][data-installed][data-form="desktop"][data-mode="page"] body:not(.home-page) .page:before { top: 0; border-top-left-radius: 0; box-shadow: inset 1px 0 0 var(--w-layer-line); }
+
+/* ---------- the page header: the title 28 semibold, its second line under it, then what the page says as body text ---------- */
+html[data-era="windows"][data-form="desktop"][data-mode="page"] body:not(.chat-page):not(.home-page) main { padding-top: 48px; }
+html[data-era="windows"][data-installed][data-form="desktop"][data-mode="page"] body:not(.chat-page):not(.home-page) main { padding-top: 0; }
+html[data-era="windows"][data-form="desktop"][data-mode="page"] .hero { padding-top: 28px; }
+html[data-era="windows"][data-installed][data-form="desktop"][data-mode="page"] .hero { padding-top: 36px; }
+html[data-era="windows"] .hero h1 { font-family: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; font-size: 28px; font-weight: 600; line-height: 36px; }
+html[data-era="windows"] .hero h1 .accent { margin-top: 2px; font-family: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; font-size: 18px; font-weight: 400; line-height: 24px; color: var(--label2); }
+html[data-era="windows"] .lead { margin-top: 12px; font-size: 14px; line-height: 20px; color: var(--label2); }
+html[data-era="windows"] .intro, html[data-era="windows"] .section .intro { font-size: 14px; line-height: 20px; color: var(--label2); }
+html[data-era="windows"] body { line-height: 1.43; }
+/* the groups: settings' header over each, body strong, as written (no capitals) */
+html[data-era="windows"] .label { margin-bottom: 4px; font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--label); }
+html[data-era="windows"] .hero .label, html[data-era="windows"] .card .label, html[data-era="windows"] .bell-panel .label { font-size: 12px; font-weight: 600; color: var(--label2); }
+html[data-era="windows"] h2, html[data-era="windows"] .section h2 { font-family: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; font-size: 20px; font-weight: 600; line-height: 28px; letter-spacing: 0; }
+html[data-era="windows"] .section h2 { margin-bottom: 12px; }
+html[data-era="windows"] .section { padding-top: 32px; }
+
+/* ---------- cards: the layer's card, 8 round, a hairline, no blur of their own ---------- */
+html[data-era="windows"] .card, html[data-era="windows"] .card.raised { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ---------- buttons: 32 tall, 4 round, the standard one with its elevation border (lighter on top, darker below),
+   the accent one in the accent. under the pointer a shade lighter, pressed the words fade ---------- */
+html[data-era="windows"] .btn, html[data-era="windows"] a.btn {
+  min-height: 32px; padding: 0 12px; border-radius: 4px; font-size: 14px; font-weight: 400; line-height: 30px;
+  transition: background-color 0.083s linear, color 0.083s linear;
+}
+html[data-era="windows"] .btn.s, html[data-era="windows"] a.btn.s { min-height: 32px; padding: 0 12px; font-size: 14px; line-height: 30px; }
+html[data-era="windows"] .btn .i, html[data-era="windows"] .btn svg { width: 16px; height: 16px; margin: 0 8px 0 0; vertical-align: -3px; }
+html[data-era="windows"] .btn:not(.soft):not(.plain) { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.4); }
+html[data-era="windows"] .btn:not(.soft):not(.plain):hover { filter: none; background: color-mix(in srgb, var(--accent) 90%, transparent); }
+html[data-era="windows"] .btn:not(.soft):not(.plain):active { filter: none; opacity: 1; background: color-mix(in srgb, var(--accent) 80%, transparent); color: color-mix(in srgb, var(--on-accent) 70%, transparent); }
+html[data-era="windows"] .btn.soft, html[data-era="windows"] .btn.plain, html[data-era="windows"] a.btn.soft, html[data-era="windows"] a.btn.plain {
+  background: var(--w-control); color: var(--label); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.0578), inset 0 -1px 0 rgba(0, 0, 0, 0.1622);
+}
+html[data-era="windows"] .btn.soft:hover, html[data-era="windows"] .btn.plain:hover { background: var(--w-control-hover); filter: none; }
+html[data-era="windows"] .btn.soft:active, html[data-era="windows"] .btn.plain:active { background: var(--w-control-down); color: var(--label2); opacity: 1; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.0578); }
+@media (prefers-color-scheme: dark) {
+  html[data-era="windows"] .btn.soft, html[data-era="windows"] .btn.plain, html[data-era="windows"] a.btn.soft, html[data-era="windows"] a.btn.plain { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.093); }
+  html[data-era="windows"] .btn.soft:active, html[data-era="windows"] .btn.plain:active { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07); }
+  html[data-era="windows"] .btn:not(.soft):not(.plain) { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.14); }
+}
+/* round icon buttons in the page: subtle ones, square with 4 round them */
+html[data-era="windows"] .round:not(.solid) { transition: background-color 0.083s linear; }
+html[data-era="windows"] .chip { border-radius: 4px; }
+html[data-era="windows"] main .round { border-radius: 4px; }
+html[data-era="windows"] main .round:not(.solid):not(.composer .round) { background: var(--w-control); color: var(--label); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.0578), inset 0 -1px 0 rgba(0, 0, 0, 0.1622); }
+html[data-era="windows"] main .round:not(.solid):not(.composer .round):hover { background: var(--w-control-hover); filter: none; }
+@media (prefers-color-scheme: dark) { html[data-era="windows"] main .round:not(.solid):not(.composer .round) { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.093); } }
+
+/* the little tags (for rent, the dates): fluent's badge, as written, 4 round */
+html[data-era="windows"] .badge { padding: 0 6px; border-radius: 4px; font-size: 12px; font-weight: 600; letter-spacing: 0; line-height: 20px; text-transform: none; }
+html[data-era="windows"] .badge:not(.on) { background: var(--w-subtle); color: var(--label); box-shadow: inset 0 0 0 1px var(--w-divider); }
+/* a page's own switcher (the legal pages): the selector bar, its words in a row from the left, the chosen one
+   with the accent's pill under it */
+html[data-era="windows"] .tabs, html[data-era="windows10"] .tabs { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-start; margin: 0 0 16px; padding: 16px 0 0; text-align: left; }
+html[data-era="windows"] .tabs .btn.btn { position: relative; min-height: 36px; margin: 0; padding: 0 12px; background: transparent; color: var(--label2); box-shadow: none; line-height: 36px; }
+html[data-era="windows"] .tabs .btn.btn:hover { background: var(--w-subtle); color: var(--label); filter: none; }
+html[data-era="windows"] .tabs .btn.btn:active { background: var(--w-subtle-down); color: var(--label2); }
+html[data-era="windows"] .tabs .btn.btn[aria-current] { background: transparent; color: var(--label); font-weight: 600; }
+html[data-era="windows"] .tabs .btn.btn[aria-current]:after { content: ""; position: absolute; left: 50%; bottom: 0; width: 16px; height: 3px; margin-left: -8px; border-radius: 1.5px; background: var(--accent); }
+
+/* ---------- typing in: the text box, 32 tall, its line along the bottom, two in the accent while typing ---------- */
+html[data-era="windows"] .field, html[data-era="windows"] textarea.field, html[data-era="windows"] select {
+  min-height: 32px; padding: 0 11px; border-radius: 4px; font-size: 14px; background: var(--w-control);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.0578), inset 0 -1px 0 var(--w-strong);
+}
+html[data-era="windows"] textarea.field { padding-top: 6px; padding-bottom: 6px; }
+html[data-era="windows"] input.field, html[data-era="windows"] .release .field { height: 32px; padding-top: 0; padding-bottom: 0; line-height: 20px; }
+html[data-era="windows"] .release .btn, html[data-era="windows"] .composer .btn { height: 32px; padding-top: 0; padding-bottom: 0; line-height: 30px; }
+html[data-era="windows"] .field:hover, html[data-era="windows"] textarea.field:hover { background: var(--w-control-hover); }
+html[data-era="windows"] .field:focus, html[data-era="windows"] textarea.field:focus { background: var(--w-input); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.0578), inset 0 -2px 0 var(--accent); }
+@media (prefers-color-scheme: dark) {
+  html[data-era="windows"] .field, html[data-era="windows"] textarea.field, html[data-era="windows"] select { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 -1px 0 var(--w-strong); }
+  html[data-era="windows"] .field:focus, html[data-era="windows"] textarea.field:focus { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 -2px 0 var(--accent); }
+}
+
+/* ---------- the toggle switch: 40 by 20, the knob 12 (14 under the pointer), the accent when on ---------- */
+html[data-era="windows"] input[switch] { width: 40px; height: 20px; background: rgba(0, 0, 0, 0.0241); box-shadow: inset 0 0 0 1px var(--w-strong); }
+html[data-era="windows"] input[switch]::before { top: 4px; left: 4px; width: 12px; height: 12px; background: var(--w-strong); transition: transform 0.167s cubic-bezier(0, 0, 0, 1); }
+html[data-era="windows"] input[switch]:hover::before { transform: scale(1.167); }
+html[data-era="windows"] input[switch]:checked { background: var(--accent); box-shadow: none; }
+html[data-era="windows"] input[switch]:checked::before { background: var(--on-accent); transform: translateX(20px); }
+html[data-era="windows"] input[switch]:checked:hover::before { transform: translateX(20px) scale(1.167); }
+
+/* ---------- radio buttons: the ring, filled with the accent and a white dot when chosen ---------- */
+html[data-era="windows"] input[type="radio"] {
+  -webkit-appearance: none; appearance: none; flex: none; width: 20px; height: 20px; margin: 0; border-radius: 50%;
+  background: rgba(0, 0, 0, 0.0241); box-shadow: inset 0 0 0 1px var(--w-strong); vertical-align: -5px; transition: background 0.083s linear;
+}
+html[data-era="windows"] input[type="radio"]:hover { background: rgba(0, 0, 0, 0.0578); }
+html[data-era="windows"] input[type="radio"]:checked { background: radial-gradient(circle, var(--on-accent) 0 4px, var(--accent) 4.5px); box-shadow: none; }
+html[data-era="windows"] input[type="radio"]:checked:hover { background: radial-gradient(circle, var(--on-accent) 0 5px, var(--accent) 5.5px); }
+/* the check box: 20, 4 round, the accent with its tick when on */
+html[data-era="windows"] input[type="checkbox"]:not([switch]) {
+  -webkit-appearance: none; appearance: none; position: relative; flex: none; width: 20px; height: 20px; margin: 0; border-radius: 4px;
+  background: rgba(0, 0, 0, 0.0241); box-shadow: inset 0 0 0 1px var(--w-strong); vertical-align: -5px;
+}
+html[data-era="windows"] input[type="checkbox"]:not([switch]):checked { background: var(--accent); box-shadow: none; }
+html[data-era="windows"] input[type="checkbox"]:not([switch]):checked:after {
+  content: ""; position: absolute; inset: 2px; background: var(--on-accent); -webkit-mask: var(--w-check) center / contain no-repeat; mask: var(--w-check) center / contain no-repeat;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-era="windows"] input[type="radio"], html[data-era="windows"] input[type="checkbox"]:not([switch]), html[data-era="windows"] input[switch]:not(:checked) { background-color: rgba(0, 0, 0, 0.1); }
+  html[data-era="windows"] input[type="radio"]:checked { background: radial-gradient(circle, var(--on-accent) 0 4px, var(--accent) 4.5px); }
+  html[data-era="windows"] input[type="radio"]:checked:hover { background: radial-gradient(circle, var(--on-accent) 0 5px, var(--accent) 5.5px); }
+}
+
+/* ---------- flyouts: the bell and the look as fluent flyouts, acrylic, 8 round, a hairline and the flyout's
+   shadow, coming down from their button ---------- */
+html[data-era="windows"] .bell-panel, html[data-era="windows"] .share-menu {
+  background: var(--w-flyout); border-radius: 8px; box-shadow: 0 0 0 1px var(--w-flyout-line), var(--w-flyout-shadow);
+  -webkit-backdrop-filter: blur(30px) saturate(125%); backdrop-filter: blur(30px) saturate(125%);
+}
+html[data-era="windows"] .bell-panel { width: 340px; padding: 16px; box-sizing: border-box; }
+html[data-era="windows"] .top .bell-panel:not([hidden]) { animation: windows-flyout 0.25s cubic-bezier(0, 0, 0, 1) both; }
+@keyframes windows-flyout { from { opacity: 0; transform: translateY(-12px); } }
+html[data-era="windows"] .bell-panel > .label:first-child, html[data-era="windows"] .bell-panel #bell-me > .label:first-child { font-size: 14px; color: var(--label); }
+html[data-era="windows"] .bell-panel .note { margin: 2px 0 0; }
+html[data-era="windows"] .bell-panel .note a { min-height: 40px; padding: 6px 8px; border-radius: 4px; line-height: 20px; }
+html[data-era="windows"] .bell-panel .note a:hover, html[data-era="windows"] .bell-panel .note a:focus { background: var(--w-subtle); }
+html[data-era="windows"] .bell-panel .note-icon { width: 32px; height: 32px; border-radius: 4px; background: var(--w-subtle); }
+html[data-era="windows"] .note-x { width: 32px; height: 32px; border-radius: 4px; color: var(--label2); font-size: 16px; line-height: 32px; }
+html[data-era="windows"] .note-x:hover, html[data-era="windows"] .note-x:focus { background: var(--w-subtle); }
+
+/* ---------- the look list: settings' radio buttons, the groups as expanders with the chevron down (up when open) ---------- */
+html[data-era="windows"] .look-row { gap: 12px; min-height: 32px; padding: 6px 0; border-top: 0; }
+html[data-era="windows"] .look-fold > summary.look-group { box-sizing: border-box; min-height: 40px; padding: 8px 0; border-top: 1px solid var(--w-divider); font-size: 14px; font-weight: 400; color: var(--label); }
+html[data-era="windows"] .look-fold > summary:after, html[data-era="windows10"] .look-fold > summary:after {
+  width: 12px; height: 12px; border: 0; transform: none; background: var(--label);
+  -webkit-mask: var(--w-down) center / 12px 12px no-repeat; mask: var(--w-down) center / 12px 12px no-repeat; transition: transform 0.167s ease;
+}
+html[data-era="windows"] .look-fold[open] > summary:after, html[data-era="windows10"] .look-fold[open] > summary:after { transform: rotate(180deg); }
+html[data-era="windows"] .look-fold[open] > summary { font-weight: 400; }
+html[data-era="windows"] .look-fold .look-row { padding-left: 12px; }
+html[data-era="windows"] .look-fold .look-row:first-of-type { border-top: 0; }
+html[data-era="windows"] .look-list > .look-row:last-child { border-top: 1px solid var(--w-divider); }
+
+/* ---------- the rows that lead somewhere (about): settings cards, 4 round, the chevron at the end ---------- */
+html[data-era="windows"] .row-link { min-height: 48px; padding: 0 16px; border-radius: 4px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--w-layer-line); font-size: 14px; }
+html[data-era="windows"] .row-link:hover { background: var(--w-control-hover); }
+html[data-era="windows"] .row-link:after, html[data-era="windows10"] .row-link:after {
+  width: 12px; height: 12px; border: 0; transform: none; background: var(--label);
+  -webkit-mask: var(--w-right) center / 12px 12px no-repeat; mask: var(--w-right) center / 12px 12px no-repeat;
+}
+html[data-era="windows"] .row-link svg { width: 20px; height: 20px; color: var(--label); }
+/* the rows that open another app (contact's mail apps): settings cards too, 4 apart, the chevron at the end */
+html[data-era="windows"] .link-row, html[data-era="windows"] a.link-row {
+  min-height: 64px; box-sizing: border-box; margin: 0 0 4px; padding: 8px 16px; border-radius: 4px; background: var(--surface); color: var(--label);
+  box-shadow: inset 0 0 0 1px var(--w-layer-line); transition: background-color 0.083s linear;
+}
+html[data-era="windows"] .link-row:hover { transform: none; background: var(--w-control-hover); box-shadow: inset 0 0 0 1px var(--w-layer-line); }
+html[data-era="windows"] .link-row:active { background: var(--w-control-down); }
+html[data-era="windows"] .link-row .tile { width: 32px; height: 32px; margin-right: 16px; border-radius: 4px; }
+html[data-era="windows"] .link-row .title { font-size: 14px; font-weight: 400; line-height: 20px; }
+html[data-era="windows"] .link-row:after, html[data-era="windows10"] .link-row:after {
+  content: ""; flex: none; width: 12px; height: 12px; margin-left: auto; padding-left: 12px; background: var(--label);
+  -webkit-mask: var(--w-right) right center / 12px 12px no-repeat; mask: var(--w-right) right center / 12px 12px no-repeat;
+}
+
+/* ---------- the chat as phone link's messages: the name in the title bar, the others' on the layer's card, yours
+   in the accent, 8 round with the corner by the sender tighter, the box at the bottom a text box ---------- */
+html[data-era="windows"][data-form="desktop"] .chat-page .room { padding-top: 60px; }
+html[data-era="windows"][data-installed][data-form="desktop"] .chat-page .room { padding-top: 20px; }
+html[data-era="windows"][data-form="desktop"] { --room-cut: 40px; }
+html[data-era="windows"] .msg .meta, html[data-era="windows"] .room .msg .meta { font-size: 12px; color: var(--label2); }
+html[data-era="windows"] .composer, html[data-era="windows"] .room .composer {
+  border-radius: 4px; background: var(--w-control); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.0578), inset 0 -1px 0 var(--w-strong);
+}
+html[data-era="windows"] .composer:focus-within { background: var(--w-input); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.0578), inset 0 -2px 0 var(--accent); }
+@media (prefers-color-scheme: dark) {
+  html[data-era="windows"] .composer, html[data-era="windows"] .room .composer { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 -1px 0 var(--w-strong); }
+  html[data-era="windows"] .composer:focus-within { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 -2px 0 var(--accent); }
+}
+html[data-era="windows"] .composer textarea, html[data-era="windows"] .composer .compose-input { font-size: 14px; }
+html[data-era="windows"] .composer .btn { height: 32px; min-height: 32px; line-height: 30px; }
+html[data-era="windows"] .composer .round { width: 32px; height: 32px; border-radius: 4px; }
+html[data-era="windows"] .composer .round svg { width: 16px; height: 16px; margin: 8px auto; }
+html[data-era="windows"] .composer .round:not(.solid):hover { background: var(--w-subtle); }
+
+/* ======================================================================================================================
+   windows 10: fluent's first days, mdl2. square corners, flat, the settings app: its pane of acrylic down the side
+   from the window's top, the page white, the back arrow in the title bar
+   ==================================================================================================================== */
+html[data-era="windows10"] {
+  --w-pane: rgba(230, 230, 230, 0.86); --w-hover: rgba(0, 0, 0, 0.1); --w-press: rgba(0, 0, 0, 0.2);
+  --w-flyout: rgba(242, 242, 242, 0.92); --w-flyout-line: rgba(0, 0, 0, 0.2); --w-divider: rgba(0, 0, 0, 0.12);
+  --font: "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-era="windows10"] { --w-pane: rgba(43, 43, 43, 0.9); --w-hover: rgba(255, 255, 255, 0.1); --w-press: rgba(255, 255, 255, 0.2); --w-flyout: rgba(31, 31, 31, 0.94); --w-flyout-line: rgba(255, 255, 255, 0.12); --w-divider: rgba(255, 255, 255, 0.14); }
+}
+/* the title bar: 32 tall, the pane's colour over the pane, the page's over the page, 46 wide caption buttons,
+   red #e81123 under the close */
+html[data-era="windows10"][data-form="desktop"] .sys-window { height: 32px; background: linear-gradient(to right, var(--w-pane) 232px, var(--bg) 232px); }
+html[data-era="windows10"] .win-controls a, html[data-era="windows10"] .win-controls button { width: 46px; height: 32px; color: var(--label); }
+html[data-era="windows10"] .win-controls a:hover, html[data-era="windows10"] .win-controls button:hover { background: var(--w-hover); }
+html[data-era="windows10"] .win-controls a:active, html[data-era="windows10"] .win-controls button:active { background: var(--w-press); }
+html[data-era="windows10"] .win-controls .win-close:hover { background: #e81123; color: #ffffff; }
+html[data-era="windows10"] .win-controls .win-close:active { background: #f1707a; color: #000000; }
+html[data-era="windows10"] .win-title { left: 12px; font-size: 12px; line-height: 32px; color: var(--label); }
+/* the back arrow: the uwp one, a 48 by 32 box at the title bar's start, the title after it */
+html[data-era="windows10"][data-form="desktop"] .sys-home {
+  display: flex; align-items: center; justify-content: center; position: fixed; z-index: 55; top: 0; left: 0; width: 48px; height: 32px;
+  border-radius: 0; color: var(--label); text-decoration: none;
+}
+html[data-era="windows10"][data-form="desktop"] .sys-home:hover { background: var(--w-hover); }
+html[data-era="windows10"][data-form="desktop"] .sys-home:active { background: var(--w-press); }
+html[data-era="windows10"][data-form="desktop"] .page:has(> .sys-home) .win-title { left: 60px; }
+
+/* the navigation pane: acrylic, the whole height, 40 tall items, the icon 16 in a 48 column, the chosen one with
+   the accent's bar at its left */
+html[data-era="windows10"] .sys-side {
+  padding: 32px 0 8px; background: var(--w-pane); box-shadow: none;
+  -webkit-backdrop-filter: blur(30px) saturate(125%); backdrop-filter: blur(30px) saturate(125%);
+}
+html[data-era="windows10"][data-installed][data-form="desktop"] .sys-side { padding-top: 8px; }
+html[data-era="windows10"] .sys-side .sys-brand { padding: 12px 16px 12px; font-size: 12px; font-weight: 600; color: var(--label2); text-transform: uppercase; letter-spacing: 0.02em; }
+html[data-era="windows10"] .sys-side a { min-height: 40px; margin: 0; padding: 0 12px 0 16px; border-radius: 0; font-size: 15px; font-weight: 400; color: var(--label); }
+html[data-era="windows10"] .sys-side a svg { width: 16px; height: 16px; margin-right: 16px; color: var(--label); }
+html[data-era="windows10"] .sys-side a:hover { background: var(--w-hover); }
+html[data-era="windows10"] .sys-side a:active { background: var(--w-press); }
+html[data-era="windows10"] .sys-side a[aria-current] { background: transparent; font-weight: 600; }
+html[data-era="windows10"] .sys-side a[aria-current]:hover { background: var(--w-hover); }
+html[data-era="windows10"] .sys-side a[aria-current]:before { left: 0; top: 50%; width: 4px; height: 24px; margin-top: -12px; border-radius: 0; background: var(--accent); }
+
+/* the page header: settings' title, light and large; then its second line and the words, plain */
+html[data-era="windows10"][data-form="desktop"][data-mode="page"] body:not(.chat-page):not(.home-page) main { padding-top: 32px; }
+html[data-era="windows10"][data-installed][data-form="desktop"][data-mode="page"] body:not(.chat-page):not(.home-page) main { padding-top: 0; }
+html[data-era="windows10"][data-form="desktop"][data-mode="page"] .hero { padding-top: 20px; }
+html[data-era="windows10"][data-installed][data-form="desktop"][data-mode="page"] .hero { padding-top: 24px; }
+html[data-era="windows10"] .hero h1 { font-size: 28px; font-weight: 300; line-height: 36px; }
+html[data-era="windows10"] .hero h1 .accent { font-size: 20px; font-weight: 300; line-height: 28px; color: var(--label2); }
+html[data-era="windows10"] .lead { margin-top: 12px; font-size: 15px; line-height: 20px; color: var(--label); }
+html[data-era="windows10"] .intro, html[data-era="windows10"] .section .intro { font-size: 15px; line-height: 20px; color: var(--label2); }
+html[data-era="windows10"] body { font-size: 15px; line-height: 1.34; }
+/* the groups: settings' subtitle, 20 and regular; the small label over it as written */
+html[data-era="windows10"] .hero .label { font-size: 12px; font-weight: 400; }
+html[data-era="windows10"] .label { margin-bottom: 4px; font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--label2); }
+html[data-era="windows10"] h2, html[data-era="windows10"] .section h2 { font-size: 20px; font-weight: 400; line-height: 28px; letter-spacing: 0; }
+html[data-era="windows10"] .section h2 { margin-bottom: 12px; }
+html[data-era="windows10"] .section { padding-top: 32px; }
+
+/* the top's buttons: app bar buttons in the page's corner, square, the hover a grey box */
+html[data-era="windows10"][data-form="desktop"] .top { top: 40px; right: 12px; }
+html[data-era="windows10"][data-installed][data-form="desktop"] .top { top: 8px; }
+html[data-era="windows10"] .top .ends { gap: 0; }
+html[data-era="windows10"] .top .ends .round { width: 48px; height: 40px; border-radius: 0; background: transparent; box-shadow: none; color: var(--label); }
+html[data-era="windows10"] .top .ends .round:hover { background: var(--w-hover); box-shadow: none; filter: none; }
+html[data-era="windows10"] .top .ends .round:active { background: var(--w-press); opacity: 1; }
+html[data-era="windows10"] .top .ends .round[aria-expanded="true"] { background: var(--w-hover); }
+html[data-era="windows10"] .top .ends .round svg, html[data-era="windows10"] .top .ends #bell .bell-glyph, html[data-era="windows10"] .top .ends #bell .bell-glyph svg { width: 16px; height: 16px; }
+html[data-era="windows10"] .top .ends .round svg, html[data-era="windows10"] .top .ends #bell .bell-glyph { margin: 12px auto; }
+html[data-era="windows10"] .top .ends #bell .bell-glyph svg { margin: 0; }
+html[data-era="windows10"] .top .bell-panel { top: 100%; }
+
+/* buttons: 32 tall, square, the grey one (#ccc) with a darker border under the pointer, the accent one */
+html[data-era="windows10"] .btn, html[data-era="windows10"] a.btn { min-height: 32px; padding: 0 12px; border-radius: 0; font-size: 15px; font-weight: 400; line-height: 32px; }
+html[data-era="windows10"] .btn.s, html[data-era="windows10"] a.btn.s { min-height: 32px; padding: 0 12px; font-size: 15px; line-height: 32px; }
+html[data-era="windows10"] .btn .i, html[data-era="windows10"] .btn svg { width: 16px; height: 16px; margin: 0 8px 0 0; vertical-align: -3px; }
+html[data-era="windows10"] .btn:not(.soft):not(.plain):hover { filter: none; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.4); }
+html[data-era="windows10"] .btn:not(.soft):not(.plain):active { filter: none; opacity: 1; background: var(--soft); color: var(--on-soft); box-shadow: none; }
+html[data-era="windows10"] .btn.soft, html[data-era="windows10"] .btn.plain, html[data-era="windows10"] a.btn.soft, html[data-era="windows10"] a.btn.plain { background: var(--soft); color: var(--on-soft); box-shadow: none; }
+html[data-era="windows10"] .btn.soft:active, html[data-era="windows10"] .btn.plain:active { background: #999999; opacity: 1; box-shadow: none; }
+html[data-era="windows10"] .chip { border-radius: 0; }
+html[data-era="windows10"] main .round { border-radius: 0; }
+html[data-era="windows10"] main .round:not(.solid):not(.composer .round) { background: var(--soft); color: var(--on-soft); box-shadow: none; }
+html[data-era="windows10"] .badge { padding: 0 6px; border-radius: 0; font-size: 12px; font-weight: 600; letter-spacing: 0; line-height: 20px; text-transform: none; }
+html[data-era="windows10"] .badge:not(.on) { background: var(--soft); color: var(--on-soft); }
+/* a page's own switcher: the pivot, its headers in a row, the chosen one in full colour with the accent's line under it */
+html[data-era="windows10"] .tabs .btn.btn { position: relative; min-height: 40px; margin: 0; padding: 0 12px; background: transparent; color: var(--label2); box-shadow: none; font-weight: 600; line-height: 40px; }
+html[data-era="windows10"] .tabs .btn.btn:hover { background: transparent; color: var(--label); box-shadow: none; }
+html[data-era="windows10"] .tabs .btn.btn[aria-current] { color: var(--label); }
+html[data-era="windows10"] .tabs .btn.btn[aria-current]:after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 2px; height: 2px; background: var(--accent); }
+
+/* the text box: 32 tall, a 2 pixel border, the accent while typing */
+html[data-era="windows10"] .field, html[data-era="windows10"] textarea.field, html[data-era="windows10"] select { min-height: 32px; padding: 0 10px; border-radius: 0; font-size: 15px; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.4); }
+html[data-era="windows10"] textarea.field { padding-top: 6px; padding-bottom: 6px; }
+html[data-era="windows10"] input.field, html[data-era="windows10"] .release .field { height: 32px; padding-top: 0; padding-bottom: 0; line-height: 20px; }
+html[data-era="windows10"] .release .btn, html[data-era="windows10"] .composer .btn { height: 32px; padding-top: 0; padding-bottom: 0; line-height: 32px; }
+html[data-era="windows10"] .field:hover, html[data-era="windows10"] textarea.field:hover { box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.6); }
+html[data-era="windows10"] .field:focus, html[data-era="windows10"] textarea.field:focus { background: #ffffff; color: #000000; box-shadow: inset 0 0 0 2px var(--accent); }
+@media (prefers-color-scheme: dark) {
+  html[data-era="windows10"] .field, html[data-era="windows10"] textarea.field, html[data-era="windows10"] select { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.4); }
+  html[data-era="windows10"] .field:hover, html[data-era="windows10"] textarea.field:hover { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.6); }
+  html[data-era="windows10"] .btn.soft:active, html[data-era="windows10"] .btn.plain:active { background: #666666; }
+  html[data-era="windows10"] .btn:not(.soft):not(.plain):hover { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.4); }
+}
+/* the radio button: a ring of 2, chosen it turns the accent with a dark dot in it */
+html[data-era="windows10"] input[type="radio"] {
+  -webkit-appearance: none; appearance: none; flex: none; width: 20px; height: 20px; margin: 0; border-radius: 50%;
+  background: transparent; box-shadow: inset 0 0 0 2px var(--label); vertical-align: -5px;
+}
+html[data-era="windows10"] input[type="radio"]:checked { background: radial-gradient(circle, var(--label) 0 5px, transparent 5.5px); box-shadow: inset 0 0 0 2px var(--accent); }
+html[data-era="windows10"] input[type="checkbox"]:not([switch]) {
+  -webkit-appearance: none; appearance: none; position: relative; flex: none; width: 20px; height: 20px; margin: 0; border-radius: 0;
+  background: transparent; box-shadow: inset 0 0 0 2px var(--label); vertical-align: -5px;
+}
+html[data-era="windows10"] input[type="checkbox"]:not([switch]):checked { background: var(--accent); box-shadow: none; }
+html[data-era="windows10"] input[type="checkbox"]:not([switch]):checked:after { content: ""; position: absolute; inset: 2px; background: #ffffff; -webkit-mask: var(--w-check) center / contain no-repeat; mask: var(--w-check) center / contain no-repeat; }
+
+/* flyouts: the acrylic of 2019, square, a border and a soft shadow */
+html[data-era="windows10"] .bell-panel, html[data-era="windows10"] .share-menu {
+  background: var(--w-flyout); border-radius: 0; box-shadow: 0 0 0 1px var(--w-flyout-line), 0 8px 20px rgba(0, 0, 0, 0.22);
+  -webkit-backdrop-filter: blur(30px) saturate(125%); backdrop-filter: blur(30px) saturate(125%);
+}
+html[data-era="windows10"] .bell-panel { width: 340px; padding: 12px; box-sizing: border-box; }
+html[data-era="windows10"] .top .bell-panel:not([hidden]) { animation: windows-flyout 0.2s cubic-bezier(0.1, 0.9, 0.2, 1) both; }
+html[data-era="windows10"] .bell-panel .note a { min-height: 40px; padding: 6px 8px; border-radius: 0; }
+html[data-era="windows10"] .bell-panel .note a:hover, html[data-era="windows10"] .bell-panel .note a:focus { background: var(--w-hover); }
+html[data-era="windows10"] .bell-panel .note-icon { border-radius: 0; background: var(--accent); color: #ffffff; }
+html[data-era="windows10"] .note-x { border-radius: 0; color: var(--label2); font-size: 16px; }
+html[data-era="windows10"] .note-x:hover, html[data-era="windows10"] .note-x:focus { background: var(--w-hover); }
+/* the look list: radio buttons in a column, the groups opening with mdl2's chevron */
+html[data-era="windows10"] .look-row { gap: 12px; min-height: 32px; padding: 6px 0; border-top: 0; }
+html[data-era="windows10"] .look-fold > summary.look-group { box-sizing: border-box; min-height: 40px; padding: 8px 0; border-top: 1px solid var(--w-divider); font-size: 15px; font-weight: 400; color: var(--label); }
+html[data-era="windows10"] .look-fold[open] > summary { font-weight: 600; }
+html[data-era="windows10"] .look-fold .look-row { padding-left: 12px; }
+html[data-era="windows10"] .look-fold .look-row:first-of-type { border-top: 0; }
+html[data-era="windows10"] .look-list > .look-row:last-child { border-top: 1px solid var(--w-divider); }
+html[data-era="windows10"] .row-link { min-height: 48px; padding: 0 16px; border-radius: 0; box-shadow: none; font-size: 15px; }
+html[data-era="windows10"] .row-link:hover { box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.4); }
+html[data-era="windows10"] .row-link svg { color: var(--label); }
+html[data-era="windows10"] .link-row, html[data-era="windows10"] a.link-row { min-height: 64px; box-sizing: border-box; margin: 0 0 2px; padding: 8px 16px; border-radius: 0; background: var(--surface); color: var(--label); box-shadow: none; }
+html[data-era="windows10"] .link-row:hover { transform: none; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.4); }
+html[data-era="windows10"] .link-row .tile { width: 32px; height: 32px; margin-right: 16px; border-radius: 0; }
+html[data-era="windows10"] .link-row .title { font-size: 15px; font-weight: 400; }
+
+/* the chat: 10's messaging (and skype's), square bubbles, yours in the accent, the box a text box */
+html[data-era="windows10"][data-form="desktop"] .chat-page .room { padding-top: 48px; }
+html[data-era="windows10"][data-form="desktop"] { --room-cut: 40px; }
+html[data-era="windows10"] { --r-bubble: 0; --r-tail: 0; --r-composer: 0; }
+html[data-era="windows10"] .bubble:not(.msg.mine .bubble) { box-shadow: none; }
+html[data-era="windows10"] .msg .meta, html[data-era="windows10"] .room .msg .meta { font-size: 12px; color: var(--label2); }
+html[data-era="windows10"] .composer, html[data-era="windows10"] .room .composer { border-radius: 0; background: var(--field); box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.4); }
+html[data-era="windows10"] .composer:focus-within { box-shadow: inset 0 0 0 2px var(--accent); }
+@media (prefers-color-scheme: dark) { html[data-era="windows10"] .composer, html[data-era="windows10"] .room .composer { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.4); } }
+html[data-era="windows10"] .composer textarea, html[data-era="windows10"] .composer .compose-input { font-size: 15px; }
+html[data-era="windows10"] .composer .btn { height: 32px; min-height: 32px; line-height: 32px; }
+html[data-era="windows10"] .composer .round { width: 32px; height: 32px; border-radius: 0; }
+html[data-era="windows10"] .composer .round svg { width: 16px; height: 16px; margin: 8px auto; }

@@ -798,7 +798,6 @@ html[data-era="ubuntu"] input[switch]:checked { background: var(--accent); }
 html[data-era="ubuntu"] .sys-side a[aria-current] { background: var(--tonal); color: var(--on-tonal); }
 html[data-era="ubuntu"] .sys-side a[aria-current] svg { color: var(--on-tonal); }
 
-html[data-era="ubuntu"] .home-page .page { margin-left: 64px; padding-bottom: 32px; }
 
 /* ======================================================================================================================
    the browser's own parts, the system's way: scrollbars, the colour of selected text, the box round what has the
@@ -833,7 +832,6 @@ html[data-os] ::placeholder { color: var(--label2); opacity: 1; }
    ==================================================================================================================== */
 html[data-fold="book"][data-mode="page"] .sys-side { width: var(--fold-a) !important; top: 0; bottom: 0; left: 0; border-radius: 0; }
 html[data-fold="book"][data-mode="page"] .page { margin-left: var(--fold-b) !important; }
-html[data-fold="book"] .home-page .page { margin-left: var(--fold-b); }
 
 html[data-fold="book"] .top { right: 8px; }
 html[data-fold="book"] .bell-panel { left: auto !important; }
@@ -929,8 +927,8 @@ html[data-era="xfce"] { --bg: #f5f5f5; --surface: #ffffff; --accent: #2d7bd4; --
 
 /* ---------- tvs and consoles. read from across the room: big, plain, and what the remote or the controller is on
    stands out (it grows a little and is ringed) ---------- */
-html[data-form="tv"] :focus-visible, html[data-form="tv"] :focus { outline: 4px solid var(--label); outline-offset: 4px; }
-html[data-form="tv"] a:focus, html[data-form="tv"] button:focus, html[data-form="tv"] .card:focus-within { transform: scale(1.06); transition: transform 0.15s; }
+html[data-form="tv"] :focus-visible { outline: 4px solid var(--label); outline-offset: 4px; }
+html[data-form="tv"] a:focus-visible, html[data-form="tv"] button:focus-visible, html[data-form="tv"] .card:has(:focus-visible) { transform: scale(1.06); transition: transform 0.15s; }
 html[data-era="tvos"] {
   --bg: #e6e6e6; --surface: #ffffff; --label: #000000; --label2: rgba(0, 0, 0, 0.55); --accent: #000000; --on-accent: #ffffff; --link: #000000;
   --tonal: rgba(0, 0, 0, 0.08); --on-tonal: #000000; --soft: rgba(255, 255, 255, 0.7); --on-soft: #000000; --title: 48px; --h2: 30px; --r-card: 18px; --r-btn: 14px;
@@ -938,14 +936,14 @@ html[data-era="tvos"] {
 @media (prefers-color-scheme: dark) {
   html[data-era="tvos"] { --bg: #000000; --surface: #1c1c1e; --label: #ffffff; --label2: rgba(255, 255, 255, 0.55); --accent: #ffffff; --on-accent: #000000; --link: #ffffff; --tonal: rgba(255, 255, 255, 0.12); --on-tonal: #ffffff; --soft: rgba(255, 255, 255, 0.12); --on-soft: #ffffff; }
 }
-html[data-era="tvos"] .btn:focus, html[data-era="tvos"] a:focus { background: #ffffff; color: #000000; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35); outline: none; }
+html[data-era="tvos"] .btn:focus-visible, html[data-era="tvos"] a:focus-visible { background: #ffffff; color: #000000; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35); outline: none; }
 /* google tv: dark, the blue-gray chips, the focused one turns white */
 html[data-era="googletv"] {
   --bg: #111318; --surface: #1d2026; --fill: #2b2f36; --field: #2b2f36; --label: #e2e2e9; --label2: #a8abb4; --sep: #33363d;
   --accent: #c4d7f8; --on-accent: #111318; --link: #a8c7fa; --tonal: #2b3a55; --on-tonal: #d6e3ff; --bar: #111318; --glass: rgba(17, 19, 24, 0.9); --soft: #2b2f36; --on-soft: #e2e2e9;
   --title: 40px; --title-w: 400; color-scheme: dark;
 }
-html[data-era="googletv"] .btn:focus, html[data-era="googletv"] a:focus { background: #ffffff; color: #111318; outline: none; }
+html[data-era="googletv"] .btn:focus-visible, html[data-era="googletv"] a:focus-visible { background: #ffffff; color: #111318; outline: none; }
 /* samsung tv (tizen) and lg tv (webos): black, white type, the colour of the brand on what's chosen */
 html[data-era="tizen"], html[data-era="lgtv"] {
   --bg: #000000; --surface: #1a1a1a; --fill: #2a2a2a; --field: #2a2a2a; --label: #ffffff; --label2: #a0a0a0; --sep: #333333;
@@ -966,7 +964,7 @@ html[data-era="xbox"] {
   --accent: #107c10; --on-accent: #ffffff; --link: #6ccb5f; --tonal: rgba(16, 124, 16, 0.3); --on-tonal: #9ee493; --bar: #0e0e0e; --glass: rgba(14, 14, 14, 0.9); --soft: #2b2b2b; --on-soft: #ffffff; --soft-line: none;
   --r-card: 4px; --r-btn: 4px; color-scheme: dark;
 }
-html[data-era="xbox"] .card:focus-within, html[data-era="xbox"] a:focus { box-shadow: 0 0 0 3px #ffffff; outline: none; }
+html[data-era="xbox"] .card:has(:focus-visible), html[data-era="xbox"] a:focus-visible { box-shadow: 0 0 0 3px #ffffff; outline: none; }
 /* nintendo switch: light gray, white tiles, the cyan ring round the chosen one */
 html[data-era="switch"] {
   --bg: #ebebeb; --surface: #ffffff; --fill: #dcdcdc; --field: #ffffff; --label: #2d2d2d; --label2: #6e6e6e; --sep: #d0d0d0;
@@ -976,7 +974,7 @@ html[data-era="switch"] {
 @media (prefers-color-scheme: dark) {
   html[data-era="switch"] { --bg: #2d2d2d; --surface: #3c3c3c; --fill: #4a4a4a; --field: #3c3c3c; --label: #ffffff; --label2: #b4b4b4; --sep: #4a4a4a; --bar: #2d2d2d; --glass: #2d2d2d; --soft: #3c3c3c; --on-soft: #ffffff; }
 }
-html[data-era="switch"] a:focus, html[data-era="switch"] .btn:focus { outline: 3px solid #0ab9e6; outline-offset: 3px; }
+html[data-era="switch"] a:focus-visible, html[data-era="switch"] .btn:focus-visible { outline: 3px solid #0ab9e6; outline-offset: 3px; }
 
 /* the looks folded by system: each a row with its chevron, the way a settings list leads to more */
 html[data-os] .look-fold > summary.look-group {
@@ -1211,3 +1209,37 @@ html[data-os="windows"][data-form="desktop"] .chat-page .room { padding-top: 44p
 html[data-os][data-form="desktop"] .top { z-index: 60; }
 html[data-os="gnome"] .win-controls, html[data-os="mac"] .win-controls { position: relative; z-index: 30; }
 html[data-os="windows"] .win-controls { z-index: 30; }
+
+/* ---------- phones: the way back and the look, bell and help stay where they are as the page scrolls, as a
+   navigation bar's do. once the large title has scrolled away it's said small in the bar: in the middle on ios, on
+   its own piece of glass's blur; after the arrow on android, on the bar's colour ---------- */
+html[data-os="ios"][data-form="phone"] .top, html[data-os="android"][data-form="phone"] .top,
+html[data-os="ios"][data-form="phone"] .sys-home, html[data-os="android"][data-form="phone"] .sys-home { position: fixed; }
+html.titled[data-os="ios"][data-form="phone"] .sys-window[data-title], html.titled[data-os="android"][data-form="phone"] .sys-window[data-title] {
+  display: block; position: fixed; z-index: 28; top: 0; left: 0; right: 0; height: calc(52px + env(safe-area-inset-top)); pointer-events: none;
+}
+html.titled[data-form="phone"] .sys-window[data-title] .win-controls, html.titled[data-form="phone"] .sys-window[data-title] .win-title { display: none; }
+html.titled[data-os="ios"][data-form="phone"] .sys-window[data-title] {
+  background: var(--glass); box-shadow: 0 0.5px 0 var(--sep); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+}
+html.titled[data-os="ios"][data-form="phone"] .sys-window[data-title]:after, html.titled[data-os="android"][data-form="phone"] .sys-window[data-title]:after {
+  content: attr(data-title); position: absolute; bottom: 0; overflow: hidden; color: var(--label); white-space: nowrap; text-overflow: ellipsis;
+}
+html.titled[data-os="ios"][data-form="phone"] .sys-window[data-title]:after { left: 96px; right: 124px; font-size: 17px; font-weight: 600; line-height: 46px; text-align: center; }
+html.titled[data-os="android"][data-form="phone"] .sys-window[data-title] { background: var(--bar); }
+html.titled[data-os="android"][data-form="phone"] .sys-window[data-title]:after { left: 56px; right: 140px; font-size: 22px; line-height: 50px; }
+/* the chat's own name bar stays as it is */
+html.titled[data-form="phone"] .chat-page .sys-window .win-title { display: inline-block; }
+
+/* macos 26: what scrolls under the toolbar fades and blurs at its edge */
+html[data-era="mac26"][data-form="desktop"][data-mode="page"] .hero .h-title, html[data-era="mac26"][data-form="desktop"] .chat-page .win-title {
+  background: var(--bg); background: color-mix(in srgb, var(--bg) 78%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 72%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0, #000 72%, transparent 100%);
+}
+
+/* minimise has nowhere to go: drawn off, as each system draws one it can't use */
+html[data-os] .win-min[disabled] { cursor: default; }
+html[data-os="mac"] .win-min[disabled] { background: #d4d4d4 !important; }
+html[data-os="mac"] .win-controls:hover .win-min[disabled]:after { content: none; }
+html[data-os="windows"] .win-min[disabled], html[data-os="gnome"] .win-min[disabled] { opacity: 0.35; background: none !important; }

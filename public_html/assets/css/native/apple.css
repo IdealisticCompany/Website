@@ -1,1 +1,343 @@
-/* iphone, ipad and the mac as they are now: ios 27, 26, 13 to 18; macos 27, 26, 11 to 15: what makes every page feel its system's own, after everything else */
+/* iphone, ipad and the mac as they are now: ios 27, 26, 13 to 18; macos 27, 26, 11 to 15: what makes every page feel its system's own, after everything else.
+   only by era, never by family: the apple tv shares the family and isn't drawn here */
+
+/* ======================================================================================================================
+   iphone and ipad
+   ==================================================================================================================== */
+
+/* sf pro's sizes: body 17, subheadline 15, footnote 13; the large title 34 bold, a touch of tracking */
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) { --title-ls: 0.37px; --h2: 22px; }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .hero h1 { line-height: 41px; }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .lead { font-size: 17px; line-height: 22px; }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .section h2 { line-height: 28px; letter-spacing: 0.35px; }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .section .intro { font-size: 15px; line-height: 20px; }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .label { font-size: 13px; font-weight: 400; letter-spacing: 0; }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .card .title { font-size: 20px; font-weight: 600; letter-spacing: 0.38px; line-height: 25px; }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .small { font-size: 13px; line-height: 18px; }
+
+/* the lists: inset grouped, 16 in from the edge (the page's margin), the cells' words 16 in again */
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .card { padding: 16px; }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .card.ends { padding-bottom: 18px; }
+html[data-era="ios18"] .card .card, html[data-era="ios18"] .card.plain { border-radius: 10px; }
+
+/* buttons: filled in the accent, tinted (the gray one with the blue word), plain. large 50 tall, medium 34 */
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .btn { min-height: 50px; line-height: 50px; padding: 0 20px; font-size: 17px; font-weight: 600; }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .btn.s { min-height: 34px; line-height: 34px; padding: 0 14px; font-size: 15px; }
+html[data-era="ios18"] .btn { border-radius: 12px; }
+html[data-era="ios18"] .btn.s { border-radius: 8px; }
+/* the plain one: just the word in the accent */
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .btn.plain { background: transparent; box-shadow: none; color: var(--accent); padding-left: 4px; padding-right: 4px; }
+/* ios 26 and 27: buttons are capsules */
+html:is([data-era="ios"], [data-era="ios26"]) .btn { border-radius: 999px; }
+
+/* ---------- the navigation bar (iphone, and ipad over the page beside the sidebar). the way back on the left, the
+   bar's buttons on the right, both staying put as the page scrolls; the large title scrolls up under the bar and
+   its name comes into the middle of it ---------- */
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) { --apple-col: 0px; }
+html:is([data-era="ios"], [data-era="ios26"])[data-form="tablet"] { --apple-col: 240px; }
+html[data-era="ios18"][data-form="tablet"] { --apple-col: 280px; }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]):is([data-form="phone"], [data-form="tablet"]) body:not(.home-page) .top { position: fixed; top: calc(6px + env(safe-area-inset-top)); }
+html[data-era="ios18"]:is([data-form="phone"], [data-form="tablet"]) body:not(.home-page) .top { top: calc(8px + env(safe-area-inset-top)); }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]):is([data-form="phone"], [data-form="tablet"]) body:not(.home-page):not(.chat-page) .hero { padding-top: calc(56px + env(safe-area-inset-top)); }
+
+/* the bar itself, always there (the page's script says when the large title has gone, and gives the bar its words) */
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]):is([data-form="phone"], [data-form="tablet"]) body:not(.home-page):not(.chat-page) .sys-window {
+  display: block; position: fixed; z-index: 29; top: 0; left: var(--apple-col); right: 0; height: calc(56px + env(safe-area-inset-top)); pointer-events: none;
+  background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]):is([data-form="phone"], [data-form="tablet"]) body:not(.home-page):not(.chat-page) .win-controls,
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]):is([data-form="phone"], [data-form="tablet"]) body:not(.home-page):not(.chat-page) .win-title { display: none; }
+/* the large title's words, small and in the middle, once it has scrolled up under the bar */
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]):is([data-form="phone"], [data-form="tablet"]) body:not(.home-page):not(.chat-page) .sys-window[data-title]:after {
+  content: attr(data-title); position: absolute; z-index: 1; top: calc(6px + env(safe-area-inset-top)); bottom: auto; left: 100px; right: 144px; overflow: hidden;
+  font-size: 17px; font-weight: 600; line-height: 44px; letter-spacing: -0.43px; text-align: center; text-overflow: ellipsis; white-space: nowrap; color: var(--label);
+  opacity: 0; transition: opacity 0.15s ease;
+}
+html.titled:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]):is([data-form="phone"], [data-form="tablet"]) body:not(.home-page):not(.chat-page) .sys-window[data-title]:after { opacity: 1; }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"])[data-form="tablet"] body:not(.home-page):not(.chat-page) .sys-window[data-title]:after { left: 140px; right: 140px; }
+/* ios 13 to 18: the bar, see-through at the top, solid with its hairline once the large title is under it */
+html[data-era="ios18"]:is([data-form="phone"], [data-form="tablet"]) body:not(.home-page):not(.chat-page) .sys-window:before {
+  content: ""; position: absolute; inset: 0; background: var(--bar); box-shadow: 0 0.5px 0 var(--sep); opacity: 0; transition: opacity 0.15s ease;
+  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+}
+html.titled[data-era="ios18"]:is([data-form="phone"], [data-form="tablet"]) body:not(.home-page):not(.chat-page) .sys-window:before { opacity: 1; }
+/* where the browser can tell how far the page has scrolled, the bar comes as soon as anything goes under it */
+@supports (animation-timeline: scroll()) {
+  html[data-era="ios18"]:is([data-form="phone"], [data-form="tablet"]) body:not(.home-page):not(.chat-page) .sys-window:before { animation: apple-in linear both; animation-timeline: scroll(root); animation-range: 0 12px; }
+}
+@keyframes apple-in { from { opacity: 0; } to { opacity: 1; } }
+/* ios 26 and 27: no bar, the page just softens and blurs as it goes under the buttons (the scroll edge) */
+html:is([data-era="ios"], [data-era="ios26"]):is([data-form="phone"], [data-form="tablet"]) body:not(.home-page):not(.chat-page) .sys-window:before {
+  content: ""; position: absolute; inset: 0 0 -22px; background: linear-gradient(to bottom, var(--bg) 0, color-mix(in srgb, var(--bg) 88%, transparent) 60%, transparent);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  -webkit-mask: linear-gradient(to bottom, #000 60%, transparent); mask: linear-gradient(to bottom, #000 60%, transparent);
+}
+
+/* the way back: the chevron and where it goes. 13 to 18: in the accent, bare; 26 and 27: on a capsule of glass,
+   the chevron in the label's colour, like the bar's other buttons */
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]):is([data-form="phone"], [data-form="tablet"]) body:not(.home-page):not(.chat-page) .sys-home {
+  position: fixed; top: calc(6px + env(safe-area-inset-top)); left: calc(var(--apple-col) + 8px); height: 44px; box-sizing: border-box; padding: 0 8px 0 6px;
+  font-size: 17px; font-weight: 400; letter-spacing: -0.43px; line-height: 44px; color: var(--accent);
+}
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]):is([data-form="phone"], [data-form="tablet"]) .sys-home svg { display: none; }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]):is([data-form="phone"], [data-form="tablet"]) .sys-home:before {
+  content: ""; flex: none; width: 12px; height: 20px; margin-right: 5px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 20'%3E%3Cpath d='M10 2 2 10l8 8' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 20'%3E%3Cpath d='M10 2 2 10l8 8' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+html:is([data-era="ios"], [data-era="ios26"]):is([data-form="phone"], [data-form="tablet"]) body:not(.home-page):not(.chat-page) .sys-home {
+  padding: 0 16px 0 12px; border-radius: 999px; color: var(--label); background: var(--glass);
+  box-shadow: inset 0 0 0 0.5px var(--glass-line), 0 2px 10px rgba(0, 0, 0, 0.08);
+  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+}
+/* on ipad the way back sits over the page, beside the sidebar */
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"])[data-form="tablet"][data-mode="page"] body:not(.home-page):not(.chat-page) .sys-home { display: inline-flex; }
+
+/* the bar's buttons. 26 and 27: in the label's colour on one capsule of glass, 44 tall; 13 to 18: bare, in the accent */
+html:is([data-era="ios"], [data-era="ios26"]) .top .ends .round { width: 44px; height: 40px; }
+html:is([data-era="ios"], [data-era="ios26"]) .top .ends { padding: 2px 4px; }
+html:is([data-era="ios"], [data-era="ios26"]) body:not(.home-page) .top .ends { box-shadow: inset 0 0 0 0.5px var(--glass-line), inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 12px rgba(0, 0, 0, 0.1); }
+html[data-era="ios18"] .top .ends .round { width: 40px; height: 40px; }
+
+/* ---------- the tab bar. 26 and 27: a capsule of glass floating over the page, the chosen tab in a lighter lens;
+   13 to 18: the bar along the bottom, its hairline on top, the others in gray ---------- */
+html:is([data-era="ios"], [data-era="ios26"]) .sys-tabs { left: 20px; right: 20px; padding: 4px; box-shadow: inset 0 0 0 0.5px var(--glass-line), inset 0 1px 0 rgba(255, 255, 255, 0.35), var(--glass-shadow); }
+html:is([data-era="ios"], [data-era="ios26"]) .sys-tabs a { padding: 7px 0 6px; font-size: 10px; font-weight: 600; letter-spacing: 0.1px; color: var(--label); }
+html:is([data-era="ios"], [data-era="ios26"]) .sys-tabs a svg { width: 26px; height: 26px; margin-bottom: 1px; }
+html:is([data-era="ios"], [data-era="ios26"]) .sys-tabs a[aria-current] { color: var(--accent); background: var(--fill); }
+html[data-era="ios18"] .sys-tabs a { color: #999999; font-size: 10px; font-weight: 500; letter-spacing: 0.1px; }
+html[data-era="ios18"] .sys-tabs a svg { width: 25px; height: 25px; margin-bottom: 2px; }
+html[data-era="ios18"] .sys-tabs a[aria-current] { color: var(--accent); }
+@media (prefers-color-scheme: dark) {
+  html:is([data-era="ios"], [data-era="ios26"]) .sys-tabs, html:is([data-era="ios"], [data-era="ios26"]) body:not(.home-page) .top .ends { box-shadow: inset 0 0 0 0.5px var(--glass-line), 0 2px 12px rgba(0, 0, 0, 0.4); }
+  html[data-era="ios18"] .sys-tabs a:not([aria-current]) { color: #8e8e93; }
+}
+
+/* ---------- ipad: the sidebar with its own large title, the rows 44 tall; 27 a little squarer at its corners ---------- */
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"])[data-form="tablet"] .sys-side .sys-brand { padding: 6px 12px 12px; font-size: 26px; font-weight: 700; letter-spacing: 0.3px; color: var(--label); }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"])[data-form="tablet"] .sys-side a { letter-spacing: -0.43px; }
+html[data-era="ios"][data-form="tablet"] .sys-side { border-radius: 22px; }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"])[data-form="tablet"] .page { padding-left: 20px; padding-right: 20px; }
+
+/* ---------- the bell's list and the looks. iphone: a sheet up from the bottom, its grabber on top, the page dimmed
+   behind (26 and 27: floating, glass, its corners following the screen's). ipad: a popover under its button, with
+   its arrow ---------- */
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) body:not(.home-page) .top:has(.bell-panel:not([hidden])) { z-index: 60; }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"])[data-form="phone"] .top .bell-panel {
+  position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 75vh; overflow-y: auto; box-sizing: border-box;
+  padding: 28px 16px calc(28px + env(safe-area-inset-bottom)); border-radius: 10px 10px 0 0; background: var(--surface);
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.2); animation: apple-sheet 0.4s cubic-bezier(0.2, 0.9, 0.25, 1) both; overscroll-behavior: contain;
+}
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"])[data-form="phone"] .top .bell-panel:before {
+  content: ""; position: absolute; top: 5px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: var(--fill);
+}
+html:is([data-era="ios"], [data-era="ios26"])[data-form="phone"] .top .bell-panel {
+  left: 8px; right: 8px; bottom: 8px; border-radius: 36px; padding-bottom: calc(24px + env(safe-area-inset-bottom)); background: var(--glass);
+  box-shadow: inset 0 0 0 0.5px var(--glass-line), 0 0 0 100vmax rgba(0, 0, 0, 0.16), 0 10px 40px rgba(0, 0, 0, 0.2);
+  -webkit-backdrop-filter: saturate(180%) blur(30px); backdrop-filter: saturate(180%) blur(30px);
+}
+@keyframes apple-sheet { from { transform: translateY(100%); } }
+/* ipad: the popover, its arrow pointing at the button that opened it */
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"])[data-form="tablet"] .top .bell-panel {
+  top: calc(100% + 14px); width: 320px; border-radius: 13px; background: var(--surface); box-shadow: 0 0 0 0.5px var(--sep), 0 10px 40px rgba(0, 0, 0, 0.18);
+}
+html:is([data-era="ios"], [data-era="ios26"])[data-form="tablet"] .top .bell-panel { border-radius: 26px; }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]):is([data-form="tablet"], [data-form="desktop"]) .top .ends .round { position: relative; }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"])[data-form="tablet"] .top:has(#bell-panel:not([hidden])) #bell:after,
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"])[data-form="tablet"] .top:has(#looks-panel:not([hidden])) #looks:after {
+  content: ""; position: absolute; z-index: 21; left: 50%; top: calc(100% + 4px); width: 28px; height: 12px; margin-left: -14px; background: var(--surface);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+html[data-era="ios18"][data-form="tablet"] .top:has(#bell-panel:not([hidden])) #bell:after,
+html[data-era="ios18"][data-form="tablet"] .top:has(#looks-panel:not([hidden])) #looks:after { top: calc(100% + 3px); }
+
+/* the panels' rows, the way a list in a sheet has them */
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .bell-panel .label { margin: 0 0 6px 4px; }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .bell-panel .note a { min-height: 44px; padding: 6px 10px; border-radius: 12px; font-size: 17px; letter-spacing: -0.43px; }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .bell-panel .note a .small { font-size: 15px; letter-spacing: -0.23px; }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .bell-panel .look-row,
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .bell-panel .look-fold > summary.look-group { min-height: 22px; font-size: 17px; letter-spacing: -0.43px; }
+
+/* ---------- the chat as messages: the name at the top on glass (26, 27), the way back a round glass button beside
+   it, the field a capsule with its hairline, the send arrow in a blue circle inside it ---------- */
+html:is([data-era="ios"], [data-era="ios26"])[data-form="phone"] .chat-page .sys-home {
+  position: fixed; top: calc(6px + env(safe-area-inset-top)); left: 8px; width: 44px; height: 44px; color: var(--label);
+  box-shadow: inset 0 0 0 0.5px var(--glass-line), inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 12px rgba(0, 0, 0, 0.1);
+}
+html:is([data-era="ios"], [data-era="ios26"])[data-form="phone"] .chat-page .sys-home:before { margin: 0 2px 0 0; }
+html[data-era="ios18"][data-form="phone"] .chat-page .sys-home { position: fixed; top: calc(6px + env(safe-area-inset-top)); left: 4px; width: 32px; height: 44px; color: var(--accent); }
+html[data-era="ios18"][data-form="phone"] .chat-page .sys-home:before { margin: 0; }
+html:is([data-era="ios"], [data-era="ios26"])[data-form="phone"] .chat-page .sys-window { top: calc(6px + env(safe-area-inset-top)); height: 44px; }
+html:is([data-era="ios"], [data-era="ios26"])[data-form="phone"] .chat-page .win-title {
+  margin-top: 2px; padding: 0 16px; font-size: 17px; letter-spacing: -0.43px; line-height: 40px;
+  box-shadow: inset 0 0 0 0.5px var(--glass-line), inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 12px rgba(0, 0, 0, 0.1);
+}
+html[data-era="ios18"][data-form="phone"] .chat-page .sys-window { top: calc(6px + env(safe-area-inset-top)); height: 44px; }
+html[data-era="ios18"][data-form="phone"] .chat-page .win-title { line-height: 44px; letter-spacing: -0.43px; }
+/* the bubbles: 17 point words, 18 round, the tail's corner small; theirs gray, yours blue */
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .room .bubble { font-size: 17px; line-height: 22px; letter-spacing: -0.43px; }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .room .msg .meta { font-size: 11px; letter-spacing: 0.06px; }
+/* the field: messages' capsule, a hairline round it, 36 tall; the send arrow a blue circle at its end */
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .room .composer { padding: 3px 3px 3px 4px; border-radius: 20px; }
+html:is([data-era="ios"], [data-era="ios26"]) .room .composer { background: var(--glass); box-shadow: inset 0 0 0 0.5px var(--composer-line), 0 2px 12px rgba(0, 0, 0, 0.06); }
+html[data-era="ios18"] .room .composer { background: var(--chat-bg); box-shadow: inset 0 0 0 1px var(--composer-line); }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .room .composer .round { width: 32px; height: 32px; }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .room .composer .round svg { width: 18px; height: 18px; margin: 7px auto; }
+html:is([data-era="ios"], [data-era="ios26"], [data-era="ios18"]) .room .composer .btn { height: 32px; min-height: 32px; padding-top: 0; padding-bottom: 0; line-height: 32px; font-size: 15px; }
+
+/* ======================================================================================================================
+   the mac
+   ==================================================================================================================== */
+
+/* sf pro at the mac's sizes: body 13, the toolbar's title 15 bold, headings 17 semibold, the small print 11 */
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) { --text: 13px; --small: 11px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) body { line-height: 1.38; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .lead { font-size: 15px; line-height: 1.4; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .section .intro { font-size: 13px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .section h2 { margin-bottom: 12px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .label { font-size: 11px; font-weight: 600; letter-spacing: 0.02em; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .card .title { font-size: 15px; font-weight: 600; letter-spacing: 0; margin-bottom: 4px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .card { padding: 14px 16px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .card.ends { padding-bottom: 16px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .card-end { margin-top: 12px; }
+
+/* push buttons: 13 point, regular weight, 22 tall (28 for the large ones); the default one in the accent, the others
+   white with a hairline. capsules on 26 and 27, rounded rectangles before */
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .btn { min-height: 28px; line-height: 28px; padding: 0 14px; font-size: 13px; font-weight: 400; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .btn.s { min-height: 22px; line-height: 22px; padding: 0 10px; font-size: 13px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .btn svg { width: 13px; height: 13px; }
+html[data-era="mac11"] .btn { min-height: 24px; line-height: 24px; border-radius: 6px; }
+html[data-era="mac11"] .btn.s { min-height: 20px; line-height: 20px; border-radius: 5px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .btn.soft, html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .btn.plain {
+  background: #ffffff; color: rgba(0, 0, 0, 0.85); box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 0.5px 1.5px rgba(0, 0, 0, 0.18);
+}
+@media (prefers-color-scheme: dark) {
+  html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .btn.soft, html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .btn.plain {
+    background: rgba(255, 255, 255, 0.2); color: rgba(255, 255, 255, 0.88); box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.12), 0 0.5px 1px rgba(0, 0, 0, 0.3);
+  }
+}
+/* text fields: 13 point, 22 tall (26 on 26 and 27, rounder), the accent's glow round the one being typed in */
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .field { min-height: 26px; padding: 4px 9px; font-size: 13px; line-height: 18px; }
+html[data-era="mac11"] .field { min-height: 22px; padding: 2px 7px; border-radius: 5px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) textarea.field { min-height: 60px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .round { width: 28px; height: 28px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .round svg { width: 15px; height: 15px; margin: 6.5px auto; }
+
+/* ---------- the window: the toolbar stays across the top as the page scrolls under it, its buttons with it ---------- */
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"])[data-form="desktop"] body:not(.home-page) .top { position: fixed; top: 11px; right: 16px; }
+html[data-era="mac11"][data-form="desktop"] body:not(.home-page) .top { top: 12px; }
+html[data-era="mac11"][data-form="desktop"] body:not(.home-page) .top .ends { gap: 4px; }
+html[data-era="mac11"][data-form="desktop"] body:not(.home-page) .top .ends .round { width: 32px; height: 28px; border-radius: 6px; }
+html[data-era="mac11"][data-form="desktop"] body:not(.home-page) .top .ends .round:hover { background: var(--fill); }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"])[data-form="desktop"] body:not(.home-page) .top .ends .round svg,
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"])[data-form="desktop"] body:not(.home-page) .top .ends #bell .bell-glyph { width: 17px; height: 17px; margin: 5.5px auto; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"])[data-form="desktop"] body:not(.home-page) .top .ends #bell .bell-glyph svg { width: 17px; height: 17px; margin: 0; }
+html:is([data-era="mac"], [data-era="mac26"])[data-form="desktop"] body:not(.home-page) .top .ends .round { width: 34px; height: 28px; }
+/* macos 27: the toolbar's buttons clearly drawn, white with a hairline, on the bar */
+html[data-era="mac"][data-form="desktop"] body:not(.home-page) .top .ends { padding: 1px; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.14), 0 1px 2px rgba(0, 0, 0, 0.1); }
+html[data-era="mac"][data-form="desktop"] body:not(.home-page) .top .ends .round + .round { box-shadow: -0.5px 0 0 var(--sep); }
+@media (prefers-color-scheme: dark) {
+  html[data-era="mac"][data-form="desktop"] body:not(.home-page) .top .ends { background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.3); }
+}
+/* the sidebar's pane stays over the toolbar's edge */
+html[data-era="mac26"][data-form="desktop"] .sys-side { z-index: 41; }
+html[data-era="mac26"][data-form="desktop"] .sys-window { z-index: 50; }
+/* macos 11 to 15: the unified toolbar, the window's own gray, a hairline under it */
+html[data-era="mac11"][data-form="desktop"][data-mode="page"] .hero .h-title, html[data-era="mac11"][data-form="desktop"] .chat-page .win-title { background: var(--bg); }
+
+/* ---------- the sidebar: 11 point bold section heading, rows 28 tall at 13 point, never bold, the chosen one a gray
+   rounded highlight ---------- */
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"])[data-form="desktop"] .sys-side .sys-brand { padding: 8px 10px 6px; font-size: 11px; font-weight: 700; color: var(--label2); }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .sys-side a { min-height: 28px; padding: 0 10px; font-size: 13px; font-weight: 400; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .sys-side a[aria-current] { font-weight: 400; background: rgba(0, 0, 0, 0.1); }
+html[data-era="mac26"] .sys-side a { border-radius: 8px; }
+html[data-era="mac26"] .sys-side a svg { margin-right: 8px; }
+html[data-era="mac"] .sys-side a { border-radius: 6px; }
+html[data-era="mac11"] .sys-side a[aria-current] { background: rgba(0, 0, 0, 0.1); }
+@media (prefers-color-scheme: dark) {
+  html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .sys-side a[aria-current] { background: rgba(255, 255, 255, 0.1); }
+}
+
+/* ---------- the window's lights: minimise that can't be used is a gray light, and no sign on it ---------- */
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .win-controls .win-min:disabled { background: #d4d4d4 !important; box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.1); }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .win-controls:hover .win-min:disabled:after { content: none; }
+@media (prefers-color-scheme: dark) {
+  html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .win-controls .win-min:disabled { background: #4d4d4d !important; box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.08); }
+}
+
+/* ---------- the bell's list and the looks: a popover under the toolbar's button, its arrow pointing at it, on the
+   menu's material (glass on 26 and 27) ---------- */
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"])[data-form="desktop"] .top .bell-panel {
+  top: calc(100% + 12px); width: 300px; padding: 10px; border-radius: 12px; font-size: 13px; background: var(--surface);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.15), 0 10px 30px rgba(0, 0, 0, 0.18);
+}
+html:is([data-era="mac"], [data-era="mac26"])[data-form="desktop"] .top .bell-panel { border-radius: 16px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"])[data-form="desktop"] .top .ends .round { position: relative; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"])[data-form="desktop"] .top:has(#bell-panel:not([hidden])) #bell:after,
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"])[data-form="desktop"] .top:has(#looks-panel:not([hidden])) #looks:after {
+  content: ""; position: absolute; z-index: 21; left: 50%; top: calc(100% + 4px); width: 22px; height: 10px; margin-left: -11px; background: var(--surface);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+html[data-era="mac"][data-form="desktop"] .top:has(#bell-panel:not([hidden])) #bell:after,
+html[data-era="mac"][data-form="desktop"] .top:has(#looks-panel:not([hidden])) #looks:after,
+html[data-era="mac26"][data-form="desktop"] .top:has(#bell-panel:not([hidden])) #bell:after,
+html[data-era="mac26"][data-form="desktop"] .top:has(#looks-panel:not([hidden])) #looks:after { top: calc(100% + 3px); }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .bell-panel .label { font-size: 11px; margin: 2px 6px 4px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .bell-panel .note a { padding: 4px 6px; border-radius: 6px; font-size: 13px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .bell-panel .note-icon { width: 28px; height: 28px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .bell-panel .look-name, html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .bell-panel .look-group { font-size: 13px; }
+
+/* ---------- your account as system settings: each group a rounded box with a hairline, its rows at 13 point, the
+   small print under them in gray ---------- */
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .look-name, html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .look-fold > summary.look-group { font-size: 13px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) #you-page .card, html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) #look .card {
+  border-radius: 10px; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 0.5px 1px rgba(0, 0, 0, 0.04);
+}
+html:is([data-era="mac"], [data-era="mac26"])  #you-page .card, html:is([data-era="mac"], [data-era="mac26"]) #look .card { border-radius: 12px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) #you-page .card .title, html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) #look .card .title { font-size: 13px; font-weight: 600; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) #you-page .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) #you-page .row .field { flex: 1 1 180px; width: auto; margin: 0; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) #you-page .row .btn { margin: 0; }
+@media (prefers-color-scheme: dark) {
+  html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) #you-page .card, html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) #look .card { box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.08); }
+}
+
+/* ---------- the chat as messages on the mac: 13 point bubbles, the field a rounded one with its hairline ---------- */
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .room .bubble { font-size: 13px; line-height: 17px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .room .composer { padding: 3px 3px 3px 6px; border-radius: 15px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .room .composer textarea, html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .room .composer .compose-input { font-size: 13px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .room .composer .round { width: 24px; height: 24px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .room .composer .round svg { width: 14px; height: 14px; margin: 5px auto; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .room .composer .btn { height: 24px; min-height: 24px; line-height: 24px; padding: 0 10px; }
+/* the small forms in a page (an email to be told): the mac's own field and button sizes */
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .release .field { height: 26px; min-height: 0; padding: 4px 9px; }
+html[data-era="mac11"] .release .field { height: 22px; padding: 2px 7px; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"]) .release .btn { height: 22px; padding-top: 0; padding-bottom: 0; line-height: 22px; }
+
+/* ---------- the way back on the mac: a chevron button in the toolbar, before the title, as in system settings and
+   the app store. the place's name is said to the screen reader; the button shows the chevron. 27: drawn, white
+   with a hairline; 26: on its own glass; 11 to 15: bare, a gray rounded square under the pointer ---------- */
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"])[data-form="desktop"] body:not(.home-page) .sys-home {
+  display: inline-flex; align-items: center; justify-content: center; position: fixed; z-index: 26; top: 12px; left: 256px; width: 32px; height: 28px; padding: 0;
+  border-radius: 999px; color: var(--label); text-decoration: none; cursor: default;
+}
+html[data-era="mac11"][data-form="desktop"] body:not(.home-page) .sys-home { left: 232px; top: 12px; border-radius: 6px; color: var(--label2); }
+html[data-era="mac11"][data-form="desktop"] body:not(.home-page) .sys-home:hover { background: var(--fill); color: var(--label); }
+html[data-era="mac"][data-form="desktop"] body:not(.home-page) .sys-home { top: 11px; height: 30px; width: 34px; background: var(--surface); box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.14), 0 1px 2px rgba(0, 0, 0, 0.1); }
+html[data-era="mac26"][data-form="desktop"] body:not(.home-page) .sys-home {
+  top: 11px; height: 30px; width: 34px; background: var(--glass); box-shadow: inset 0 0 0 0.5px var(--glass-line), 0 2px 10px rgba(0, 0, 0, 0.1);
+  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+}
+@media (prefers-color-scheme: dark) {
+  html[data-era="mac"][data-form="desktop"] body:not(.home-page) .sys-home { background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.3); }
+}
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"])[data-form="desktop"] body:not(.home-page) .sys-home svg { display: none; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"])[data-form="desktop"] body:not(.home-page) .sys-home span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"])[data-form="desktop"] body:not(.home-page) .sys-home:before {
+  content: ""; width: 9px; height: 15px; margin-right: 1px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 20'%3E%3Cpath d='M10 2 2 10l8 8' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 20'%3E%3Cpath d='M10 2 2 10l8 8' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+/* the title moves over for it */
+html:is([data-era="mac"], [data-era="mac26"], [data-era="mac11"])[data-form="desktop"][data-mode="page"] .page:has(> .sys-home) .hero .h-title { padding-left: 60px; }
+html[data-era="mac11"][data-form="desktop"][data-mode="page"] .page:has(> .sys-home) .hero .h-title { padding-left: 56px; }

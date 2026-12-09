@@ -366,7 +366,6 @@ html[data-retro="windows7"] .sys-side a[aria-current] {
   border-color: #84acdd; background: #cce4fa; background-image: -webkit-linear-gradient(top, #dcebfc 0, #c1dbfc 100%); background-image: linear-gradient(to bottom, #dcebfc 0, #c1dbfc 100%);
 }
 
-html[data-retro="windows7"] .home-page .page { padding-bottom: 60px; }
 html[data-retro="windows7"] .bubble { background: #f0f0f0; color: #000000; border: 1px solid #cccccc; border-radius: 3px; }
 html[data-retro="windows7"] .msg.mine .bubble { background: #dcebfc; background-image: none; color: #000000; border-color: #84acdd; }
 html[data-retro="windows7"] .room { background: #ffffff; border: 1px solid #a0afc3; }
@@ -406,7 +405,6 @@ html[data-retro="windowsxp"] .sys-side a:hover { color: #428eff; text-decoration
 html[data-retro="windowsxp"] .sys-side a[aria-current] { font-weight: bold; }
 html[data-retro="windowsxp"] .sys-side .sys-gap { background: transparent; }
 
-html[data-retro="windowsxp"] .home-page .page { padding-bottom: 50px; }
 html[data-retro="windowsxp"] .bubble { background: #ffffe1; color: #000000; border: 1px solid #000000; border-radius: 6px; }
 html[data-retro="windowsxp"] .msg.mine .bubble { background: #d6dff7; background-image: none; color: #000000; border-color: #215dc6; }
 html[data-retro="windowsxp"] .room { background: #ffffff; border: 1px solid #7f9db9; }
@@ -656,7 +654,6 @@ html[data-retro="windows8"] .sys-tabs a, html[data-retro="windows8"] .sys-side a
 html[data-retro="windows8"] .sys-side .sys-brand { color: #ffffff; font-weight: 300; font-size: 20px; }
 html[data-retro="windows8"] .sys-tabs a[aria-current], html[data-retro="windows8"] .sys-side a[aria-current] { background: #5b2fd0; }
 
-html[data-retro="windows8"] .home-page .page { padding-bottom: 160px; }
 html[data-retro="windows8"] .bubble { background: #3a3a3a; color: #ffffff; border-radius: 0; }
 html[data-retro="windows8"] .msg.mine .bubble { background: #4617b4; }
 html[data-retro="windows8"] .room { background: #1d1d1d; border: 0; }
@@ -691,7 +688,6 @@ html[data-retro="vista"] .sys-tabs { background: #1c2a3a; }
 html[data-retro="vista"] .sys-tabs a { color: #dfe8f2; }
 html[data-retro="vista"] .sys-tabs a[aria-current] { background: rgba(255, 255, 255, 0.18); }
 
-html[data-retro="vista"] .home-page .page { padding-bottom: 50px; }
 html[data-retro="vista"] .bubble { background: #f0f0f0; color: #000000; border: 1px solid #cccccc; border-radius: 4px; }
 html[data-retro="vista"] .msg.mine .bubble { background: #dcebfc; border-color: #7da2ce; }
 html[data-retro="vista"] .room { background: #ffffff; border: 1px solid #c5d3e2; }
@@ -729,7 +725,6 @@ html[data-retro="windows98"] .sys-tabs a, html[data-retro="windows95"] .sys-tabs
 html[data-retro="windows98"] .sys-tabs a[aria-current], html[data-retro="windows95"] .sys-tabs a[aria-current] { box-shadow: inset 1px 1px 0 #000000, inset -1px -1px 0 #ffffff; background: #d4d4d4; }
 /* the taskbar: start, then a button for each place */
 
-html[data-retro="windows98"] .home-page .page, html[data-retro="windows95"] .home-page .page { padding-bottom: 46px; }
 html[data-retro="windows98"] .bubble, html[data-retro="windows95"] .bubble { background: #ffffff; color: #000000; border: 1px solid #808080; border-radius: 0; }
 html[data-retro="windows98"] .msg.mine .bubble, html[data-retro="windows95"] .msg.mine .bubble { background: #ffffe1; }
 html[data-retro="windows98"] .room, html[data-retro="windows95"] .room { background: #ffffff; border: 2px solid; border-color: #808080 #ffffff #ffffff #808080; }
@@ -821,7 +816,6 @@ html[data-retro="ios6"] .top .ends .round { width: 34px; height: 44px; backgroun
 html[data-retro="ios6"] .top .ends .round svg, html[data-retro="ios6"] .top .ends #bell .bell-glyph { margin: 12px auto; }
 
 /* android 5 and 4, windows phone: the bar says the page; the arrow home at its start */
-html[data-retro="android5"] .hero .h-title, html[data-retro="android4"] .hero .h-title, html[data-retro="winphone"] .hero .h-title { display: none; }
 html[data-retro="android5"] .hero h1 .accent { font-size: 24px; color: rgba(0, 0, 0, 0.87); -webkit-text-fill-color: rgba(0, 0, 0, 0.87); }
 html[data-retro="android4"] .hero h1 .accent { font-size: 24px; }
 html[data-retro="winphone"] .hero h1 .accent { font-size: 30px; }
@@ -991,3 +985,14 @@ html[data-retro="android5"] #chat-guest { padding: 0 10px; font-size: 12px; lett
 html[data-retro] .composer .compose-input { min-width: 96px; }
 /* symbian: in its white bubbles the quieter words dark, not the pale blue they are on the blue */
 html[data-retro="symbian"] .chat-page .bubble .muted, html[data-retro="symbian"] .chat-page .bubble .by, html[data-retro="symbian"] .chat-page .bubble .by b { color: #5a6b80; }
+/* minimise has nowhere to go: drawn off, as each era drew one it couldn't use */
+html[data-retro] .win-min[disabled] { cursor: default; }
+html[data-retro="macaqua"] .win-min[disabled], html[data-retro="mac10"] .win-min[disabled] { background: #c8c8c8 !important; background-image: none !important; }
+html[data-retro^="windows"] .win-min[disabled]:after, html[data-retro="vista"] .win-min[disabled]:after { color: #808080; text-shadow: 1px 1px 0 #ffffff; }
+/* mac os 9 and system 7: the menu bar's items on its line, and the bar above the window, as the menu bar always was */
+html[data-retro="mac9"] .sys-side a, html[data-retro="system7"] .sys-side a, html[data-retro="mac9"] .sys-side .sys-brand, html[data-retro="system7"] .sys-side .sys-brand { vertical-align: top; height: 22px; }
+html[data-retro="mac9"][data-mode="page"] .sys-side, html[data-retro="system7"][data-mode="page"] .sys-side { z-index: 55; }
+/* the chat has no title of its own to push it down: it starts under the window's title bar */
+html[data-retro^="windows"][data-form="desktop"] .chat-page .room, html[data-retro="vista"][data-form="desktop"] .chat-page .room { padding-top: 40px; }
+html[data-retro="macaqua"][data-form="desktop"] .chat-page .room, html[data-retro="mac10"][data-form="desktop"] .chat-page .room { padding-top: 34px; }
+html[data-retro="mac9"][data-form="desktop"] .chat-page .room, html[data-retro="system7"][data-form="desktop"] .chat-page .room { padding-top: 40px; }

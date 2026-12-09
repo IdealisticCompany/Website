@@ -553,23 +553,6 @@ html[data-looks] .top .ends #looks {{ display: inline-block; }}
 .look-fold > summary {{ cursor: pointer; }}
 .look-row.look-off {{ opacity: 0.45; }}
 .hero .h-title {{ font-weight: inherit; }}
-/* home, plainly: the widgets as cards, the apps as a row of icons with their names. the bar is the looks' */
-.home {{ padding: 24px 0; }}
-.home-widgets {{ margin: 0 -8px; }}
-.widget {{ display: inline-block; box-sizing: border-box; width: 300px; max-width: 100%; min-height: 120px; margin: 0 8px 16px; padding: 16px 18px; vertical-align: top;
-  border-radius: 18px; background: #f2f2f2; color: #1f1f1f; text-decoration: none; }}
-.widget b {{ display: block; margin: 4px 0; }}
-.widget .label {{ display: block; }}
-.w-time {{ display: block; font-size: 44px; font-weight: 700; line-height: 1.1; }}
-.w-date {{ display: block; font-size: 15px; color: #555555; }}
-.w-note {{ display: block; margin: 8px 0 0; color: #1f1f1f; text-decoration: none; }}
-.w-note .note-icon {{ float: left; margin: 2px 10px 0 0; }}
-.w-note .note-icon svg {{ width: 20px; height: 20px; }}
-.w-club .notes .plan-note {{ display: inline-block; margin: 4px 4px 4px 0; }}
-.home-apps {{ display: block; margin: 8px 0 0; }}
-.home-app {{ display: inline-block; width: 84px; margin: 0 6px 18px 0; color: #1f1f1f; text-align: center; text-decoration: none; vertical-align: top; }}
-.home-app .tile {{ display: block; margin: 0 auto 6px; }}
-.home-name {{ display: block; font-size: 13px; }}
 .about-row {{ margin: 24px 0 0; }}
 .row-link {{ display: block; padding: 14px 16px; border-radius: 14px; background: #f2f2f2; color: #1f1f1f; text-decoration: none; }}
 .row-link svg {{ width: 20px; height: 20px; margin: 0 10px 0 0; vertical-align: -4px; }}
@@ -887,7 +870,8 @@ details[open] summary {{ margin-bottom: 10px; }}
 .facts td {{ padding: 0 24px 14px 0; vertical-align: top; }}
 
 /* doremi.chat: the story, the commands */
-.tabs {{ text-align: center; padding: 14px 0 0; }}
+.tabs {{ text-align: center; padding: 14px 0 0; margin-bottom: 24px; }}
+.hero-art {{ padding: 8px 0 18px; }}
 .note {{ display: flex; align-items: flex-start; margin: 0 0 8px; }}
 .note .tile {{ margin-right: 10px; flex: none; }}
 /* the chat's tutorial: a bot message for each step, its examples under it; back and next under the chat */
@@ -1394,7 +1378,7 @@ CLICK_SPOT = (f'<a class="click-spot" href="/idealistic.click/" aria-label="Thin
               f'title="Think it over by the water">{{CLICK_ICON}}</a>')
 
 
-def hero(eyebrow, h1: str, lead: str, actions: str = "", center=False) -> str:
+def hero(eyebrow, h1: str, lead: str, actions: str = "", center=False, art: str = "") -> str:
     h1 = h1.replace("<br><span>", '<br><span class="accent">')
     # the title's first line on its own, so each system can put it where it goes: a navigation bar's middle, a
     # toolbar, a header bar, or left where it is as a large title. the line after it stays in the page
@@ -1402,8 +1386,10 @@ def hero(eyebrow, h1: str, lead: str, actions: str = "", center=False) -> str:
     h1 = f'<b class="h-title">{first}</b>{sep}{rest}'
     top = BY + "\n" + (label(eyebrow) + "\n" if eyebrow else "")
     more = f'\n<div class="sp-8"></div>\n{actions}' if actions else ""
+    # a picture above it all (a product's icon) is inside, so it starts where each system's page does, under its bars
+    art = f'<div class="hero-art">{art}</div>\n' if art else ""
     return f"""<div class="hero{" center" if center else ""}">
-{top}<hgroup>
+{art}{top}<hgroup>
 <h1 class="display">{h1}</h1>
 <p class="lead">{lead} {CLICK_SPOT}</p>
 </hgroup>{more}
@@ -1653,7 +1639,7 @@ SYSTEM_HEAD = (f'<script>{SYSTEM_DETECT}</script>\n'
 APP_CSS = [("/doremi.chat/", "chat"), ("/sheer.wtf/", "sheer"), ("/idealistic.club/", "club"), ("/idealistic.discount/", "club"),
            ("/idealistic.sale/", "club"), ("/idealistic.shop/", "shop"), ("/shop/", "shop"), ("/idealistic.ai/", "ai"),
            ("/idealistic.news/", "news"), ("/idealistic.help/", "help"), ("/idealistic.contact/", "help"),
-           ("/idealistic.status/", "help"), ("/idealistic.work/", "help"), ("/idealistic.click/", "click"), ("/account/", "account"), ("/home/", "home"), ("/about/", "account")]
+           ("/idealistic.status/", "help"), ("/idealistic.work/", "help"), ("/idealistic.click/", "click"), ("/account/", "account"), ("/about/", "account")]
 
 
 # each family's finishing touches, last, so they have the final word on their own looks: what makes every page feel
@@ -1817,21 +1803,47 @@ def look_list(group="look"):
     return f'<div class="look-list" role="radiogroup" aria-label="Look">{"".join(parts)}</div>'
 
 
-def nav(current: str = "") -> str:
+# where each page sits: the places are the roots (no way back from them, as no app has one on its tabs), the rest go
+# back up to the page they belong to, named as it is: a story to news, a plan to the club, what the footer held to
+# about, about to your account
+ROOTS = {"/", "/doremi.chat/", "/sheer.wtf/", "/idealistic.club/", "/idealistic.shop/", "/idealistic.ai/", "/idealistic.news/",
+         "/idealistic.help/", "/idealistic.click/", "/account/"}
+
+
+def parent_of(path: str):
+    if not path or path in ROOTS:
+        return None
+    if path == "/about/":
+        return "/account/", "Account"
+    for start, name in (("/idealistic.news/", "News"), ("/doremi.chat/", "Chat"), ("/sheer.wtf/", "sheer.wtf"), ("/shop/", "Shop"),
+                        ("/idealistic.shop/", "Shop"), ("/idealistic.club/", "Club"), ("/idealistic.ai/", "AI"), ("/idealistic.help/", "Help"),
+                        ("/idealistic.click/", "Click"), ("/account/", "Account")):
+        if path.startswith(start):
+            return (start if start != "/doremi.chat/" else "/"), name
+    if any(path == f"/idealistic.{plan}/" for plan in PLANS):
+        return "/idealistic.club/", "Club"
+    if path.strip("/").isdigit():
+        return "/", "Chat"
+    return "/about/", "About"
+
+
+def nav(current: str = "", path: str = "") -> str:
     LOOK_LIST_TOP = look_list("look-top")
     """one row: the places, then the bell and your account (narrower, cells: icons named underneath)"""
     links = "".join(f'<a class="btn s soft" href="{e(href)}"{CURRENT if key == current else ""}>'
                      f'{icon(key)}<span class="nav-word">{wrappable(text)}</span></a>' for key, text, href in NAV if key not in OFF_NAV)
     ring, notes = bell()
-    # the window around each app, the system's: close and minimise go home (the desktop or home screen), the third
-    # fills the screen; on phones the way home is the system's too (ios's "◀ home" in the corner, android's arrow)
+    # the window around each app, the system's: close goes back where you came from (else up, else to the chat),
+    # minimise has nowhere to go so it's drawn off, the third fills the screen. on pages below a place, the way back
+    # up, named after where it goes (ios' "‹ news", the others' arrow)
     app_name = next((name for key, name, short, href, grad, dock in SYS_PLACES if key == current), "About" if current == "about" else BRAND)
-    window = "" if current == "home" else (
-        f'<div class="sys-window"><span class="win-controls"><a class="win-close" href="/home/" aria-label="Close" title="Close"></a>'
-        f'<a class="win-min" href="/home/" aria-label="Minimise" title="Minimise"></a>'
-        f'<button type="button" class="win-max" aria-label="Full screen" title="Full screen"></button></span>'
-        f'<span class="win-title">{e(app_name)}</span></div>\n'
-        f'<a class="sys-home" href="/home/" aria-label="Home" title="Home">{icon("back")}<span>Home</span></a>\n')
+    up = parent_of(path)
+    window = (f'<div class="sys-window"><span class="win-controls"><a class="win-close" href="{e(up[0]) if up else "/"}" data-close aria-label="Close" title="Close"></a>'
+              f'<button type="button" class="win-min" disabled aria-label="Minimise" title="Minimise"></button>'
+              f'<button type="button" class="win-max" aria-label="Full screen" title="Full screen"></button></span>'
+              f'<span class="win-title">{e(app_name)}</span></div>\n')
+    if up:
+        window += f'<a class="sys-home" href="{e(up[0])}" aria-label="Back to {e(up[1])}" title="Back to {e(up[1])}">{icon("back")}<span>{e(up[1])}</span></a>\n'
     return f"""{system_nav(current)}{window}<header class="top">
 <nav class="nav" aria-label="Main">{links}</nav>
 <span class="ends"><button type="button" class="round look-only" id="looks" aria-label="Look" title="Look" aria-expanded="false" aria-controls="looks-panel">{icon("look")}</button>{ring}<a class="round" id="help" href="/idealistic.help/" aria-label="Help" title="Help"{CURRENT if current == "faq" else ""}>{icon("faq")}</a><a class="round{" on" if current == "account" else ""}" id="you" href="/account/" aria-label="Your account" title="Your account"{CURRENT if current == "account" else ""}>{icon("user")}</a></span>
@@ -2029,7 +2041,9 @@ SITEMAP = []
 
 
 def page(path, title, description, current, body, *, index=True, extra="", scripts=(), also=(), look=""):
-    html = (head(title, description, path, index=index, extra=extra, look=look) + nav(current)
+    # pages with a way back up say so on the body, so each system makes room for it, or doesn't
+    look = (look + " has-up").strip() if parent_of(path) else look
+    html = (head(title, description, path, index=index, extra=extra, look=look) + nav(current, path)
             + '<main id="main">\n' + body + "\n</main>\n" + footer(scripts, current, path))
     write(path, html)
     # the same page at another address too (doremi.chat is / and /doremi.chat/), its canonical address says which
@@ -2089,9 +2103,8 @@ ErrorDocument 500 /idealistic.news/500/index.html
 # ---------- sheer.wtf: coming soon, next to doremi.chat ----------
 for key, name, _ in [item for item in NAV if item[1] in COMING_SOON]:
     page(f"/{name}/", f"{name} | {BRAND}", f"{name}, a new product by {COMPANY}. Coming soon.", key,
-         f'<div class="center">{gap(32)}{tile(key, key, 88)}</div>'
-         + hero(None, f"{name}<br><span>Coming soon.</span>",
-                f"A new product by {BRAND}, on its way. You will find it here when it is ready.", center=True))
+         hero(None, f"{name}<br><span>Coming soon.</span>",
+              f"A new product by {BRAND}, on its way. You will find it here when it is ready.", center=True, art=tile(key, key, 88)))
 
 # ---------- the shop: a name on one of our domains ----------
 # a name is three things at once: name.domain, domain/name and, if wanted, name@domain. each domain has its page,
@@ -2330,7 +2343,7 @@ def legal_tabs(key):
 def legal_page(key, path, h1, lead, body, description):
     # the records go by their names (Company, Trademark), the rest by their heading's first line
     plain_h1 = {"company": "Company", "trademark": "Trademark"}.get(key) or re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", h1.split("<br>")[0])).strip()
-    write(path, head(f"{plain_h1} | {BRAND}", description, path) + nav("legal") + f"""<main id="main">
+    write(path, head(f"{plain_h1} | {BRAND}", description, path, look="has-up") + nav("legal", path) + f"""<main id="main">
 {hero("Legal", h1, lead)}
 <div class="tabs">{legal_tabs(key)}</div>
 {body}
@@ -3553,32 +3566,6 @@ def about_body():
 
 page("/about/", f"About | {BRAND}", f"About {BRAND}: the company, the trademark and the legal pages.", "about", about_body(), index=False)
 
-
-# ---------- home: where closing an app lands, each system's own. a desktop on computers (the wallpaper, the apps'
-# icons, the dock or taskbar), the home screen on phones and tablets, the home row on tvs. the clock and date the
-# system's way, and widgets: the newest story, the plans, what the bell has. in the plain look, a list of the apps ----------
-HOME_APPS = [(key, name, short, href, grad) for key, name, short, href, grad, dock in SYS_PLACES] + [("about", "About", "About", "/about/", "company")]
-
-
-def home_body():
-    apps = "".join(f'<a class="home-app" href="{e(href)}">{tile("user" if key == "account" else "company" if key == "about" else key, grad, 60)}'
-                   f'<span class="home-name">{e(short)}</span></a>' for key, name, short, href, grad in HOME_APPS)
-    slug, date, title, summary = NEWS[0][:4]
-    notes = "".join([f'<a class="w-note" href="{e(href)}"><span class="note-icon">{icon(key)}</span><span><b>{e(text)}</b><br><span class="muted small">{e(BELL_NOTES[key])}</span></span></a>'
-                     for key, text, href in NAV if key in BELL_NOTES][:3])
-    plans = "".join(f'<span class="plan-note bg-{p}">{PLAN_NOTE[p]}</span>' for p in PLANS)
-    return f"""<div class="home" id="home">
-<div class="home-widgets">
-<div class="widget w-clock"><time class="w-time" data-clock="time"></time><span class="w-date" data-clock="date"></span></div>
-<a class="widget w-news" href="/idealistic.news/{e(slug)}/"><span class="label">News</span><b>{e(title)}</b><span class="muted small">{e(summary)}</span></a>
-<a class="widget w-club" href="/idealistic.club/"><span class="label">Club</span><span class="notes">{plans}</span><b>Seven plans, one price, {money(PLAN_PRICE)} a month.</b></a>
-<div class="widget w-bell"><span class="label">Getting to know us</span>{notes}</div>
-</div>
-<nav class="home-apps" aria-label="Apps">{apps}</nav>
-</div>"""
-
-
-page("/home/", f"{BRAND}", f"{BRAND}: every app.", "home", home_body(), index=False, look="home-page")
 
 # the sitemap: every page that should be found
 (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

@@ -1,1 +1,415 @@
 /* tvs and consoles: apple tv, google tv, samsung's and lg's tvs, playstation, xbox, the switch: what makes every page feel its system's own, after everything else */
+
+/* ======================================================================================================================
+   what all of them share: read from across the room. the edges of a tv's picture can be cut off (overscan), so
+   everything keeps about 5% in from them. the remote moves one thing at a time, so what it's on is the main state:
+   each system marks it its own way, further down
+   ==================================================================================================================== */
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) {
+  --tv-x: 37px; --tv-y: 21px; --tv-bar: 34px;
+  --text: 13px; --small: 11px; --title: 29px; --h2: 20px; --btn-h: 28px; --tv-row: 30px;
+}
+/* on a computer the same screens, a little bigger: it's closer, but it's still the tv's way */
+html[data-form="desktop"]:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) {
+  --tv-x: 56px; --tv-y: 44px; --tv-bar: 40px;
+  --text: 16px; --small: 13px; --title: 38px; --h2: 24px; --btn-h: 36px; --tv-row: 38px;
+}
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) body { font-size: var(--text); line-height: 1.4; }
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .lead,
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .section .intro { font-size: calc(var(--text) * 1.15); line-height: 1.4; color: var(--label2); }
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .hero h1 { line-height: 1.1; }
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .hero .by { font-size: var(--small); }
+
+/* the page: no sidebar's room on the left unless the system keeps a rail there (further down), the edges kept clear */
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"])[data-mode="page"]:not([data-form="phone"]) .page {
+  box-sizing: border-box; max-width: none; margin-left: 0; padding: calc(var(--tv-y) + var(--tv-bar) + 14px) var(--tv-x) calc(var(--tv-y) + 12px);
+}
+
+/* the buttons and fields: big enough to land on with a remote */
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) :is(a, button).btn {
+  min-height: var(--btn-h); padding-left: 16px; padding-right: 16px; font-size: var(--text);
+}
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .field,
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) input.field {
+  min-height: var(--btn-h); font-size: var(--text);
+}
+
+/* the columns: the page's own sizes go by the screen, and a tv's screen is wide but its page isn't (it's drawn
+   bigger), so here they go by the room there is: two, or three where it's wide enough */
+html[data-form="tv"]:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) :is(.g2, .g3, .g4, .g4w, .g6) > .cell { width: 50%; }
+html[data-form="tv"]:is([data-era="tvos"], [data-era="googletv"], [data-era="playstation"], [data-era="switch"]) :is(.g3, .g6) > .cell { width: 33.333%; }
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .plan-name { font-size: calc(var(--h2) * 1.05); letter-spacing: 0; }
+
+/* the page's big words (a price, an address, a command being typed) in proportion to the title, the groups
+   closer together: a tv shows less at once, so less room between them */
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .price { font-size: var(--title); }
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) :is(.address, .typer) { font-size: calc(var(--h2) * 1.1); overflow-wrap: anywhere; }
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .section { padding-top: 34px; }
+
+/* the chat: each system's own colours for the messages, the dark ones dark whatever the device is set to */
+html[data-era="tvos"] { --chat-bg: transparent; }
+html[data-era="googletv"] { --chat-bg: var(--bg); --in: #2b2f36; --on-in: #e2e2e9; --out: #c4d7f8; --on-out: #111318; --composer: #2b2f36; --composer-line: transparent; }
+html[data-era="tizen"] { --chat-bg: #000000; --in: #262626; --on-in: #ffffff; --out: #1428a0; --on-out: #ffffff; --composer: #1a1a1a; --composer-line: #333333; }
+html[data-era="lgtv"] { --chat-bg: #000000; --in: #2a2c30; --on-in: #e6e6e6; --out: #4c5059; --on-out: #ffffff; --composer: #1e1f22; --composer-line: #3b3e44; }
+html[data-era="playstation"] { --chat-bg: transparent; --in: rgba(255, 255, 255, 0.14); --on-in: #ffffff; --out: #ffffff; --on-out: #00439c; --composer: rgba(0, 31, 77, 0.6); --composer-line: rgba(255, 255, 255, 0.25); }
+html[data-era="xbox"] { --chat-bg: var(--bg); --in: #2b2b2b; --on-in: #ffffff; --out: #107c10; --on-out: #ffffff; --composer: #1f1f1f; --composer-line: #3a3a3a; }
+html[data-era="switch"] { --chat-bg: var(--bg); --in: #ffffff; --on-in: #2d2d2d; --out: #00a6d6; --on-out: #ffffff; --composer: #ffffff; --composer-line: #d0d0d0; }
+@media (prefers-color-scheme: dark) { html[data-era="switch"] { --in: #3c3c3c; --on-in: #ffffff; --composer: #3c3c3c; --composer-line: #4a4a4a; } }
+html[data-era="playstation"] body.chat-page { background: linear-gradient(160deg, #0070d1 0, #00439c 45%, #001f4d 100%) fixed; }
+html[data-era="tvos"] body.chat-page { background: linear-gradient(180deg, #f2f2f4 0, #dcdce0 100%) fixed; }
+@media (prefers-color-scheme: dark) { html[data-era="tvos"] body.chat-page { background: linear-gradient(180deg, #1c1c1e 0, #000000 100%) fixed; } }
+
+/* the remote's focus: the last one there was the plain ring for all of them. the text's own links don't jump about:
+   only the things you move between (buttons, cards, rows, tabs) grow, each system's way below */
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) :focus,
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) :focus-visible { outline: none; }
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) a:focus,
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) button:focus,
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .card:focus-within { transform: none; }
+/* a link in the words: the system's highlight behind it, no jump */
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) :is(p, li, .lead, .intro, .prose, .muted, h2, .title, .plan-name) a:not(:is(a, button).btn):not(.click-spot):focus-visible {
+  border-radius: 4px; background: var(--tv-focus, #ffffff); color: var(--tv-on-focus, #000000); box-shadow: 0 0 0 3px var(--tv-focus, #ffffff); text-decoration: none;
+}
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) :is(a, button).btn,
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .round,
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .chip,
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .card,
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .sys-side a,
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .sys-home,
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .row-link,
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .look-row {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.15s ease, color 0.15s ease, outline-color 0.15s ease;
+}
+
+/* ======================================================================================================================
+   the places along the top: apple tv's tab bar, google tv's tabs, the playstation's row, the switch's bar. the
+   sidebar's links become that row, the name of the company at its start, and it scrolls away with the page as
+   theirs do once you go down into it
+   ==================================================================================================================== */
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="playstation"], [data-era="switch"])[data-mode="page"]:not([data-form="phone"]) .sys-side {
+  position: absolute; top: var(--tv-y); bottom: auto; left: calc(var(--tv-x) + var(--tv-lead, 76px)); right: calc(var(--tv-x) + var(--tv-trail, 106px)); width: auto; height: var(--tv-bar);
+  flex-direction: row; align-items: center; justify-content: center; padding: 0; overflow: visible; border-radius: 0;
+  background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="playstation"], [data-era="switch"]) .sys-side .sys-brand {
+  display: block; position: absolute; left: calc(0px - var(--tv-lead, 76px)); top: 50%; transform: translateY(-50%); padding: 0; font-size: var(--small); font-weight: 700; color: var(--label2);
+}
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="playstation"], [data-era="switch"]) .sys-side .sys-gap { display: none; }
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="playstation"], [data-era="switch"]) .sys-side a {
+  flex: none; flex-direction: row; justify-content: center; width: auto; min-height: 0; margin: 0; padding: 0; border-radius: 999px;
+  background: none; color: var(--label2); font-size: var(--tv-tab, 12px); font-weight: 500; text-align: center; white-space: nowrap;
+}
+html[data-form="desktop"]:is([data-era="tvos"], [data-era="googletv"], [data-era="playstation"], [data-era="switch"]) { --tv-tab: 15px; --tv-lead: 110px; --tv-trail: 150px; }
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="playstation"], [data-era="switch"]) .sys-side a span { display: block; max-width: none; overflow: visible; }
+/* the bell, the look and help at the row's other end */
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="playstation"], [data-era="switch"])[data-form] .top { top: var(--tv-y); right: var(--tv-x); height: var(--tv-bar); display: flex; align-items: center; }
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .top .ends .round { width: var(--tv-round, 34px); height: var(--tv-round, 34px); }
+html[data-form="desktop"]:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) { --tv-round: 40px; }
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .top .ends .round svg,
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .top .ends #bell .bell-glyph { width: 45%; height: 45%; margin: 27.5% auto; }
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .top .ends #bell .bell-glyph svg { width: 100%; height: 100%; }
+
+/* ======================================================================================================================
+   the places down the left: samsung's apps keep their menu there, lg's a column of tabs, the xbox its guide-like
+   list. full height, the content beside it
+   ==================================================================================================================== */
+html:is([data-era="tizen"], [data-era="lgtv"], [data-era="xbox"])[data-mode="page"]:not([data-form="phone"]) .sys-side {
+  position: fixed; top: 0; bottom: 0; left: 0; width: calc(var(--tv-x) + var(--tv-rail, 150px)); height: auto; box-sizing: border-box;
+  flex-direction: column; align-items: stretch; padding: var(--tv-y) 12px var(--tv-y) var(--tv-x); overflow-y: auto; border-radius: 0;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html[data-form="desktop"]:is([data-era="tizen"], [data-era="lgtv"], [data-era="xbox"]) { --tv-rail: 210px; }
+html:is([data-era="tizen"], [data-era="lgtv"], [data-era="xbox"])[data-mode="page"]:not([data-form="phone"]) .page {
+  margin-left: calc(var(--tv-x) + var(--tv-rail, 150px)); padding: var(--tv-y) var(--tv-x) calc(var(--tv-y) + 12px) 24px;
+}
+html:is([data-era="tizen"], [data-era="lgtv"], [data-era="xbox"]) .sys-side .sys-brand { display: block; padding: 4px 12px 14px; font-size: var(--small); font-weight: 700; color: var(--label2); }
+html:is([data-era="tizen"], [data-era="lgtv"], [data-era="xbox"]) .sys-side a {
+  flex: none; flex-direction: row; justify-content: flex-start; width: auto; min-height: var(--tv-row); margin: 1px 0; padding: 0 12px;
+  background: none; color: var(--label2); font-size: var(--text); font-weight: 500; text-align: left; white-space: nowrap;
+}
+html:is([data-era="tizen"], [data-era="lgtv"], [data-era="xbox"]) .sys-side a span { display: block; max-width: none; overflow: hidden; text-overflow: ellipsis; }
+html:is([data-era="tizen"], [data-era="lgtv"], [data-era="xbox"]) .sys-side a svg { box-sizing: border-box; width: 18px; height: 18px; padding: 0; margin: 0 12px 0 0; border-radius: 0; background: none; color: inherit; }
+html:is([data-era="tizen"], [data-era="lgtv"], [data-era="xbox"]) .sys-side a[aria-current] svg { background: none; color: inherit; }
+html:is([data-era="tizen"], [data-era="lgtv"], [data-era="xbox"])[data-form] .top { top: var(--tv-y); right: var(--tv-x); }
+
+/* ======================================================================================================================
+   the way back (a.sys-home): above the page's title, at its start, never over the byline. the page steps down
+   to make room for it
+   ==================================================================================================================== */
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"])[data-mode="page"]:not([data-form="phone"]) .sys-home {
+  display: inline-flex; align-items: center; justify-content: flex-start; gap: 6px; position: absolute; z-index: 30; box-sizing: border-box; width: auto; height: var(--btn-h); margin: 0; padding: 0 14px 0 10px;
+  top: calc(var(--tv-y) + var(--tv-bar) + 10px); left: var(--tv-x); border-radius: 999px; background: var(--fill); color: var(--label);
+  font-size: var(--text); font-weight: 500; text-decoration: none;
+}
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .sys-home svg { flex: none; width: 16px; height: 16px; margin: 0; }
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .sys-home span { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+html:is([data-era="tizen"], [data-era="lgtv"], [data-era="xbox"])[data-mode="page"]:not([data-form="phone"]) .sys-home { top: var(--tv-y); left: 24px; }
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"])[data-mode="page"]:not([data-form="phone"]) .page:has(> .sys-home) > main > .hero:first-child { padding-top: calc(var(--btn-h) + 22px); }
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"])[data-mode="page"]:not([data-form="phone"]) .hero { padding-top: 6px; }
+
+/* ======================================================================================================================
+   apple tv (tvos 26): the tab bar a capsule of glass centred at the top, its words alone. the one you're on a pill,
+   the one the remote's on white and lifted. cards lift with a soft shadow under them and a sheen across, the parallax
+   ==================================================================================================================== */
+html[data-era="tvos"] { --tv-focus: #ffffff; --tv-on-focus: #000000; --font: -apple-system, "SF Pro Display", "SF Pro", system-ui, sans-serif; --title-w: 700; --r-card: 16px; --r-btn: 12px; --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
+html[data-era="tvos"] body { background: linear-gradient(180deg, #f2f2f4 0, #dcdce0 100%) fixed; }
+@media (prefers-color-scheme: dark) { html[data-era="tvos"] body { background: linear-gradient(180deg, #1c1c1e 0, #000000 100%) fixed; } }
+html[data-era="tvos"] .sys-side a, html[data-era="tvos"] .sys-side a[aria-current] { padding: 4px 0; border-radius: 0; background: var(--glass); color: var(--label2); -webkit-backdrop-filter: saturate(180%) blur(30px); backdrop-filter: saturate(180%) blur(30px); box-shadow: inset 0 0.5px 0 var(--glass-line), inset 0 -0.5px 0 var(--glass-line); }
+html[data-era="tvos"] .sys-side a:first-of-type { padding-left: 4px; border-radius: 999px 0 0 999px; box-shadow: inset 0.5px 0.5px 0 var(--glass-line), inset 0 -0.5px 0 var(--glass-line); }
+html[data-era="tvos"] .sys-side a:last-of-type { padding-right: 4px; border-radius: 0 999px 999px 0; box-shadow: inset -0.5px 0.5px 0 var(--glass-line), inset 0 -0.5px 0 var(--glass-line); }
+html[data-era="tvos"] .sys-side a svg { display: none; }
+html[data-era="tvos"] .sys-side a span { padding: 5px 8px; border-radius: 999px; transition: transform 0.2s ease, background-color 0.15s ease, box-shadow 0.2s ease, color 0.15s ease; }
+html[data-era="tvos"] .sys-side a[aria-current] { color: var(--label); font-weight: 600; }
+html[data-era="tvos"] .sys-side a[aria-current] span { background: var(--fill); }
+html[data-era="tvos"] .sys-side a:focus-visible, html[data-era="tvos"] .sys-side a:hover { color: var(--label); }
+html[data-era="tvos"] .sys-side a:focus-visible span { background: #ffffff; color: #000000; transform: scale(1.1); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3); }
+html[data-era="tvos"] .top .ends { padding: 3px; }
+html[data-era="tvos"] .top .ends .round { width: calc(var(--tv-round, 34px) - 6px); height: calc(var(--tv-round, 34px) - 6px); border-radius: 50%; }
+/* the large title of tvos's settings and lists, the headline under it */
+html[data-era="tvos"] .hero h1 { font-weight: 700; letter-spacing: -0.01em; }
+/* its buttons: a rounded slab of frosted fill, white and lifted when focused */
+html[data-era="tvos"] :is(a, button).btn, html[data-era="tvos"] :is(a, button).btn.soft, html[data-era="tvos"] :is(a, button).btn.solid { border-radius: 12px; background: var(--fill); color: var(--label); box-shadow: none; font-weight: 600; }
+html[data-era="tvos"] :is(a, button).btn:focus-visible, html[data-era="tvos"] :is(a, button).btn:focus-visible, html[data-era="tvos"] .chip:focus-visible, html[data-era="tvos"] .round:focus-visible, html[data-era="tvos"] .sys-home:focus-visible {
+  background: #ffffff; color: #000000; transform: scale(1.1); box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35); outline: none;
+}
+html[data-era="tvos"] .card { border-radius: 16px; box-shadow: var(--card-shadow); }
+/* in the light look its cells are frosted, so what's focused (white) stands out from them */
+html[data-era="tvos"] .card, html[data-era="tvos"] .row-link { background-color: rgba(255, 255, 255, 0.55); }
+html[data-era="tvos"] :is(a, button).btn, html[data-era="tvos"] :is(a, button).btn.soft, html[data-era="tvos"] :is(a, button).btn.solid { background-color: rgba(0, 0, 0, 0.08); }
+@media (prefers-color-scheme: dark) {
+  html[data-era="tvos"] .card, html[data-era="tvos"] .row-link { background-color: rgba(255, 255, 255, 0.08); }
+  html[data-era="tvos"] :is(a, button).btn, html[data-era="tvos"] :is(a, button).btn.soft, html[data-era="tvos"] :is(a, button).btn.solid { background-color: rgba(255, 255, 255, 0.14); }
+  html[data-era="tvos"] .card:has(:focus-visible) { background-color: rgba(255, 255, 255, 0.16); }
+}
+html[data-era="tvos"] .card:has(:focus-visible) {
+  transform: translateY(-4px) scale(1.04); box-shadow: 0 20px 34px rgba(0, 0, 0, 0.32);
+  background-image: linear-gradient(115deg, rgba(255, 255, 255, 0.28) 0, rgba(255, 255, 255, 0) 45%);
+}
+html[data-era="tvos"] .field:focus-visible { background: #ffffff; color: #000000; box-shadow: 0 10px 22px rgba(0, 0, 0, 0.3); transform: scale(1.03); }
+html[data-era="tvos"] .sys-home { -webkit-backdrop-filter: saturate(180%) blur(30px); backdrop-filter: saturate(180%) blur(30px); background: var(--glass); box-shadow: inset 0 0 0 0.5px var(--glass-line); }
+
+/* ======================================================================================================================
+   google tv: dark, the tabs words in a row at the top, the one you're on underlined in a pill's outline, the one
+   the remote's on a white pill. cards grow a little and take a white border
+   ==================================================================================================================== */
+html[data-era="googletv"] { --tv-focus: #ffffff; --tv-on-focus: #111318; --r-card: 12px; --r-btn: 999px; --title-w: 400; --h2-w: 500; }
+html[data-era="googletv"] .sys-side a { padding: 6px 8px; }
+html[data-era="googletv"] .sys-side a svg { display: none; }
+html[data-era="googletv"] .sys-side a[aria-current] { color: var(--label); box-shadow: inset 0 0 0 1.5px var(--label2); }
+html[data-era="googletv"] .sys-side a:focus-visible, html[data-era="googletv"] .sys-side a:hover { background: #ffffff; color: #111318; box-shadow: none; }
+html[data-era="googletv"] :is(a, button).btn, html[data-era="googletv"] :is(a, button).btn.soft { background: var(--fill); color: var(--label); box-shadow: none; }
+html[data-era="googletv"] :is(a, button).btn.solid { background: var(--accent); color: var(--on-accent); }
+html[data-era="googletv"] :is(a, button).btn:focus-visible, html[data-era="googletv"] .chip:focus-visible, html[data-era="googletv"] .round:focus-visible, html[data-era="googletv"] .sys-home:focus-visible {
+  background: #ffffff; color: #111318; transform: scale(1.05); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+html[data-era="googletv"] .card:has(:focus-visible) { transform: scale(1.05); box-shadow: 0 0 0 3px #ffffff, 0 8px 24px rgba(0, 0, 0, 0.5); }
+html[data-era="googletv"] .field:focus-visible { box-shadow: inset 0 0 0 2px #ffffff; }
+
+/* ======================================================================================================================
+   samsung (tizen): black, its menu down the left in rounded rows, what the remote's on white with black words and
+   a little bigger; the one you're on in samsung's blue
+   ==================================================================================================================== */
+html[data-era="tizen"] { --tv-focus: #ffffff; --tv-on-focus: #000000; --r-card: 14px; --r-btn: 999px; --title-w: 700; }
+html[data-era="tizen"] .sys-side { background: #0f0f10; box-shadow: none; }
+html[data-era="tizen"] .sys-side a { border-radius: 999px; }
+html[data-era="tizen"] .sys-side a[aria-current] { color: #ffffff; font-weight: 700; background: rgba(255, 255, 255, 0.1); }
+html[data-era="tizen"] .sys-side a[aria-current] svg { color: #6f8cff; }
+html[data-era="tizen"] .sys-side a:focus-visible, html[data-era="tizen"] .sys-side a:hover { background: #ffffff; color: #000000; transform: scale(1.04); }
+html[data-era="tizen"] .sys-side a:focus-visible svg { color: #000000; }
+html[data-era="tizen"] :is(a, button).btn, html[data-era="tizen"] :is(a, button).btn.soft { background: var(--fill); color: #ffffff; box-shadow: none; }
+html[data-era="tizen"] :is(a, button).btn.solid { background: var(--accent); color: #ffffff; }
+html[data-era="tizen"] :is(a, button).btn:focus-visible, html[data-era="tizen"] .chip:focus-visible, html[data-era="tizen"] .round:focus-visible, html[data-era="tizen"] .sys-home:focus-visible {
+  background: #ffffff; color: #000000; transform: scale(1.06); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+}
+html[data-era="tizen"] .card:has(:focus-visible) { transform: scale(1.05); box-shadow: 0 0 0 3px #ffffff, 0 10px 26px rgba(0, 0, 0, 0.6); }
+html[data-era="tizen"] .field:focus-visible { box-shadow: inset 0 0 0 2px #ffffff; }
+
+/* ======================================================================================================================
+   lg (webos, its sandstone look): black, a column of tabs on the left, each a rounded pill. what the remote or the
+   magic remote's pointer is on is light grey with dark grey words; the chosen tab a dimmer grey
+   ==================================================================================================================== */
+html[data-era="lgtv"] {
+  --bg: #000000; --surface: #1e1f22; --fill: #363a40; --field: #363a40; --label: #e6e6e6; --label2: #a6a6a6; --sep: #3b3e44;
+  --tv-focus: #e6e6e6; --tv-on-focus: #4c5059; --r-card: 12px; --r-btn: 999px; --title-w: 600;
+}
+html[data-era="lgtv"] .sys-side { background: #000000; box-shadow: 1px 0 0 #2a2c30; }
+html[data-era="lgtv"] .sys-side a { border-radius: 999px; }
+html[data-era="lgtv"] .sys-side a[aria-current] { background: #4c5059; color: #e6e6e6; font-weight: 600; }
+html[data-era="lgtv"] .sys-side a:focus-visible, html[data-era="lgtv"] .sys-side a:hover { background: #e6e6e6; color: #4c5059; transform: scale(1.04); }
+html[data-era="lgtv"] :is(a, button).btn, html[data-era="lgtv"] :is(a, button).btn.soft, html[data-era="lgtv"] :is(a, button).btn.solid { background: #4c5059; color: #e6e6e6; box-shadow: none; }
+html[data-era="lgtv"] :is(:is(a, button).btn, .chip, .round, .sys-home):is(:focus-visible, :hover) { background: #e6e6e6; color: #4c5059; transform: scale(1.05); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6); }
+html[data-era="lgtv"] .card:is(:has(:focus-visible), :hover) { transform: scale(1.04); box-shadow: 0 0 0 3px #e6e6e6, 0 10px 24px rgba(0, 0, 0, 0.6); }
+html[data-era="lgtv"] .field:focus-visible { background: #e6e6e6; color: #4c5059; }
+
+/* ======================================================================================================================
+   playstation 5: the deep blue, thin white type, the row of places along the top in words. what the controller's
+   on wears the white ring with its glow, a little apart from it
+   ==================================================================================================================== */
+html[data-era="playstation"] { --tv-focus: #ffffff; --tv-on-focus: #000000; --r-card: 10px; --title-w: 300; --h2-w: 400; }
+html[data-era="playstation"] .sys-side a { padding: 6px 8px; font-weight: 400; }
+html[data-era="playstation"] .sys-side a svg { display: none; }
+html[data-era="playstation"] .sys-side a[aria-current] { color: #ffffff; font-weight: 600; }
+html[data-era="playstation"] .sys-side a:focus-visible, html[data-era="playstation"] .sys-side a:hover { color: #ffffff; box-shadow: 0 0 0 2px #ffffff, 0 0 14px rgba(255, 255, 255, 0.55); }
+html[data-era="playstation"] :is(a, button).btn, html[data-era="playstation"] :is(a, button).btn.soft { background: rgba(255, 255, 255, 0.14); color: #ffffff; box-shadow: none; font-weight: 500; }
+html[data-era="playstation"] :is(a, button).btn.solid { background: #ffffff; color: #00439c; }
+html[data-era="playstation"] :is(a, button).btn:focus-visible, html[data-era="playstation"] .chip:focus-visible, html[data-era="playstation"] .round:focus-visible, html[data-era="playstation"] .sys-home:focus-visible {
+  background: #ffffff; color: #000000; box-shadow: 0 0 0 2px #00439c, 0 0 0 4px #ffffff, 0 0 18px rgba(255, 255, 255, 0.6);
+}
+html[data-era="playstation"] .card:has(:focus-visible) { transform: scale(1.04); box-shadow: 0 0 0 3px rgba(0, 31, 77, 0.9), 0 0 0 5px #ffffff, 0 0 24px rgba(255, 255, 255, 0.5); }
+html[data-era="playstation"] .field:focus-visible { box-shadow: 0 0 0 2px #ffffff, 0 0 14px rgba(255, 255, 255, 0.5); }
+
+/* ======================================================================================================================
+   xbox: black, its green. the places down the left like its guide, square-cornered. what the controller's on takes
+   the white border, the tile a touch bigger
+   ==================================================================================================================== */
+html[data-era="xbox"] { --tv-focus: #ffffff; --tv-on-focus: #000000; --font: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; --title-w: 600; }
+html[data-era="xbox"] .sys-side { background: #1a1a1a; box-shadow: none; }
+html[data-era="xbox"] .sys-side a { position: relative; border-radius: 4px; }
+html[data-era="xbox"] .sys-side a[aria-current] { background: #2f2f2f; color: #ffffff; font-weight: 600; }
+html[data-era="xbox"] .sys-side a[aria-current]:before { content: ""; position: absolute; left: 0; top: 25%; bottom: 25%; width: 3px; border-radius: 2px; background: #107c10; }
+html[data-era="xbox"] .sys-side a:focus-visible, html[data-era="xbox"] .sys-side a:hover { background: #3a3a3a; color: #ffffff; box-shadow: 0 0 0 2px #ffffff; }
+html[data-era="xbox"] :is(a, button).btn, html[data-era="xbox"] :is(a, button).btn.soft { background: #3a3a3a; color: #ffffff; box-shadow: none; }
+html[data-era="xbox"] :is(a, button).btn.solid { background: #107c10; color: #ffffff; }
+html[data-era="xbox"] :is(a, button).btn:focus-visible, html[data-era="xbox"] .chip:focus-visible, html[data-era="xbox"] .round:focus-visible, html[data-era="xbox"] .sys-home:focus-visible {
+  background: #ffffff; color: #000000; box-shadow: 0 0 0 2px #000000, 0 0 0 4px #ffffff;
+}
+html[data-era="xbox"] .card:has(:focus-visible), html[data-era="xbox"] a:focus-visible { outline: none; }
+html[data-era="xbox"] .card:has(:focus-visible) { transform: scale(1.04); box-shadow: 0 0 0 2px #000000, 0 0 0 5px #ffffff, 0 10px 24px rgba(0, 0, 0, 0.6); }
+html[data-era="xbox"] .field:focus-visible { box-shadow: inset 0 0 0 2px #ffffff; }
+
+/* ======================================================================================================================
+   nintendo switch: light grey (or the black theme), the places a row of round icons at the top with their names,
+   and the frame that pulses blue round whatever the controller's on
+   ==================================================================================================================== */
+html[data-era="switch"] { --tv-focus: transparent; --tv-on-focus: inherit; --sw-frame: #00c3e3; --sw-frame2: #4be2f7; --font: "Nintendo Switch UI", "Helvetica Neue", Roboto, system-ui, sans-serif; --title-w: 500; --tv-bar: 52px; }
+html[data-form="desktop"][data-era="switch"] { --tv-bar: 64px; }
+@keyframes tv-switch-pulse { 0%, 100% { outline-color: var(--sw-frame); } 50% { outline-color: var(--sw-frame2); } }
+html[data-era="switch"] .sys-side a { flex-direction: column; width: var(--tv-bar); font-size: calc(var(--tv-tab, 12px) * 0.75); color: var(--label2); }
+html[data-era="switch"] .sys-side a svg { box-sizing: border-box; width: calc(var(--tv-bar) - 20px); height: calc(var(--tv-bar) - 20px); padding: 7px; margin: 0 0 3px; border-radius: 50%; background: var(--surface); color: var(--tint, var(--accent)); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
+html[data-era="switch"] .sys-side a span { max-width: var(--tv-bar); overflow: hidden; text-overflow: ellipsis; }
+html[data-era="switch"] .sys-side a[aria-current] { color: var(--label); font-weight: 700; }
+html[data-era="switch"] .sys-side a[aria-current] svg { background: var(--tint, var(--accent)); color: #ffffff; }
+html[data-era="switch"] .sys-side a:focus-visible { background: none; }
+html[data-era="switch"] .sys-side a:focus-visible svg { outline: 3px solid var(--sw-frame); outline-offset: 2px; animation: tv-switch-pulse 1.2s ease-in-out infinite; }
+html[data-era="switch"] :is(:is(a, button).btn, .chip, .round, .sys-home, .row-link, .field):focus-visible,
+html[data-era="switch"] .card:has(:focus-visible) { outline: 3px solid var(--sw-frame); outline-offset: 3px; animation: tv-switch-pulse 1.2s ease-in-out infinite; }
+html[data-era="switch"] :is(p, li, .lead, .intro, .prose, .muted, h2, .title, .plan-name) a:not(:is(a, button).btn):not(.click-spot):focus-visible { box-shadow: none; outline: 3px solid var(--sw-frame); outline-offset: 2px; animation: tv-switch-pulse 1.2s ease-in-out infinite; }
+html[data-era="switch"] :is(a, button).btn, html[data-era="switch"] :is(a, button).btn.soft { background: var(--surface); color: var(--label); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15); }
+html[data-era="switch"] :is(a, button).btn.solid { background: var(--accent); color: #ffffff; }
+html[data-era="switch"] .card { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+@media (prefers-reduced-motion: reduce) { html[data-era="switch"] * { animation: none !important; } }
+
+/* ======================================================================================================================
+   the way back, each system's: apple tv's glass, samsung's bare arrow and name, lg's grey pill, the playstation's
+   bare words, the xbox's square-cornered button. the switch says it at the bottom right, its b button's way
+   ==================================================================================================================== */
+html[data-era="tizen"] .sys-home, html[data-era="playstation"] .sys-home { background: none; padding-left: 6px; }
+html[data-era="lgtv"] .sys-home { background: #363a40; color: #e6e6e6; }
+html[data-era="xbox"] .sys-home { border-radius: 4px; background: #3a3a3a; color: #ffffff; }
+html[data-era="googletv"] .sys-home { background: var(--fill); color: var(--label); }
+html[data-era="switch"][data-mode="page"]:not([data-form="phone"]) .sys-home {
+  position: fixed; top: auto; left: auto; bottom: calc(var(--tv-y) - 4px); right: var(--tv-x); height: auto; padding: 4px 12px 4px 4px; gap: 8px;
+  border-radius: 999px; background: none; color: var(--label); box-shadow: none;
+}
+/* its footer: a line across, the button's hint on the right, the page ending above it */
+html[data-era="switch"][data-mode="page"]:not([data-form="phone"]) .sys-home:before {
+  content: ""; position: fixed; z-index: -1; left: 0; right: 0; bottom: 0; height: calc(var(--tv-y) + 36px); background: var(--bg); box-shadow: 0 -1px 0 var(--sep);
+}
+html[data-era="switch"] .sys-home svg { box-sizing: border-box; width: 22px; height: 22px; padding: 4px; border-radius: 50%; background: var(--label); color: var(--bg); }
+html[data-era="switch"][data-mode="page"]:not([data-form="phone"]) .page:has(> .sys-home) > main > .hero:first-child { padding-top: 6px; }
+html[data-era="switch"][data-mode="page"]:not([data-form="phone"]) .page:has(> .sys-home) { padding-bottom: calc(var(--tv-y) + 56px); }
+
+/* ======================================================================================================================
+   the bell and the look: the system's overlay, not a menu dropping from a button. apple tv's control centre a pane
+   of glass down the right, google tv's, samsung's, lg's and the playstation's panels from the right edge, the
+   xbox's guide from the left, the switch's a box in the middle. what's behind dims
+   ==================================================================================================================== */
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .top:has(.bell-panel:not([hidden])) { z-index: 60; }
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"])[data-form] .top .bell-panel {
+  position: fixed; z-index: 60; top: 0; bottom: 0; right: 0; left: auto; width: var(--tv-panel, 300px); max-height: none; box-sizing: border-box; margin: 0;
+  padding: var(--tv-y) var(--tv-x) var(--tv-y) 22px; overflow-y: auto; border-radius: 0; font-size: var(--text);
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.45), -12px 0 40px rgba(0, 0, 0, 0.4);
+}
+html[data-form="desktop"]:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) { --tv-panel: 420px; }
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .bell-panel > .label { display: block; margin: 0 0 6px; font-size: calc(var(--text) * 1.4); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--label); }
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .bell-panel .note a { min-height: var(--tv-row); padding: 6px 10px; }
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .look-panel .look-row,
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .look-panel .look-fold > summary.look-group {
+  box-sizing: border-box; min-height: var(--tv-row); margin: 2px 0; padding: 6px 12px; border: 0; border-radius: var(--r-btn); font-size: var(--text);
+}
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .look-fold .look-row { padding-left: 24px; }
+/* what the remote's on in them: the system's own focus, as everywhere */
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="playstation"], [data-era="xbox"]) :is(.look-row:has(:focus-visible), .look-fold > summary:focus-visible, .bell-panel .note a:focus-visible, .row-link:focus-visible) { background: #ffffff; color: #000000; }
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="playstation"], [data-era="xbox"]) :is(.look-row:has(:focus-visible), .look-fold > summary:focus-visible, .bell-panel .note a:focus-visible, .row-link:focus-visible) .muted { color: rgba(0, 0, 0, 0.6); }
+html[data-era="tvos"] :is(.look-row:has(:focus-visible), .look-fold > summary:focus-visible, .bell-panel .note a:focus-visible, .row-link:focus-visible) { transform: scale(1.04); box-shadow: 0 10px 22px rgba(0, 0, 0, 0.3); }
+html[data-era="xbox"] :is(.look-row:has(:focus-visible), .look-fold > summary:focus-visible, .bell-panel .note a:focus-visible, .row-link:focus-visible) { box-shadow: 0 0 0 2px #000000, 0 0 0 4px #ffffff; }
+html[data-era="playstation"] :is(.look-row:has(:focus-visible), .look-fold > summary:focus-visible, .bell-panel .note a:focus-visible, .row-link:focus-visible) { box-shadow: 0 0 0 2px #ffffff, 0 0 14px rgba(255, 255, 255, 0.5); }
+html[data-era="lgtv"] :is(.look-row, .look-fold > summary, .bell-panel .note a, .row-link):is(:focus-visible, :has(:focus-visible), :hover) { background: #e6e6e6; color: #4c5059; }
+html[data-era="lgtv"] :is(.look-row, .look-fold > summary, .bell-panel .note a, .row-link):is(:focus-visible, :has(:focus-visible), :hover) .muted { color: #4c5059; }
+html[data-era="switch"] :is(.look-row:has(:focus-visible), .look-fold > summary:focus-visible, .bell-panel .note a:focus-visible) { outline: 3px solid var(--sw-frame); outline-offset: 0; animation: tv-switch-pulse 1.2s ease-in-out infinite; }
+
+html[data-era="tvos"][data-form] .top .bell-panel {
+  top: var(--tv-y); bottom: var(--tv-y); right: var(--tv-x); border-radius: 30px; padding: 22px 18px; background: var(--glass); color: var(--label);
+  -webkit-backdrop-filter: saturate(180%) blur(40px); backdrop-filter: saturate(180%) blur(40px);
+  box-shadow: inset 0 0 0 0.5px var(--glass-line), 0 0 0 100vmax rgba(0, 0, 0, 0.3), 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+html[data-era="googletv"][data-form] .top .bell-panel { border-radius: 24px 0 0 24px; background: #1d2026; }
+html[data-era="tizen"][data-form] .top .bell-panel { background: #1a1a1a; }
+html[data-era="lgtv"][data-form] .top .bell-panel { background: #575e66; color: #e6e6e6; }
+html[data-era="lgtv"] .bell-panel .muted, html[data-era="lgtv"] .bell-panel > .label { color: #e6e6e6; }
+html[data-era="playstation"][data-form] .top .bell-panel { background: rgba(0, 24, 66, 0.86); -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); }
+html[data-era="xbox"][data-form] .top .bell-panel {
+  right: auto; left: 0; padding: var(--tv-y) 22px var(--tv-y) var(--tv-x); background: #1f1f1f;
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.45), 12px 0 40px rgba(0, 0, 0, 0.5);
+}
+html[data-era="switch"][data-form] .top .bell-panel {
+  top: 50%; bottom: auto; right: auto; left: 50%; width: min(440px, calc(100% - 2 * var(--tv-x))); max-height: calc(var(--app-h, 100%) - 2 * var(--tv-y) - 20px);
+  padding: 20px 22px; transform: translate(-50%, -50%); border-radius: 10px; background: var(--surface); color: var(--label);
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.5), 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) :is(.look-row, .look-fold > summary, .bell-panel .note a) :is(.look-name, b, span:not(.muted)) { color: inherit; }
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .look-row input:focus-visible { outline: none; }
+
+/* ======================================================================================================================
+   on a computer: the app's window round it. apple tv's app on the mac has the three lights top left; the others the
+   plain minimise, full screen and close of an app's window, top right, above the row of places. the xbox app keeps
+   windows' own caption bar (system.css)
+   ==================================================================================================================== */
+html[data-era="tvos"][data-form="desktop"] .sys-window { top: 16px; left: 18px; }
+html[data-era="tvos"][data-form="desktop"] .win-controls { gap: 8px; }
+html[data-era="tvos"][data-form="desktop"] .win-controls a, html[data-era="tvos"][data-form="desktop"] .win-controls button { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.12); }
+html[data-era="tvos"][data-form="desktop"] .win-close { background: #ff5f57 !important; }
+html[data-era="tvos"][data-form="desktop"] .win-min { background: #febc2e !important; }
+html[data-era="tvos"][data-form="desktop"] .win-max { background: #28c840 !important; }
+html[data-era="tvos"][data-form="desktop"] .win-controls:hover :is(a, button):after { position: absolute; inset: 0; color: rgba(0, 0, 0, 0.55); font: 700 9px/12px -apple-system, system-ui, sans-serif; text-align: center; }
+html[data-era="tvos"][data-form="desktop"] .win-controls:hover .win-close:after { content: "\00d7"; font-size: 11px; }
+html[data-era="tvos"][data-form="desktop"] .win-controls:hover .win-min:after { content: "\2212"; }
+html[data-era="tvos"][data-form="desktop"] .win-controls:hover .win-max:after { content: "\2197"; font-size: 8px; }
+html:is([data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="switch"])[data-form="desktop"] .sys-window { top: 6px; right: 8px; }
+html:is([data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="switch"])[data-form="desktop"] .win-controls { gap: 2px; }
+html:is([data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="switch"])[data-form="desktop"] .win-controls :is(a, button) { width: 30px; height: 26px; border-radius: 6px; color: var(--label2); }
+html:is([data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="switch"])[data-form="desktop"] .win-controls :is(a, button):hover { background: var(--fill); color: var(--label); }
+html:is([data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="switch"])[data-form="desktop"] .win-controls :is(a, button):after { position: absolute; inset: 0; font: 400 13px/26px system-ui, sans-serif; text-align: center; }
+html:is([data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="switch"])[data-form="desktop"] .win-min { order: 1; }
+html:is([data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="switch"])[data-form="desktop"] .win-max { order: 2; }
+html:is([data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="switch"])[data-form="desktop"] .win-close { order: 3; }
+html:is([data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="switch"])[data-form="desktop"] .win-min:after { content: "\2013"; }
+html:is([data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="switch"])[data-form="desktop"] .win-max:after { content: "\25a1"; font-size: 15px !important; }
+html:is([data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="switch"])[data-form="desktop"] .win-close:after { content: "\2715"; font-size: 12px !important; }
+html[data-era="xbox"][data-form="desktop"] .sys-window { z-index: 50; }
+
+/* the message box when the remote's in it: each system's text field, focused */
+html[data-era="tvos"] .composer:focus-within { background: #ffffff; color: #000000; transform: scale(1.02); box-shadow: 0 12px 26px rgba(0, 0, 0, 0.3); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+html[data-era="tvos"] .composer:focus-within :is(input, textarea, .compose-input) { color: #000000; }
+html[data-era="tvos"] .composer:focus-within :is(input, textarea, .compose-input)::placeholder { color: rgba(0, 0, 0, 0.45); }
+html:is([data-era="googletv"], [data-era="tizen"]) .composer:focus-within { box-shadow: inset 0 0 0 2px #ffffff; }
+html[data-era="xbox"] .composer:focus-within { box-shadow: 0 0 0 2px #000000, 0 0 0 4px #ffffff; }
+html[data-era="playstation"] .composer:focus-within { box-shadow: 0 0 0 2px #ffffff, 0 0 16px rgba(255, 255, 255, 0.5); }
+html[data-era="lgtv"] .composer:focus-within { background: #e6e6e6; }
+html[data-era="lgtv"] .composer:focus-within :is(input, textarea, .compose-input) { color: #4c5059; }
+html[data-era="switch"] .composer:focus-within { outline: 3px solid var(--sw-frame); outline-offset: 2px; animation: tv-switch-pulse 1.2s ease-in-out infinite; }
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"]) .composer { min-height: calc(var(--btn-h) + 10px); align-items: center; }
+/* the chat fills what's left of the screen between the places and the safe edge at the bottom */
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="playstation"], [data-era="switch"])[data-mode="page"] { --room-cut: calc(2 * var(--tv-y) + var(--tv-bar) + 36px); }
+html:is([data-era="tizen"], [data-era="lgtv"], [data-era="xbox"])[data-mode="page"] { --room-cut: calc(2 * var(--tv-y) + 30px); }
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="tizen"], [data-era="lgtv"], [data-era="playstation"], [data-era="xbox"], [data-era="switch"])[data-form] .chat-page .room { padding-top: 0; min-height: 0; }

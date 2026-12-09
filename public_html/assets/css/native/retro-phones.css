@@ -1,1 +1,745 @@
 /* the older phones: ios 7 to 12 and 6, android 5 to 11 and 4, windows phone, blackberry, symbian, palm, the kindle. plain css, so their own browsers draw it: what makes every page feel its system's own, after everything else */
+
+/* ======================================================================================================================
+   ios 7 to 12: helvetica neue, thin and light. the white bar that lets the colour through, blue words for buttons,
+   the grouped tables edge to edge with their hairlines, the segmented control, action sheets from the bottom
+   ==================================================================================================================== */
+html[data-retro="ios7"] body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+html[data-retro="ios7"] .hero h1 .accent { font-weight: 200; letter-spacing: 0; }
+html[data-retro="ios7"] .lead { font-weight: 300; }
+
+/* ios 7: the bar, 44 high, frosted white with a hairline under it, the title semibold in its middle */
+html[data-retro="ios7"] .hero .h-title, html[data-retro="ios7"] .chat-page .sys-window {
+  padding: 0 118px; background: rgba(248, 248, 248, 0.92); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid #b2b2b2; color: #000000; font: 600 17px/44px "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased;
+}
+/* ios 7: the back button, its thin chevron and the place it goes back to, in blue */
+html[data-retro="ios7"] .sys-home { padding: 0 4px 0 2px; color: #007aff; font: 17px/44px "Helvetica Neue", Helvetica, Arial, sans-serif; white-space: nowrap; }
+html[data-retro="ios7"] .sys-home:before {
+  content: ""; display: inline-block; width: 12px; height: 12px; margin: 0 4px 0 6px; border-left: 3px solid #007aff; border-bottom: 3px solid #007aff;
+  -webkit-transform: rotate(45deg); transform: rotate(45deg); vertical-align: middle; position: relative; top: -2px; font-size: 0; line-height: 0;
+}
+html[data-retro="ios7"] .sys-home span { display: inline-block; max-width: 96px; overflow: hidden; text-overflow: ellipsis; vertical-align: top; margin: 0; }
+html[data-retro="ios7"] .sys-home:active { opacity: 0.3; }
+html[data-retro="ios7"] .top .ends .round { width: 32px; margin-left: 4px; }
+html[data-retro="ios7"] .top .ends .round:active { opacity: 0.3; }
+html[data-retro="ios7"] .top .ends .round svg, html[data-retro="ios7"] .top .ends #bell .bell-glyph { margin: 11px auto; }
+
+/* ios 7: the tab bar, frosted too, the chosen one blue, the rest gray */
+html[data-retro="ios7"] .sys-tabs { background: rgba(248, 248, 248, 0.92); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-top: 1px solid #b2b2b2; }
+html[data-retro="ios7"] .sys-tabs a { padding: 4px 0 3px; font: 10px/12px "Helvetica Neue", Helvetica, Arial, sans-serif; color: #929292; }
+html[data-retro="ios7"] .sys-tabs a svg { width: 28px; height: 28px; margin: 0 auto 2px; }
+
+/* ios 7: grouped tables, white rows edge to edge on the gray, a hairline above and below, the group's name above
+   in small gray capitals */
+html[data-retro="ios7"] .label { margin-bottom: 7px; color: #6d6d72; font-size: 13px; font-weight: 400; letter-spacing: 0.02em; }
+html[data-retro="ios7"] .section h2 { font-weight: 300; letter-spacing: 0; }
+html[data-retro="ios7"] .card, html[data-retro="ios7"] .card.raised { padding: 14px 15px; border-left: 0; border-right: 0; border-color: #c8c7cc; }
+html[data-retro="ios7"][data-form="phone"] .section .card { margin-left: -16px; margin-right: -16px; max-width: none; }
+html[data-retro="ios7"][data-form="tablet"] .card, html[data-retro="ios7"][data-form="tablet"] .card.raised { border: 1px solid #c8c7cc; border-radius: 6px; }
+html[data-retro="ios7"] .card .title, html[data-retro="ios7"] .card h3 { font-weight: 400; }
+
+/* ios 7: buttons are blue words, the strong one in its thin blue outline, as the app store's */
+html[data-retro="ios7"] .btn, html[data-retro="ios7"] a.btn { border-radius: 4px; font-size: 15px; font-weight: 400; }
+html[data-retro="ios7"] .btn:active, html[data-retro="ios7"] .btn.soft:active { opacity: 0.3; background: transparent; color: #007aff; }
+html[data-retro="ios7"] .btn:not(.soft):not(.plain):active { opacity: 1; background: #007aff; color: #ffffff; }
+html[data-retro="ios7"] .field { border-radius: 5px; font-size: 17px; }
+html[data-retro="ios7"] .chip { border-radius: 4px; font-weight: 400; }
+
+/* ios 7: the segmented control, thin blue lines, the chosen one filled */
+html[data-retro="ios7"] .tabs, html[data-retro="ios6"] .tabs { padding-top: 14px; white-space: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; font-size: 0; }
+html[data-retro="ios7"] .tabs .btn {
+  display: inline-block; min-height: 0; height: 29px; margin: 0 0 0 -1px; padding: 0 10px; border: 1px solid #007aff; border-radius: 0;
+  background: transparent; color: #007aff; font: 13px/27px "Helvetica Neue", Helvetica, Arial, sans-serif; box-shadow: none; vertical-align: top;
+}
+html[data-retro="ios7"] .tabs .btn:first-child { margin-left: 0; border-radius: 4px 0 0 4px; }
+html[data-retro="ios7"] .tabs .btn:last-child { border-radius: 0 4px 4px 0; }
+html[data-retro="ios7"] .tabs .btn[aria-current] { background: #007aff; color: #ffffff; }
+html[data-retro="ios7"] .tabs .btn svg, html[data-retro="ios6"] .tabs .btn svg { display: none; }
+
+/* ios 7: the look's list as a table, a check by the chosen one, the groups as rows with a gray chevron */
+html[data-retro="ios7"] .look-row { position: relative; padding: 11px 30px 11px 0; border-top: 1px solid #c8c7cc; font-size: 17px; }
+html[data-retro="ios7"] .look-row input {
+  -webkit-appearance: none; appearance: none; position: absolute; top: 14px; right: 8px; width: 7px; height: 14px; margin: 0; border: 0; background: transparent;
+}
+html[data-retro="ios7"] .look-row input:checked { border-right: 2px solid #007aff; border-bottom: 2px solid #007aff; -webkit-transform: rotate(45deg); transform: rotate(45deg); }
+html[data-retro="ios7"] .look-row input:checked + .look-name { color: #007aff; }
+html[data-retro="ios7"] .look-fold > summary.look-group { position: relative; display: block; margin: 0; padding: 11px 0; border-top: 1px solid #c8c7cc; color: #000000; font-size: 17px; font-weight: 400; list-style: none; }
+html[data-retro="ios7"] .look-fold > summary::-webkit-details-marker { display: none; }
+html[data-retro="ios7"] .look-fold > summary.look-group:after {
+  content: ""; position: absolute; top: 18px; right: 10px; width: 8px; height: 8px; border-top: 2px solid #c7c7cc; border-right: 2px solid #c7c7cc;
+  -webkit-transform: rotate(45deg); transform: rotate(45deg);
+}
+html[data-retro="ios7"] .look-fold[open] > summary.look-group:after { top: 15px; -webkit-transform: rotate(135deg); transform: rotate(135deg); }
+html[data-retro="ios7"] .look-fold[open] > summary.look-group { color: #6d6d72; font-size: 13px; text-transform: uppercase; padding-top: 18px; }
+
+/* ios 7 on the iphone: the bell and the look as action sheets, up from the bottom, the page dimmed behind */
+html[data-retro="ios7"][data-form="phone"] .top, html[data-retro="ios6"][data-form="phone"] .top { z-index: 60; }
+html[data-retro="ios7"][data-form="phone"] .top .bell-panel {
+  position: fixed; top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 72%; overflow-y: auto; padding: 8px 14px 10px; border-radius: 6px;
+  background: rgba(248, 248, 248, 0.96); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 0 0 2000px rgba(0, 0, 0, 0.4);
+  -webkit-animation: rphone-sheet 0.3s ease-out; animation: rphone-sheet 0.3s ease-out;
+}
+@-webkit-keyframes rphone-sheet { from { -webkit-transform: translateY(110%); } to { -webkit-transform: translateY(0); } }
+@keyframes rphone-sheet { from { transform: translateY(110%); } to { transform: translateY(0); } }
+html[data-retro="ios7"] .bell-panel > .label { margin: 4px 0 2px; text-align: center; color: #8f8f8f; font-size: 13px; letter-spacing: 0; text-transform: none; }
+html[data-retro="ios7"] .bell-panel > .muted { text-align: center; color: #8f8f8f; }
+html[data-retro="ios7"] .bell-panel .note { margin: 0; border-top: 1px solid #c8c7cc; }
+html[data-retro="ios7"] .bell-panel .note a { border-radius: 0; padding: 8px 4px; color: #000000; }
+html[data-retro="ios7"] .bell-panel .note a:active { background: #d9d9d9; }
+html[data-retro="ios7"] .bell-panel .note-icon { background: transparent; color: #007aff; }
+html[data-retro="ios7"] .bell-panel .note-x { color: #007aff; }
+/* ios 7 on the ipad: a popover under the button, its arrow pointing at it */
+html[data-retro="ios7"][data-form="tablet"] .top .bell-panel {
+  position: fixed; top: 52px; right: 8px; width: 320px; padding: 10px 16px; border-radius: 13px; background: rgba(248, 248, 248, 0.97);
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+html[data-retro="ios7"][data-form="tablet"] .top .ends .round[aria-expanded="true"], html[data-retro="ios6"][data-form="tablet"] .top .ends .round[aria-expanded="true"] { position: relative; overflow: visible; }
+html[data-retro="ios7"][data-form="tablet"] .top .ends .round[aria-expanded="true"]:after {
+  content: ""; position: absolute; z-index: 30; left: 50%; top: 45px; width: 16px; height: 16px; margin-left: -8px; background: #f8f8f8;
+  -webkit-transform: rotate(45deg); transform: rotate(45deg); border-radius: 2px 0 0 0;
+}
+
+/* ios 7 on the ipad: the list on the left its own pane, its bar on top with the name in it, the rows with their
+   hairlines, the chosen one gray */
+html[data-retro="ios7"][data-mode="page"][data-form="tablet"] .sys-side { padding: 0 0 12px; background: #f7f7f7; border-right: 1px solid #b2b2b2; }
+html[data-retro="ios7"] .sys-side .sys-brand {
+  height: 44px; margin: 0 0 20px; padding: 0 10px; border-bottom: 1px solid #b2b2b2; background: rgba(248, 248, 248, 0.96); color: #000000;
+  font: 600 17px/44px "Helvetica Neue", Helvetica, Arial, sans-serif; text-align: center; text-transform: none; letter-spacing: 0;
+}
+html[data-retro="ios7"] .sys-side a { margin: 0; padding: 11px 15px; border-top: 1px solid #ffffff; border-bottom: 1px solid #c8c7cc; background: #ffffff; font-size: 17px; line-height: 21px; }
+html[data-retro="ios7"] .sys-side a svg { width: 22px; height: 22px; margin-right: 14px; vertical-align: -5px; }
+html[data-retro="ios7"] .sys-side .sys-gap { height: 35px; }
+html[data-retro="ios7"] .sys-side a[aria-current] { background: #d9d9d9; border-top-color: #d9d9d9; }
+html[data-retro="ios7"][data-form="tablet"] .hero .h-title, html[data-retro="ios7"][data-form="tablet"] .chat-page .sys-window { left: 221px; }
+
+/* ios 7: messages. the gray and blue bubbles, the bar along the bottom to write in, the field round-cornered */
+html[data-retro="ios7"] .room .composer, html[data-retro="ios7"] .composer { background: #f7f7f7; border: 0; border-top: 1px solid #c8c7cc; border-radius: 0; box-shadow: none; }
+html[data-retro="ios7"] .composer textarea, html[data-retro="ios7"] .composer .compose-input { background: #ffffff; border: 1px solid #c8c8cd; border-radius: 6px; color: #000000; }
+html[data-retro="ios7"] .composer .round.solid { background: transparent; color: #007aff; box-shadow: none; }
+html[data-retro="ios7"] .composer .round.plain { color: #8e8e93; }
+
+/* ios 7: the conversation's name in the bar on the ipad too, past the list */
+html[data-retro="ios7"][data-form="tablet"] .chat-page .sys-window, html[data-retro="ios6"][data-form="tablet"] .chat-page .sys-window {
+  display: block !important; position: fixed; z-index: 35; top: 0; right: 0; height: 44px; overflow: hidden; white-space: nowrap; text-align: center;
+}
+html[data-retro="ios7"][data-form="tablet"] .chat-page .win-controls, html[data-retro="ios6"][data-form="tablet"] .chat-page .win-controls { display: none; }
+html[data-retro="ios7"][data-form="tablet"] .chat-page .win-title { color: #000000; font: 600 17px/44px "Helvetica Neue", Helvetica, Arial, sans-serif; }
+html[data-retro="ios7"][data-form="tablet"] .chat-page .page, html[data-retro="ios6"][data-form="tablet"] .chat-page .page { padding-top: 50px; }
+html[data-retro="ios7"] .chat-page .win-title, html[data-retro="ios6"] .chat-page .win-title { display: block; overflow: hidden; text-overflow: ellipsis; }
+html[data-retro="ios7"] .tabs { margin-bottom: 18px; text-align: center; }
+
+/* ======================================================================================================================
+   ios 6 and earlier: the blue-gray bar and its embossed title, bordered bar buttons, the back one shaped as an arrow,
+   the pinstripes behind round-cornered grouped tables, the glossy black tab bar
+   ==================================================================================================================== */
+html[data-retro="ios6"] .hero .h-title, html[data-retro="ios6"] .chat-page .sys-window {
+  padding: 0 112px; border-bottom: 1px solid #2d3642; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  background: #6d84a2; background-image: -webkit-linear-gradient(top, #b0bccd 0, #889bb3 50%, #8195af 50%, #6d84a2 100%);
+  background-image: linear-gradient(to bottom, #b0bccd 0, #889bb3 50%, #8195af 50%, #6d84a2 100%);
+}
+/* ios 6: the back button, an arrow at its start: a turned square carries the arrow's two edges */
+html[data-retro="ios6"] .sys-home { left: 17px; max-width: 96px; padding: 0 8px 0 4px; border-left: 0; border-radius: 0 5px 5px 0; overflow: visible; white-space: nowrap; }
+html[data-retro="ios6"] .sys-home:before {
+  content: ""; position: absolute; z-index: -1; top: 3px; left: -10px; width: 21px; height: 21px; border-left: 1px solid #375073; border-bottom: 1px solid #375073; border-radius: 0 0 0 3px;
+  background: #4a6c9b; background-image: -webkit-linear-gradient(-45deg, #8fa5c4 0, #5877a2 50%, #4a6c9b 51%, #3d5f8c 100%);
+  background-image: linear-gradient(135deg, #8fa5c4 0, #5877a2 50%, #4a6c9b 51%, #3d5f8c 100%);
+  -webkit-transform: rotate(45deg); transform: rotate(45deg);
+}
+html[data-retro="ios6"] .sys-home { z-index: 36; }
+html[data-retro="ios6"] .sys-home span { position: relative; display: inline-block; max-width: 84px; overflow: hidden; text-overflow: ellipsis; vertical-align: top; margin: 0; }
+html[data-retro="ios6"] .sys-home:active, html[data-retro="ios6"] .sys-home:active:before { background: #34507a; background-image: none; }
+html[data-retro="ios6"][data-mode="page"][data-form="tablet"] .sys-home { left: 238px; }
+/* ios 6: the bar's buttons, each in its own bordered, glossy box */
+html[data-retro="ios6"] .top { right: 6px; }
+html[data-retro="ios6"] .top .ends .round {
+  width: 32px; height: 30px; margin: 7px 0 0 4px; border: 1px solid #375073; border-radius: 5px; color: #ffffff;
+  background: #4a6c9b; background-image: -webkit-linear-gradient(top, #8fa5c4 0, #5877a2 50%, #4a6c9b 51%, #3d5f8c 100%);
+  background-image: linear-gradient(to bottom, #8fa5c4 0, #5877a2 50%, #4a6c9b 51%, #3d5f8c 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 1px 0 rgba(255, 255, 255, 0.25); -moz-box-sizing: border-box; box-sizing: border-box;
+}
+html[data-retro="ios6"] .top .ends .round svg, html[data-retro="ios6"] .top .ends #bell .bell-glyph { width: 18px; height: 18px; margin: 5px auto; -webkit-filter: drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.45)); filter: drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.45)); }
+html[data-retro="ios6"] .top .ends #bell .bell-glyph svg { width: 18px; height: 18px; }
+html[data-retro="ios6"] .top .ends .round:active, html[data-retro="ios6"] .top .ends .round[aria-expanded="true"] { background: #34507a; background-image: none; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5); }
+
+/* ios 6: grouped tables, round-cornered on the pinstripes, the group's name above in embossed slate */
+html[data-retro="ios6"] .label { margin: 0 0 6px 10px; color: #4c566c; font-size: 15px; font-weight: bold; letter-spacing: 0; text-transform: none; text-shadow: 0 1px 0 #ffffff; }
+html[data-retro="ios6"] .card, html[data-retro="ios6"] .card.raised { padding: 14px 12px; border-color: #abb0b8; border-radius: 9px; box-shadow: 0 1px 0 #ffffff; }
+html[data-retro="ios6"] .section h2 { text-shadow: 0 1px 0 #ffffff; }
+html[data-retro="ios6"] .badge { text-shadow: none; }
+/* ios 6: the segmented control, glossy, the chosen one pressed in blue */
+html[data-retro="ios6"] .tabs { margin-bottom: 18px; text-align: center; }
+html[data-retro="ios6"] .tabs .btn {
+  display: inline-block; min-height: 0; height: 30px; margin: 0 0 0 -1px; padding: 0 10px; border: 1px solid #8e9aab; border-radius: 0;
+  color: #4c566c; font: bold 12px/28px Helvetica, Arial, sans-serif; text-shadow: 0 1px 0 #ffffff; vertical-align: top; box-shadow: none;
+  background: #e4e8ee; background-image: -webkit-linear-gradient(top, #ffffff 0, #e4e8ee 100%); background-image: linear-gradient(to bottom, #ffffff 0, #e4e8ee 100%);
+}
+html[data-retro="ios6"] .tabs .btn:first-child { margin-left: 0; border-radius: 6px 0 0 6px; }
+html[data-retro="ios6"] .tabs .btn:last-child { border-radius: 0 6px 6px 0; }
+html[data-retro="ios6"] .tabs .btn[aria-current] {
+  border-color: #2f4f8b; color: #ffffff; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.4); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+  background: #3d6bc2; background-image: -webkit-linear-gradient(top, #4d7bd0 0, #3363bb 100%); background-image: linear-gradient(to bottom, #4d7bd0 0, #3363bb 100%);
+}
+
+/* ios 6: the tab bar, glossy black, the chosen one a lit square, its icon blue */
+html[data-retro="ios6"] .sys-tabs { padding: 2px 2px 0; -moz-box-sizing: border-box; box-sizing: border-box; border-top: 1px solid #000000; }
+html[data-retro="ios6"] .sys-tabs a { padding: 3px 0 3px; border: 0; border-left: 2px solid transparent; border-right: 2px solid transparent; background-clip: padding-box; color: #a0a0a0; font: bold 10px/12px Helvetica, Arial, sans-serif; }
+html[data-retro="ios6"] .sys-tabs a svg { width: 28px; height: 28px; color: #8c8c8c; -webkit-filter: drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.8)); filter: drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.8)); }
+html[data-retro="ios6"] .sys-tabs a[aria-current] { color: #ffffff; border-radius: 4px; background: rgba(255, 255, 255, 0.14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+html[data-retro="ios6"] .sys-tabs a[aria-current] svg { color: #2fb5ff; -webkit-filter: drop-shadow(0 0 3px rgba(47, 181, 255, 0.7)); filter: drop-shadow(0 0 3px rgba(47, 181, 255, 0.7)); }
+
+/* ios 6: the look's list, a blue check by the chosen one, the groups as rows with their chevron */
+html[data-retro="ios6"] .look-row { position: relative; padding: 11px 30px 11px 0; border-top: 1px solid #d9d9d9; font: bold 17px Helvetica, Arial, sans-serif; }
+html[data-retro="ios6"] .look-row .look-says { font-weight: normal; }
+html[data-retro="ios6"] .look-row input {
+  -webkit-appearance: none; appearance: none; position: absolute; top: 13px; right: 9px; width: 7px; height: 14px; margin: 0; border: 0; background: transparent;
+}
+html[data-retro="ios6"] .look-row input:checked { border-right: 3px solid #385487; border-bottom: 3px solid #385487; -webkit-transform: rotate(45deg); transform: rotate(45deg); }
+html[data-retro="ios6"] .look-row input:checked + .look-name { color: #385487; }
+html[data-retro="ios6"] .look-fold > summary.look-group { position: relative; display: block; margin: 0; padding: 11px 0; border-top: 1px solid #d9d9d9; color: #000000; font: bold 17px Helvetica, Arial, sans-serif; list-style: none; }
+html[data-retro="ios6"] .look-fold > summary::-webkit-details-marker { display: none; }
+html[data-retro="ios6"] .look-fold > summary.look-group:after {
+  content: ""; position: absolute; top: 18px; right: 10px; width: 8px; height: 8px; border-top: 3px solid #7f7f7f; border-right: 3px solid #7f7f7f;
+  -webkit-transform: rotate(45deg); transform: rotate(45deg);
+}
+html[data-retro="ios6"] .look-fold[open] > summary.look-group:after { -webkit-transform: rotate(135deg); transform: rotate(135deg); top: 15px; }
+
+/* ios 6 on the iphone: the bell and the look as action sheets, smoky blue-black, up from the bottom, the page dimmed;
+   inside, the white glossy rows */
+html[data-retro="ios6"][data-form="phone"] .top .bell-panel {
+  position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 75%; overflow-y: auto; padding: 14px 18px 18px; border: 0; border-top: 1px solid #0b0f17; border-radius: 0;
+  color: #ffffff; background: rgba(23, 30, 44, 0.9); background-image: -webkit-linear-gradient(top, rgba(80, 92, 116, 0.92) 0, rgba(23, 30, 44, 0.92) 40px);
+  background-image: linear-gradient(to bottom, rgba(80, 92, 116, 0.92) 0, rgba(23, 30, 44, 0.92) 40px); box-shadow: 0 0 0 2000px rgba(0, 0, 0, 0.45);
+  -webkit-animation: rphone-sheet 0.3s ease-out; animation: rphone-sheet 0.3s ease-out;
+}
+html[data-retro="ios6"][data-form="phone"] .bell-panel > .label, html[data-retro="ios6"][data-form="phone"] .bell-panel > .muted { margin-left: 0; text-align: center; color: #ffffff; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.6); }
+html[data-retro="ios6"][data-form="phone"] .bell-panel .note a, html[data-retro="ios6"][data-form="phone"] .bell-panel .look-list {
+  border: 1px solid #0b0f17; border-radius: 10px; color: #000000; text-shadow: 0 1px 0 #ffffff; box-shadow: inset 0 1px 0 #ffffff, 0 1px 0 rgba(255, 255, 255, 0.2);
+  background: #e9e9e9; background-image: -webkit-linear-gradient(top, #ffffff 0, #f2f2f2 50%, #e2e2e2 51%, #d6d6d6 100%); background-image: linear-gradient(to bottom, #ffffff 0, #f2f2f2 50%, #e2e2e2 51%, #d6d6d6 100%);
+}
+html[data-retro="ios6"][data-form="phone"] .bell-panel .note { margin: 8px 0 0; }
+html[data-retro="ios6"][data-form="phone"] .bell-panel .note-x { color: #ffffff; }
+html[data-retro="ios6"][data-form="phone"] .bell-panel .look-list { margin-top: 10px; padding: 0 12px; background: #ffffff; background-image: none; }
+html[data-retro="ios6"][data-form="phone"] .bell-panel .look-list > .look-row:first-child { border-top: 0; }
+/* ios 6 on the ipad: a popover, its dark navy frame round the white, the arrow at the button */
+html[data-retro="ios6"][data-form="tablet"] .top .bell-panel {
+  position: fixed; top: 54px; right: 8px; width: 320px; padding: 10px 14px; border: 6px solid #1d2a3f; border-top-width: 8px; border-radius: 10px; background: #ffffff; color: #000000;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+html[data-retro="ios6"][data-form="tablet"] .top .ends .round[aria-expanded="true"]:after {
+  content: ""; position: absolute; z-index: 30; left: 50%; top: 37px; width: 0; height: 0; margin-left: -10px; border: 10px solid transparent; border-bottom-color: #1d2a3f; border-top: 0;
+}
+
+/* ios 6 on the ipad: the list on the left its own pane, the same blue-gray bar over it with the name */
+html[data-retro="ios6"][data-mode="page"][data-form="tablet"] .sys-side { padding: 0 0 12px; border-right: 1px solid #2d3642; }
+html[data-retro="ios6"] .sys-side .sys-brand {
+  height: 44px; margin: 0 0 12px; padding: 0 10px; border-bottom: 1px solid #2d3642; color: #ffffff; text-align: center;
+  font: bold 20px/44px Helvetica, Arial, sans-serif; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5);
+  background: #6d84a2; background-image: -webkit-linear-gradient(top, #b0bccd 0, #889bb3 50%, #8195af 50%, #6d84a2 100%);
+  background-image: linear-gradient(to bottom, #b0bccd 0, #889bb3 50%, #8195af 50%, #6d84a2 100%);
+}
+html[data-retro="ios6"] .sys-side a { margin: 0; padding: 11px 12px; border-bottom: 1px solid #c8cdd3; font-size: 17px; line-height: 21px; }
+html[data-retro="ios6"] .sys-side a svg { width: 22px; height: 22px; margin-right: 12px; vertical-align: -5px; }
+html[data-retro="ios6"][data-form="tablet"] .hero .h-title, html[data-retro="ios6"][data-form="tablet"] .chat-page .sys-window { left: 221px; }
+
+/* ios 6: messages. the gray and green glossy bubbles, the bar along the bottom with its sunken field and blue send */
+html[data-retro="ios6"] .room .composer, html[data-retro="ios6"] .composer {
+  border: 0; border-top: 1px solid #a9acb2; border-radius: 0; box-shadow: none;
+  background: #d6dbe1; background-image: -webkit-linear-gradient(top, #eef0f3 0, #cfd5dc 100%); background-image: linear-gradient(to bottom, #eef0f3 0, #cfd5dc 100%);
+}
+html[data-retro="ios6"] .composer textarea, html[data-retro="ios6"] .composer .compose-input { background: #ffffff; border: 1px solid #a9acb2; border-radius: 14px; box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.2); color: #000000; }
+html[data-retro="ios6"] .composer .round.solid {
+  border: 1px solid #2f4f8b; color: #ffffff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  background: #3d6bc2; background-image: -webkit-linear-gradient(top, #7d9fe0 0, #4d7bd0 50%, #3d6bc2 51%, #3363bb 100%); background-image: linear-gradient(to bottom, #7d9fe0 0, #4d7bd0 50%, #3d6bc2 51%, #3363bb 100%);
+}
+html[data-retro="ios6"][data-form="tablet"] .chat-page .sys-window { padding: 0 112px; }
+html[data-retro="ios6"][data-form="tablet"] .chat-page .win-title { color: #ffffff; font: bold 20px/44px Helvetica, Arial, sans-serif; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5); }
+
+/* ======================================================================================================================
+   android 5 to 11: material. the coloured app bar with its shadow, the up arrow at its start, paper cards lifted
+   2dp, buttons in capitals (raised in the colour, flat in words), the pink round button, roboto, the ripple
+   ==================================================================================================================== */
+html[data-retro="android5"] body { font-family: Roboto, "Droid Sans", "Helvetica Neue", Arial, sans-serif; }
+html[data-retro="android5"] body:before { padding-right: 160px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.24), 0 0 2px rgba(0, 0, 0, 0.12); }
+/* android 5 on tablets: the bar 64 high and the list down the side under it, the up arrow there too */
+html[data-retro="android5"][data-form="tablet"] body { padding-top: 64px; }
+html[data-retro="android5"][data-form="tablet"] body:before { z-index: 45; height: 64px; padding-left: 80px; line-height: 64px; }
+html[data-retro="android5"][data-mode="page"][data-form="tablet"] .sys-side { top: 64px; padding-top: 8px; border-right: 1px solid rgba(0, 0, 0, 0.12); box-shadow: none; }
+html[data-retro="android5"][data-mode="page"][data-form="tablet"] .sys-home { display: block; z-index: 46; width: 64px; height: 64px; }
+html[data-retro="android5"][data-mode="page"][data-form="tablet"] .sys-home svg { margin: 20px 20px; }
+html[data-retro="android5"][data-form="tablet"] .top { z-index: 46; top: 8px; }
+html[data-retro="android5"] .sys-home:active { background: rgba(255, 255, 255, 0.2); border-radius: 50%; }
+html[data-retro="android5"] .top .ends .round:active { background: rgba(255, 255, 255, 0.2); border-radius: 50%; }
+
+/* android 5: the ripple. what you touch fills with a circle from its middle, then fades */
+html[data-retro="android5"] .btn, html[data-retro="android5"] .sys-tabs a, html[data-retro="android5"] .sys-side a, html[data-retro="android5"] .look-row, html[data-retro="android5"] .bell-panel .note a { position: relative; overflow: hidden; }
+html[data-retro="android5"] .btn:after, html[data-retro="android5"] .sys-tabs a:after, html[data-retro="android5"] .sys-side a:after, html[data-retro="android5"] .look-row:after, html[data-retro="android5"] .bell-panel .note a:after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 0; padding-top: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.12); opacity: 0; pointer-events: none;
+  -webkit-transform: translate(-50%, -50%); transform: translate(-50%, -50%);
+  -webkit-transition: width 0s 0.45s, padding-top 0s 0.45s, opacity 0.45s; transition: width 0s 0.45s, padding-top 0s 0.45s, opacity 0.45s;
+}
+html[data-retro="android5"] .btn:not(.soft):not(.plain):after { background: rgba(255, 255, 255, 0.3); }
+html[data-retro="android5"] .btn:active:after, html[data-retro="android5"] .sys-tabs a:active:after, html[data-retro="android5"] .sys-side a:active:after, html[data-retro="android5"] .look-row:active:after, html[data-retro="android5"] .bell-panel .note a:active:after {
+  width: 250%; padding-top: 250%; opacity: 1; -webkit-transition: width 0.35s ease-out, padding-top 0.35s ease-out, opacity 0s; transition: width 0.35s ease-out, padding-top 0.35s ease-out, opacity 0s;
+}
+html[data-retro="android5"] a:active, html[data-retro="android5"] .sys-tabs a:active, html[data-retro="android5"] .sys-side a:active { background-color: transparent; }
+
+/* android 5: buttons 36 high, capitals, 2 round; the flat ones words in the colour; cards 2dp up */
+html[data-retro="android5"] .btn, html[data-retro="android5"] a.btn { min-height: 36px; padding: 8px 16px; border-radius: 2px; font-size: 14px; font-weight: 500; line-height: 20px; letter-spacing: 0.5px; }
+html[data-retro="android5"] .btn:hover { -webkit-transform: none; transform: none; }
+html[data-retro="android5"] .card, html[data-retro="android5"] .card.raised { padding: 16px; }
+html[data-retro="android5"] .label { color: rgba(0, 0, 0, 0.54); font-size: 12px; font-weight: 500; letter-spacing: 1.2px; }
+html[data-retro="android5"] .section h2 { font-size: 24px; font-weight: 400; letter-spacing: 0; }
+html[data-retro="android5"] .field:focus { border-bottom-width: 2px; }
+/* android 5: tabs in the page, capitals, the chosen one underlined, the rest paler; they scroll sideways when many */
+html[data-retro="android5"] .tabs, html[data-retro="android4"] .tabs { margin: 0 0 16px; padding: 12px 0 0; white-space: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; text-align: left; font-size: 0; }
+html[data-retro="android5"] .tabs .btn {
+  display: inline-block; min-height: 0; margin: 0; padding: 14px 16px 12px; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; box-shadow: none;
+  color: rgba(0, 0, 0, 0.54); font-size: 14px; font-weight: 500; text-transform: uppercase;
+}
+html[data-retro="android5"] .tabs .btn[aria-current] { color: #3f51b5; border-bottom-color: #3f51b5; }
+html[data-retro="android5"] .tabs .btn svg, html[data-retro="android4"] .tabs .btn svg { display: none; }
+html[data-retro="android5"] .sys-tabs a { position: relative; }
+
+/* android 5: the bell and the look as its menu, a white sheet over the bar's corner, lifted 8dp, opening from it */
+html[data-retro="android5"] .top .bell-panel, html[data-retro="android5"][data-form="phone"] .top .bell-panel {
+  position: fixed; top: 4px; right: 4px; left: auto; width: 296px; max-height: 80%; overflow-y: auto; padding: 8px 16px; border-radius: 2px;
+  box-shadow: 0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12), 0 5px 5px -3px rgba(0, 0, 0, 0.2);
+  -webkit-transform-origin: 100% 0; transform-origin: 100% 0; -webkit-animation: rphone-menu 0.2s ease-out; animation: rphone-menu 0.2s ease-out;
+}
+@-webkit-keyframes rphone-menu { from { opacity: 0; -webkit-transform: scale(0.6); } to { opacity: 1; -webkit-transform: scale(1); } }
+@keyframes rphone-menu { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
+html[data-retro="android5"] .bell-panel .label { margin: 8px 0 4px; }
+html[data-retro="android5"] .bell-panel .note a { border-radius: 0; padding: 10px 4px; color: rgba(0, 0, 0, 0.87); }
+html[data-retro="android5"] .bell-panel .note-icon { background: #eeeeee; color: rgba(0, 0, 0, 0.54); }
+/* android 5: the look's list, material's round radio buttons in the pink, rows 48 high, the groups as rows that open */
+html[data-retro="android5"] .look-row { padding: 13px 0 13px 40px; border-top: 0; font-size: 16px; }
+html[data-retro="android5"] .look-row input {
+  -webkit-appearance: none; appearance: none; position: absolute; top: 15px; left: 2px; width: 20px; height: 20px; margin: 0; border: 2px solid rgba(0, 0, 0, 0.54); border-radius: 50%;
+  background: transparent; -moz-box-sizing: border-box; box-sizing: border-box; -webkit-transition: border-color 0.2s, box-shadow 0.2s; transition: border-color 0.2s, box-shadow 0.2s;
+}
+html[data-retro="android5"] .look-row input:checked { border-color: #ff4081; box-shadow: inset 0 0 0 3px #ffffff, inset 0 0 0 10px #ff4081; }
+html[data-retro="android5"] .look-fold > summary.look-group { position: relative; display: block; margin: 0; padding: 14px 0; border-top: 1px solid rgba(0, 0, 0, 0.12); color: rgba(0, 0, 0, 0.87); font-size: 14px; font-weight: 500; list-style: none; }
+html[data-retro="android5"] .look-fold > summary::-webkit-details-marker { display: none; }
+html[data-retro="android5"] .look-fold > summary.look-group:after {
+  content: ""; position: absolute; top: 17px; right: 8px; width: 7px; height: 7px; border-right: 2px solid rgba(0, 0, 0, 0.54); border-bottom: 2px solid rgba(0, 0, 0, 0.54);
+  -webkit-transform: rotate(45deg); transform: rotate(45deg); -webkit-transition: -webkit-transform 0.2s; transition: transform 0.2s;
+}
+html[data-retro="android5"] .look-fold[open] > summary.look-group:after { top: 21px; -webkit-transform: rotate(225deg); transform: rotate(225deg); }
+
+/* ======================================================================================================================
+   android 4: holo dark. the action bar with the up caret and the app's icon, thin roboto, the ice blue #33b5e5,
+   the tabs under the bar with their blue line, square edges
+   ==================================================================================================================== */
+html[data-retro="android4"] body { font-family: Roboto, "Droid Sans", "Helvetica Neue", Arial, sans-serif; }
+html[data-retro="android4"] body:before {
+  padding: 0 150px 0 56px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 18px;
+  background-image: url(/assets/img/icon.svg); background-repeat: no-repeat; background-position: 14px 8px; -webkit-background-size: 32px 32px; background-size: 32px 32px;
+}
+html[data-retro="android4"][data-form="phone"] body:before { padding-left: 56px; }
+/* android 4: the up caret, small and gray, just before the icon: the whole corner goes up */
+html[data-retro="android4"] .sys-home { width: 54px; height: 46px; }
+html[data-retro="android4"] .sys-home svg { display: none; }
+html[data-retro="android4"] .sys-home:before {
+  content: ""; position: absolute; top: 19px; left: 4px; width: 6px; height: 6px; border-left: 2px solid #bebebe; border-bottom: 2px solid #bebebe;
+  -webkit-transform: rotate(45deg); transform: rotate(45deg);
+}
+html[data-retro="android4"] .sys-home:active { background: rgba(51, 181, 229, 0.6); }
+html[data-retro="android4"] .top .ends .round { border-left: 0; }
+html[data-retro="android4"] .top .ends .round:active { background: rgba(51, 181, 229, 0.6); }
+/* android 4 on tablets: the side list under the bar, the up caret there too */
+html[data-retro="android4"][data-mode="page"][data-form="tablet"] .sys-side { top: 48px; padding-top: 0; }
+html[data-retro="android4"][data-mode="page"][data-form="tablet"] .sys-home { display: block; z-index: 46; }
+html[data-retro="android4"][data-form="tablet"] body:before { z-index: 45; }
+html[data-retro="android4"][data-form="tablet"] .top { z-index: 46; }
+html[data-retro="android4"] .sys-side a { margin: 0; padding: 13px 16px; font-size: 16px; }
+html[data-retro="android4"] .sys-side a svg { color: #bebebe; }
+html[data-retro="android4"] .sys-side a[aria-current] svg { color: #ffffff; }
+
+/* android 4: the tabs under the bar, capitals, a line between each, the blue along their foot and thick under the
+   chosen one */
+html[data-retro="android4"][data-mode="page"][data-form="phone"] .sys-tabs { border-bottom: 1px solid #33b5e5; }
+html[data-retro="android4"] .sys-tabs a, html[data-retro="android4"] .tabs .btn {
+  background-image: -webkit-linear-gradient(top, #3a3a3a, #3a3a3a); background-image: linear-gradient(to bottom, #3a3a3a, #3a3a3a);
+  background-repeat: no-repeat; background-position: 0 50%; -webkit-background-size: 1px 16px; background-size: 1px 16px; font-weight: bold;
+}
+html[data-retro="android4"] .sys-tabs a:first-child, html[data-retro="android4"] .tabs .btn:first-child { background-image: none; }
+html[data-retro="android4"] .tabs { border-bottom: 1px solid #33b5e5; }
+html[data-retro="android4"] .tabs .btn {
+  display: inline-block; min-height: 0; margin: 0; padding: 12px 14px 8px; border: 0; border-bottom: 4px solid transparent; border-radius: 0; background-color: transparent; box-shadow: none;
+  color: #bebebe; font-size: 12px; text-transform: uppercase;
+}
+html[data-retro="android4"] .tabs .btn[aria-current] { color: #ffffff; border-bottom-color: #33b5e5; }
+
+/* android 4: text fields a line with its little ends, blue and thicker while you write */
+html[data-retro="android4"] .field {
+  border-bottom: 1px solid #5c5c5c; background-color: transparent;
+  background-image: -webkit-linear-gradient(top, #5c5c5c, #5c5c5c), -webkit-linear-gradient(top, #5c5c5c, #5c5c5c);
+  background-image: linear-gradient(to bottom, #5c5c5c, #5c5c5c), linear-gradient(to bottom, #5c5c5c, #5c5c5c);
+  background-repeat: no-repeat; background-position: 0 100%, 100% 100%; -webkit-background-size: 1px 5px; background-size: 1px 5px;
+}
+html[data-retro="android4"] .field:focus {
+  border-bottom: 2px solid #33b5e5;
+  background-image: -webkit-linear-gradient(top, #33b5e5, #33b5e5), -webkit-linear-gradient(top, #33b5e5, #33b5e5);
+  background-image: linear-gradient(to bottom, #33b5e5, #33b5e5), linear-gradient(to bottom, #33b5e5, #33b5e5);
+}
+html[data-retro="android4"] .btn, html[data-retro="android4"] a.btn { border-radius: 2px; font-size: 14px; font-weight: normal; }
+html[data-retro="android4"] .btn:hover { -webkit-transform: none; transform: none; }
+html[data-retro="android4"] .label { color: #33b5e5; font-weight: bold; letter-spacing: 0.04em; }
+
+/* android 4: the bell and the look as its overflow menu, dark gray under the bar's corner, its rows divided */
+html[data-retro="android4"] .top .bell-panel, html[data-retro="android4"][data-form="phone"] .top .bell-panel {
+  position: fixed; top: 48px; right: 0; left: auto; width: 300px; max-height: 80%; overflow-y: auto; padding: 4px 16px 8px; border: 1px solid #3a3a3a; border-radius: 0;
+  background: #282828; color: #ffffff; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.8);
+}
+html[data-retro="android4"] .bell-panel .note { margin: 0; border-top: 1px solid #3a3a3a; }
+html[data-retro="android4"] .bell-panel .note a { border-radius: 0; color: #ffffff; padding: 10px 4px; }
+html[data-retro="android4"] .bell-panel .note a:active, html[data-retro="android4"] .bell-panel .note a:hover { background: rgba(51, 181, 229, 0.5); }
+html[data-retro="android4"] .bell-panel .note-icon { background: #3a3a3a; color: #33b5e5; }
+html[data-retro="android4"] .bell-panel .note-x { color: #bebebe; }
+html[data-retro="android4"] .bell-panel .muted { color: #bebebe; }
+/* android 4: holo's radio buttons, a gray ring, the chosen one's blue dot */
+html[data-retro="android4"] .look-row { position: relative; padding: 13px 0 13px 36px; border-top: 1px solid #3a3a3a; color: #ffffff; }
+html[data-retro="android4"] .look-row input {
+  -webkit-appearance: none; appearance: none; position: absolute; top: 14px; left: 2px; width: 22px; height: 22px; margin: 0; border: 2px solid #8c8c8c; border-radius: 50%;
+  background: transparent; -moz-box-sizing: border-box; box-sizing: border-box;
+}
+html[data-retro="android4"] .look-row input:checked { border-color: #bebebe; box-shadow: inset 0 0 0 3px #282828, inset 0 0 0 10px #33b5e5; }
+html[data-retro="android4"] .look-fold > summary.look-group { display: block; margin: 0; padding: 14px 0 6px; border-bottom: 2px solid #33b5e5; color: #33b5e5; font-size: 13px; font-weight: bold; text-transform: uppercase; }
+html[data-retro="android4"] .look-fold:not([open]) > summary.look-group { border-bottom-color: #3a3a3a; border-bottom-width: 1px; }
+html[data-retro="android4"] .look-row .muted, html[data-retro="android4"] .look-panel .muted { color: #bebebe; }
+html[data-retro="android4"][data-form="phone"] .top { z-index: 50; }
+/* android 4: messaging is holo light, so its bar to write in is light too */
+html[data-retro="android4"] .chat-page .composer, html[data-retro="android4"] .chat-page .room .composer { background: #ffffff; border-top: 1px solid #d9d9d9; color: #222222; }
+html[data-retro="android4"] .chat-page .composer .btn { background: #e3e3e3; color: #222222; box-shadow: inset 0 -2px 0 #c8c8c8; }
+
+/* ======================================================================================================================
+   windows phone: metro. no chrome: the app's name small in capitals at the top, the pivot's places huge, thin and
+   lowercase under it (the current one first and white, the rest after it, dimmed, running off the edge), the app
+   bar along the bottom with its round buttons and its three dots, segoe, the accent
+   ==================================================================================================================== */
+html[data-retro="winphone"] body { font-family: "Segoe WP", "Segoe UI", "Segoe UI Light", Tahoma, Arial, sans-serif; }
+/* windows phone: the app's name, small capitals at the very top */
+html[data-retro="winphone"][data-mode="page"][data-form="phone"] .sys-side {
+  display: block; position: fixed; z-index: 41; top: 0; left: 0; right: 0; bottom: auto; width: auto; height: 32px; padding: 0 0 0 17px; overflow: hidden; border: 0; background: #000000;
+}
+html[data-retro="winphone"][data-form="phone"] .sys-side a, html[data-retro="winphone"][data-form="phone"] .sys-side .sys-gap { display: none; }
+html[data-retro="winphone"][data-form="phone"] .sys-side .sys-brand { padding: 0; color: #ffffff; font: 600 14px/38px "Segoe WP", "Segoe UI", Tahoma, Arial, sans-serif; text-transform: uppercase; letter-spacing: 0.02em; }
+/* windows phone: the pivot */
+html[data-retro="winphone"][data-mode="page"][data-form="phone"] .sys-tabs {
+  display: -webkit-box; display: -ms-flexbox; display: -webkit-flex; display: flex; top: 32px; height: 62px; padding: 0 0 0 14px; -moz-box-sizing: border-box; box-sizing: border-box;
+  overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; -ms-overflow-style: none; scrollbar-width: none; white-space: nowrap; background: #000000;
+}
+/* windows phone: the pivot's headers run off the edge, and a swipe brings the rest */
+html[data-retro="winphone"] .sys-tabs::-webkit-scrollbar, html[data-retro="winphone"] .tabs::-webkit-scrollbar { display: none; }
+html[data-retro="winphone"] .sys-tabs a {
+  display: block; -webkit-box-flex: 0; -ms-flex: none; -webkit-flex: none; flex: none; padding: 0 22px 0 0; color: rgba(255, 255, 255, 0.4);
+  font: 300 40px/58px "Segoe WP Light", "Segoe WP", "Segoe UI Light", "Segoe UI", Tahoma, Arial, sans-serif; letter-spacing: -0.5px; text-align: left;
+  -webkit-box-ordinal-group: 3; -ms-flex-order: 2; -webkit-order: 2; order: 2;
+}
+html[data-retro="winphone"] .sys-tabs a span { display: inline; }
+html[data-retro="winphone"] .sys-tabs a[aria-current] { color: #ffffff; -webkit-box-ordinal-group: 1; -ms-flex-order: 0; -webkit-order: 0; order: 0; }
+html[data-retro="winphone"] .sys-tabs a[aria-current] ~ a { -webkit-box-ordinal-group: 2; -ms-flex-order: 1; -webkit-order: 1; order: 1; }
+html[data-retro="winphone"] .sys-tabs a:active { color: #1ba1e2; }
+html[data-retro="winphone"][data-mode="page"][data-form="phone"] body { padding-top: 94px; }
+html[data-retro="winphone"] .hero { padding-top: 4px; }
+html[data-retro="winphone"] .hero h1 .accent { font-weight: 300; letter-spacing: -0.5px; }
+/* windows phone: the app bar, dark gray along the bottom, the round buttons in the middle, the dots at its corner */
+html[data-retro="winphone"][data-form="phone"] .top {
+  position: fixed; z-index: 50; top: auto; left: 0; right: 0; bottom: 0; height: 72px; padding: 0; background: #1f1f1f; text-align: center;
+}
+html[data-retro="winphone"][data-form="phone"] .top:after { content: "\2022\2022\2022"; position: absolute; top: 2px; right: 14px; color: #ffffff; font-size: 9px; line-height: 14px; letter-spacing: 3px; }
+html[data-retro="winphone"][data-form="phone"] .top .ends { display: inline-block; padding: 9px 0 0; }
+html[data-retro="winphone"][data-form="phone"] .sys-home + .top .ends { padding-left: 72px; }
+html[data-retro="winphone"][data-form="phone"] .top .ends .round { width: 44px; height: 44px; margin: 0 14px; border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 2px #ffffff; color: #ffffff; }
+html[data-retro="winphone"][data-form="phone"] .top .ends .round svg, html[data-retro="winphone"][data-form="phone"] .top .ends #bell .bell-glyph { width: 20px; height: 20px; margin: 12px auto; }
+html[data-retro="winphone"][data-form="phone"] .top .ends .round:active, html[data-retro="winphone"][data-form="phone"] .top .ends .round[aria-expanded="true"] { background: #ffffff; color: #000000; }
+html[data-retro="winphone"][data-form="phone"] .sys-home {
+  z-index: 51; left: 50%; right: auto; bottom: 0; width: 72px; height: 72px; margin-left: -144px; padding: 0; background: transparent; text-align: center;
+}
+html[data-retro="winphone"][data-form="phone"] .sys-home svg { display: block; width: 20px; height: 20px; margin: 9px auto 0; padding: 10px; border: 2px solid #ffffff; border-radius: 50%; }
+html[data-retro="winphone"][data-form="phone"] .sys-home span { display: block; overflow: hidden; margin: 1px 0 0; color: #ffffff; font-size: 10px; line-height: 12px; text-transform: lowercase; white-space: nowrap; text-overflow: ellipsis; }
+html[data-retro="winphone"][data-form="phone"] .sys-home:active svg { background: #ffffff; color: #000000; }
+html[data-retro="winphone"][data-mode="page"][data-form="phone"] .page { padding-bottom: 96px; }
+/* windows phone: the bell and the look open the app bar upwards, its menu in big lowercase words */
+html[data-retro="winphone"][data-form="phone"] .top .bell-panel {
+  position: fixed; top: auto; left: 0; right: 0; bottom: 72px; width: auto; max-height: 70%; overflow-y: auto; padding: 12px 24px 8px; border: 0; border-radius: 0;
+  background: #1f1f1f; color: #ffffff; text-align: left; box-shadow: none; -webkit-animation: rphone-sheet 0.25s ease-out; animation: rphone-sheet 0.25s ease-out;
+}
+html[data-retro="winphone"] .bell-panel .label { color: #ffffff; font-size: 14px; font-weight: 600; letter-spacing: 0.02em; }
+html[data-retro="winphone"] .bell-panel .muted { color: #a0a0a0; }
+html[data-retro="winphone"] .bell-panel .note a { padding: 8px 0; border-radius: 0; color: #ffffff; }
+html[data-retro="winphone"] .bell-panel .note a b { font-weight: 300; font-size: 22px; text-transform: lowercase; }
+html[data-retro="winphone"] .bell-panel .note a:active { color: #1ba1e2; background: transparent; }
+html[data-retro="winphone"] .bell-panel .note-icon { background: #1ba1e2; color: #ffffff; border-radius: 0; }
+html[data-retro="winphone"] .bell-panel .note-x { color: #ffffff; }
+html[data-retro="winphone"] .look-row { position: relative; padding: 12px 0 12px 44px; border-top: 0; color: #ffffff; font-size: 20px; font-weight: 300; text-transform: lowercase; }
+html[data-retro="winphone"] .look-row .look-says { text-transform: none; font-size: 13px; }
+html[data-retro="winphone"] .look-row input {
+  -webkit-appearance: none; appearance: none; position: absolute; top: 12px; left: 0; width: 30px; height: 30px; margin: 0; border: 3px solid #ffffff; border-radius: 50%;
+  background: transparent; -moz-box-sizing: border-box; box-sizing: border-box;
+}
+html[data-retro="winphone"] .look-row input:checked { box-shadow: inset 0 0 0 4px #1f1f1f, inset 0 0 0 12px #1ba1e2; }
+html[data-retro="winphone"] .look-fold > summary.look-group { margin: 10px 0 2px; color: #1ba1e2; font-size: 14px; font-weight: 600; text-transform: uppercase; }
+/* windows phone: tabs in the page are a pivot too, words in lowercase, the current one white */
+html[data-retro="winphone"] .tabs { padding-top: 10px; white-space: nowrap; overflow-x: auto; text-align: left; font-size: 0; }
+html[data-retro="winphone"] .tabs .btn { display: inline-block; min-height: 0; margin: 0 18px 0 0; padding: 0; border: 0; background: transparent; color: rgba(255, 255, 255, 0.4); font-size: 26px; font-weight: 300; text-transform: lowercase; }
+html[data-retro="winphone"] .tabs .btn[aria-current] { color: #ffffff; }
+html[data-retro="winphone"] .tabs .btn svg { display: none; }
+/* windows phone: messaging, square bubbles in the accent, the field white and square, the send in the app bar's round */
+html[data-retro="winphone"] .composer, html[data-retro="winphone"] .room .composer { background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+html[data-retro="winphone"] .composer textarea, html[data-retro="winphone"] .composer .compose-input { background: #ffffff; color: #000000; border: 3px solid #ffffff; border-radius: 0; }
+html[data-retro="winphone"] .composer .btn { border-width: 3px; }
+html[data-retro="winphone"] .composer .round { background: transparent; color: #ffffff; border-radius: 50%; box-shadow: inset 0 0 0 2px #ffffff; }
+html[data-retro="winphone"] .bubble { position: relative; }
+html[data-retro="winphone"] .msg .bubble:after { content: ""; position: absolute; left: 14px; bottom: -12px; border-top: 12px solid #1ba1e2; border-right: 12px solid transparent; }
+html[data-retro="winphone"] .msg.mine .bubble:after { left: auto; right: 14px; bottom: auto; top: -12px; border-top: 0; border-bottom: 12px solid #1279ab; border-right: 0; border-left: 12px solid transparent; }
+html[data-retro="winphone"] .msg { margin-bottom: 16px; }
+html[data-retro="winphone"] .btn:hover { -webkit-transform: none; transform: none; }
+
+/* ======================================================================================================================
+   blackberry 10: dark. the title bar on top, the title light in its middle; the action bar along the bottom, its tabs
+   with their icons over their names; the action menu sliding in from the right
+   ==================================================================================================================== */
+html[data-retro="blackberry"] body { font-family: "Slate Pro", "BBAlpha Sans", "Helvetica Neue", Arial, sans-serif; }
+html[data-retro="blackberry"] .hero .h-title, html[data-retro="blackberry"][data-form="phone"] .chat-page .sys-window {
+  height: 56px; padding: 0 112px; border-bottom: 1px solid #000000; box-shadow: 0 1px 0 #3a3a3a;
+  background: #262626; background-image: -webkit-linear-gradient(top, #3a3a3a 0, #232323 100%); background-image: linear-gradient(to bottom, #3a3a3a 0, #232323 100%);
+  font: 300 21px/56px "Slate Pro", "BBAlpha Sans", "Helvetica Neue", Arial, sans-serif;
+}
+html[data-retro="blackberry"][data-form="phone"] .chat-page .win-title { font: 300 21px/56px "Slate Pro", "BBAlpha Sans", "Helvetica Neue", Arial, sans-serif; }
+html[data-retro="blackberry"][data-form="tablet"] .hero .h-title { left: 221px; }
+html[data-retro="blackberry"] .hero, html[data-retro="blackberry"][data-form="phone"] .hero { padding-top: 72px; }
+html[data-retro="blackberry"][data-form="phone"] .chat-page .page { padding-top: 62px; }
+html[data-retro="blackberry"] .top { top: 6px; }
+/* blackberry 10: back, a chevron and the place it goes back to, at the bar's start */
+html[data-retro="blackberry"] .sys-home, html[data-retro="blackberry"][data-form="phone"] .sys-home {
+  display: block; position: fixed; z-index: 36; top: 0; left: 0; max-width: 104px; height: 56px; padding: 0 10px 0 26px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  color: #ffffff; text-decoration: none; font: 15px/56px "Slate Pro", "BBAlpha Sans", "Helvetica Neue", Arial, sans-serif; border-right: 1px solid #1a1a1a; box-shadow: 1px 0 0 #3a3a3a;
+}
+html[data-retro="blackberry"][data-mode="page"][data-form="tablet"] .sys-home { left: 221px; }
+html[data-retro="blackberry"] .sys-home svg { display: none; }
+html[data-retro="blackberry"] .sys-home span { display: inline; margin: 0; }
+html[data-retro="blackberry"] .sys-home:before {
+  content: ""; position: absolute; top: 24px; left: 11px; width: 8px; height: 8px; border-left: 2px solid #ffffff; border-bottom: 2px solid #ffffff; -webkit-transform: rotate(45deg); transform: rotate(45deg);
+}
+html[data-retro="blackberry"] .sys-home:active { background: #00a8df; }
+/* blackberry 10: the action bar, 64 high */
+html[data-retro="blackberry"] .sys-tabs { background: #1a1a1a; background-image: -webkit-linear-gradient(top, #2b2b2b 0, #121212 100%); background-image: linear-gradient(to bottom, #2b2b2b 0, #121212 100%); border-top: 1px solid #3f3f3f; }
+html[data-retro="blackberry"] .sys-tabs a { height: 64px; padding: 0; vertical-align: middle; color: #a8a8a8; font: 12px/14px "Slate Pro", "BBAlpha Sans", "Helvetica Neue", Arial, sans-serif; border-left: 1px solid #0d0d0d; }
+html[data-retro="blackberry"] .sys-tabs a:first-child { border-left: 0; }
+html[data-retro="blackberry"] .sys-tabs a svg { width: 28px; height: 28px; margin: 0 auto 4px; }
+html[data-retro="blackberry"] .sys-tabs a[aria-current] { color: #ffffff; background: #2e2e2e; box-shadow: inset 0 -4px 0 #00a8df; }
+html[data-retro="blackberry"] .sys-tabs a:active { background: #00a8df; color: #ffffff; }
+html[data-retro="blackberry"][data-mode="page"][data-form="phone"] .page { padding-bottom: 88px; }
+/* blackberry 10: the bell and the look as the action menu, in from the right, dark, the page dimmed beside it */
+html[data-retro="blackberry"][data-form="phone"] .top { z-index: 50; }
+html[data-retro="blackberry"] .top .bell-panel, html[data-retro="blackberry"][data-form="phone"] .top .bell-panel {
+  position: fixed; top: 0; bottom: 0; right: 0; left: auto; width: 290px; max-height: none; overflow-y: auto; padding: 12px 16px; border: 0; border-left: 1px solid #3a3a3a; border-radius: 0;
+  background: #1c1c1c; color: #f0f0f0; box-shadow: 0 0 0 2000px rgba(0, 0, 0, 0.55); -webkit-animation: rphone-side 0.25s ease-out; animation: rphone-side 0.25s ease-out;
+}
+@-webkit-keyframes rphone-side { from { -webkit-transform: translateX(100%); } to { -webkit-transform: translateX(0); } }
+@keyframes rphone-side { from { transform: translateX(100%); } to { transform: translateX(0); } }
+html[data-retro="blackberry"] .bell-panel .label { color: #00a8df; }
+html[data-retro="blackberry"] .bell-panel .note { margin: 0; border-bottom: 1px solid #2e2e2e; }
+html[data-retro="blackberry"] .bell-panel .note a { padding: 10px 2px; border-radius: 0; color: #f0f0f0; }
+html[data-retro="blackberry"] .bell-panel .note a:active { background: #00a8df; }
+html[data-retro="blackberry"] .bell-panel .note-icon { background: #3a3a3a; color: #ffffff; border-radius: 4px; }
+html[data-retro="blackberry"] .bell-panel .note-x, html[data-retro="blackberry"] .bell-panel .muted { color: #9a9a9a; }
+html[data-retro="blackberry"] .look-row { position: relative; padding: 13px 0 13px 36px; border-top: 1px solid #2e2e2e; color: #f0f0f0; }
+html[data-retro="blackberry"] .look-row input {
+  -webkit-appearance: none; appearance: none; position: absolute; top: 13px; left: 2px; width: 24px; height: 24px; margin: 0; border: 1px solid #6a6a6a; border-radius: 50%;
+  background: #1a1a1a; -moz-box-sizing: border-box; box-sizing: border-box; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+html[data-retro="blackberry"] .look-row input:checked { border-color: #00a8df; box-shadow: inset 0 0 0 5px #1a1a1a, inset 0 0 0 12px #00a8df; }
+html[data-retro="blackberry"] .look-fold > summary.look-group { margin: 12px 0 0; padding: 4px 0; border-bottom: 1px solid #3a3a3a; color: #00a8df; font-weight: normal; font-size: 14px; }
+html[data-retro="blackberry"] .look-row .muted, html[data-retro="blackberry"] .look-panel .muted { color: #9a9a9a; }
+html[data-retro="blackberry"] .btn:hover { -webkit-transform: none; transform: none; }
+html[data-retro="blackberry"] .btn:not(.soft):not(.plain) { border-color: #0080aa; background: #0092c8; background-image: -webkit-linear-gradient(top, #13b4ea 0, #0085b8 100%); background-image: linear-gradient(to bottom, #13b4ea 0, #0085b8 100%); }
+/* blackberry 10: the list down the side on the playbook's wide screen, under no bar */
+html[data-retro="blackberry"] .sys-side .sys-brand { height: 56px; margin: -12px -8px 8px; padding: 0 16px; color: #ffffff; font: 300 18px/56px "Slate Pro", "Helvetica Neue", Arial, sans-serif; background: #262626; border-bottom: 1px solid #000000; }
+html[data-retro="blackberry"] .sys-side a { padding: 11px 12px; border-bottom: 1px solid #2e2e2e; margin: 0; }
+html[data-retro="blackberry"] .composer, html[data-retro="blackberry"] .room .composer { background: #262626; border: 1px solid #3a3a3a; border-radius: 4px; box-shadow: none; }
+html[data-retro="blackberry"] .composer textarea, html[data-retro="blackberry"] .composer .compose-input { color: #ffffff; }
+html[data-retro="blackberry"] .tabs .btn[aria-current] { border-color: #0080aa; background: #0092c8; background-image: -webkit-linear-gradient(top, #13b4ea 0, #0085b8 100%); background-image: linear-gradient(to bottom, #13b4ea 0, #0085b8 100%); }
+
+/* ======================================================================================================================
+   symbian belle and anna: the blue title bar, its title at the start; the softkeys' black bar along the bottom,
+   back at its left; the options menu rising above it
+   ==================================================================================================================== */
+html[data-retro="symbian"] .hero .h-title, html[data-retro="symbian"][data-form="phone"] .chat-page .sys-window { padding-left: 14px; padding-right: 112px; }
+/* symbian: the left softkey goes back, the arrow with its name under it, the places beside it */
+html[data-retro="symbian"][data-form="phone"] .sys-home {
+  top: auto; bottom: 0; z-index: 41; width: 64px; height: 50px; padding: 0; overflow: hidden; text-align: center; border-right: 1px solid #333333;
+  background: #000000; background-image: -webkit-linear-gradient(top, #3a3a3a 0, #000000 100%); background-image: linear-gradient(to bottom, #3a3a3a 0, #000000 100%);
+  font: bold 12px/14px "Nokia Sans", "Nokia Pure Text", Tahoma, Arial, sans-serif;
+}
+html[data-retro="symbian"][data-form="phone"] .sys-home svg { display: block; width: 24px; height: 24px; margin: 6px auto 2px; }
+html[data-retro="symbian"][data-form="phone"] .sys-home span { display: block; margin: 0 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+html[data-retro="symbian"][data-form="phone"] .sys-home:active { background-image: -webkit-linear-gradient(top, #6cc04a 0, #3e8f1f 100%); background-image: linear-gradient(to bottom, #6cc04a 0, #3e8f1f 100%); }
+html[data-retro="symbian"][data-mode="page"][data-form="phone"] .sys-tabs { left: 0; width: 100%; height: 51px; padding-left: 64px; -moz-box-sizing: border-box; box-sizing: border-box; border-top: 1px solid #333333; }
+html[data-retro="symbian"] .sys-tabs a { height: 50px; padding: 0; vertical-align: middle; font: 11px/13px "Nokia Sans", "Nokia Pure Text", Tahoma, Arial, sans-serif; }
+html[data-retro="symbian"] .sys-tabs a svg { width: 24px; height: 24px; margin: 0 auto 2px; }
+html[data-retro="symbian"] .sys-tabs a[aria-current] { border-radius: 4px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+html[data-retro="symbian"][data-form="phone"] .page { padding-bottom: 72px; }
+/* symbian: the bell and the look as the options menu, rising above the softkeys, its rows lit green when touched */
+html[data-retro="symbian"][data-form="phone"] .top { z-index: 50; }
+html[data-retro="symbian"] .top .bell-panel, html[data-retro="symbian"][data-form="phone"] .top .bell-panel {
+  position: fixed; top: auto; left: 4px; right: 4px; bottom: 51px; width: auto; max-height: 72%; overflow-y: auto; padding: 10px 14px; border: 1px solid #5a7fb5; border-bottom: 0; border-radius: 8px 8px 0 0;
+  background: #0b3d82; background-image: -webkit-linear-gradient(top, #1d5bb0 0, #0b3d82 120px); background-image: linear-gradient(to bottom, #1d5bb0 0, #0b3d82 120px);
+  color: #ffffff; box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.5); -webkit-animation: rphone-sheet 0.2s ease-out; animation: rphone-sheet 0.2s ease-out;
+}
+html[data-retro="symbian"] .bell-panel .note { margin: 0; border-top: 1px solid rgba(255, 255, 255, 0.15); }
+html[data-retro="symbian"] .bell-panel .note a { padding: 9px 4px; border-radius: 4px; color: #ffffff; }
+html[data-retro="symbian"] .bell-panel .note a:active, html[data-retro="symbian"] .look-row:active { background: #3e8f1f; background-image: -webkit-linear-gradient(top, #6cc04a 0, #3e8f1f 100%); background-image: linear-gradient(to bottom, #6cc04a 0, #3e8f1f 100%); }
+html[data-retro="symbian"] .bell-panel .note-icon { background: rgba(255, 255, 255, 0.2); color: #ffffff; }
+html[data-retro="symbian"] .bell-panel .note-x { color: #ffffff; }
+html[data-retro="symbian"] .bell-panel .muted, html[data-retro="symbian"] .look-panel .muted { color: #cfe2ff; }
+html[data-retro="symbian"] .look-row { padding: 11px 4px; border-top: 1px solid rgba(255, 255, 255, 0.15); color: #ffffff; border-radius: 4px; }
+html[data-retro="symbian"] .look-fold > summary.look-group { margin: 10px 0 2px; color: #a9d1ff; }
+html[data-retro="symbian"] .btn:hover { -webkit-transform: none; transform: none; }
+html[data-retro="symbian"] .composer .btn { padding-left: 10px; padding-right: 10px; font-size: 13px; }
+html[data-retro="symbian"] .composer, html[data-retro="symbian"] .room .composer { background: #ffffff; border: 1px solid #5a7fb5; border-radius: 6px; color: #000000; box-shadow: none; }
+
+/* ======================================================================================================================
+   palm webos: the dark header, the light page, rounded groups; the command menu's floating dark buttons along the
+   bottom; the app menu dropping from the top corner, dark and see-through
+   ==================================================================================================================== */
+html[data-retro="palm"] body:before { border-bottom: 1px solid #000000; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); overflow: hidden; white-space: nowrap; }
+html[data-retro="palm"][data-mode="page"][data-form="tablet"] .sys-side { top: 50px; padding-top: 10px; }
+html[data-retro="palm"][data-form="tablet"] body:before { z-index: 45; }
+html[data-retro="palm"][data-form="tablet"] .top { z-index: 46; }
+html[data-retro="palm"] .top { top: 5px; }
+html[data-retro="palm"] .top .ends .round:active, html[data-retro="palm"] .top .ends .round[aria-expanded="true"] { background: rgba(255, 255, 255, 0.18); border-radius: 8px; }
+html[data-retro="palm"][data-mode="page"][data-form="tablet"] .sys-home { display: block; position: fixed; z-index: 46; top: 0; left: 0; height: 50px; padding: 0 14px; color: #ffffff; text-decoration: none; font: bold 14px/50px Prelude, Arial, sans-serif; }
+html[data-retro="palm"] .sys-home span { display: inline; margin-left: 4px; }
+html[data-retro="palm"] .sys-home { max-width: 110px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* palm webos: the command menu, rounded dark buttons floating over a shade at the foot of the card */
+html[data-retro="palm"][data-mode="page"][data-form="phone"] .sys-tabs {
+  border-collapse: separate; border-spacing: 6px 6px; background: transparent;
+  background-image: -webkit-linear-gradient(top, rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0.45) 100%); background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0.45) 100%);
+}
+html[data-retro="palm"] .sys-tabs a {
+  padding: 4px 0 3px; border: 1px solid #000000; border-radius: 8px; color: #dddddd; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  background: #2b2b2b; background-image: -webkit-linear-gradient(top, #555555 0, #2b2b2b 100%); background-image: linear-gradient(to bottom, #555555 0, #2b2b2b 100%);
+}
+html[data-retro="palm"] .sys-tabs a[aria-current] { color: #ffffff; background: #6a6a6a; background-image: -webkit-linear-gradient(top, #8a8a8a 0, #555555 100%); background-image: linear-gradient(to bottom, #8a8a8a 0, #555555 100%); border-radius: 8px; }
+html[data-retro="palm"] .sys-tabs a:active { background: #1e6fd1; background-image: none; }
+/* palm webos: the app menu, dropping from the top corner, dark and see-through, its rows divided */
+html[data-retro="palm"] .top .bell-panel, html[data-retro="palm"][data-form="phone"] .top .bell-panel {
+  position: fixed; top: 46px; left: 6px; right: auto; width: 290px; max-height: 75%; overflow-y: auto; padding: 8px 14px; border: 1px solid #000000; border-radius: 10px;
+  background: rgba(30, 30, 30, 0.94); color: #ffffff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 6px 20px rgba(0, 0, 0, 0.5);
+  -webkit-animation: rphone-drop 0.2s ease-out; animation: rphone-drop 0.2s ease-out;
+}
+html[data-retro="palm"][data-form="tablet"] .top .bell-panel { left: 228px; top: 52px; }
+@-webkit-keyframes rphone-drop { from { opacity: 0; -webkit-transform: translateY(-16px); } to { opacity: 1; -webkit-transform: translateY(0); } }
+@keyframes rphone-drop { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
+html[data-retro="palm"] .bell-panel .label { color: #bbbbbb; }
+html[data-retro="palm"] .bell-panel .muted, html[data-retro="palm"] .look-panel .muted { color: #bbbbbb; }
+html[data-retro="palm"] .bell-panel .note { margin: 0; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+html[data-retro="palm"] .bell-panel .note a { padding: 9px 4px; border-radius: 6px; color: #ffffff; }
+html[data-retro="palm"] .bell-panel .note a:active, html[data-retro="palm"] .look-row:active { background: #1e6fd1; }
+html[data-retro="palm"] .bell-panel .note-icon { background: rgba(255, 255, 255, 0.15); color: #ffffff; }
+html[data-retro="palm"] .bell-panel .note-x { color: #bbbbbb; }
+html[data-retro="palm"] .look-row { padding: 11px 4px; border-top: 1px solid rgba(255, 255, 255, 0.12); color: #ffffff; border-radius: 6px; }
+html[data-retro="palm"] .look-fold > summary.look-group { margin: 10px 0 2px; color: #bbbbbb; text-transform: uppercase; font-size: 12px; letter-spacing: 0.05em; }
+/* palm webos: the groups' names small capitals on a line, as its lists said them */
+html[data-retro="palm"] .label { overflow: hidden; color: #666666; letter-spacing: 0.06em; }
+html[data-retro="palm"] .btn:hover { -webkit-transform: none; transform: none; }
+html[data-retro="palm"] .sys-side a { margin: 2px 0; padding: 9px 12px; }
+
+/* ======================================================================================================================
+   the kindle: e-ink. black on white paper, a book's serif, thick black lines, nothing that moves or fades; its
+   toolbar along the top with the page's name, a black line under it
+   ==================================================================================================================== */
+html[data-retro="kindle"] body { font-family: Bookerly, "Bookerly Display", Caecilia, Georgia, "Times New Roman", serif; -webkit-font-smoothing: antialiased; }
+html[data-retro="kindle"] .hero .h-title {
+  position: fixed; z-index: 35; top: 0; left: 0; right: 0; height: 56px; padding: 0 140px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  background: #ffffff; border-bottom: 3px solid #000000; color: #000000; font: bold 20px/56px Bookerly, Caecilia, Georgia, serif; text-align: center;
+}
+html[data-retro="kindle"][data-mode="page"][data-form="tablet"] .hero .h-title { left: 222px; }
+html[data-retro="kindle"] .hero { padding-top: 76px; }
+html[data-retro="kindle"] .hero h1 .accent { font-size: 28px; }
+html[data-retro="kindle"] .top { position: fixed; z-index: 36; top: 6px; right: 8px; }
+html[data-retro="kindle"] .top .ends .round { width: 44px; height: 44px; color: #000000; }
+html[data-retro="kindle"] .top .ends .round svg, html[data-retro="kindle"] .top .ends #bell .bell-glyph { width: 26px; height: 26px; margin: 9px auto; }
+html[data-retro="kindle"] .top .ends .round[aria-expanded="true"], html[data-retro="kindle"] .top .ends .round:active { background: #000000; color: #ffffff; border-radius: 4px; }
+html[data-retro="kindle"] .sys-home, html[data-retro="kindle"][data-mode="page"] .sys-home {
+  display: block; position: fixed; z-index: 36; top: 0; left: 0; max-width: 130px; height: 56px; padding: 0 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  color: #000000; text-decoration: none; font: bold 16px/56px Bookerly, Caecilia, Georgia, serif;
+}
+html[data-retro="kindle"][data-mode="page"][data-form="tablet"] .sys-home { left: 222px; }
+html[data-retro="kindle"] .sys-home svg { width: 22px; height: 22px; margin-right: 4px; vertical-align: -5px; }
+html[data-retro="kindle"] .sys-home span { margin: 0; }
+html[data-retro="kindle"] .sys-home:active { background: #000000; color: #ffffff; }
+/* the kindle: the side list, a black rule beside it, the chosen one black with white words */
+html[data-retro="kindle"][data-mode="page"][data-form="tablet"] .sys-side { border-right: 3px solid #000000; padding-top: 0; }
+html[data-retro="kindle"] .sys-side .sys-brand { height: 56px; margin: 0 -8px 8px; padding: 0 16px; border-bottom: 3px solid #000000; color: #000000; font: bold 18px/56px Bookerly, Caecilia, Georgia, serif; }
+html[data-retro="kindle"] .sys-side a { margin: 0; padding: 10px 12px; border-bottom: 1px solid #000000; font-size: 17px; }
+html[data-retro="kindle"] .sys-side a svg { color: #000000; }
+html[data-retro="kindle"] .sys-side a[aria-current] svg { color: #ffffff; }
+/* the kindle: thick lines round everything, no shadow, no grays to fade */
+html[data-retro="kindle"] .card, html[data-retro="kindle"] .card.raised, html[data-retro="kindle"] .card.plain { border: 2px solid #000000; border-radius: 4px; }
+html[data-retro="kindle"] .btn, html[data-retro="kindle"] a.btn { border-width: 2px; border-radius: 4px; font-weight: bold; }
+html[data-retro="kindle"] .btn:hover { -webkit-transform: none; transform: none; box-shadow: none; }
+html[data-retro="kindle"] .badge { background: #ffffff; color: #000000; border: 1px solid #000000; }
+html[data-retro="kindle"] .label { color: #000000; letter-spacing: 0.1em; }
+html[data-retro="kindle"] .by, html[data-retro="kindle"] .by b { text-decoration: none; }
+html[data-retro="kindle"] .tabs .btn[aria-current] { background: #000000; color: #ffffff; }
+/* the kindle: the bell and the look a white box with a thick black frame, under the toolbar */
+html[data-retro="kindle"] .top .bell-panel { position: fixed; top: 58px; right: 8px; width: 320px; padding: 12px 16px; border: 3px solid #000000; border-radius: 0; background: #ffffff; color: #000000; box-shadow: none; }
+html[data-retro="kindle"] .bell-panel .note { margin: 0; border-top: 1px solid #000000; }
+html[data-retro="kindle"] .bell-panel .note a { padding: 9px 2px; border-radius: 0; color: #000000; }
+html[data-retro="kindle"] .bell-panel .note a:active { background: #000000; color: #ffffff; }
+html[data-retro="kindle"] .bell-panel .note-icon { background: #ffffff; border: 1px solid #000000; color: #000000; }
+html[data-retro="kindle"] .bell-panel .note-x { color: #000000; }
+html[data-retro="kindle"] .look-row { position: relative; padding: 11px 0 11px 34px; border-top: 1px solid #000000; color: #000000; }
+html[data-retro="kindle"] .look-row input {
+  -webkit-appearance: none; appearance: none; position: absolute; top: 12px; left: 2px; width: 22px; height: 22px; margin: 0; border: 2px solid #000000; border-radius: 50%;
+  background: #ffffff; -moz-box-sizing: border-box; box-sizing: border-box;
+}
+html[data-retro="kindle"] .look-row input:checked { box-shadow: inset 0 0 0 3px #ffffff, inset 0 0 0 10px #000000; }
+html[data-retro="kindle"] .look-fold > summary.look-group { color: #000000; font-weight: bold; }
+html[data-retro="kindle"] .composer, html[data-retro="kindle"] .room .composer { background: #ffffff; border: 2px solid #000000; border-radius: 4px; box-shadow: none; }
+html[data-retro="kindle"] .composer .round.solid { background: #000000; color: #ffffff; box-shadow: none; }
+/* the kindle: on the chat, the toolbar says who it's with */
+html[data-retro="kindle"][data-form="tablet"] .chat-page .sys-window {
+  display: block !important; position: fixed; z-index: 35; top: 0; left: 222px; right: 0; height: 56px; padding: 0 140px; overflow: hidden; white-space: nowrap; text-align: center;
+  background: #ffffff; border-bottom: 3px solid #000000;
+}
+html[data-retro="kindle"][data-form="tablet"] .chat-page .win-controls { display: none; }
+html[data-retro="kindle"][data-form="tablet"] .chat-page .win-title { overflow: hidden; text-overflow: ellipsis; color: #000000; font: bold 20px/56px Bookerly, Caecilia, Georgia, serif; }
+html[data-retro="kindle"][data-form="tablet"] .chat-page .page { padding-top: 64px; }
+html[data-retro="kindle"] .msg.mine .bubble { background: #000000; color: #ffffff; border: 2px solid #000000; }
+html[data-retro="symbian"] .composer .round { background: transparent; color: #0b4ea2; }
+html[data-retro="symbian"] .composer .round.solid { background: #0b4ea2; background-image: linear-gradient(to bottom, #3f7fd8 0, #0d47a1 100%); color: #ffffff; }
+
+/* ---------- pages with a way up (body.has-up) and the places themselves (without) ---------- */
+/* android 5: the title at the bar's keyline, 16 in (24 on tablets); with the up arrow, 72 (80) */
+html[data-retro="android5"][data-form="phone"] body:before { padding-left: 16px; }
+html[data-retro="android5"][data-form="phone"] body.has-up:before { padding-left: 72px; }
+html[data-retro="android5"][data-form="tablet"] body:before { padding-left: 24px; }
+html[data-retro="android5"][data-form="tablet"] body.has-up:before { padding-left: 80px; }
+/* android 4: the app's icon at the bar's start and the title after it; with the up caret before the icon, both
+   move over to make it room */
+html[data-retro="android4"] body:before, html[data-retro="android4"][data-form="phone"] body:before { padding-left: 48px; background-position: 8px 8px; }
+html[data-retro="android4"] body.has-up:before, html[data-retro="android4"][data-form="phone"] body.has-up:before { padding-left: 56px; background-position: 14px 8px; }
+/* blackberry 10: back at the action bar's left, its chevron over the name it goes back to, the tabs after it */
+html[data-retro="blackberry"][data-mode="page"][data-form="phone"] body.has-up .sys-tabs { left: 0; width: 100%; padding-left: 76px; -moz-box-sizing: border-box; box-sizing: border-box; }
+html[data-retro="blackberry"][data-form="phone"] .sys-home {
+  top: auto; bottom: 0; z-index: 41; width: 76px; max-width: none; height: 65px; padding: 0 6px; -moz-box-sizing: border-box; box-sizing: border-box;
+  border-top: 1px solid #3f3f3f; border-right: 1px solid #0d0d0d; box-shadow: 1px 0 0 #3a3a3a; text-align: center;
+  background: #1a1a1a; background-image: -webkit-linear-gradient(top, #2b2b2b 0, #121212 100%); background-image: linear-gradient(to bottom, #2b2b2b 0, #121212 100%);
+  font: 12px/14px "Slate Pro", "BBAlpha Sans", "Helvetica Neue", Arial, sans-serif;
+}
+html[data-retro="blackberry"][data-form="phone"] .sys-home:before { top: 15px; left: 50%; width: 11px; height: 11px; margin-left: -4px; border-left-width: 3px; border-bottom-width: 3px; }
+html[data-retro="blackberry"][data-form="phone"] .sys-home span { display: block; margin: 38px 0 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #ffffff; }
+html[data-retro="blackberry"][data-form="phone"] .sys-home:active { background: #00a8df; background-image: none; }
+
+/* the page's own title is never lost: android 4 and 5's bar says the app, as holo's did, and the title is under it.
+   windows phone: the app's name small, then the page's title huge and lowercase. a page below a place has no pivot,
+   only its title, as windows phone's own pages had, and back is in the app bar */
+html[data-retro="winphone"] .hero .h-title { display: inline; font: 300 40px/46px "Segoe WP Light", "Segoe WP", "Segoe UI Light", "Segoe UI", Tahoma, Arial, sans-serif; letter-spacing: -0.5px; color: #ffffff; text-transform: lowercase; }
+html[data-retro="winphone"][data-mode="page"][data-form="phone"] .has-up .sys-tabs { display: none; }
+html[data-retro="winphone"][data-mode="page"][data-form="phone"] body.has-up { padding-top: 38px; }
+html[data-retro="android5"] .hero .h-title, html[data-retro="android4"] .hero .h-title { font-size: 30px; line-height: 36px; }

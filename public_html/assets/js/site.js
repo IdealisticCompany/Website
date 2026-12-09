@@ -451,60 +451,48 @@
     looks();
   }
 
-  // ---------- the clock and date, the system's way: in the mac's menu bar the day, date and time, in windows'
-  // taskbar the time over the date, on phones the time alone; the clock widget big, with the day under it ----------
-  function clocks() {
-    var all = document.querySelectorAll('[data-clock]');
+  // the large title, once scrolled away, said small in the bar (as ios and android do): the bar has it ready
+  function titles() {
+    var win = document.querySelector('.sys-window');
+    var title = document.querySelector('.hero .h-title');
 
-    function two(n) {
-      return n < 10 ? '0' + n : String(n);
+    function check() {
+      var r = title.parentNode.getBoundingClientRect();
+
+      root.className = root.className.replace(/(^| )titled( |$)/g, ' ').replace(/^ +| +$/g, '') + (r.bottom < 64 ? ' titled' : '');
     }
 
-    function tick() {
-      var now = new Date();
-      var os = root.getAttribute('data-os') || '';
-      var retro = root.getAttribute('data-retro') || '';
-      var time;
-      var i;
-      var kind;
-      var text;
-
-      try {
-        time = now.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
-      } catch (error) {
-        time = now.getHours() + ':' + two(now.getMinutes());
-      }
-      for (i = 0; i < all.length; i++) {
-        kind = all[i].getAttribute('data-clock');
-        try {
-          if (kind === 'date') {
-            text = now.toLocaleDateString([], {weekday: 'long', day: 'numeric', month: 'long'});
-          } else if (kind === 'bar' && (os === 'mac' || /^mac|system7/.test(retro))) {
-            text = now.toLocaleDateString([], {weekday: 'short', day: 'numeric', month: 'short'}) + '  ' + time;
-          } else if (kind === 'bar' && (os === 'windows' || /^windows|vista/.test(retro))) {
-            text = time + '\n' + now.toLocaleDateString();
-          } else {
-            text = time;
-          }
-        } catch (error) {
-          text = time;
-        }
-        all[i].textContent = text;
-      }
-    }
-
-    if (!all.length) {
+    if (!win || !title) {
       return;
     }
-    tick();
-    window.setInterval(tick, 15000);
+    win.setAttribute('data-title', title.textContent.replace(/\s+/g, ' ').replace(/^ | $/g, ''));
+    window.addEventListener('scroll', check, false);
+    check();
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', clocks);
+    document.addEventListener('DOMContentLoaded', titles);
   } else {
-    clocks();
+    titles();
   }
+
+  // the window's close: back where you came from on this website, else up to the page it belongs to (its link),
+  // and on the chat with nowhere to go, the window itself, where the browser lets it
+  document.addEventListener('click', function (event) {
+    var close = event.target && event.target.closest ? event.target.closest('[data-close]') : null;
+    var from = document.referrer || '';
+
+    if (!close) {
+      return;
+    }
+    if (from.indexOf(location.origin + '/') === 0 && from !== location.href && window.history.length > 1) {
+      event.preventDefault();
+      window.history.back();
+    } else if (location.pathname === '/' || location.pathname === '/doremi.chat/') {
+      event.preventDefault();
+      window.close();
+    }
+  });
 
   // the window's third button: the whole screen, and back
   document.addEventListener('click', function (event) {

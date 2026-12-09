@@ -1,1 +1,364 @@
 /* android as it is now: 14 and later, 12 and 13, samsung's one ui, harmonyos, and chromeos: what makes every page feel its system's own, after everything else */
+/* every rule names its looks by data-era: the tvs share the android family and none of this is theirs */
+
+/* ====================================================================================================================
+   the phones' and tablets' four (android, android 12, one ui, harmonyos): the parts they share
+   ==================================================================================================================== */
+
+/* the colour a top bar takes once the page slides under it (material's surface container) */
+html[data-era="android"] { --bar-on: #e9eef6; --menu: #ffffff; }
+html[data-era="android12"] { --bar-on: #f3edf7; --menu: #f3edf7; --r-card: 24px; --btn-h: 40px; }
+html[data-era="oneui"] { --bar-on: var(--bg); --menu: #ffffff; --btn-h: 40px; }
+html[data-era="harmony"] { --bar-on: rgba(241, 243, 245, 0.92); --menu: #ffffff; --btn-h: 40px; }
+@media (prefers-color-scheme: dark) {
+  html[data-era="android"] { --bar-on: #1e1f20; --menu: #282a2c; }
+  html[data-era="android12"] { --bar-on: #2b2930; --menu: #2b2930; }
+  html[data-era="oneui"] { --menu: #171717; }
+  html[data-era="harmony"] { --bar-on: rgba(0, 0, 0, 0.92); --menu: #1b1b1b; }
+}
+/* android 14 and later: material 3 expressive's buttons are 40 tall, the small ones 32 */
+html[data-era="android"] { --btn-h: 40px; --title: 32px; --title-w: 400; --h2: 22px; --h2-w: 500; }
+
+/* ---------- the top app bar on phones and tablets: the way back, the page's name once the big one has scrolled
+   away, the actions on the right. it sits on the page's colour and takes its surface colour as the page slides
+   under it ---------- */
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"], [data-era="harmony"]):is([data-form="phone"], [data-form="tablet"]) body:not(.home-page) .sys-window {
+  display: block; position: fixed; z-index: 29; top: 0; left: 0; right: 0; height: calc(64px + env(safe-area-inset-top));
+  box-sizing: border-box; padding-top: env(safe-area-inset-top); background: var(--bg); pointer-events: none; text-align: left;
+}
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"], [data-era="harmony"])[data-form="tablet"] body:not(.home-page) .sys-window { left: 96px; }
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"], [data-era="harmony"]):is([data-form="phone"], [data-form="tablet"]) body:not(.home-page) .win-controls { display: none; }
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"], [data-era="harmony"]):is([data-form="phone"], [data-form="tablet"]) body:not(.home-page) .win-title {
+  display: block; position: absolute; top: env(safe-area-inset-top); left: 16px; right: 160px; margin: 0;
+  overflow: hidden; color: var(--label); font-size: 22px; font-weight: 400; line-height: 64px; white-space: nowrap; text-overflow: ellipsis;
+}
+/* after the arrow when there is one */
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"], [data-era="harmony"]):is([data-form="phone"], [data-form="tablet"]) .page:has(> .sys-home) .win-title { left: 60px; }
+/* tablets keep the arrow too, at the bar's start beside the rail */
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"], [data-era="harmony"])[data-form="tablet"][data-mode="page"] body:not(.home-page) .sys-home {
+  display: inline-flex; position: fixed; z-index: 31; top: calc(8px + env(safe-area-inset-top)); left: 100px; width: 48px; height: 48px;
+}
+/* the arrow and the actions stay with the bar */
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"], [data-era="harmony"])[data-form="phone"] body:not(.home-page) .sys-home {
+  position: fixed; z-index: 31; top: calc(8px + env(safe-area-inset-top)); left: 4px; width: 48px; height: 48px;
+}
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"], [data-era="harmony"]):is([data-form="phone"], [data-form="tablet"]) body:not(.home-page) .top {
+  position: fixed; z-index: 45; top: calc(8px + env(safe-area-inset-top)); right: 4px;
+}
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"], [data-era="harmony"])[data-form="tablet"] body:not(.home-page) .top { right: 12px; }
+/* the big title starts under the bar */
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"], [data-era="harmony"]):is([data-form="phone"], [data-form="tablet"]) body:not(.home-page) .page > .hero:first-child,
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"], [data-era="harmony"]):is([data-form="phone"], [data-form="tablet"]) body:not(.home-page) .hero {
+  padding-top: calc(72px + env(safe-area-inset-top));
+}
+/* the bar's own name fades in as the big title goes under it; the bar takes its colour as soon as anything does */
+@supports (animation-timeline: scroll()) {
+  html:is([data-era="android"], [data-era="android12"], [data-era="oneui"], [data-era="harmony"]):is([data-form="phone"], [data-form="tablet"]) body:not(.home-page):not(.chat-page) .sys-window {
+    animation: android-bar linear both; animation-timeline: scroll(root); animation-range: 0 24px;
+  }
+  html:is([data-era="android"], [data-era="android12"], [data-era="oneui"], [data-era="harmony"]):is([data-form="phone"], [data-form="tablet"]) body:not(.home-page):not(.chat-page) .win-title {
+    opacity: 0; animation: android-bar-title linear both; animation-timeline: scroll(root); animation-range: 80px 130px;
+  }
+}
+@supports not (animation-timeline: scroll()) {
+  html:is([data-era="android"], [data-era="android12"], [data-era="oneui"], [data-era="harmony"]):is([data-form="phone"], [data-form="tablet"]) body:not(.home-page):not(.chat-page) .win-title { visibility: hidden; }
+}
+@keyframes android-bar { to { background-color: var(--bar-on); } }
+@keyframes android-bar-title { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+/* the chat's bar always says who it's with */
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"], [data-era="harmony"]):is([data-form="phone"], [data-form="tablet"]) .chat-page .sys-window { background: var(--chat-bg); }
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"], [data-era="harmony"]):is([data-form="phone"], [data-form="tablet"]) .chat-page .room { padding-top: calc(64px + env(safe-area-inset-top)); }
+
+/* the bar's buttons: 48 to touch, the icon 24 */
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"]) .top .ends .round { width: 48px; height: 48px; border-radius: 50%; }
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"]) .top .ends .round svg,
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"]) .top .ends #bell .bell-glyph { width: 24px; height: 24px; margin: 12px auto; }
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"]) .top .ends #bell .bell-glyph svg { width: 24px; height: 24px; }
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"], [data-era="harmony"]) .top .ends .round[aria-expanded="true"] { background: var(--fill); }
+
+/* ---------- the page's headline and what's under it ---------- */
+html:is([data-era="android"], [data-era="android12"]) .hero h1 { line-height: 1.25; }
+html:is([data-era="android"], [data-era="android12"]) .hero h1 .accent { margin-top: 6px; font-size: 22px; line-height: 28px; font-weight: 400; color: var(--label2); }
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"], [data-era="harmony"]) .hero .lead { font-size: 16px; line-height: 24px; letter-spacing: 0.01em; }
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"], [data-era="harmony"]) .hero .by { font-size: 14px; letter-spacing: 0.01em; }
+/* google's section headers: small, in the colour, not shouted */
+html:is([data-era="android"], [data-era="android12"]) .label { font-size: 14px; font-weight: 500; letter-spacing: 0.01em; text-transform: none; color: var(--accent); }
+html:is([data-era="android"], [data-era="android12"]) .section .intro { font-size: 16px; line-height: 24px; }
+html:is([data-era="android"], [data-era="android12"]) h2 { line-height: 28px; }
+
+/* ---------- buttons: material 3's. filled in the colour, tonal for the second, full round, 40 tall, the label
+   14 and medium. pressed, the expressive ones square off a little ---------- */
+html:is([data-era="android"], [data-era="android12"], [data-era="harmony"]) .btn, html:is([data-era="android"], [data-era="android12"], [data-era="harmony"]) a.btn {
+  min-height: 40px; padding: 0 24px; font-size: 14px; font-weight: 500; line-height: 40px; letter-spacing: 0.01em;
+}
+html:is([data-era="android"], [data-era="android12"], [data-era="harmony"]) .btn.s { min-height: 32px; padding: 0 16px; font-size: 14px; line-height: 32px; }
+html:is([data-era="android"], [data-era="android12"], [data-era="harmony"]) .btn svg, html:is([data-era="android"], [data-era="android12"], [data-era="harmony"]) .btn .i { width: 18px; height: 18px; }
+html[data-era="android"] .btn, html[data-era="android"] .round:not(.top .round) { transition: border-radius 0.25s cubic-bezier(0.2, 0, 0, 1), filter 0.15s ease, background-color 0.15s ease; }
+html[data-era="android"] .btn:active { border-radius: 12px; }
+html[data-era="android"] .btn.s:active { border-radius: 10px; }
+/* the plain one is material's outlined button */
+html:is([data-era="android"], [data-era="android12"]) .btn.plain, html:is([data-era="android"], [data-era="android12"]) a.btn.plain { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 1px var(--sep); }
+/* one ui: its buttons, round, the label bolder */
+html[data-era="oneui"] .btn, html[data-era="oneui"] a.btn { min-height: 40px; padding: 0 22px; font-size: 15px; font-weight: 600; line-height: 40px; }
+html[data-era="oneui"] .btn.s { min-height: 34px; padding: 0 16px; font-size: 14px; line-height: 34px; }
+/* harmonyos: capsules, its blue, the label medium */
+html[data-era="harmony"] .btn, html[data-era="harmony"] a.btn { font-size: 16px; }
+html[data-era="harmony"] .btn.s { font-size: 14px; }
+
+/* ---------- chips: material's, 32 tall, rounded rectangles, outlined until chosen ---------- */
+html:is([data-era="android"], [data-era="android12"]) .chip, html:is([data-era="android"], [data-era="android12"]) .hints .chip {
+  min-height: 32px; padding: 0 16px; border-radius: 8px; background: transparent; color: var(--label2);
+  box-shadow: inset 0 0 0 1px var(--sep); font-size: 14px; font-weight: 500; line-height: 32px;
+}
+html:is([data-era="android"], [data-era="android12"]) .chip.on { background: var(--tonal); color: var(--on-tonal); box-shadow: none; }
+
+/* ---------- cards: google's are flat on the tonal background; android 12's bigger and rounder ---------- */
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"], [data-era="harmony"]) .card .badge,
+html:is([data-era="android"], [data-era="android12"]) .card .tag { letter-spacing: 0.04em; }
+
+/* ---------- the bell and the look: a bottom sheet on phones, its handle on top; a menu under the button on
+   tablets ---------- */
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"], [data-era="harmony"])[data-form="phone"] .top .bell-panel {
+  position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 78vh; box-sizing: border-box; overflow-y: auto;
+  padding: 0 20px calc(24px + env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; background: var(--menu);
+  box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.08), 0 -4px 24px rgba(0, 0, 0, 0.14);
+  animation: android-sheet 0.35s cubic-bezier(0.05, 0.7, 0.1, 1) both;
+}
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"], [data-era="harmony"])[data-form="phone"] .top .bell-panel:before {
+  content: ""; display: block; position: sticky; z-index: 1; top: 0; height: 44px; margin: 0 -20px 4px;
+  background: linear-gradient(color-mix(in srgb, var(--label2) 45%, transparent), color-mix(in srgb, var(--label2) 45%, transparent)) 50% 22px / 32px 4px no-repeat, var(--menu);
+}
+@keyframes android-sheet { from { transform: translateY(100%); } }
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"], [data-era="harmony"]):not([data-form="phone"]) .top .bell-panel {
+  top: calc(100% + 4px); width: 320px; padding: 12px 16px; border-radius: 16px; background: var(--menu);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
+}
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"], [data-era="harmony"]) .bell-panel .label { margin-bottom: 8px; }
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"], [data-era="harmony"]) .bell-panel .note a { min-height: 56px; padding: 8px 12px; border-radius: 16px; }
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"], [data-era="harmony"]) .bell-panel .note-icon { width: 40px; height: 40px; margin-right: 16px; background: var(--tonal); color: var(--on-tonal); }
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"], [data-era="harmony"]) .bell-panel .note-icon svg { width: 20px; height: 20px; margin: 10px auto; }
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"], [data-era="harmony"]) .bell-panel .note-x { width: 40px; height: 40px; line-height: 40px; color: var(--label2); }
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"], [data-era="harmony"]) .look-panel { max-height: 78vh; }
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"], [data-era="harmony"]):not([data-form="phone"]) .look-panel { max-height: 560px; }
+
+/* ---------- lists: 56 for one line, 72 for two ---------- */
+html:is([data-era="android"], [data-era="android12"]) .look-row { min-height: 56px; box-sizing: border-box; padding: 8px 0; }
+html:is([data-era="android"], [data-era="android12"]) .look-fold > summary.look-group { min-height: 56px; box-sizing: border-box; padding: 8px 0; }
+html:is([data-era="android"], [data-era="android12"]) .look-name { font-size: 16px; line-height: 24px; }
+html:is([data-era="android"], [data-era="android12"]) .look-says { font-size: 14px; line-height: 20px; }
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"], [data-era="harmony"]) .row-link { min-height: 56px; box-sizing: border-box; padding: 8px 20px; }
+
+/* ---------- android 14 and later: the navigation bar, the shorter flexible one, the pill round the icon ---------- */
+html[data-era="android"] .sys-tabs { padding: 6px 0 calc(6px + env(safe-area-inset-bottom)); background: var(--bar); }
+html[data-era="android"] .sys-tabs a { padding: 0; font-size: 12px; font-weight: 500; letter-spacing: 0.04em; }
+html[data-era="android"] .sys-tabs a svg { padding: 4px 16px; margin: 0 0 4px; }
+html[data-era="android"] .sys-tabs a[aria-current] { color: var(--accent); font-weight: 600; }
+html[data-era="android"][data-mode="page"][data-form="phone"] .page { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+html[data-era="android"][data-form="phone"] { --room-cut: 120px; }
+/* android 12: the taller bar, the wider pill */
+html[data-era="android12"] .sys-tabs { padding: 12px 0 calc(16px + env(safe-area-inset-bottom)); background: var(--bar); }
+html[data-era="android12"] .sys-tabs a svg { padding: 4px 20px; }
+html[data-era="android12"] .sys-tabs a[aria-current] { font-weight: 600; }
+
+/* ---------- tablets: the navigation rail, the pill round the icon, the name under it ---------- */
+html:is([data-era="android"], [data-era="android12"]) .sys-side { padding-top: 44px; gap: 4px; }
+html:is([data-era="android"], [data-era="android12"]) .sys-side a { min-height: 56px; }
+html:is([data-era="android"], [data-era="android12"]) .sys-side a[aria-current] { font-weight: 600; }
+html:is([data-era="android"], [data-era="android12"]) .sys-side a:hover svg { background: var(--fill); }
+html:is([data-era="android"], [data-era="android12"]) .sys-side a[aria-current]:hover svg { background: var(--tonal); }
+
+/* ---------- the chat as google messages: the rounded bubbles, the "+" round on its own, the pill to write in,
+   the send button round beside it ---------- */
+html:is([data-era="android"], [data-era="android12"]) .chat-page .composer { position: relative; z-index: 0; align-items: center; padding: 4px 0; background: transparent; box-shadow: none; }
+html:is([data-era="android"], [data-era="android12"]) .chat-page .composer:before {
+  content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 0; right: 48px; border-radius: 28px; background: var(--composer);
+}
+html:is([data-era="android"], [data-era="android12"]) .chat-page .composer:has(> #chat-attach):before { left: 48px; }
+html:is([data-era="android"], [data-era="android12"]) .chat-page .composer > textarea, html:is([data-era="android"], [data-era="android12"]) .chat-page .composer > .compose-input { padding-left: 16px; min-height: 40px; }
+html:is([data-era="android"], [data-era="android12"]) .chat-page .composer .round { flex: none; width: 40px; height: 40px; }
+html:is([data-era="android"], [data-era="android12"]) .chat-page .composer .round svg { width: 22px; height: 22px; margin: 9px auto; }
+html:is([data-era="android"], [data-era="android12"]) .chat-page .composer #chat-attach { margin-right: 12px; background: var(--tonal); color: var(--on-tonal); }
+html:is([data-era="android"], [data-era="android12"]) .chat-page .composer .round.solid { margin-left: 12px; background: var(--accent); color: var(--on-accent); }
+html:is([data-era="android"], [data-era="android12"]) .chat-page .composer .round.plain:not(#chat-attach) { margin-right: 4px; }
+html:is([data-era="android"], [data-era="android12"]) .chat-page .composer .btn { margin: 0 4px 0 0; }
+html:is([data-era="android"], [data-era="android12"]) .bubble, html:is([data-era="android"], [data-era="android12"]) .room .bubble { font-size: 16px; line-height: 22px; }
+html:is([data-era="android"], [data-era="android12"]) .msg .meta, html:is([data-era="android"], [data-era="android12"]) .room .msg .meta { font-size: 12px; }
+
+/* ====================================================================================================================
+   samsung's one ui: the title big in the middle of the top third, where the eye is and the thumb isn't; the
+   rows on white round cards on the light gray; the tabs words only; samsung's blue
+   ==================================================================================================================== */
+html[data-era="oneui"] { --title: 40px; --title-w: 300; --h2: 19px; --h2-w: 700; }
+html[data-era="oneui"][data-form="tablet"] { --title: 32px; --title-w: 400; }
+/* (on phones held upright; tablets keep the title on the left, as one ui does there) */
+html[data-era="oneui"][data-form="phone"] body:not(.home-page):not(.chat-page) .hero h1 {
+  display: flex; flex-direction: column; justify-content: center; min-height: calc(var(--app-h, 100vh) * 0.3); margin: 0 0 12px;
+  text-align: center; line-height: 1.15;
+}
+html[data-era="oneui"] .hero h1 .accent { margin-top: 6px; font-size: 15px; font-weight: 400; line-height: 20px; color: var(--label2); }
+html[data-era="oneui"] .hero .by { color: var(--label2); }
+html[data-era="oneui"][data-form="phone"] .hero .by { display: block; text-align: center; }
+html[data-era="oneui"]:is([data-form="phone"], [data-form="tablet"]) body:not(.home-page) .hero { padding-top: calc(64px + env(safe-area-inset-top)); }
+html[data-era="oneui"]:is([data-form="phone"], [data-form="tablet"]) body:not(.home-page) .page > .hero:first-child { padding-top: calc(64px + env(safe-area-inset-top)); }
+html[data-era="oneui"] .win-title { font-size: 19px !important; font-weight: 700 !important; }
+@supports (animation-timeline: scroll()) {
+  html[data-era="oneui"][data-form="phone"] body:not(.home-page):not(.chat-page) .win-title { animation-range: 180px 240px; }
+  html[data-era="oneui"][data-form="phone"] body:not(.home-page):not(.chat-page) .hero h1 {
+    animation: oneui-title linear both; animation-timeline: scroll(root); animation-range: 0 200px;
+  }
+}
+@keyframes oneui-title { to { opacity: 0; } }
+/* its section headers: small, gray, bold */
+html[data-era="oneui"] .label { font-size: 13px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--label2); padding-left: 4px; }
+/* white cards, round */
+html[data-era="oneui"] .card, html[data-era="oneui"] .card.raised, html[data-era="oneui"] .card.plain { box-shadow: none; }
+html[data-era="oneui"] .chip { border-radius: 999px; background: var(--surface); color: var(--label); box-shadow: inset 0 0 0 1px var(--sep); }
+html[data-era="oneui"] .chip.on { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+/* the tabs: words only, the chosen one bold and dark, the others gray */
+html[data-era="oneui"] .sys-tabs { padding: 0 8px env(safe-area-inset-bottom); background: var(--bg); }
+html[data-era="oneui"] .sys-tabs a { min-height: 56px; font-size: 15px; font-weight: 400; color: var(--label2); letter-spacing: 0; }
+html[data-era="oneui"] .sys-tabs a svg { display: none; }
+html[data-era="oneui"] .sys-tabs a[aria-current] { color: var(--label); font-weight: 700; }
+html[data-era="oneui"] .sys-tabs a[aria-current] span { position: relative; }
+html[data-era="oneui"] .sys-tabs a[aria-current] span:after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; border-radius: 1px; background: currentColor; }
+html[data-era="oneui"][data-mode="page"][data-form="phone"] .page { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+html[data-era="oneui"][data-form="phone"] { --room-cut: 108px; }
+/* the tablet's rail, in one ui's colours: the chosen one in a round gray, no pill */
+html[data-era="oneui"] .sys-side { padding-top: 44px; }
+html[data-era="oneui"] .sys-side a { min-height: 64px; border-radius: 18px; }
+html[data-era="oneui"] .sys-side a svg { padding: 4px 0; background: none !important; }
+html[data-era="oneui"] .sys-side a[aria-current] { background: var(--fill); color: var(--label); }
+/* the chat as samsung messages: its blue bubbles, the round box */
+html[data-era="oneui"] { --chat-bg: var(--bg); --in: #ffffff; --on-in: #000000; --out: #3e91ff; --on-out: #ffffff; --r-bubble: 22px; --r-tail: 22px; --composer: #ffffff; }
+@media (prefers-color-scheme: dark) { html[data-era="oneui"] { --in: #252525; --on-in: #fafafa; --out: #2a6fd6; --composer: #171717; } }
+html[data-era="oneui"] .chat-page .composer { padding: 4px; border-radius: 26px; }
+/* its fields: round, filled */
+html[data-era="oneui"] .field { border-radius: 18px; box-shadow: none; }
+html[data-era="oneui"] .field:focus { box-shadow: inset 0 0 0 2px var(--accent); background: var(--field); }
+html[data-era="oneui"] .look-row { padding: 14px 0; }
+html[data-era="oneui"] .top .bell-panel .label { text-align: center; }
+
+/* ====================================================================================================================
+   harmonyos: the large bold title on the left, the round gray buttons in its bar, white cards on the gray, its blue
+   ==================================================================================================================== */
+html[data-era="harmony"] { --title: 30px; --title-w: 700; --h2: 20px; --h2-w: 700; }
+html[data-era="harmony"] .hero h1 { line-height: 40px; }
+html[data-era="harmony"] .hero h1 .accent { margin-top: 2px; font-size: 16px; font-weight: 400; line-height: 22px; color: var(--label2); }
+html[data-era="harmony"] .win-title { font-size: 20px !important; font-weight: 700 !important; }
+/* the bar's buttons: 40 round, a light gray behind each */
+html[data-era="harmony"] .top .ends { gap: 8px; }
+html[data-era="harmony"] .top .ends .round { width: 40px; height: 40px; border-radius: 50%; background: rgba(0, 0, 0, 0.05); color: var(--label); }
+html[data-era="harmony"] .top .ends .round svg, html[data-era="harmony"] .top .ends #bell .bell-glyph { width: 22px; height: 22px; margin: 9px auto; }
+html[data-era="harmony"][data-form="phone"] body:not(.home-page) .sys-home { top: calc(12px + env(safe-area-inset-top)); left: 16px; width: 40px; height: 40px; background: rgba(0, 0, 0, 0.05); }
+html[data-era="harmony"]:is([data-form="phone"], [data-form="tablet"]) .page:has(> .sys-home) .win-title { left: 68px; }
+html[data-era="harmony"]:is([data-form="phone"], [data-form="tablet"]) body:not(.home-page) .top { top: calc(12px + env(safe-area-inset-top)); right: 16px; }
+@media (prefers-color-scheme: dark) {
+  html[data-era="harmony"] .top .ends .round, html[data-era="harmony"][data-form="phone"] body:not(.home-page) .sys-home { background: rgba(255, 255, 255, 0.1); }
+}
+/* its section headers: small and gray, not shouted */
+html[data-era="harmony"] .label { font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--label2); padding-left: 12px; }
+html[data-era="harmony"] .card, html[data-era="harmony"] .card.raised, html[data-era="harmony"] .card.plain { box-shadow: none; }
+html[data-era="harmony"] .chip { border-radius: 999px; background: var(--fill); color: var(--label); box-shadow: none; }
+html[data-era="harmony"] .chip.on { background: var(--accent); color: var(--on-accent); }
+/* the tab bar: the icon over its name, the chosen one blue, no pill; on the page's gray, blurred */
+html[data-era="harmony"] .sys-tabs { padding: 4px 0 calc(4px + env(safe-area-inset-bottom)); background: var(--bar-on); box-shadow: none; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+html[data-era="harmony"] .sys-tabs a { min-height: 52px; padding: 0; font-size: 10px; font-weight: 500; color: var(--label2); letter-spacing: 0; }
+html[data-era="harmony"] .sys-tabs a svg { width: 24px; height: 24px; padding: 0; margin: 0 0 4px; background: none !important; color: inherit !important; }
+html[data-era="harmony"] .sys-tabs a[aria-current] { color: var(--accent); font-weight: 500; }
+html[data-era="harmony"][data-mode="page"][data-form="phone"] .page { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+html[data-era="harmony"][data-form="phone"] { --room-cut: 112px; }
+/* the tablet's side bar: the chosen one blue, a light blue behind it */
+html[data-era="harmony"] .sys-side { padding-top: 44px; }
+html[data-era="harmony"] .sys-side a { min-height: 60px; border-radius: 16px; }
+html[data-era="harmony"] .sys-side a svg { padding: 4px 0; background: none !important; }
+html[data-era="harmony"] .sys-side a[aria-current] { background: var(--tonal); color: var(--accent); }
+html[data-era="harmony"] .sys-side a[aria-current] svg { color: var(--accent); }
+/* the chat: its blue bubbles, the round box */
+html[data-era="harmony"] { --chat-bg: var(--bg); --in: #ffffff; --on-in: #182431; --out: #0a59f7; --on-out: #ffffff; --r-bubble: 20px; --r-tail: 6px; --composer: #ffffff; }
+@media (prefers-color-scheme: dark) { html[data-era="harmony"] { --in: #1b1b1b; --on-in: #e5e5e5; --out: #317af7; --composer: #1b1b1b; } }
+html[data-era="harmony"] .field { border-radius: 20px; box-shadow: none; }
+html[data-era="harmony"] .field:focus { box-shadow: inset 0 0 0 2px var(--accent); background: var(--field); }
+html[data-era="harmony"] .look-row input:checked { accent-color: var(--accent); }
+
+/* ====================================================================================================================
+   chromeos: material on a computer. its own window frame, the app's name on the left and the minimise, maximise
+   and close round on the right; the side navigation of its settings, google's blue
+   ==================================================================================================================== */
+html[data-era="chromeos"] { --bar-on: #ffffff; --menu: #ffffff; --frame: #ffffff; --btn-h: 36px; --h2: 20px; --h2-w: 500; }
+@media (prefers-color-scheme: dark) { html[data-era="chromeos"] { --bar-on: #202124; --menu: #2d2e31; --frame: #202124; } }
+/* the frame: 36 tall across the top, the app's name small on the left */
+html[data-era="chromeos"][data-form="desktop"] .sys-window {
+  top: 0; left: 0; right: 0; height: 36px; background: var(--frame); box-shadow: 0 1px 0 var(--sep); pointer-events: none;
+}
+html[data-era="chromeos"][data-form="desktop"] .win-title {
+  display: block; position: absolute; top: 0; left: 16px; color: var(--label); font-size: 13px; font-weight: 500; line-height: 36px; white-space: nowrap;
+}
+html[data-era="chromeos"][data-form="desktop"] .win-controls { position: absolute; z-index: 30; top: 2px; right: 6px; gap: 4px; pointer-events: auto; }
+html[data-era="chromeos"][data-form="desktop"] .win-min { order: 1; }
+html[data-era="chromeos"][data-form="desktop"] .win-max { order: 2; }
+html[data-era="chromeos"][data-form="desktop"] .win-close { order: 3; }
+html[data-era="chromeos"][data-form="desktop"] .win-controls a, html[data-era="chromeos"][data-form="desktop"] .win-controls button {
+  width: 32px; height: 32px; border-radius: 50%; color: var(--label2); background: none;
+}
+html[data-era="chromeos"][data-form="desktop"] .win-controls a:hover, html[data-era="chromeos"][data-form="desktop"] .win-controls button:hover:not(:disabled) { background: var(--fill); color: var(--label); }
+html[data-era="chromeos"][data-form="desktop"] .win-controls a:after, html[data-era="chromeos"][data-form="desktop"] .win-controls button:after {
+  position: absolute; inset: 0; font: 400 16px/32px "Google Sans", Roboto, system-ui, sans-serif; text-align: center;
+}
+html[data-era="chromeos"][data-form="desktop"] .win-close:after { content: "\2715"; font-size: 13px !important; }
+html[data-era="chromeos"][data-form="desktop"] .win-min:after { content: "\2013"; }
+html[data-era="chromeos"][data-form="desktop"] .win-max:after { content: "\25a1"; font-size: 17px !important; }
+/* minimise can't be done from a page: there, greyed */
+html[data-era="chromeos"][data-form="desktop"] .win-controls .win-min:disabled, html[data-era="chromeos"][data-form="desktop"] .win-controls .win-min[aria-disabled="true"] { opacity: 0.38; cursor: default; }
+/* below the frame: the side navigation, the toolbar's buttons, the page */
+html[data-era="chromeos"][data-form="desktop"] .sys-side { top: 36px; padding-top: 12px; background: var(--bg); box-shadow: none; }
+html[data-era="chromeos"][data-form="desktop"] .top { top: 44px; right: 16px; }
+html[data-era="chromeos"][data-form="desktop"][data-mode="page"] .hero { padding-top: 60px; }
+html[data-era="chromeos"][data-form="desktop"] .chat-page .room { padding-top: 64px; }
+html[data-era="chromeos"][data-installed][data-form="desktop"] .sys-side { top: 0; }
+html[data-era="chromeos"][data-installed][data-form="desktop"] .top { top: 8px; }
+html[data-era="chromeos"][data-installed][data-form="desktop"][data-mode="page"] .hero { padding-top: 24px; }
+/* the side navigation: 40 tall rows, the chosen one in a light blue pill to the right edge */
+html[data-era="chromeos"] .sys-side .sys-brand { padding: 8px 16px 12px 24px; font-size: 13px; font-weight: 500; color: var(--label2); }
+html[data-era="chromeos"] .sys-side a { margin: 0 0 2px; padding: 0 16px 0 24px; color: var(--label); font-weight: 500; }
+html[data-era="chromeos"] .sys-side a svg { color: var(--label2); }
+html[data-era="chromeos"] .sys-side a:hover { background: var(--fill); }
+html[data-era="chromeos"] .sys-side a[aria-current] svg { color: var(--on-tonal); }
+html[data-era="chromeos"][data-form="desktop"] .sys-side { left: 0; width: 256px; padding-left: 0; }
+html[data-era="chromeos"][data-form="desktop"][data-mode="page"] .page { margin-left: 256px; }
+/* the page: the headline in google sans, the cards on the gray, buttons 36 tall */
+html[data-era="chromeos"] .hero h1 { line-height: 36px; }
+html[data-era="chromeos"] .hero h1 .accent { margin-top: 4px; font-size: 16px; font-weight: 400; line-height: 24px; color: var(--label2); }
+html[data-era="chromeos"] .hero .lead, html[data-era="chromeos"] .section .intro { font-size: 14px; line-height: 20px; }
+html[data-era="chromeos"] .label { font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--accent); }
+html[data-era="chromeos"] .btn, html[data-era="chromeos"] a.btn { min-height: 36px; padding: 0 16px; font-size: 14px; font-weight: 500; line-height: 36px; }
+html[data-era="chromeos"] .btn.s { min-height: 32px; padding: 0 14px; line-height: 32px; font-size: 13px; }
+html[data-era="chromeos"] .btn.soft, html[data-era="chromeos"] a.btn.soft { background: var(--soft); color: var(--on-soft); box-shadow: var(--soft-line); }
+html[data-era="chromeos"] .chip { min-height: 32px; padding: 0 12px; border-radius: 8px; background: transparent; color: var(--label); box-shadow: inset 0 0 0 1px var(--sep); line-height: 32px; }
+html[data-era="chromeos"] .chip.on { background: var(--tonal); color: var(--on-tonal); box-shadow: none; }
+html[data-era="chromeos"] .top .ends .round { width: 40px; height: 40px; border-radius: 50%; color: var(--label2); }
+html[data-era="chromeos"] .top .ends .round:hover, html[data-era="chromeos"] .top .ends .round[aria-expanded="true"] { background: var(--fill); }
+/* its menus: white, 8 round, a soft shadow */
+html[data-era="chromeos"] .top .bell-panel {
+  top: calc(100% + 4px); width: 320px; padding: 8px 12px 12px; border-radius: 8px; background: var(--menu);
+  box-shadow: 0 1px 2px rgba(60, 64, 67, 0.3), 0 2px 6px 2px rgba(60, 64, 67, 0.15);
+}
+html[data-era="chromeos"] .bell-panel .note a { padding: 8px; border-radius: 8px; }
+html[data-era="chromeos"] .bell-panel .note-icon { background: var(--tonal); color: var(--on-tonal); }
+/* the chat: google messages for the web */
+html[data-era="chromeos"] { --chat-bg: var(--bg); --in: #f1f3f4; --on-in: #202124; --out: #d3e3fd; --on-out: #041e49; --r-bubble: 18px; --r-tail: 4px; --composer: #f1f3f4; --r-composer: 999px; }
+@media (prefers-color-scheme: dark) { html[data-era="chromeos"] { --in: #3c4043; --on-in: #e8eaed; --out: #394457; --on-out: #d2e3fc; --composer: #3c4043; } }
+/* tablet mode: no frame, the rail stays as the settings' side navigation */
+html[data-era="chromeos"][data-form="tablet"] .top { top: 12px; }
+html[data-era="chromeos"] .sys-side a span { max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the up arrow has no word beside it: the parent's name is for the screen reader only */
+html:is([data-era="android"], [data-era="android12"], [data-era="oneui"], [data-era="harmony"], [data-era="chromeos"]) .sys-home span { position: absolute; width: 1px; height: 1px; overflow: clip; clip-path: inset(50%); white-space: nowrap; }
+/* chromeos: below the frame, the arrow back up to the page above, as its settings do */
+html[data-era="chromeos"][data-form="desktop"] .sys-home, html[data-era="chromeos"][data-form="tablet"][data-mode="page"] .sys-home {
+  display: inline-flex; position: absolute; z-index: 30; top: 44px; left: 20px; width: 40px; height: 40px; justify-content: center; border-radius: 50%; color: var(--label2);
+}
+html[data-era="chromeos"][data-form="tablet"][data-mode="page"] .sys-home { top: 12px; }
+html[data-era="chromeos"] .sys-home:hover { background: var(--fill); color: var(--label); }
+html[data-era="chromeos"][data-installed][data-form="desktop"] .sys-home { top: 8px; }
+html[data-era="chromeos"][data-form="desktop"][data-mode="page"] .page:has(> .sys-home) .hero { padding-top: 96px; }
+html[data-era="chromeos"][data-installed][data-form="desktop"][data-mode="page"] .page:has(> .sys-home) .hero,
+html[data-era="chromeos"][data-form="tablet"][data-mode="page"] .page:has(> .sys-home) .hero { padding-top: 64px; }
