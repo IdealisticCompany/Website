@@ -2407,6 +2407,7 @@ def keeper_page():
          "keeper",
          hero(None, "idealistic.chat<br><span>Keeps your groups on their topic.</span>",
               "For Telegram groups and Discord channels. Free for 1,000 messages a day.", add, art=tile("keeper", "keeper", 88))
+         + '<p class="muted small">Not to be confused with <a href="/">doremi.chat</a>, where you meet people who love what you love.</p>\n'
          + section("how", "How it works", "Set a topic, and it's kept.", cards(steps, 340) + '<div class="sp-16"></div>' + more))
 
 
@@ -3243,7 +3244,8 @@ privacy = ('<ul class="ticks tiles">'
 ON_OFF = '<span class="badge on-off">on/off</span>'
 LESSONS = [
     ("welcome", "icon:doremi", "Hi, this is doremi.chat", "Meet people who love what you love. Write in the apps you already use, or right here. Start below, free, and this chat walks you through every command, one at a time.",
-     "", "", [], "".join(WELCOME_ART)),
+     "Not to be confused with <a href=\"/idealistic.chat/\">idealistic.chat</a>, which keeps Telegram groups and Discord channels on their topic.",
+     "", [], "".join(WELCOME_ART)),
     ("channels", "icon:join", "Channels", "Anything you write opens a channel, and reaches people into it. A channel's name joins it: <code>Ijoin jazz-guitar</code>. <code>Ijoin</code> alone lists yours, <code>Ileave</code> leaves the one you're in. <code>Isave</code> saves your discovery as it is, <code>Irevert</code> comes back to that save, <code>Ireset</code> empties it.",
      "You're in one at a time: joining another leaves the one you've been quiet in the longest.",
      "", ["Ijoin", "Isave"], "".join(SEATS_ART)),
