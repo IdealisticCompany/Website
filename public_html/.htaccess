@@ -53,55 +53,23 @@ ErrorDocument 500 /500/index.html
     # (/<app> on this domain is a Cloudflare redirect to the app itself). 302 so a later Cloudflare fix is not cached away
     RewriteRule ^doremi(?:\.chat)?/(ios|ipados|android|whatsapp|telegram|messenger|instagram|discord|x|twitter|facebook|github)/?$ /$1 [NC,R=302,L]
 
-    # every page lives in a folder named after its domain: idealistic.company/doremi.chat/, /idealistic.club/... and the
-    # company page is /company/ (idealistic.company is the whole site now)
-    # the old addresses lead on to them (stories and anchors keep their place)
-    RewriteRule ^doremi(/(.*))?$ /doremi.chat/$2 [R=301,L]
-    RewriteRule ^club(/(.*))?$ /idealistic.club/$2 [R=301,L]
-    # idealistic.app was the install and sign-in page: it's doremi.chat now (its links' ?u=&t= and #email=&code=
-    # come along). doremi.chat is also the first page, /
+    # the domains we own without a page of their own arrive as /<the domain> (or a short name): idealistic.app,
+    # idealistic.download (as /downloadable) and idealistic.chat are doremi.chat, idealistic.email and idealistic.help
+    # (as /email, /help) are help, idealistic.business is the company page
     RewriteRule ^idealistic\.app(/.*)?$ /doremi.chat/ [R=301,L]
-    RewriteRule ^apps(/(.*))?$ /doremi.chat/ [R=301,L]
-    # status is /status/: idealistic.status was never ours
-    RewriteRule ^idealistic\.status(/.*)?$ /status/ [R=301,L]
-    # work is on the company page now (idealistic.work is gone)
-    RewriteRule ^(idealistic\.)?work(/.*)?$ /company/#work [NE,R=301,L]
-    RewriteRule ^ai(/(.*))?$ /idealistic.ai/$2 [R=301,L]
-    RewriteRule ^email(/.*)?$ /idealistic.help/ [R=301,L]
-    # contact is on the help page now: it was /idealistic.contact/, before that /idealistic.email/ (their ?subject=
-    # and &body= come along, and email.js takes them to it)
-    RewriteRule ^idealistic\.email(/.*)?$ /idealistic.help/ [R=301,L]
-    RewriteRule ^idealistic\.contact(/.*)?$ /idealistic.help/ [R=301,L]
-    RewriteRule ^idealistic\.company(/(.*))?$ /company/$2 [R=301,L]
-    RewriteRule ^trademark(/.*)?$ /company/#trademark [NE,R=301,L]
-    RewriteRule ^news(/(.*))?$ /idealistic.news/$2 [R=301,L]
-    RewriteRule ^faq(/(.*))?$ /idealistic.help/$2 [R=301,L]
-
-    # cloudflare can send each domain to /<its name> or straight to /<the domain>/: the short names lead on too
-    #   idealistic.download and idealistic.app arrive as /downloadable (doremi.chat now); .help, .email (as /email),
-    #   .trade (company's trademark now), .sale and /sales (help's sales now), and /contact (help now). .shop is with the shop below
-    RewriteRule ^downloadable/?$ /doremi.chat/ [R=301,L]
-    RewriteRule ^help/?$ /idealistic.help/ [R=301,L]
-    RewriteRule ^contact/?$ /idealistic.help/ [R=301,L]
-    # the trademark is on the company page now (idealistic.trade is gone)
-    RewriteRule ^(idealistic\.)?trade(/.*)?$ /company/#trademark [NE,R=301,L]
-    RewriteRule ^sales?/?$ /idealistic.help/#sales [NE,R=301,L]
-    RewriteRule ^idealistic\.sale(/.*)?$ /idealistic.help/#sales [NE,R=301,L]
-    # discounts are on club now (idealistic.discount is gone)
-    RewriteRule ^(idealistic\.)?discounts?(/.*)?$ /idealistic.club/#discounts [NE,R=301,L]
-    # the domains that have no page of their own: idealistic.download and idealistic.chat are doremi.chat,
-    # idealistic.business is the company page
     RewriteRule ^idealistic\.download/?$ /doremi.chat/ [R=301,L]
+    RewriteRule ^downloadable/?$ /doremi.chat/ [R=301,L]
     RewriteRule ^idealistic\.chat(/.*)?$ / [R=301,L]
+    RewriteRule ^idealistic\.email(/.*)?$ /idealistic.help/ [R=301,L]
+    RewriteRule ^email(/.*)?$ /idealistic.help/ [R=301,L]
+    RewriteRule ^help/?$ /idealistic.help/ [R=301,L]
     RewriteRule ^idealistic\.business(/.*)?$ /company/ [R=301,L]
 
     # the shop. each domain we rent names on has its page (/shop/needs.mom/). any other address under it that isn't
     # a real file or folder is that page, the address left as it is, so /shop/needs.mom/alice/ offers the name alice
     # (rent.js reads it). a name that's taken gets its own redirect, above this
+    # idealistic.shop arrives as /shop
     RewriteRule ^shop/?$ /idealistic.shop/ [R=301,L]
-    # argument.win is a domain we rent names on now, not a product: its old page is its shop page, and a name after
-    # it (/argument.win/alice/) is offered there
-    RewriteRule ^argument\.win/?(.*)$ /shop/argument.win/$1 [R=301,L]
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} ^(.*/shop/[^/]+)/
@@ -110,8 +78,6 @@ ErrorDocument 500 /500/index.html
 
     # all legal information lives in /legal, the old addresses (still registered with app stores and Meta, for
     # example) lead on to the new ones; Terms of Service and Terms of Use are the same terms
-    # the legal pages start at /legal/: idealistic.legal was never ours
-    RewriteRule ^idealistic\.legal(/.*)?$ /legal/ [R=301,L]
     RewriteRule ^(terms/)?terms_of_(use|service)/?$ /legal/terms_of_use/ [R=301,L]
     RewriteRule ^legal/terms_of_service/?$ /legal/terms_of_use/ [R=301,L]
     RewriteRule ^terms/?$ /legal/terms_of_use/ [R=301,L]
