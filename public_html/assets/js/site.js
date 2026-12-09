@@ -356,6 +356,10 @@
 
     for (i = 0; i < picks.length; i++) {
       picks[i].checked = picks[i].value === now;
+      // the group with the look in use (or the device's own) open, the rest folded
+      if (picks[i].parentNode.parentNode.tagName === 'DETAILS' && (picks[i].checked || (!now && picks[i].value === root.getAttribute('data-looks')))) {
+        picks[i].parentNode.parentNode.open = true;
+      }
       says = picks[i].value ? null : picks[i].parentNode.querySelector('.look-says');
       if (says && own) {
         says.textContent = 'This device\'s own: ' + own + '.';
@@ -378,6 +382,14 @@
         if (this.checked) {
           window.idealisticLook(this.value);
           looksShow();
+          // what measures itself (the chat) measures again in the new look
+          try {
+            window.dispatchEvent(new Event('resize'));
+          } catch (error) {
+            var resize = document.createEvent('UIEvents');
+            resize.initUIEvent('resize', true, false, window, 0);
+            window.dispatchEvent(resize);
+          }
         }
       };
     }

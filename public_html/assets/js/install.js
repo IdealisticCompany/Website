@@ -37,7 +37,7 @@
 
   // its own steps are marked in the list of every device
   const mine = apple ? 'iphone' : device === 'Android' ? 'android' : device === 'Mac' ? 'mac' : 'windows';
-  const card = document.querySelector('[data-device="' + mine + '"]');
+  const card = document.querySelector('.title[data-device="' + mine + '"]');
 
   if (card) {
     const mark = document.createElement('span');

@@ -713,7 +713,7 @@ html[data-os="android"] .top .ends { gap: 0; }
 html[data-os="android"] .top .ends .round { width: 48px; height: 48px; }
 html[data-os="android"] .top .ends .round svg, html[data-os="android"] .top .ends #bell .bell-glyph { margin: 13px auto; }
 /* the chat fills the screen: there they keep a short row of their own above it */
-html[data-os] .chat-page .room { padding-top: calc(20px + env(safe-area-inset-top)); }
+html[data-os] .chat-page .room { padding-top: calc(36px + env(safe-area-inset-top)); }
 html[data-os][data-form="desktop"] .chat-page .room, html[data-os][data-form="tv"] .chat-page .room { padding-top: 26px; }
 /* the bell's list drops from the bar, as wide as a phone allows */
 html[data-os] .top .bell-panel { right: 0; top: calc(100% + 8px); }
@@ -1074,3 +1074,19 @@ html[data-era="switch"] {
   html[data-era="switch"] { --bg: #2d2d2d; --surface: #3c3c3c; --fill: #4a4a4a; --field: #3c3c3c; --label: #ffffff; --label2: #b4b4b4; --sep: #4a4a4a; --bar: #2d2d2d; --glass: #2d2d2d; --soft: #3c3c3c; --on-soft: #ffffff; }
 }
 html[data-era="switch"] a:focus, html[data-era="switch"] .btn:focus { outline: 3px solid #0ab9e6; outline-offset: 3px; }
+
+/* the looks folded by system: each a row with its chevron, the way a settings list leads to more */
+html[data-os] .look-fold > summary.look-group {
+  display: flex; align-items: center; justify-content: space-between; margin: 0; padding: 11px 0; border-top: 0.5px solid var(--sep);
+  list-style: none; font-size: var(--text); font-weight: 400; color: var(--label); cursor: default;
+}
+html[data-os] .look-fold > summary::-webkit-details-marker { display: none; }
+html[data-os] .look-fold > summary:after {
+  content: ""; flex: none; width: 7px; height: 7px; margin: 0 4px 0 12px; border: solid var(--label2); border-width: 2px 2px 0 0; transform: rotate(45deg); transition: transform 0.2s;
+}
+html[data-os] .look-fold[open] > summary:after { transform: rotate(135deg); }
+html[data-os] .look-fold[open] > summary { font-weight: 600; }
+html[data-os] .look-fold .look-row { padding-left: 14px; }
+html[data-os] .look-fold .look-row:first-of-type { border-top: 0.5px solid var(--sep); }
+html[data-os="android"] .look-fold > summary.look-group { padding: 16px 0; border-top: 0; }
+html[data-os="mac"] .look-fold > summary.look-group { padding: 7px 0; }

@@ -4,14 +4,14 @@
    the older eras plainly, so their own browsers draw them too */
 
 /* the newer ones: a white room, not the settings gray, the sent bubbles in the system's own colour */
-html[data-era="ios"], html[data-era="ios18"] { --bg: #ffffff; --surface: #ffffff; --out: #007aff; --on-out: #ffffff; }
-@media (prefers-color-scheme: dark) { html[data-era="ios"], html[data-era="ios18"] { --bg: #000000; --surface: #000000; --out: #0a84ff; --on-out: #ffffff; } }
+html[data-era="ios"], html[data-era="ios18"] { --bg: #ffffff; --surface: #f2f2f7; --chat-bg: #ffffff; --out: #007aff; --on-out: #ffffff; }
+@media (prefers-color-scheme: dark) { html[data-era="ios"], html[data-era="ios18"] { --bg: #000000; --surface: #1c1c1e; --chat-bg: #000000; --out: #0a84ff; --on-out: #ffffff; } }
 
-html[data-era="mac"], html[data-era="mac11"] { --bg: #ffffff; --surface: #ffffff; --out: #007aff; }
-@media (prefers-color-scheme: dark) { html[data-era="mac"], html[data-era="mac11"] { --bg: #1e1e1e; --surface: #1e1e1e; --out: #0a84ff; } }
+html[data-era="mac"], html[data-era="mac11"] { --bg: #ffffff; --surface: #f5f5f7; --chat-bg: #ffffff; --out: #007aff; }
+@media (prefers-color-scheme: dark) { html[data-era="mac"], html[data-era="mac11"] { --bg: #1e1e1e; --surface: #2a2a2a; --chat-bg: #1e1e1e; --out: #0a84ff; } }
 
-html[data-era="android"], html[data-era="android12"] { --bg: #ffffff; --surface: #ffffff; --out: #d3e3fd; --on-out: #041e49; }
-@media (prefers-color-scheme: dark) { html[data-era="android"], html[data-era="android12"] { --bg: #131314; --surface: #131314; --out: #0842a0; --on-out: #d3e3fd; } }
+html[data-era="android"], html[data-era="android12"] { --bg: #ffffff; --surface: #f0f4f9; --chat-bg: #ffffff; --out: #d3e3fd; --on-out: #041e49; }
+@media (prefers-color-scheme: dark) { html[data-era="android"], html[data-era="android12"] { --bg: #131314; --surface: #1e1f20; --chat-bg: #131314; --out: #0842a0; --on-out: #d3e3fd; } }
 
 html[data-era="android12"] { --bg: #fffbfe; --out: #e8def8; --on-out: #1d192b; }
 @media (prefers-color-scheme: dark) { html[data-era="android12"] { --bg: #1c1b1f; --out: #4a4458; --on-out: #e8def8; } }

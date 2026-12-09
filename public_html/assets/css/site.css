@@ -23,6 +23,7 @@ html[data-looks] .look-only { display: block; }
 html[data-looks] .top .ends #looks { display: inline-block; }
 .look-panel { max-height: 480px; overflow-y: auto; }
 .look-group { display: block; margin: 14px 0 2px; font-size: 13px; font-weight: 700; color: #343434; }
+.look-fold > summary { cursor: pointer; }
 .look-row { display: block; padding: 10px 0; border-top: 1px solid #c6c6c6; cursor: pointer; }
 .look-row:first-child { border-top: 0; }
 .look-row input { margin: 0 10px 0 0; vertical-align: top; }

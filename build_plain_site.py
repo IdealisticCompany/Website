@@ -550,6 +550,7 @@ html[data-looks] .look-only {{ display: block; }}
 html[data-looks] .top .ends #looks {{ display: inline-block; }}
 .look-panel {{ max-height: 480px; overflow-y: auto; }}
 .look-group {{ display: block; margin: 14px 0 2px; font-size: 13px; font-weight: 700; color: #343434; }}
+.look-fold > summary {{ cursor: pointer; }}
 .look-row {{ display: block; padding: 10px 0; border-top: 1px solid #c6c6c6; cursor: pointer; }}
 .look-row:first-child {{ border-top: 0; }}
 .look-row input {{ margin: 0 10px 0 0; vertical-align: top; }}
@@ -1762,9 +1763,11 @@ def look_row(key, name, says, group="look"):
 def look_list(group="look"):
     """every look, by system: the device's own first"""
     parts = []
+    # each system's looks folded under its name, like a settings list; the one with the look in use opens (site.js)
     for system, looks in LOOKS:
-        head = f'<span class="look-group">{e(system)}</span>' if system not in ("Automatic", "Plain") else ""
-        parts.append(head + "".join(look_row(*look, group=group) for look in looks))
+        rows = "".join(look_row(*look, group=group) for look in looks)
+        parts.append(rows if system in ("Automatic", "Plain") else
+                     f'<details class="look-fold"><summary class="look-group">{e(system)}</summary>{rows}</details>')
     return f'<div class="look-list" role="radiogroup" aria-label="Look">{"".join(parts)}</div>'
 
 

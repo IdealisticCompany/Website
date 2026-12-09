@@ -25,6 +25,11 @@
   const room = document.getElementById('room');
 
   function fit() {
+    // in a system's look the stylesheet sizes it, in the look's own scale
+    if (document.documentElement.getAttribute('data-os')) {
+      room.style.height = '';
+      return;
+    }
     const top = room.getBoundingClientRect().top + window.pageYOffset;
     const above = top < window.innerHeight / 3 && window.innerWidth >= 700 ? top : 12;
     room.style.height = Math.max(440, window.innerHeight - above - 12) + 'px';
