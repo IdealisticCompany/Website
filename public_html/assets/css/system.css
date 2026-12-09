@@ -1,0 +1,312 @@
+/* each device's own look: iphone and ipad (ios 26), android (material 3 expressive), mac (macos 26), windows 11
+   (fluent), linux (gnome's adwaita). on top of site.css, only in browsers that know colour schemes (the <link>'s media
+   says so), and only once the page's first script said which system it is (html[data-os]). light or dark follows the
+   device. every colour, size and shape is a variable here, set per system, then the parts use them */
+
+/* ---------- each system's colours, type and shapes ---------- */
+html[data-os="ios"] {
+  --bg: #f2f2f7; --surface: #ffffff; --fill: rgba(120, 120, 128, 0.16); --field: rgba(118, 118, 128, 0.12);
+  --label: #000000; --label2: rgba(60, 60, 67, 0.6); --sep: rgba(60, 60, 67, 0.29);
+  --accent: #007aff; --on-accent: #ffffff; --link: #007aff; --tonal: rgba(0, 122, 255, 0.15); --on-tonal: #007aff;
+  --glass: rgba(255, 255, 255, 0.72); --glass-line: rgba(255, 255, 255, 0.6); --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  --bar: rgba(249, 249, 249, 0.94);
+  --font: -apple-system, "SF Pro Text", "SF Pro", system-ui, sans-serif; --text: 17px; --small: 13px;
+  --title: 34px; --title-w: 700; --title-ls: 0.01em; --h2: 22px; --h2-w: 700;
+  --r-card: 26px; --r-btn: 999px; --r-field: 12px; --r-small: 12px; --btn-h: 44px; --btn-w: 600;
+  --card-line: none; --card-shadow: none;
+  --soft: rgba(120, 120, 128, 0.16); --on-soft: #007aff; --soft-line: none;
+}
+html[data-os="android"] {
+  --bg: #f0f4f9; --surface: #ffffff; --fill: #e9eef6; --field: #e9eef6;
+  --label: #1f1f1f; --label2: #444746; --sep: #c4c7c5;
+  --accent: #0b57d0; --on-accent: #ffffff; --link: #0b57d0; --tonal: #d3e3fd; --on-tonal: #041e49;
+  --glass: #f0f4f9; --glass-line: transparent; --glass-shadow: none; --bar: #e9eef6;
+  --font: "Google Sans Flex", "Google Sans Text", "Google Sans", Roboto, "Roboto Flex", system-ui, sans-serif; --text: 16px; --small: 14px;
+  --title: 36px; --title-w: 500; --title-ls: 0; --h2: 24px; --h2-w: 500;
+  --r-card: 28px; --r-btn: 999px; --r-field: 16px; --r-small: 16px; --btn-h: 48px; --btn-w: 500;
+  --card-line: none; --card-shadow: none;
+  --soft: #d3e3fd; --on-soft: #041e49; --soft-line: none;
+}
+html[data-os="mac"] {
+  --bg: #f5f5f7; --surface: #ffffff; --fill: rgba(0, 0, 0, 0.05); --field: #ffffff;
+  --label: rgba(0, 0, 0, 0.85); --label2: rgba(0, 0, 0, 0.5); --sep: rgba(0, 0, 0, 0.1);
+  --accent: #007aff; --on-accent: #ffffff; --link: #0068da; --tonal: rgba(0, 122, 255, 0.12); --on-tonal: #0068da;
+  --glass: rgba(246, 246, 246, 0.72); --glass-line: rgba(255, 255, 255, 0.55); --glass-shadow: 0 10px 40px rgba(0, 0, 0, 0.16);
+  --bar: rgba(246, 246, 246, 0.8);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; --text: 14px; --small: 12px;
+  --title: 26px; --title-w: 700; --title-ls: 0; --h2: 17px; --h2-w: 600;
+  --r-card: 12px; --r-btn: 999px; --r-field: 7px; --r-small: 8px; --btn-h: 28px; --btn-w: 500;
+  --card-line: 0 0 0 0.5px rgba(0, 0, 0, 0.1); --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --soft: #ffffff; --on-soft: rgba(0, 0, 0, 0.85); --soft-line: 0 0 0 0.5px rgba(0, 0, 0, 0.18), 0 1px 1.5px rgba(0, 0, 0, 0.1);
+}
+html[data-os="windows"] {
+  --bg: #f3f3f3; --surface: rgba(255, 255, 255, 0.7); --fill: rgba(0, 0, 0, 0.0373); --field: rgba(255, 255, 255, 0.7);
+  --label: rgba(0, 0, 0, 0.896); --label2: rgba(0, 0, 0, 0.606); --sep: rgba(0, 0, 0, 0.0803);
+  --accent: #005fb8; --on-accent: #ffffff; --link: #005fb8; --tonal: rgba(0, 95, 184, 0.1); --on-tonal: #005fb8;
+  --glass: rgba(238, 238, 238, 0.86); --glass-line: rgba(0, 0, 0, 0.06); --glass-shadow: none; --bar: rgba(243, 243, 243, 0.86);
+  --font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; --text: 14px; --small: 12px;
+  --title: 28px; --title-w: 600; --title-ls: 0; --h2: 20px; --h2-w: 600;
+  --r-card: 8px; --r-btn: 4px; --r-field: 4px; --r-small: 4px; --btn-h: 32px; --btn-w: 400;
+  --card-line: 0 0 0 1px rgba(0, 0, 0, 0.0578); --card-shadow: none;
+  --soft: rgba(255, 255, 255, 0.7); --on-soft: rgba(0, 0, 0, 0.896); --soft-line: inset 0 0 0 1px rgba(0, 0, 0, 0.0578), inset 0 -1px 0 rgba(0, 0, 0, 0.1622);
+}
+html[data-os="gnome"] {
+  --bg: #fafafb; --surface: #ffffff; --fill: rgba(0, 0, 6, 0.08); --field: rgba(0, 0, 6, 0.06);
+  --label: rgba(0, 0, 6, 0.8); --label2: rgba(0, 0, 6, 0.55); --sep: rgba(0, 0, 6, 0.07);
+  --accent: #3584e4; --on-accent: #ffffff; --link: #1c71d8; --tonal: rgba(53, 132, 228, 0.15); --on-tonal: #1c71d8;
+  --glass: rgba(54, 54, 58, 0.86); --glass-line: transparent; --glass-shadow: 0 2px 10px rgba(0, 0, 0, 0.3); --bar: #ebebed;
+  --font: "Adwaita Sans", Cantarell, Inter, "Noto Sans", system-ui, sans-serif; --text: 15px; --small: 13px;
+  --title: 28px; --title-w: 800; --title-ls: 0; --h2: 20px; --h2-w: 700;
+  --r-card: 12px; --r-btn: 6px; --r-field: 6px; --r-small: 6px; --btn-h: 34px; --btn-w: 700;
+  --card-line: 0 0 0 1px rgba(0, 0, 6, 0.03); --card-shadow: 0 1px 3px 1px rgba(0, 0, 6, 0.07), 0 2px 6px 2px rgba(0, 0, 6, 0.03);
+  --soft: rgba(0, 0, 6, 0.08); --on-soft: rgba(0, 0, 6, 0.8); --soft-line: none;
+}
+/* the accent the person chose for their device, where the browser says it (safari, firefox) */
+@supports (color: AccentColor) {
+  html[data-os="mac"], html[data-os="windows"], html[data-os="gnome"] { --accent: AccentColor; --on-accent: AccentColorText; }
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-os="ios"] {
+    --bg: #000000; --surface: #1c1c1e; --fill: rgba(120, 120, 128, 0.32); --field: rgba(118, 118, 128, 0.24);
+    --label: #ffffff; --label2: rgba(235, 235, 245, 0.6); --sep: rgba(84, 84, 88, 0.65);
+    --accent: #0a84ff; --link: #0a84ff; --tonal: rgba(10, 132, 255, 0.22); --on-tonal: #0a84ff;
+    --glass: rgba(37, 37, 39, 0.72); --glass-line: rgba(255, 255, 255, 0.12); --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.5); --bar: rgba(22, 22, 23, 0.94);
+    --soft: rgba(120, 120, 128, 0.32); --on-soft: #0a84ff;
+  }
+  html[data-os="android"] {
+    --bg: #131314; --surface: #1e1f20; --fill: #282a2c; --field: #282a2c;
+    --label: #e3e3e3; --label2: #c4c7c5; --sep: #444746;
+    --accent: #a8c7fa; --on-accent: #062e6f; --link: #a8c7fa; --tonal: #004a77; --on-tonal: #c2e7ff;
+    --glass: #1e1f20; --bar: #1e1f20; --soft: #004a77; --on-soft: #c2e7ff;
+  }
+  html[data-os="mac"] {
+    --bg: #1e1e1e; --surface: #2a2a2a; --fill: rgba(255, 255, 255, 0.08); --field: rgba(255, 255, 255, 0.06);
+    --label: rgba(255, 255, 255, 0.85); --label2: rgba(255, 255, 255, 0.55); --sep: rgba(255, 255, 255, 0.1);
+    --accent: #0a84ff; --link: #419cff; --tonal: rgba(10, 132, 255, 0.24); --on-tonal: #419cff;
+    --glass: rgba(40, 40, 40, 0.72); --glass-line: rgba(255, 255, 255, 0.1); --glass-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); --bar: rgba(40, 40, 40, 0.8);
+    --card-line: 0 0 0 0.5px rgba(255, 255, 255, 0.08); --card-shadow: none;
+    --soft: rgba(255, 255, 255, 0.2); --on-soft: rgba(255, 255, 255, 0.85); --soft-line: 0 0 0 0.5px rgba(255, 255, 255, 0.1);
+  }
+  html[data-os="windows"] {
+    --bg: #202020; --surface: rgba(255, 255, 255, 0.0512); --fill: rgba(255, 255, 255, 0.0605); --field: rgba(255, 255, 255, 0.0605);
+    --label: #ffffff; --label2: rgba(255, 255, 255, 0.786); --sep: rgba(255, 255, 255, 0.0837);
+    --accent: #60cdff; --on-accent: #000000; --link: #60cdff; --tonal: rgba(96, 205, 255, 0.12); --on-tonal: #60cdff;
+    --glass: rgba(32, 32, 32, 0.86); --glass-line: rgba(255, 255, 255, 0.08); --bar: rgba(32, 32, 32, 0.86);
+    --card-line: 0 0 0 1px rgba(0, 0, 0, 0.1);
+    --soft: rgba(255, 255, 255, 0.0605); --on-soft: #ffffff; --soft-line: inset 0 0 0 1px rgba(255, 255, 255, 0.093), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  }
+  html[data-os="gnome"] {
+    --bg: #222226; --surface: #36363a; --fill: rgba(255, 255, 255, 0.1); --field: rgba(255, 255, 255, 0.08);
+    --label: #ffffff; --label2: rgba(255, 255, 255, 0.6); --sep: rgba(255, 255, 255, 0.1);
+    --link: #78aeed; --tonal: rgba(53, 132, 228, 0.25); --on-tonal: #78aeed;
+    --bar: #2e2e32; --card-line: none; --card-shadow: 0 1px 3px 1px rgba(0, 0, 6, 0.3);
+    --soft: rgba(255, 255, 255, 0.1); --on-soft: #ffffff;
+  }
+}
+
+/* ---------- the page ---------- */
+html[data-os] body {
+  background: var(--bg); color: var(--label); font-family: var(--font); font-size: var(--text);
+  -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
+}
+html[data-os] a { color: var(--link); }
+html[data-os] .muted, html[data-os] .muted a { color: var(--label2); }
+html[data-os] .small { font-size: var(--small); }
+html[data-os] ::selection { background: var(--tonal); }
+html[data-os] .hero h1 { font-size: var(--title); font-weight: var(--title-w); letter-spacing: var(--title-ls); line-height: 1.12; color: var(--label); }
+html[data-os] .hero h1 span { color: var(--label2); background: none; -webkit-text-fill-color: currentColor; }
+html[data-os] h2 { font-size: var(--h2); font-weight: var(--h2-w); letter-spacing: 0; color: var(--label); }
+html[data-os] .title { color: var(--label); }
+html[data-os] .label { color: var(--label2); letter-spacing: 0; }
+html[data-os] .intro, html[data-os] .lead { color: var(--label2); }
+html[data-os] .by, html[data-os] .by b { color: var(--label2); }
+
+/* lists and groups: what each system puts its content in */
+html[data-os] .card, html[data-os] .card.raised, html[data-os] .card.plain {
+  background: var(--surface); color: var(--label); border-radius: var(--r-card); box-shadow: var(--card-line), var(--card-shadow);
+}
+html[data-os="windows"] .card { -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); }
+html[data-os] .card .card { background: var(--fill); box-shadow: none; }
+
+/* buttons: the accent one, and the plain one */
+html[data-os] .btn, html[data-os] a.btn {
+  min-height: var(--btn-h); padding: 0 18px; border-radius: var(--r-btn); background: var(--accent); background-image: none;
+  color: var(--on-accent); font-weight: var(--btn-w); line-height: var(--btn-h); box-shadow: none; transform: none;
+  transition: filter 0.15s ease, background-color 0.15s ease;
+}
+html[data-os] .btn.s { min-height: calc(var(--btn-h) - 8px); line-height: calc(var(--btn-h) - 8px); padding: 0 14px; font-size: var(--small); }
+html[data-os] .btn:hover { transform: none; box-shadow: none; filter: brightness(1.06); }
+html[data-os] .btn:active { filter: brightness(0.92); }
+html[data-os] .btn.soft, html[data-os] a.btn.soft, html[data-os] .btn.plain, html[data-os] a.btn.plain {
+  background: var(--soft); color: var(--on-soft); box-shadow: var(--soft-line);
+}
+html[data-os] .btn.soft:hover, html[data-os] .btn.plain:hover { background: var(--soft); }
+html[data-os] .btn[aria-current] { background: var(--tonal); color: var(--on-tonal); }
+html[data-os] .round { background: var(--soft); color: var(--label); box-shadow: var(--soft-line); }
+html[data-os] .round.solid, html[data-os] .round.on { background: var(--accent); background-image: none; color: var(--on-accent); }
+html[data-os="windows"] .btn:not(.soft):not(.plain) { box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.4); }
+html[data-os="mac"] .btn:not(.soft):not(.plain) { box-shadow: 0 0.5px 1px rgba(0, 0, 0, 0.2), inset 0 0.5px 0 rgba(255, 255, 255, 0.25); }
+
+/* typing in: each system's field */
+html[data-os] .field, html[data-os] textarea.field, html[data-os] select {
+  background: var(--field); color: var(--label); border: 0; border-radius: var(--r-field); box-shadow: none;
+  font-size: max(16px, var(--text));
+}
+html[data-os] .field::placeholder { color: var(--label2); }
+html[data-os] .field:focus { outline: none; box-shadow: 0 0 0 3px var(--tonal); }
+html[data-os="android"] .field { box-shadow: inset 0 -1px 0 var(--label2); border-radius: 4px 4px 0 0; }
+html[data-os="android"] .field:focus { box-shadow: inset 0 -2px 0 var(--accent); background: var(--fill); }
+html[data-os="windows"] .field { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.0578), inset 0 -1px 0 rgba(0, 0, 0, 0.45); }
+html[data-os="windows"] .field:focus { background: var(--surface); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.0578), inset 0 -2px 0 var(--accent); }
+html[data-os="mac"] .field { box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.2), inset 0 0.5px 1px rgba(0, 0, 0, 0.06); }
+html[data-os="mac"] .field:focus { box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--accent) 40%, transparent); }
+html[data-os] input[type="checkbox"], html[data-os] input[type="radio"], html[data-os] input[type="range"], html[data-os] progress { accent-color: var(--accent); }
+
+/* ---------- ways around: which one shows ---------- */
+html[data-os][data-mode="page"][data-form="phone"] .sys-tabs { display: flex; }
+html[data-os][data-mode="page"]:not([data-form="phone"]) .sys-side { display: flex; }
+html[data-os][data-mode="app"] .sys-dock { display: flex; }
+/* the website's row of places and your account give way to them (the bell and help stay up top) */
+html[data-os] .top .nav, html[data-os] .top #you { display: none; }
+html[data-os] .top { display: flex; justify-content: flex-end; }
+
+/* ---------- the tab bar (phones, in the browser) ---------- */
+html[data-os] .sys-tabs {
+  position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; justify-content: space-around; align-items: stretch;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: var(--bar); box-shadow: 0 -0.5px 0 var(--sep);
+  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+}
+html[data-os] .sys-tabs a {
+  flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; padding: 4px 0;
+  color: var(--label2); text-decoration: none; font-size: 10px; font-weight: 600; line-height: 1.2; -webkit-tap-highlight-color: transparent;
+}
+html[data-os] .sys-tabs a svg { width: 26px; height: 26px; margin: 0 0 2px; }
+html[data-os] .sys-tabs a[aria-current] { color: var(--accent); }
+html[data-os][data-mode="page"][data-form="phone"] .page { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+/* iphone: ios 26's tab bar floats, a capsule of glass, the chosen one in a lighter pill */
+html[data-os="ios"] .sys-tabs {
+  left: 16px; right: 16px; bottom: max(14px, env(safe-area-inset-bottom)); padding: 4px; border-radius: 999px;
+  background: var(--glass); box-shadow: inset 0 0 0 0.5px var(--glass-line), var(--glass-shadow);
+}
+html[data-os="ios"] .sys-tabs a { border-radius: 999px; padding: 6px 0 5px; }
+html[data-os="ios"] .sys-tabs a[aria-current] { background: var(--fill); }
+/* android: the navigation bar, each icon in a pill when it's chosen */
+html[data-os="android"] .sys-tabs { padding: 12px 0 calc(16px + env(safe-area-inset-bottom)); box-shadow: none; }
+html[data-os="android"] .sys-tabs a { font-size: 12px; font-weight: 500; color: var(--label2); }
+html[data-os="android"] .sys-tabs a svg { box-sizing: content-box; width: 24px; height: 24px; padding: 4px 20px; margin: 0 0 4px; border-radius: 999px; }
+html[data-os="android"] .sys-tabs a[aria-current] { color: var(--label); font-weight: 700; }
+html[data-os="android"] .sys-tabs a[aria-current] svg { background: var(--tonal); color: var(--on-tonal); }
+
+/* ---------- the sidebar (tablets and computers, in the browser) ---------- */
+html[data-os] .sys-side {
+  position: fixed; z-index: 40; top: 0; bottom: 0; left: 0; width: 232px; box-sizing: border-box; flex-direction: column;
+  padding: 14px 10px calc(14px + env(safe-area-inset-bottom)); overflow-y: auto; background: var(--bar);
+  box-shadow: 0.5px 0 0 var(--sep);
+}
+html[data-os] .sys-side .sys-brand { padding: 10px 12px 14px; font-size: var(--small); font-weight: 700; color: var(--label2); }
+html[data-os] .sys-side .sys-gap { flex: 1 1 auto; }
+html[data-os] .sys-side a {
+  display: flex; align-items: center; min-height: 34px; margin: 1px 0; padding: 0 12px; border-radius: var(--r-small);
+  color: var(--label); text-decoration: none; font-size: var(--text); line-height: 1.2;
+}
+html[data-os] .sys-side a svg { flex: none; width: 20px; height: 20px; margin-right: 12px; color: var(--accent); }
+html[data-os] .sys-side a:hover { background: var(--fill); }
+html[data-os] .sys-side a[aria-current] { background: var(--fill); font-weight: 600; }
+html[data-os][data-mode="page"]:not([data-form="phone"]) .page { margin-left: 232px; }
+/* mac and ipad: the sidebar floats, a pane of glass with rounded corners */
+html[data-os="mac"] .sys-side, html[data-os="ios"] .sys-side {
+  top: 8px; bottom: 8px; left: 8px; width: 224px; border-radius: 18px; background: var(--glass);
+  box-shadow: inset 0 0 0 0.5px var(--glass-line), var(--glass-shadow);
+  -webkit-backdrop-filter: saturate(180%) blur(30px); backdrop-filter: saturate(180%) blur(30px);
+}
+html[data-os="mac"] .sys-side a { min-height: 28px; font-size: 13px; }
+html[data-os="mac"] .sys-side a svg { width: 16px; height: 16px; margin-right: 8px; }
+html[data-os="ios"] .sys-side { border-radius: 26px; }
+html[data-os="ios"] .sys-side a { min-height: 44px; border-radius: 999px; font-size: 17px; }
+html[data-os="ios"] .sys-side a[aria-current] { background: var(--accent); color: var(--on-accent); }
+html[data-os="ios"] .sys-side a[aria-current] svg { color: var(--on-accent); }
+/* windows: the navigation pane, on the window's own background, a small accent mark by the chosen one */
+html[data-os="windows"] .sys-side { background: transparent; box-shadow: none; padding-top: 10px; }
+html[data-os="windows"] .sys-side a { position: relative; min-height: 36px; padding: 0 12px; border-radius: 4px; font-size: 14px; }
+html[data-os="windows"] .sys-side a svg { width: 16px; height: 16px; margin-right: 14px; color: var(--label); }
+html[data-os="windows"] .sys-side a[aria-current] { font-weight: 400; }
+html[data-os="windows"] .sys-side a[aria-current]:before { content: ""; position: absolute; left: 0; top: 50%; width: 3px; height: 16px; margin-top: -8px; border-radius: 2px; background: var(--accent); }
+/* gnome: the sidebar of a split view */
+html[data-os="gnome"] .sys-side a { min-height: 38px; border-radius: 6px; }
+html[data-os="gnome"] .sys-side a svg { color: var(--label); width: 16px; height: 16px; }
+/* android tablets: the navigation rail, each icon over its name */
+html[data-os="android"] .sys-side { width: 96px; padding: 20px 0; align-items: center; background: var(--bg); box-shadow: none; }
+html[data-os="android"] .sys-side .sys-brand { display: none; }
+html[data-os="android"] .sys-side a { flex-direction: column; justify-content: center; width: 80px; min-height: 64px; padding: 0; background: none; font-size: 12px; font-weight: 500; text-align: center; color: var(--label2); }
+html[data-os="android"] .sys-side a span { display: block; max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-os="android"] .sys-side a svg { box-sizing: content-box; width: 24px; height: 24px; padding: 4px 16px; margin: 0 0 4px; border-radius: 999px; color: var(--label2); }
+html[data-os="android"] .sys-side a[aria-current] { color: var(--label); font-weight: 700; background: none; }
+html[data-os="android"] .sys-side a[aria-current] svg { background: var(--tonal); color: var(--on-tonal); }
+html[data-os="android"][data-mode="page"]:not([data-form="phone"]) .page { margin-left: 96px; }
+html[data-os="mac"][data-mode="page"]:not([data-form="phone"]) .page, html[data-os="ios"][data-mode="page"]:not([data-form="phone"]) .page { margin-left: 240px; }
+
+/* ---------- the dock (the installed app) ---------- */
+html[data-os] .sys-dock { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; justify-content: center; pointer-events: none; }
+html[data-os] .dock-shelf { display: flex; align-items: center; pointer-events: auto; }
+html[data-os] .sys-dock a { position: relative; display: block; text-decoration: none; -webkit-tap-highlight-color: transparent; transition: transform 0.18s ease; }
+html[data-os] .sys-dock .tile { display: block; }
+html[data-os] .sys-dock .dock-dot { display: none; }
+html[data-os][data-mode="app"] .page { padding-bottom: calc(120px + env(safe-area-inset-bottom)); }
+/* how many it holds: iphone 4, android phones 5, the rest all */
+html[data-os][data-form="phone"] .sys-dock .dock-big, html[data-os][data-form="phone"] .sys-dock .dock-android { display: none; }
+html[data-os="android"][data-form="phone"] .sys-dock .dock-android { display: block; }
+/* iphone: the dock, a slab of glass at the bottom, four icons spread across it */
+html[data-os="ios"][data-form="phone"] .dock-shelf {
+  justify-content: space-around; width: calc(100% - 20px); max-width: 420px; margin-bottom: max(10px, env(safe-area-inset-bottom));
+  padding: 14px 8px; border-radius: 36px; background: var(--glass);
+  box-shadow: inset 0 0 0 0.5px var(--glass-line), var(--glass-shadow); -webkit-backdrop-filter: saturate(180%) blur(28px); backdrop-filter: saturate(180%) blur(28px);
+}
+html[data-os="ios"] .sys-dock .tile { width: 62px; height: 62px; border-radius: 15px; }
+/* ipad, mac: a floating dock, centred, icons growing under the pointer, a dot under the open one */
+html[data-os="ios"][data-form="tablet"] .dock-shelf, html[data-os="mac"] .dock-shelf, html[data-os="android"][data-form="tablet"] .dock-shelf {
+  margin-bottom: max(8px, env(safe-area-inset-bottom)); padding: 8px 10px; border-radius: 26px; gap: 10px; background: var(--glass);
+  box-shadow: inset 0 0 0 0.5px var(--glass-line), var(--glass-shadow); -webkit-backdrop-filter: saturate(180%) blur(28px); backdrop-filter: saturate(180%) blur(28px);
+}
+html[data-os="mac"] .sys-dock .tile { width: 52px; height: 52px; border-radius: 12px; }
+html[data-os="ios"][data-form="tablet"] .sys-dock .tile { width: 58px; height: 58px; border-radius: 14px; }
+html[data-os="mac"] .sys-dock a:hover { transform: translateY(-8px) scale(1.18); }
+html[data-os="mac"] .sys-dock .dock-dot, html[data-os="gnome"] .sys-dock .dock-dot { position: absolute; left: 50%; bottom: -6px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--label); }
+html[data-os="mac"] .sys-dock a[aria-current] .dock-dot, html[data-os="gnome"] .sys-dock a[aria-current] .dock-dot { display: block; }
+/* android: the row of icons at the bottom, round ones */
+html[data-os="android"] .sys-dock .tile { width: 56px; height: 56px; border-radius: 50%; }
+html[data-os="android"][data-form="phone"] .dock-shelf {
+  justify-content: space-around; width: 100%; padding: 12px 8px calc(14px + env(safe-area-inset-bottom)); background: var(--bar);
+}
+/* windows: the taskbar, along the bottom, icons in its middle, the open one lit with an accent line under it */
+html[data-os="windows"] .dock-shelf {
+  justify-content: center; width: 100%; height: 48px; gap: 4px; background: var(--glass); box-shadow: 0 -1px 0 var(--glass-line);
+  -webkit-backdrop-filter: saturate(150%) blur(30px); backdrop-filter: saturate(150%) blur(30px);
+}
+html[data-os="windows"] .sys-dock a { width: 44px; height: 40px; border-radius: 4px; }
+html[data-os="windows"] .sys-dock a:hover, html[data-os="windows"] .sys-dock a[aria-current] { background: var(--fill); }
+html[data-os="windows"] .sys-dock .tile { width: 26px; height: 26px; margin: 7px auto; border-radius: 6px; }
+html[data-os="windows"] .sys-dock a[aria-current] .dock-dot { display: block; position: absolute; left: 50%; bottom: 2px; width: 16px; height: 3px; margin-left: -8px; border-radius: 2px; background: var(--accent); }
+html[data-os="windows"][data-mode="app"] .page { padding-bottom: 80px; }
+/* gnome: the dash, a dark rounded shelf at the bottom */
+html[data-os="gnome"] .dock-shelf { margin-bottom: 8px; padding: 8px; gap: 6px; border-radius: 22px; background: var(--glass); box-shadow: var(--glass-shadow); }
+html[data-os="gnome"] .sys-dock a { padding: 4px; border-radius: 12px; }
+html[data-os="gnome"] .sys-dock a:hover { background: rgba(255, 255, 255, 0.12); }
+html[data-os="gnome"] .sys-dock .tile { width: 48px; height: 48px; border-radius: 12px; }
+html[data-os="gnome"] .sys-dock .dock-dot { background: #ffffff; bottom: -2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-os] .sys-dock a, html[data-os] .btn { transition: none; }
+  html[data-os="mac"] .sys-dock a:hover { transform: none; }
+}
+
+/* ---------- the top: only the bell and help now, side by side, the way a system app's toolbar holds its buttons ---------- */
+html[data-os] .top .ends { position: static; display: flex; align-items: center; gap: 8px; width: auto; font-size: inherit; line-height: normal; }
+html[data-os] .top .ends .round { width: 36px; height: 36px; margin: 0; background: transparent; box-shadow: none; color: var(--label); }
+html[data-os] .top .ends .round svg, html[data-os] .top .ends #bell .bell-glyph { margin: 6px auto; }
+html[data-os] .click-spot { background: var(--fill); color: var(--accent); }
+html[data-os] .bell-count { border-color: var(--bg); }
+html[data-os] .bell-panel { background: var(--surface); color: var(--label); box-shadow: var(--card-line), 0 12px 40px rgba(0, 0, 0, 0.18); border-radius: var(--r-card); }
+html[data-os] .bell-panel .note a { color: var(--label); }
+html[data-os] .bell-panel .note a:hover, html[data-os] .bell-panel .note a:focus { background: var(--fill); }
+html[data-os] .note-icon { background: var(--fill); color: var(--accent); }

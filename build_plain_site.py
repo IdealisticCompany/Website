@@ -539,6 +539,8 @@ button, input, select, textarea {{ font-family: inherit; }}
 @media (min-width: 700px) {{ .page {{ padding: 0 28px 40px; }} }}
 @media (min-width: 1100px) {{ .page {{ padding: 0 48px 48px; }} }}
 .sprite {{ position: absolute; width: 0; height: 0; overflow: hidden; }}
+/* each device's ways around (system.css shows them): never here */
+.sys-side, .sys-tabs, .sys-dock {{ display: none; }}
 .calm * {{ animation: none !important; transition: none !important; }}
 
 /* the top: the places, then your account. our name is in each page's introduction (by iDEALISTIC®) */
@@ -1397,6 +1399,45 @@ ORGANIZATION = {"@type": "Organization", "name": COMPANY, "alternateName": BRAND
                             "postalCode": "11314", "addressCountry": "EE"}}
 
 
+# ---------- each device's own look (system.css): iphone and ipad, android, mac, windows, linux (gnome) ----------
+# a tiny script, before anything shows, says which system, which size and whether it's the installed app, on <html>:
+# data-os (ios, android, mac, windows, gnome), data-form (phone, tablet, desktop), data-mode (app, page). a look picked
+# on the account page wins over the device's. old browsers (internet explorer 11) skip it all and keep site.css alone:
+# system.css only loads where a colour scheme is known, which they don't know, and its rules all need data-os
+SYSTEM_DETECT = """(function () {
+  var d = document.documentElement, u = navigator.userAgent, p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+  var touch = navigator.maxTouchPoints || 0, os, form, picked = null, small, app;
+  if (!window.CSS || !CSS.supports || !CSS.supports('color', 'var(--a)')) return;
+  if (/iPhone|iPod/.test(u)) { os = 'ios'; form = 'phone'; }
+  else if (/iPad/.test(u) || (/Macintosh/.test(u) && touch > 1)) { os = 'ios'; form = 'tablet'; }
+  else if (/Android|CrOS/.test(u)) { os = 'android'; small = Math.min(screen.width, screen.height) < 600; form = /CrOS/.test(u) ? 'desktop' : small ? 'phone' : 'tablet'; }
+  else if (/Mac/i.test(p) || /Macintosh/.test(u)) { os = 'mac'; form = 'desktop'; }
+  else if (/Win/i.test(p) || /Windows/.test(u)) { os = 'windows'; form = 'desktop'; }
+  else { os = 'gnome'; form = 'desktop'; }
+  try { picked = localStorage.getItem('idealistic-look'); } catch (e) {}
+  if (picked && /^(ios|android|mac|windows|gnome)$/.test(picked)) os = picked;
+  app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  d.setAttribute('data-os', os);
+  d.setAttribute('data-form', form);
+  d.setAttribute('data-mode', app ? 'app' : 'page');
+  d.setAttribute('data-device', os === 'ios' && form === 'tablet' ? 'ipad' : os === 'ios' ? 'iphone' : os + '-' + form);
+  d.style.colorScheme = 'light dark';
+  // everything in proportion to the screen: a bigger one (the newer phones, tablets, screens) gets bigger everything,
+  // a smaller one smaller, against the size each look is drawn for. phones and tablets by their short side (the same
+  // turned sideways), computers by the window, again whenever it changes
+  function fit() {
+    var w = form === 'desktop' ? window.innerWidth : Math.min(screen.width, screen.height);
+    var base = form === 'phone' ? 393 : form === 'tablet' ? 820 : 1440;
+    var z = Math.max(form === 'desktop' ? 0.85 : 0.88, Math.min(form === 'desktop' ? 1.25 : 1.3, w / base));
+    d.style.zoom = Math.round(z * 100) / 100;
+  }
+  fit();
+  window.addEventListener('resize', fit);
+})();"""
+SYSTEM_HEAD = (f'<script>{SYSTEM_DETECT}</script>\n'
+               '    <link rel="stylesheet" href="/assets/css/system.css" media="(prefers-color-scheme: light), (prefers-color-scheme: dark)">')
+
+
 def head(title: str, description: str, path: str, *, index=True, extra="", look="") -> str:
     url = SITE + path
     robots = "index, follow" if index else "noindex, nofollow"
@@ -1406,7 +1447,7 @@ def head(title: str, description: str, path: str, *, index=True, extra="", look=
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>{BRAND}</title>
     <meta name="description" content="{e(description)}">
     <meta name="robots" content="{robots}">
@@ -1430,6 +1471,7 @@ def head(title: str, description: str, path: str, *, index=True, extra="", look=
     <meta name="twitter:title" content="{e(title)}">
     <meta name="twitter:description" content="{e(description)}">
     <link rel="stylesheet" href="/assets/css/site.css">
+    {SYSTEM_HEAD}
     <script src="/assets/js/site.js"></script>
 </head>
 <body{f' class="{look}"' if look else ""}>
@@ -1479,12 +1521,45 @@ def bell() -> tuple[str, str]:
     return button, panel
 
 
+# the system looks' ways around (system.css shows one, site.css none): a tab bar on phones' pages, a sidebar on bigger
+# screens' pages, and in the installed app a dock like the device's own, holding as many as it does (iphone 4,
+# android 5, the rest all). what doesn't fit is a list in your account
+SYS_PLACES = [  # key, name, short name (tab bar), address, tile colour, where it's in the dock
+    ("doremi", "doremi.chat", "Chat", "/", "doremi", "phone"),
+    ("sheer", "sheer.wtf", "sheer.wtf", "/sheer.wtf/", "sheer", "big"),
+    ("club", "Club", "Club", "/idealistic.club/", "club", "phone"),
+    ("shop", "Shop", "Shop", "/idealistic.shop/", "shop", "phone"),
+    ("ai", "AI", "AI", "/idealistic.ai/", "ai", "android"),
+    ("news", "News", "News", "/idealistic.news/", "blue", "big"),
+    ("faq", "Help", "Help", "/idealistic.help/", "work", "big"),
+    ("click", "Click", "Click", "/idealistic.click/", "email", "big"),
+    ("account", "Account", "Account", "/account/", "navy", "phone"),
+]
+SYS_TABS = ["doremi", "club", "shop", "ai", "account"]
+
+
+def system_nav(current: str = "") -> str:
+    cur = lambda key: CURRENT if key == current else ""
+    glyph = lambda key: icon("user") if key == "account" else icon(key)
+    tabs = "".join(f'<a href="{href}"{cur(key)}>{glyph(key)}<span>{e(short)}</span></a>'
+                   for key, name, short, href, grad, dock in SYS_PLACES if key in SYS_TABS)
+    side = "".join(f'<a href="{href}"{cur(key)}>{glyph(key)}<span>{wrappable(name)}</span></a>'
+                   for key, name, short, href, grad, dock in SYS_PLACES if key != "account")
+    you = f'<a href="/account/"{cur("account")}>{glyph("account")}<span>Account</span></a>'
+    dock = "".join(f'<a class="dock-{dock}" href="{href}"{cur(key)} aria-label="{e(name)}" title="{e(name)}">'
+                   f'{tile("user" if key == "account" else key, grad, 48)}<span class="dock-dot" aria-hidden="true"></span></a>'
+                   for key, name, short, href, grad, dock in SYS_PLACES)
+    return (f'<nav class="sys-side" aria-label="Places"><span class="sys-brand">{BRAND}</span>{side}<span class="sys-gap"></span>{you}</nav>\n'
+            f'<nav class="sys-tabs" aria-label="Places">{tabs}</nav>\n'
+            f'<nav class="sys-dock" aria-label="Places"><span class="dock-shelf">{dock}</span></nav>\n')
+
+
 def nav(current: str = "") -> str:
     """one row: the places, then the bell and your account (narrower, cells: icons named underneath)"""
     links = "".join(f'<a class="btn s soft" href="{e(href)}"{CURRENT if key == current else ""}>'
                      f'{icon(key)}<span class="nav-word">{wrappable(text)}</span></a>' for key, text, href in NAV if key not in OFF_NAV)
     ring, notes = bell()
-    return f"""<header class="top">
+    return f"""{system_nav(current)}<header class="top">
 <nav class="nav" aria-label="Main">{links}</nav>
 <span class="ends">{ring}<a class="round" id="help" href="/idealistic.help/" aria-label="Help" title="Help"{CURRENT if current == "faq" else ""}>{icon("faq")}</a><a class="round{" on" if current == "account" else ""}" id="you" href="/account/" aria-label="Your account" title="Your account"{CURRENT if current == "account" else ""}>{icon("user")}</a></span>
 {notes}
