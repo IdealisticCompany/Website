@@ -63,7 +63,7 @@ ErrorDocument 500 /500/index.html
     RewriteRule ^idealistic\.email(/.*)?$ /idealistic.help/ [R=301,L]
     RewriteRule ^email(/.*)?$ /idealistic.help/ [R=301,L]
     RewriteRule ^help/?$ /idealistic.help/ [R=301,L]
-    RewriteRule ^idealistic\.business(/.*)?$ /company/ [R=301,L]
+    RewriteRule ^idealistic\.business(/.*)?$ /about/ [R=301,L]
 
     # the shop. each domain we rent names on has its page (/shop/needs.mom/). any other address under it that isn't
     # a real file or folder is that page, the address left as it is, so /shop/needs.mom/alice/ offers the name alice

@@ -54,7 +54,7 @@ LEGAL_NAV = [
     ("terms_of_use", "Terms of Use", "/legal/terms_of_use/"),
     ("privacy_policy", "Privacy Policy", "/legal/privacy_policy/"),
     ("user_data_deletion", "Data deletion", "/legal/user_data_deletion/"),
-    ("company", "Company", "/company/"),
+    ("company", "Company", "/about/"),
 ]
 # ---------- what's ours: the help page's faq lists it all ----------
 # products that aren't out yet: their pages say coming soon
@@ -1394,7 +1394,7 @@ def muted(html, small=False) -> str:
 
 
 # our name, in each page's introduction: by iDEALISTIC®, to the company
-BY = f'<a class="by" href="/company/">by <b>{BRAND}</b></a>'
+BY = f'<a class="by" href="/about/">by <b>{BRAND}</b></a>'
 
 
 # click, here and there on every page: its icon, a tap away from the water. the page you were on comes with you,
@@ -2372,8 +2372,7 @@ def record_card(key, lab, heading, facts, action_text, href, note=""):
 {pill(action_text, href, icon_name="arrow")}""")
 
 
-def record_page(path, title, h1, lead, lab, heading, facts, action_text, href, description, more="", note=""):
-    key = "company" if "company" in path else "trademark"
+def record_page(path, title, h1, lead, lab, heading, facts, action_text, href, description, more="", note="", key="trademark"):
     inner = record_card(key, lab, heading, facts, action_text, href, note)
     legal_page(key, path, h1, lead, f'<div class="sp-16"></div><div class="prose">{inner}</div>{more}', description)
 
@@ -2809,16 +2808,28 @@ trademark_card = record_card("trademark", "Trademark", "The official record.",
                              [("Trademark", BRAND), ("Number", e(TRADEMARK_NUMBER)), ("Office", "EUIPO, European Union"), ("Owner", e(COMPANY))],
                              "View on EUIPO", TRADEMARK_URL,
                              f"{BRAND} is an EU trademark, registered with the European Union Intellectual Property Office (EUIPO).")
-record_page("/company/", "Company",
+# what the footer says, at the end of the about page (the company's): the system looks end pages with their content, the
+# plain look keeps the footer. the same words as the footer
+def about_cards():
+    def links(items):
+        return "".join(f'<li><a href="{e(href)}">{e(text)}</a></li>' for key, text, href in items)
+    lists = f'<nav class="foot-links" aria-label="More"><ul class="foot-list">{links(FOOT_NAV)}</ul><ul class="foot-list">{links(LEGAL_NAV)}</ul></nav>'
+    words = (f"<p>&copy; {YEAR} {e(COMPANY)}, a private limited company registered in Estonia under registry code {REGISTRY_CODE}, {e(ADDRESS)}. All rights reserved.</p>\n"
+             f"<p>{BRAND} is a trademark of {e(COMPANY)}, registered with the European Union Intellectual Property Office under no. {TRADEMARK_NUMBER}.</p>\n"
+             f'<p>In tribute to our creator: <a href="https://vagdedes.com"{NOOPENER}>Spartan AntiCheat</a>.</p>')
+    return f'<section class="section"><div class="about-app">{cards([lists, words], 420, "raised")}</div></section>'
+
+
+record_page("/about/", "Company",
             f"{e(COMPANY)}<br><span>Registered in Estonia.</span>",
             f"{BRAND} is made by {e(COMPANY)}, a company registered in the Estonian Business Register.",
             "Company", "The official record.",
             [("Name", e(COMPANY)), ("Registry code", e(REGISTRY_CODE)), ("VAT number", VAT_NUMBER), ("Address", e(ADDRESS))],
             "View in the Estonian Business Register", COMPANY_DETAILS,
             f"{COMPANY}, registry code {REGISTRY_CODE}, registered in Estonia, and {BRAND}, EU trademark no. {TRADEMARK_NUMBER}.",
-            f'<section class="section" id="trademark"><div class="prose">{trademark_card}</div></section>' + work_sections,
+            f'<section class="section" id="trademark"><div class="prose">{trademark_card}</div></section>' + work_sections + about_cards(),
             "A dormant company: it holds our rights and helps us with online distribution, and isn't meant to be used "
-            "for taxes. Its VAT number has expired and is shown only to identify it.")
+            "for taxes. Its VAT number has expired and is shown only to identify it.", key="company")
 
 
 
@@ -3574,20 +3585,6 @@ page("/account/", f"Your account | {BRAND}",
 <div id="look" class="look-only">{section("look", "Look", "Your device's, or another.", cards([look_box], 420, "raised"))}</div>
 <div class="look-only about-row"><a class="row-link" href="/about/">{icon("company")}<span>About</span></a></div>""", scripts=("account",), index=False)
 
-# ---------- About: what the footer says, as an app of its own (the system looks end pages with their content; the
-# plain look keeps the footer). the same words as the footer ----------
-def about_body():
-    def links(items):
-        return "".join(f'<li><a href="{e(href)}">{e(text)}</a></li>' for key, text, href in items)
-    lists = f'<nav class="foot-links" aria-label="More"><ul class="foot-list">{links(FOOT_NAV)}</ul><ul class="foot-list">{links(LEGAL_NAV)}</ul></nav>'
-    words = (f"<p>&copy; {YEAR} {e(COMPANY)}, a private limited company registered in Estonia under registry code {REGISTRY_CODE}, {e(ADDRESS)}. All rights reserved.</p>\n"
-             f"<p>{BRAND} is a trademark of {e(COMPANY)}, registered with the European Union Intellectual Property Office under no. {TRADEMARK_NUMBER}.</p>\n"
-             f'<p>In tribute to our creator: <a href="https://vagdedes.com"{NOOPENER}>Spartan AntiCheat</a>.</p>')
-    return (hero(None, f"About<br><span>{BRAND}</span>", "The company, the trademark and the legal pages.")
-            + f'<div class="about-app">{cards([lists, words], 420, "raised")}</div>')
-
-
-page("/about/", f"About | {BRAND}", f"About {BRAND}: the company, the trademark and the legal pages.", "about", about_body(), index=False)
 
 
 # the sitemap: every page that should be found
