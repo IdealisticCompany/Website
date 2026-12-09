@@ -39,6 +39,7 @@ YEAR = "2026"
 
 NAV = [
     ("doremi", "doremi.chat", "/"),
+    ("keeper", "idealistic.chat", "/idealistic.chat/"),
     ("sheer", "sheer.wtf", "/sheer.wtf/"),
     ("club", "Club", "/idealistic.club/"),
     ("shop", "Shop", "/idealistic.shop/"),
@@ -60,7 +61,7 @@ LEGAL_NAV = [
 # products that aren't out yet: their pages say coming soon
 COMING_SOON = ["sheer.wtf"]
 # our products first, then the rest by name
-PRODUCTS = ["doremi.chat"] + COMING_SOON
+PRODUCTS = ["doremi.chat", "idealistic.chat"] + COMING_SOON
 # domains we own and rent names on (Shop): each name is a subdomain, a directory and, if wanted, an email address
 # (alice.needs.mom, needs.mom/alice, alice@needs.mom). each has its page, /shop/<domain>/
 RENTALS = ["needs.mom", "dms.exposed", "cringe.rip", "argument.win"]
@@ -73,11 +74,10 @@ API_HOST = "api.doremi.chat"
 SIGNIN_EMAIL = "noreply@idealistic.company"
 # the domains we own that aren't in the navigation. add new ones here
 OTHER_DOMAINS = {"idealistic.company", "idealistic.email", "idealistic.ai", "idealistic.app", "idealistic.download",
-                 "idealistic.chat", "idealistic.business"}
+                 "idealistic.business"}
 # where a domain without a page of its own leads
 LEADS_TO = {"idealistic.business": "our company page"}
-# doremi.chat in groups, the topic keeper: its own page on idealistic.chat
-TOPIC_KEEPER = "idealistic.chat"
+# idealistic.chat, the topic keeper in telegram groups and discord channels: adding it to either
 TG_ADD = "https://t.me/IdealisticBot?startgroup=true&admin=delete_messages"
 DC_ADD = "https://discord.com/oauth2/authorize?client_id=1326362116747169792&scope=bot%20applications.commands&permissions=274878000128"
 # every domain we own: the navigation's (/<domain>/), doremi.chat, one per plan
@@ -90,7 +90,7 @@ OWNED_DOMAINS = sorted({path.strip("/") for _, _, path in NAV + LEGAL_NAV if re.
 def owned_line(domain):
     """a domain of ours, as a link: to its page here, or to the domain itself when it has none"""
     note = " (coming soon)" if domain in COMING_SOON else f" (leads to {LEADS_TO[domain]})" if domain in LEADS_TO else ""
-    href = "/" if domain == "doremi.chat" else f"/{domain}/" if domain not in OTHER_DOMAINS or domain == TOPIC_KEEPER else f"https://{domain}"
+    href = "/" if domain == "doremi.chat" else f"/{domain}/" if domain not in OTHER_DOMAINS else f"https://{domain}"
     out = f'<a href="{href}"{NOOPENER if href.startswith("http") else ""}>{domain}</a>'
     return out + note + (f", and {API_HOST}, its backend" if domain == "doremi.chat" else "")
 
@@ -475,6 +475,8 @@ ICONS.update({
     "back": '<path d="M19 12H5M11 6l-6 6 6 6"/>',
     "stop": '<rect x="7" y="7" width="10" height="10" rx="2"/>',
 })
+# idealistic.chat: a chat bubble, kept (a tick)
+ICONS["keeper"] = '<path d="M4 6.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-4 3.5v-3.5a2 2 0 0 1-2-2z"/><path d="m8.5 10.5 2.5 2.5 4.5-4.5"/>'
 ICONS["sheer"] = '<path d="M12 3.5 4.5 7.5l7.5 4 7.5-4z"/><path d="m4.5 12 7.5 4 7.5-4"/><path d="m4.5 16.5 7.5 4 7.5-4"/>'
 ICONS["argument"] = ('<path d="M3.5 6.5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-3.5 3v-3a2 2 0 0 1-2-2z"/>'
                      '<path d="M15.5 8.5h3a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2v3l-3.5-3h-3a2 2 0 0 1-2-2v-1"/>')
@@ -507,7 +509,7 @@ GRADS = {
     "discord": ["#7b84ff", "#4752e0"], "x": ["#3a3f47", "#0b0d10"], "free": ["#b8bec8", "#6e6e73"],
     "plus": ["#5cc0ff", "#1f8fd1"], "pro": ["#4f46e5", "#000080"], "vip": ["#f6c453", "#b7791f"],
     "red": ["#ff6b6b", "#c81e1e"], "mine": ["#2b6cf0", "#0a50d8"],
-    "sheer": ["#f9a8d4", "#db2777"], "argument": ["#fdba74", "#ea580c"], "shop": ["#fde047", "#ca8a04"],
+    "keeper": ["#5eead4", "#0d9488"], "sheer": ["#f9a8d4", "#db2777"], "argument": ["#fdba74", "#ea580c"], "shop": ["#fde047", "#ca8a04"],
     "navy": ["#26389c", "#000080", "#00002e"], "pink": ["#ff9fd0", "#e0338a"], "blue": ["#67d8ff", "#0284c7"],
 }
 # words in a plan's colour, light and dark
@@ -1733,12 +1735,12 @@ def wrappable(text):
 
 # the bell's notes, signed out: one per place, in its own words (its page's headline), each gone once you've been there
 # or said got it (site.js keeps which, on this browser). signed in, the bell is doremi.chat's notifications (chat.js)
-BELL_NOTES = {"doremi": "Meet people who love what you love.", "sheer": "Coming soon.",
+BELL_NOTES = {"doremi": "Meet people who love what you love.", "keeper": "Keeps your groups on their topic.", "sheer": "Coming soon.",
               "club": "Seven characters. One price, or none.", "shop": "A name of your own.", "news": "Straight from us.",
               "faq": "Questions and answers.", "ai": "In our products.", "click": "Make ripples."}
 # each place's version: a whole number from 0, raised by one whenever something's new there. everyone who saw an
 # older one gets its note again (site.js, by cookie, and with the account when signed in). 32 bits at most
-BELL_VERSIONS = {"doremi": 0, "sheer": 0, "club": 0, "shop": 0, "news": 0, "faq": 0, "ai": 0, "click": 0}
+BELL_VERSIONS = {"doremi": 0, "keeper": 0, "sheer": 0, "club": 0, "shop": 0, "news": 0, "faq": 0, "ai": 0, "click": 0}
 assert all(isinstance(v, int) and 0 <= v <= 0xFFFFFFFF for v in BELL_VERSIONS.values())
 
 
@@ -1772,6 +1774,7 @@ def bell() -> tuple[str, str]:
 # android 5, the rest all). what doesn't fit is a list in your account
 SYS_PLACES = [  # key, name, short name (tab bar), address, tile colour, where it's in the dock
     ("doremi", "doremi.chat", "Chat", "/", "doremi", "phone"),
+    ("keeper", "idealistic.chat", "idealistic.chat", "/idealistic.chat/", "keeper", "big"),
     ("sheer", "sheer.wtf", "sheer.wtf", "/sheer.wtf/", "sheer", "big"),
     ("club", "Club", "Club", "/idealistic.club/", "club", "phone"),
     ("shop", "Shop", "Shop", "/idealistic.shop/", "shop", "phone"),
@@ -1835,7 +1838,7 @@ def look_list(group="look"):
 # where each page sits: the places are the roots (no way back from them, as no app has one on its tabs), the rest go
 # back up to the page they belong to, named as it is: a story to news, a plan to the club, what the footer held to
 # about, about to your account
-ROOTS = {"/", "/doremi.chat/", "/sheer.wtf/", "/idealistic.club/", "/idealistic.shop/", "/idealistic.ai/", "/idealistic.news/",
+ROOTS = {"/", "/doremi.chat/", "/idealistic.chat/", "/sheer.wtf/", "/idealistic.club/", "/idealistic.shop/", "/idealistic.ai/", "/idealistic.news/",
          "/idealistic.help/", "/idealistic.click/", "/account/"}
 
 
@@ -1844,11 +1847,11 @@ def parent_of(path: str):
         return None
     if path == "/about/":
         return "/account/", "Account"
-    for start, name in (("/idealistic.news/", "News"), ("/doremi.chat/", "Chat"), ("/idealistic.chat/", "Chat"), ("/sheer.wtf/", "sheer.wtf"), ("/shop/", "Shop"),
+    for start, name in (("/idealistic.news/", "News"), ("/doremi.chat/", "Chat"), ("/idealistic.chat/", "idealistic.chat"), ("/sheer.wtf/", "sheer.wtf"), ("/shop/", "Shop"),
                         ("/idealistic.shop/", "Shop"), ("/idealistic.club/", "Club"), ("/idealistic.ai/", "AI"), ("/idealistic.help/", "Help"),
                         ("/idealistic.click/", "Click"), ("/account/", "Account")):
         if path.startswith(start):
-            return (start if start not in ("/doremi.chat/", "/idealistic.chat/") else "/"), name
+            return (start if start != "/doremi.chat/" else "/"), name
     if any(path == f"/idealistic.{plan}/" for plan in PLANS):
         return "/idealistic.club/", "Club"
     if path.strip("/").isdigit():
@@ -1954,7 +1957,7 @@ def version_assets(html: str) -> str:
 
 # where a mention goes: our places, the legal pages and every plan, by name. bare plan names (vip, red...) mean the
 # plan wherever they're written
-MENTIONS = [(r"(?<![\w.@/-])doremi\.chat(?![\w-])", "/"), (r"\bsheer\.wtf\b", "/sheer.wtf/"), (r"\bClub\b", "/idealistic.club/"),
+MENTIONS = [(r"(?<![\w.@/-])doremi\.chat(?![\w-])", "/"), (r"\bsheer\.wtf\b", "/sheer.wtf/"), (r"(?<![\w.@/-])idealistic\.chat(?![\w-])", "/idealistic.chat/"), (r"\bClub\b", "/idealistic.club/"),
             (r"\bShop\b", "/idealistic.shop/"), (r"\bDiscounts\b", "/idealistic.club/#discounts"), (r"\bSales\b", "/idealistic.help/#sales"),
             (r"\bHelp\b", "/idealistic.help/"), (r"\bContact\b", "/idealistic.help/#contact"), (r"\bTerms of Use\b", "/legal/terms_of_use/"),
             (r"\bPrivacy Policy\b", "/legal/privacy_policy/"), (r"\bFREE\b", "/idealistic.club/")]
@@ -2380,7 +2383,7 @@ KEEPER_STEPS = [
      "fits, often a doremi.chat channel about exactly that."),
     ("/topic off", "Or both, or neither.",
      "Reports with a nudge or a move: you hear about it, and it's handled. /topic off with reports on leaves it all to "
-     "you. What's never allowed is taken out wherever doremi.chat is, topic or not."),
+     "you. What's never allowed is taken out wherever idealistic.chat is, topic or not."),
     ("/topic list", "Be found.",
      "With an invite link, people on doremi.chat whose interests are close to your topic can find your group. "
      "/topic unlist stops it."),
@@ -2397,14 +2400,14 @@ def keeper_page():
 <a href="/idealistic.ai/#ai-and-statistics">AI and statistics</a>
 {add}""")
     private = card("""<span class="title">It keeps none of your messages.</span>
-<p class="muted">We keep only the topic, its embedding, numbers for how close recent messages were, and how many of each person's messages were off the topic or not allowed. Nobody needs a doremi.chat account, and it's only where an admin added it, which it says when it arrives.</p>
+<p class="muted">We keep only the topic, its embedding, numbers for how close recent messages were, and how many of each person's messages were off the topic or not allowed. Nobody needs an account, and it's only where an admin added it, which it says when it arrives.</p>
 <a href="/legal/privacy_policy/#groups">More in the Privacy Policy</a>""")
-    page("/idealistic.chat/", f"Topic keeper | {BRAND}",
-         "doremi.chat in your Telegram groups and Discord channels: set a topic, and it keeps them on it, by hand, automatically or both. Free.",
-         "doremi",
-         hero(None, "Topic keeper<br><span>Free, in your groups.</span>",
-              "doremi.chat keeps a Telegram group or a Discord channel on the topic its admins set: it helps you set "
-              "it, keep it, and handle whoever drifts off it, by hand, automatically, or both.", add)
+    page("/idealistic.chat/", f"idealistic.chat | {BRAND}",
+         "idealistic.chat, the topic keeper for Telegram groups and Discord channels: set a topic, and it keeps them on it, by hand, automatically or both. Free.",
+         "keeper",
+         hero(None, "idealistic.chat<br><span>Keeps your groups on their topic.</span>",
+              "A topic keeper for Telegram groups and Discord channels, free: it helps you set a topic, keep it, and "
+              "handle whoever drifts off it, by hand, automatically, or both.", add, art=tile("keeper", "keeper", 88))
          + section("how", "How it works", "Set a topic, and it's kept.", cards(steps, 300))
          + section("free", "Free", "Free for your groups.", columns([free, private], 330)))
 
@@ -2759,11 +2762,11 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
           "your account; we keep only that it happened, the kind and when, never the message. You can always ask a "
           "person to look at it again: reply to our message or email us.",
       ]),
-       ("groups", "doremi.chat in a group", [
-          "An admin of a Telegram group or a Discord server can add doremi.chat to keep it on a topic they set "
+       ("groups", "idealistic.chat in a group", [
+          "An admin of a Telegram group or a Discord server can add idealistic.chat, our topic keeper, to keep it on a topic they set "
           "(<code>/topic</code>). Then every message in that group or channel is turned into an embedding (see Matching and AI) "
           "and compared with the topic and with what’s never allowed. You don’t need a doremi.chat account for this, and "
-          "it happens only where an admin added it, which doremi.chat says in the group when it arrives.",
+          "it happens only where an admin added it, which idealistic.chat says in the group when it arrives.",
           "We don’t keep the messages. We keep only the topic, its embedding, numbers for how close recent messages were, "
           "and how many of each person’s messages were off the topic or not allowed, by their Telegram or Discord user id. "
           "A message far from the topic may get a short reply that disappears, or, if the admin chose it, be taken out of "
@@ -2771,7 +2774,7 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
           "on reports, that admin is told privately when a message is off the topic: who wrote it, what it said, how many "
           "of theirs were, and its link.",
           "Admins can let doremi.chat point people to their group, with an invite link: then its topic is shown to "
-          "people whose interests are close to it. Removing doremi.chat from the group stops all of this.",
+          "people whose interests are close to it. Removing idealistic.chat from the group stops all of this.",
       ]),
        ("who-sees-it", "Who can see your data", [
           "<strong>Other people:</strong> the people in a channel see what you post there, but not your phone "

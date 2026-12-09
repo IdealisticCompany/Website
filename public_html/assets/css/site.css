@@ -227,6 +227,7 @@ a.btn, a.btn:visited { color: #ffffff; }
 .bg-vip { background: #b7791f; background: linear-gradient(180deg, #f6c453, #b7791f); }
 .bg-red { background: #c81e1e; background: linear-gradient(180deg, #ff6b6b, #c81e1e); }
 .bg-mine { background: #0a50d8; background: linear-gradient(180deg, #2b6cf0, #0a50d8); }
+.bg-keeper { background: #0d9488; background: linear-gradient(180deg, #5eead4, #0d9488); }
 .bg-sheer { background: #db2777; background: linear-gradient(180deg, #f9a8d4, #db2777); }
 .bg-argument { background: #ea580c; background: linear-gradient(180deg, #fdba74, #ea580c); }
 .bg-shop { background: #ca8a04; background: linear-gradient(180deg, #fde047, #ca8a04); }
