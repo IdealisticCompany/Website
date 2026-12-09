@@ -544,7 +544,7 @@ button, input, select, textarea {{ font-family: inherit; }}
 @media (min-width: 1100px) {{ .page {{ padding: 0 48px 48px; }} }}
 .sprite {{ position: absolute; width: 0; height: 0; overflow: hidden; }}
 /* each device's ways around (system.css shows them): never here */
-.sys-side, .sys-tabs, .sys-dock, .sys-window, .sys-home {{ display: none; }}
+.sys-side, .sys-tabs, .sys-window, .sys-home {{ display: none; }}
 .look-only {{ display: none; }}
 html[data-looks] .look-only {{ display: block; }}
 html[data-looks] .top .ends #looks {{ display: inline-block; }}
@@ -554,7 +554,6 @@ html[data-looks] .top .ends #looks {{ display: inline-block; }}
 .look-row.look-off {{ opacity: 0.45; }}
 .hero .h-title {{ font-weight: inherit; }}
 /* home, plainly: the widgets as cards, the apps as a row of icons with their names. the bar is the looks' */
-.home-bar {{ display: none; }}
 .home {{ padding: 24px 0; }}
 .home-widgets {{ margin: 0 -8px; }}
 .widget {{ display: inline-block; box-sizing: border-box; width: 300px; max-width: 100%; min-height: 120px; margin: 0 8px 16px; padding: 16px 18px; vertical-align: top;
@@ -819,8 +818,6 @@ p:empty {{ margin: 0; }}
 .columns.wide {{ column-width: 460px; }}
 .columns > * {{ display: block; width: 100%; box-sizing: border-box; margin: 0 0 20px; break-inside: avoid; page-break-inside: avoid; }}
 .columns.narrow > * {{ margin: 0 0 6px; }}
-
-/* the apps, as a dock */
 
 /* the footer: plain, small, serious, in its grey box */
 .foot {{ margin-top: 56px; font-size: 13px; line-height: 1.6; color: #343434; }}
@@ -1490,14 +1487,16 @@ SYSTEM_DETECT = """(function () {
   if (own) era = own;
   else if (family === 'ios') {
     v = num(/OS (\d+)_/);
-    era = modern && CSS.supports('anchor-name', '--a') ? 'ios' : v >= 26 ? 'ios' : v >= 13 ? 'ios18' : v >= 7 || !v ? 'ios7' : 'ios6';
+    // safari's own version still says which (since 26 the system's in its user agent is frozen at 18)
+    var safariV = num(/Version\/(\d+)/);
+    era = modern && CSS.supports('anchor-name', '--a') ? (safariV === 26 ? 'ios26' : 'ios') : v >= 26 ? 'ios' : v >= 13 ? 'ios18' : v >= 7 || !v ? 'ios7' : 'ios6';
   } else if (family === 'android') {
     v = num(/Android (\d+)/);
     era = /CrOS/.test(u) ? 'chromeos' : /HarmonyOS|OpenHarmony|ArkWeb/.test(u) ? 'harmony' : /Android 10; K\)/.test(u) || !v ? (samsung ? 'oneui' : 'android') : androidEra(v);
   } else if (family === 'mac') {
     v = num(/Mac OS X 10[_.](\d+)/);
     if (v && v <= 9) era = 'macaqua';
-    else if (safariOnly) { v = num(/Version\/(\d+)/); era = v >= 26 ? 'mac' : v >= 14 ? 'mac11' : v >= 10 ? 'mac10' : 'macaqua'; }
+    else if (safariOnly) { v = num(/Version\/(\d+)/); era = v >= 27 ? 'mac' : v >= 26 ? 'mac26' : v >= 14 ? 'mac11' : v >= 10 ? 'mac10' : 'macaqua'; }
     else era = 'mac';
   } else if (family === 'windows') {
     v = num(/Windows NT (\d+\.\d+)/);
@@ -1521,9 +1520,9 @@ SYSTEM_DETECT = """(function () {
   // looks; tablets theirs (ipads, android tablets, e-readers, windows 8's and chromeos' tablets); computers and tvs
   // are wide, so each other's (a macbook can be an xbox, never an iphone). the newer looks want a browser that draws
   // them; the older eras draw anywhere
-  var TALL = /^(ios|ios18|ios7|ios6|android|android12|android5|android4|oneui|harmony|winphone|blackberry|symbian|palm)$/;
-  var SQUARE = /^(ios|ios18|ios7|ios6|android|android12|android5|android4|oneui|harmony|blackberry|palm|kindle|windows8|chromeos)$/;
-  var WIDE = /^(mac|mac11|mac10|macaqua|mac9|system7|windows|windows10|windows8|windows7|vista|windowsxp|windows98|windows95|chromeos|gnome|gnome3|ubuntu|fedora|kde|mint|elementary|xfce|tvos|googletv|tizen|lgtv|playstation|xbox|switch)$/;
+  var TALL = /^(ios|ios26|ios18|ios7|ios6|android|android12|android5|android4|oneui|harmony|winphone|blackberry|symbian|palm)$/;
+  var SQUARE = /^(ios|ios26|ios18|ios7|ios6|android|android12|android5|android4|oneui|harmony|blackberry|palm|kindle|windows8|chromeos)$/;
+  var WIDE = /^(mac|mac26|mac11|mac10|macaqua|mac9|system7|windows|windows10|windows8|windows7|vista|windowsxp|windows98|windows95|chromeos|gnome|gnome3|ubuntu|fedora|kde|mint|elementary|xfce|tvos|googletv|tizen|lgtv|playstation|xbox|switch)$/;
   function fits(look) {
     if (!look || look === 'plain' || look === era) return true;
     if (!RETRO.test(look) && !modern) return false;
@@ -1564,7 +1563,7 @@ SYSTEM_DETECT = """(function () {
       if (!RETRO.test(look)) { d.setAttribute('data-era', look); d.style.colorScheme = 'light dark'; }
       d.setAttribute('data-form', form);
       // installed or in the browser, an app finds its way around the same: phones by the tab bar, the rest by the
-      // sidebar. the dock is the home screen's, where its system has one
+      // sidebar. no dock, taskbar or menu bar of ours: the device has its own, and one inside it would only confuse
       d.setAttribute('data-mode', 'page');
       if (app) d.setAttribute('data-installed', '');
       if (fold) d.setAttribute('data-fold', fold);
@@ -1574,7 +1573,7 @@ SYSTEM_DETECT = """(function () {
     tint();
   }
   // the browser's own bar takes the look's background, light or dark with the device
-  var BG = {ios: ['#f2f2f7', '#000000'], ios18: ['#f2f2f7', '#000000'], ios7: ['#f7f7f7', '#f7f7f7'], ios6: ['#6d84a2', '#6d84a2'],
+  var BG = {ios: ['#f2f2f7', '#000000'], ios26: ['#f2f2f7', '#000000'], mac26: ['#f5f5f7', '#1e1e1e'], ios18: ['#f2f2f7', '#000000'], ios7: ['#f7f7f7', '#f7f7f7'], ios6: ['#6d84a2', '#6d84a2'],
     android: ['#f0f4f9', '#131314'], android12: ['#fdfbff', '#1b1b1f'], android5: ['#3f51b5', '#3f51b5'], android4: ['#000000', '#000000'],
     mac: ['#f5f5f7', '#1e1e1e'], mac11: ['#ececec', '#1e1e1e'], mac10: ['#ececec', '#ececec'], macaqua: ['#e8e8e8', '#e8e8e8'],
     windows: ['#f3f3f3', '#202020'], windows10: ['#f2f2f2', '#1f1f1f'], windows7: ['#b9d1ea', '#b9d1ea'], windowsxp: ['#0a246a', '#0a246a'],
@@ -1611,7 +1610,7 @@ SYSTEM_DETECT = """(function () {
       if (own) return;
       if (/^SM-/.test(h.model || '')) samsung = true;
       if (family === 'windows') era = n >= 13 ? 'windows' : n >= 1 ? 'windows10' : n >= 0.2 ? 'windows8' : 'windows7';
-      else if (family === 'mac') era = n >= 26 ? 'mac' : n >= 11 ? 'mac11' : minor <= 9 ? 'macaqua' : 'mac10';
+      else if (family === 'mac') era = n >= 27 ? 'mac' : n >= 26 ? 'mac26' : n >= 11 ? 'mac11' : minor <= 9 ? 'macaqua' : 'mac10';
       else if (n) era = androidEra(n);
       try { store.setItem('idealistic-era', era); } catch (e) {}
       d.setAttribute('data-looks', era);
@@ -1625,8 +1624,8 @@ SYSTEM_DETECT = """(function () {
   }
   if (window.addEventListener) window.addEventListener('resize', reshape);
   if (navigator.devicePosture && navigator.devicePosture.addEventListener) navigator.devicePosture.addEventListener('change', reshape);
-  // going from page to page the way the device does (system.css draws it): between the places in the tab bar, sidebar
-  // or dock it's a tab switch, deeper in it's pushed in from the side, and back it's popped off. said before the new
+  // going from page to page the way the device does (system.css draws it): between the places in the tab bar or sidebar
+  // it's a tab switch, deeper in it's pushed in from the side, and back it's popped off. said before the new
   // page shows, so it's here and not in site.js
   function depth(path) { var n = 0, parts = path.split('/'), i; for (i = 0; i < parts.length; i++) if (parts[i]) n++; return n; }
   if (window.addEventListener) window.addEventListener('pagereveal', function (event) {
@@ -1693,7 +1692,7 @@ def head(title: str, description: str, path: str, *, index=True, extra="", look=
     <meta name="twitter:image" content="{SITE}/assets/img/share.png">
     <meta name="twitter:title" content="{e(title)}">
     <meta name="twitter:description" content="{e(description)}">
-    <style>[hidden], .sys-side, .sys-tabs, .sys-dock, .sys-window, .sys-home, #looks {{ display: none; }}</style>
+    <style>[hidden], .sys-side, .sys-tabs, .sys-window, .sys-home, #looks {{ display: none; }}</style>
     <link rel="stylesheet" href="/assets/css/site.css" media="only all">
     {SYSTEM_HEAD.replace('__PLACES__', _json.dumps([place[3] for place in SYS_PLACES]))}
 {app_css(path)}
@@ -1768,25 +1767,21 @@ def system_nav(current: str = "") -> str:
     glyph = lambda key: icon("user") if key == "account" else icon(key)
     tabs = "".join(f'<a href="{href}"{cur(key)}>{glyph(key)}<span>{e(short)}</span></a>'
                    for key, name, short, href, grad, dock in SYS_PLACES if key in SYS_TABS)
-    side = "".join(f'<a href="{href}"{cur(key)}>{glyph(key)}<span>{wrappable(name)}</span></a>'
+    # each place's own colour, for the systems whose sidebars colour their icons (macos 27)
+    side = "".join(f'<a href="{href}"{cur(key)} style="--tint: {GRADS[grad][1]}">{glyph(key)}<span>{wrappable(name)}</span></a>'
                    for key, name, short, href, grad, dock in SYS_PLACES if key != "account")
-    you = f'<a href="/account/"{cur("account")}>{glyph("account")}<span>Account</span></a>'
-    dock = "".join(f'<a class="dock-{dock}" href="{href}"{cur(key)} aria-label="{e(name)}" title="{e(name)}">'
-                   f'{tile("user" if key == "account" else key, grad, 48)}<span class="dock-name" aria-hidden="true">{e(short)}</span>'
-                   f'<span class="dock-dot" aria-hidden="true"></span></a>'
-                   for key, name, short, href, grad, dock in SYS_PLACES)
+    you = f'<a href="/account/"{cur("account")} style="--tint: {GRADS["navy"][1]}">{glyph("account")}<span>Account</span></a>'
     return (f'<nav class="sys-side" aria-label="Places"><span class="sys-brand">{BRAND}</span>{side}<span class="sys-gap"></span>{you}</nav>\n'
-            f'<nav class="sys-tabs" aria-label="Places">{tabs}</nav>\n'
-            f'<nav class="sys-dock" aria-label="Places"><span class="dock-shelf">{dock}</span></nav>\n')
+            f'<nav class="sys-tabs" aria-label="Places">{tabs}</nav>\n')
 
 
 # the look, picked on this device and kept on it: none picked is always the device's own (site.js fills in which)
 LOOKS = [("Automatic", [("", "Automatic", "This device's own.")]),
-         ("iPhone and iPad", [("ios", "iOS 26", ""), ("ios18", "iOS 13 to 18", ""), ("ios7", "iOS 7 to 12", ""), ("ios6", "iOS 6 and earlier", "")]),
+         ("iPhone and iPad", [("ios", "iOS 27", ""), ("ios26", "iOS 26", ""), ("ios18", "iOS 13 to 18", ""), ("ios7", "iOS 7 to 12", ""), ("ios6", "iOS 6 and earlier", "")]),
          ("Android", [("android", "Android 14 and later", ""), ("android12", "Android 12 and 13", ""), ("android5", "Android 5 to 11", ""), ("android4", "Android 4", ""),
                       ("oneui", "Samsung One UI", ""), ("harmony", "HarmonyOS", "")]),
          ("Other phones", [("winphone", "Windows Phone", ""), ("blackberry", "BlackBerry", ""), ("symbian", "Symbian", ""), ("palm", "Palm webOS", "")]),
-         ("Mac", [("mac", "macOS 26", ""), ("mac11", "macOS 11 to 15", ""), ("mac10", "OS X 10.10 to macOS 10.15", ""), ("macaqua", "Mac OS X 10.9 and earlier", ""),
+         ("Mac", [("mac", "macOS 27", ""), ("mac26", "macOS 26", ""), ("mac11", "macOS 11 to 15", ""), ("mac10", "OS X 10.10 to macOS 10.15", ""), ("macaqua", "Mac OS X 10.9 and earlier", ""),
                   ("mac9", "Mac OS 8 and 9", ""), ("system7", "System 7", "")]),
          ("Windows", [("windows", "Windows 11", ""), ("windows10", "Windows 10", ""), ("windows8", "Windows 8 and 8.1", ""), ("windows7", "Windows 7", ""),
                       ("vista", "Windows Vista", ""), ("windowsxp", "Windows XP", ""), ("windows98", "Windows 98, ME and 2000", ""), ("windows95", "Windows 95", "")]),
@@ -3566,7 +3561,6 @@ def home_body():
                      for key, text, href in NAV if key in BELL_NOTES][:3])
     plans = "".join(f'<span class="plan-note bg-{p}">{PLAN_NOTE[p]}</span>' for p in PLANS)
     return f"""<div class="home" id="home">
-<div class="home-bar" aria-hidden="true"><span class="home-mark">{BRAND}</span><span class="home-clock" data-clock="bar"></span></div>
 <div class="home-widgets">
 <div class="widget w-clock"><time class="w-time" data-clock="time"></time><span class="w-date" data-clock="date"></span></div>
 <a class="widget w-news" href="/idealistic.news/{e(slug)}/"><span class="label">News</span><b>{e(title)}</b><span class="muted small">{e(summary)}</span></a>

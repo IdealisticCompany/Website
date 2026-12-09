@@ -4,11 +4,11 @@
    the older eras plainly, so their own browsers draw them too */
 
 /* apple intelligence: the light that runs orange to pink to violet to blue round the edge */
-html[data-era="ios"], html[data-era="ios18"] { --accent: #8e5cf7; --tonal: rgba(142, 92, 247, 0.14); --on-tonal: #7a3ff0; }
-@media (prefers-color-scheme: dark) { html[data-era="ios"], html[data-era="ios18"] { --accent: #a98bff; --tonal: rgba(169, 139, 255, 0.2); --on-tonal: #c7b3ff; } }
+html[data-era="ios"], html[data-era="ios26"], html[data-era="ios18"] { --accent: #8e5cf7; --tonal: rgba(142, 92, 247, 0.14); --on-tonal: #7a3ff0; }
+@media (prefers-color-scheme: dark) { html[data-era="ios"], html[data-era="ios26"], html[data-era="ios18"] { --accent: #a98bff; --tonal: rgba(169, 139, 255, 0.2); --on-tonal: #c7b3ff; } }
 
-html[data-era="mac"], html[data-era="mac11"] { --accent: #8e5cf7; --tonal: rgba(142, 92, 247, 0.12); --on-tonal: #7a3ff0; }
-@media (prefers-color-scheme: dark) { html[data-era="mac"], html[data-era="mac11"] { --accent: #a98bff; --tonal: rgba(169, 139, 255, 0.18); --on-tonal: #c7b3ff; } }
+html[data-era="mac"], html[data-era="mac26"], html[data-era="mac11"] { --accent: #8e5cf7; --tonal: rgba(142, 92, 247, 0.12); --on-tonal: #7a3ff0; }
+@media (prefers-color-scheme: dark) { html[data-era="mac"], html[data-era="mac26"], html[data-era="mac11"] { --accent: #a98bff; --tonal: rgba(169, 139, 255, 0.18); --on-tonal: #c7b3ff; } }
 
 html[data-os="ios"] .hero .accent, html[data-os="mac"] .hero .accent { background: linear-gradient(90deg, #ff9500, #ff2d55, #af52de, #007aff); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
 html[data-os="ios"] .card, html[data-os="mac"] .card { box-shadow: 0 0 0 1.5px rgba(175, 82, 222, 0.35), 0 6px 24px rgba(255, 45, 85, 0.08); }

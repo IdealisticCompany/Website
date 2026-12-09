@@ -3,8 +3,8 @@
    only on this app's pages, after system.css and retro.css. the newer looks by their variables (light and dark),
    the older eras plainly, so their own browsers draw them too */
 
-html[data-era="ios"], html[data-era="ios18"] { --bg: #ffffff; --surface: #f2f2f7; }
-@media (prefers-color-scheme: dark) { html[data-era="ios"], html[data-era="ios18"] { --bg: #000000; --surface: #1c1c1e; } }
+html[data-era="ios"], html[data-era="ios26"], html[data-era="ios18"] { --bg: #ffffff; --surface: #f2f2f7; }
+@media (prefers-color-scheme: dark) { html[data-era="ios"], html[data-era="ios26"], html[data-era="ios18"] { --bg: #000000; --surface: #1c1c1e; } }
 
 html[data-era="android"], html[data-era="android12"] { --accent: #01875f; --link: #01875f; --tonal: #c4eed0; --on-tonal: #072711; --soft: #c4eed0; --on-soft: #072711; }
 @media (prefers-color-scheme: dark) { html[data-era="android"], html[data-era="android12"] { --accent: #7ad6a0; --link: #7ad6a0; --on-accent: #003920; --tonal: #0f5132; --on-tonal: #c4eed0; --soft: #0f5132; --on-soft: #c4eed0; } }

@@ -245,56 +245,13 @@ html[data-os="android"] .sys-side a[aria-current] svg { background: var(--tonal)
 html[data-os="android"][data-mode="page"]:not([data-form="phone"]) .page { margin-left: 96px; }
 html[data-os="mac"][data-mode="page"]:not([data-form="phone"]) .page, html[data-os="ios"][data-mode="page"]:not([data-form="phone"]) .page { margin-left: 240px; }
 
-/* ---------- the dock (the installed app) ---------- */
-html[data-os] .sys-dock { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; justify-content: center; pointer-events: none; }
-html[data-os] .dock-shelf { display: flex; align-items: center; pointer-events: auto; }
-html[data-os] .sys-dock a { position: relative; display: block; text-decoration: none; -webkit-tap-highlight-color: transparent; transition: transform 0.18s ease; }
-html[data-os] .sys-dock .tile { display: block; }
-html[data-os] .sys-dock .dock-dot { display: none; }
-/* how many it holds: iphone 4, android phones 5, the rest all */
-html[data-os][data-form="phone"] .sys-dock .dock-big, html[data-os][data-form="phone"] .sys-dock .dock-android { display: none; }
-html[data-os="android"][data-form="phone"] .sys-dock .dock-android { display: block; }
-/* iphone: the dock, a slab of glass at the bottom, four icons spread across it */
-html[data-os="ios"][data-form="phone"] .dock-shelf {
-  justify-content: space-around; width: calc(100% - 20px); max-width: 420px; margin-bottom: max(10px, env(safe-area-inset-bottom));
-  padding: 14px 8px; border-radius: 36px; background: var(--glass);
-  box-shadow: inset 0 0 0 0.5px var(--glass-line), var(--glass-shadow); -webkit-backdrop-filter: saturate(180%) blur(28px); backdrop-filter: saturate(180%) blur(28px);
-}
-html[data-os="ios"] .sys-dock .tile { width: 62px; height: 62px; border-radius: 15px; }
-/* ipad, mac: a floating dock, centred, icons growing under the pointer, a dot under the open one */
-html[data-os="ios"][data-form="tablet"] .dock-shelf, html[data-os="mac"] .dock-shelf, html[data-os="android"][data-form="tablet"] .dock-shelf {
-  margin-bottom: max(8px, env(safe-area-inset-bottom)); padding: 8px 10px; border-radius: 26px; gap: 10px; background: var(--glass);
-  box-shadow: inset 0 0 0 0.5px var(--glass-line), var(--glass-shadow); -webkit-backdrop-filter: saturate(180%) blur(28px); backdrop-filter: saturate(180%) blur(28px);
-}
-html[data-os="mac"] .sys-dock .tile { width: 52px; height: 52px; border-radius: 12px; }
-html[data-os="ios"][data-form="tablet"] .sys-dock .tile { width: 58px; height: 58px; border-radius: 14px; }
-html[data-os="mac"] .sys-dock a:hover { transform: translateY(-8px) scale(1.18); }
-html[data-os="mac"] .sys-dock .dock-dot, html[data-os="gnome"] .sys-dock .dock-dot { position: absolute; left: 50%; bottom: -6px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--label); }
-html[data-os="mac"] .sys-dock a[aria-current] .dock-dot, html[data-os="gnome"] .sys-dock a[aria-current] .dock-dot { display: block; }
 /* android: the row of icons at the bottom, round ones */
-html[data-os="android"] .sys-dock .tile { width: 56px; height: 56px; border-radius: 50%; }
-html[data-os="android"][data-form="phone"] .dock-shelf {
-  justify-content: space-around; width: 100%; padding: 12px 8px calc(14px + env(safe-area-inset-bottom)); background: var(--bar);
-}
-/* windows: the taskbar, along the bottom, icons in its middle, the open one lit with an accent line under it */
-html[data-os="windows"] .dock-shelf {
-  justify-content: center; width: 100%; height: 48px; gap: 4px; background: var(--glass); box-shadow: 0 -1px 0 var(--glass-line);
-  -webkit-backdrop-filter: saturate(150%) blur(30px); backdrop-filter: saturate(150%) blur(30px);
-}
-html[data-os="windows"] .sys-dock a { width: 44px; height: 40px; border-radius: 4px; }
-html[data-os="windows"] .sys-dock a:hover, html[data-os="windows"] .sys-dock a[aria-current] { background: var(--fill); }
-html[data-os="windows"] .sys-dock .tile { width: 26px; height: 26px; margin: 7px auto; border-radius: 6px; }
-html[data-os="windows"] .sys-dock a[aria-current] .dock-dot { display: block; position: absolute; left: 50%; bottom: 2px; width: 16px; height: 3px; margin-left: -8px; border-radius: 2px; background: var(--accent); }
+
 /* gnome: the dash, a dark rounded shelf at the bottom */
-html[data-os="gnome"] .dock-shelf { margin-bottom: 8px; padding: 8px; gap: 6px; border-radius: 22px; background: var(--glass); box-shadow: var(--glass-shadow); }
-html[data-os="gnome"] .sys-dock a { padding: 4px; border-radius: 12px; }
-html[data-os="gnome"] .sys-dock a:hover { background: rgba(255, 255, 255, 0.12); }
-html[data-os="gnome"] .sys-dock .tile { width: 48px; height: 48px; border-radius: 12px; }
-html[data-os="gnome"] .sys-dock .dock-dot { background: #ffffff; bottom: -2px; }
 
 @media (prefers-reduced-motion: reduce) {
-  html[data-os] .sys-dock a, html[data-os] .btn { transition: none; }
-  html[data-os="mac"] .sys-dock a:hover { transform: none; }
+   html[data-os] .btn { transition: none; }
+  
 }
 
 /* ---------- the top: only the bell and help now, side by side, the way a system app's toolbar holds its buttons ---------- */
@@ -508,10 +465,10 @@ html[data-os] .chosen-up { z-index: auto !important; }
 html[data-os] .sys-tabs { view-transition-name: sys-tabs; }
 html[data-os] .sys-side { view-transition-name: sys-side; }
 /* on the shelf itself: a name on what holds the glass would cut the glass off from the page behind it */
-html[data-os] .dock-shelf { view-transition-name: sys-dock; }
+
 ::view-transition-group(*) { animation-duration: 0.25s; }
-::view-transition-old(sys-tabs), ::view-transition-old(sys-side), ::view-transition-old(sys-dock) { animation: none; opacity: 0; }
-::view-transition-new(sys-tabs), ::view-transition-new(sys-side), ::view-transition-new(sys-dock) { animation: none; }
+::view-transition-old(sys-tabs), ::view-transition-old(sys-side) { animation: none; opacity: 0; }
+::view-transition-new(sys-tabs), ::view-transition-new(sys-side) { animation: none; }
 /* a page snapshot slides over the one under it, so it gets the edge's shadow */
 @keyframes go-in-right { from { transform: translateX(100%); } }
 @keyframes go-out-right { to { transform: translateX(100%); } }
@@ -565,8 +522,8 @@ html[data-os="gnome"][data-go="push"]::view-transition-old(root) { animation: go
 html[data-os="gnome"][data-go="pop"]::view-transition-old(root) { z-index: 2; animation: go-out-right 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both; box-shadow: -6px 0 16px rgba(0, 0, 0, 0.12); }
 html[data-os="gnome"][data-go="pop"]::view-transition-new(root) { animation: go-in-under 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both; }
 /* the bars' own: android's pill and windows' mark move to the new place; the others change at once */
-html[data-os="ios"]::view-transition-group(sys-tabs), html[data-os="ios"]::view-transition-group(sys-side), html[data-os="ios"]::view-transition-group(sys-dock),
-html[data-os="mac"]::view-transition-group(sys-side), html[data-os="mac"]::view-transition-group(sys-dock) { animation: none; }
+html[data-os="ios"]::view-transition-group(sys-tabs), html[data-os="ios"]::view-transition-group(sys-side),
+html[data-os="mac"]::view-transition-group(sys-side) { animation: none; }
 
 /* waiting on our server: no gray. what you pressed dims, the way a busy control does, and android, windows and
    linux run their thin bar along the top */
@@ -658,37 +615,6 @@ html[data-os="windows"] .look-row { padding: 8px 0; border-top: 0; }
 html[data-os] .tile { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }
 html[data-os] .tile svg { flex: none; width: 58%; height: 58%; margin: 0; }
 html[data-os] .tile .letter { line-height: 1; }
-html[data-os] .sys-dock .tile { display: flex; }
-
-/* ---------- the dock's names: on phones each icon is named under it, like the home screen; on the ipad, mac and
-   linux the name shows above the one you point at; windows says it in its tooltip ---------- */
-html[data-os] .dock-name { display: none; }
-html[data-os][data-form="phone"] .sys-dock a { display: flex; flex-direction: column; align-items: center; }
-html[data-os][data-form="phone"] .dock-name {
-  display: block; max-width: 76px; margin: 5px 0 0; overflow: hidden; color: var(--label); font-size: 12px; font-weight: 500;
-  line-height: 14px; text-align: center; white-space: nowrap; text-overflow: ellipsis;
-}
-html[data-os="ios"][data-form="phone"] .dock-name { font-size: 12px; font-weight: 400; letter-spacing: 0.1px; }
-html[data-os="ios"][data-form="tablet"] .dock-name, html[data-os="mac"] .dock-name, html[data-os="gnome"] .dock-name {
-  position: absolute; bottom: 100%; left: 50%; margin-bottom: 14px; padding: 3px 10px; border-radius: 7px; transform: translateX(-50%);
-  white-space: nowrap; font-size: 13px; line-height: 18px; color: var(--label); background: var(--glass);
-  box-shadow: inset 0 0 0 0.5px var(--glass-line), 0 4px 14px rgba(0, 0, 0, 0.15);
-  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
-}
-html[data-os="mac"] .sys-dock a:hover .dock-name, html[data-os="gnome"] .sys-dock a:hover .dock-name, html[data-os="ios"][data-form="tablet"] .sys-dock a:hover .dock-name { display: block; }
-html[data-os="mac"] .sys-dock a:hover .dock-name { transform: translateX(-50%) scale(0.85); transform-origin: 50% 100%; }
-html[data-os="gnome"] .dock-name { background: #1e1e1e; color: #ffffff; box-shadow: none; border-radius: 9px; }
-
-/* the iphone's dock, again: the slab hugs the icons, each a 60-point squircle-ish square with its name under it,
-   spread evenly, sitting over the home indicator */
-html[data-os="ios"][data-form="phone"] .dock-shelf {
-  justify-content: space-between; width: calc(100% - 16px); max-width: 430px; box-sizing: border-box;
-  margin-bottom: max(8px, env(safe-area-inset-bottom)); padding: 12px 18px 10px; border-radius: 38px;
-}
-html[data-os="ios"][data-form="phone"] .sys-dock a { width: 64px; }
-html[data-os="ios"][data-form="phone"] .sys-dock .tile { width: 60px; height: 60px; border-radius: 14px; box-shadow: none; }
-html[data-os="android"][data-form="phone"] .sys-dock a { width: 72px; }
-html[data-os="android"][data-form="phone"] .sys-dock .tile { width: 52px; height: 52px; }
 
 /* ---------- the bell and help: the navigation bar's buttons, top right, beside the page's first line instead of a row
    of their own. ios groups them in one capsule of glass, android and the computers leave them bare ---------- */
@@ -715,24 +641,23 @@ html[data-os][data-form="phone"] .top .bell-panel { position: fixed; top: calc(5
 /* ========== the small things that give a website away ========== */
 /* the bars, buttons and labels are the system's, not text: they don't get selected, and pressing one long doesn't
    bring up the link's preview or a gray flash */
-html[data-os] .sys-tabs, html[data-os] .sys-side, html[data-os] .sys-dock, html[data-os] .top, html[data-os] .btn, html[data-os] .round,
+html[data-os] .sys-tabs, html[data-os] .sys-side, html[data-os] .top, html[data-os] .btn, html[data-os] .round,
 html[data-os] .chip, html[data-os] .look-row, html[data-os] .toggle, html[data-os] .sys-alert-buttons, html[data-os] .share-menu {
   -webkit-user-select: none; user-select: none;
 }
-html[data-os] .sys-tabs a, html[data-os] .sys-dock a, html[data-os] .sys-side a { -webkit-touch-callout: none; }
+html[data-os] .sys-tabs a, html[data-os] .sys-side a { -webkit-touch-callout: none; }
 html[data-os] a, html[data-os] button, html[data-os] label, html[data-os] input { -webkit-tap-highlight-color: transparent; }
 /* a tap is a tap: no waiting to see if it's a double tap to zoom */
 html[data-os] a, html[data-os] button, html[data-os] label, html[data-os] input, html[data-os] textarea { touch-action: manipulation; }
 /* computers: buttons and places are pressed with the arrow, the hand is only for links in the text, as in their apps */
-html[data-os="mac"] .btn, html[data-os="mac"] .round, html[data-os="mac"] .chip, html[data-os="mac"] .sys-side a, html[data-os="mac"] .sys-dock a, html[data-os="mac"] .look-row, html[data-os="mac"] .toggle, html[data-os="mac"] input[switch], html[data-os="mac"] .sys-alert-buttons button, html[data-os="mac"] .share-menu a, html[data-os="mac"] .share-menu button,
-html[data-os="windows"] .btn, html[data-os="windows"] .round, html[data-os="windows"] .chip, html[data-os="windows"] .sys-side a, html[data-os="windows"] .sys-dock a, html[data-os="windows"] .look-row, html[data-os="windows"] .toggle, html[data-os="windows"] input[switch], html[data-os="windows"] .sys-alert-buttons button, html[data-os="windows"] .share-menu a, html[data-os="windows"] .share-menu button,
-html[data-os="gnome"] .btn, html[data-os="gnome"] .round, html[data-os="gnome"] .chip, html[data-os="gnome"] .sys-side a, html[data-os="gnome"] .sys-dock a, html[data-os="gnome"] .look-row, html[data-os="gnome"] .toggle, html[data-os="gnome"] input[switch], html[data-os="gnome"] .sys-alert-buttons button, html[data-os="gnome"] .share-menu a, html[data-os="gnome"] .share-menu button {
+html[data-os="mac"] .btn, html[data-os="mac"] .round, html[data-os="mac"] .chip, html[data-os="mac"] .sys-side a, html[data-os="mac"] .look-row, html[data-os="mac"] .toggle, html[data-os="mac"] input[switch], html[data-os="mac"] .sys-alert-buttons button, html[data-os="mac"] .share-menu a, html[data-os="mac"] .share-menu button,
+html[data-os="windows"] .btn, html[data-os="windows"] .round, html[data-os="windows"] .chip, html[data-os="windows"] .sys-side a, html[data-os="windows"] .look-row, html[data-os="windows"] .toggle, html[data-os="windows"] input[switch], html[data-os="windows"] .sys-alert-buttons button, html[data-os="windows"] .share-menu a, html[data-os="windows"] .share-menu button,
+html[data-os="gnome"] .btn, html[data-os="gnome"] .round, html[data-os="gnome"] .chip, html[data-os="gnome"] .sys-side a, html[data-os="gnome"] .look-row, html[data-os="gnome"] .toggle, html[data-os="gnome"] input[switch], html[data-os="gnome"] .sys-alert-buttons button, html[data-os="gnome"] .share-menu a, html[data-os="gnome"] .share-menu button {
   cursor: default;
 }
 /* touch screens don't hover: what lights up under a pointer stays as it is under a finger */
 @media (hover: none) {
   html[data-os] .btn:hover, html[data-os] .round:hover, html[data-os] .chip:hover, html[data-os] .sys-tabs a:hover { filter: none; }
-  html[data-os="mac"] .sys-dock a:hover { transform: none; }
 }
 /* the selection and the caret in the system's colour */
 html[data-os] ::selection { background: var(--tonal); }
@@ -748,7 +673,7 @@ html[data-os="windows"] :focus-visible { outline: 2px solid var(--label); outlin
 /* links in the text: ios and mac underline none, the others theirs */
 html[data-os="ios"] main p a, html[data-os="mac"] main p a { text-decoration: none; color: var(--link); }
 /* numbers line up in columns, as the system fonts do in their own apps */
-html[data-os] .price, html[data-os] .bell-count, html[data-os] .dock-name { font-variant-numeric: tabular-nums; }
+html[data-os] .price, html[data-os] .bell-count { font-variant-numeric: tabular-nums; }
 
 /* ======================================================================================================================
    the older eras, where the browser draws them with variables: same system, its look of the day. what isn't said
@@ -767,7 +692,7 @@ html[data-era="ios18"] .sys-side a { border-radius: 10px; min-height: 44px; }
 html[data-era="ios18"][data-mode="page"]:not([data-form="phone"]) .page { margin-left: 280px; }
 html[data-era="ios18"] .top .ends { background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 html[data-era="ios18"] .top .ends .round { color: var(--accent); }
-html[data-era="ios18"][data-form="phone"] .dock-shelf { border-radius: 32px; background: rgba(255, 255, 255, 0.35); box-shadow: none; }
+
 html[data-era="ios18"] .composer { border-radius: 18px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--sep); -webkit-backdrop-filter: none; backdrop-filter: none; }
 html[data-era="ios18"] .sys-alert { background: rgba(242, 242, 242, 0.92); }
 
@@ -788,15 +713,14 @@ html[data-era="android12"] {
 }
 
 /* ---------- macos 11 to 15: the sidebar is part of the window, full height and translucent, not a floating pane;
-   the dock is the shelf of glass it had since big sur; push buttons are small rounded rectangles ---------- */
+   push buttons are small rounded rectangles ---------- */
 html[data-era="mac11"] { --r-btn: 6px; --r-card: 10px; --r-field: 5px; --btn-h: 24px; --glass: rgba(232, 232, 232, 0.78); }
 @media (prefers-color-scheme: dark) { html[data-era="mac11"] { --glass: rgba(44, 44, 46, 0.78); } }
 html[data-era="mac11"] .sys-side { top: 0; bottom: 0; left: 0; width: 220px; border-radius: 0; box-shadow: 0.5px 0 0 var(--sep); }
 html[data-era="mac11"] .sys-side a { border-radius: 5px; }
 html[data-era="mac11"] .sys-side a[aria-current] { background: rgba(0, 0, 0, 0.1); font-weight: 400; }
 html[data-era="mac11"][data-mode="page"]:not([data-form="phone"]) .page { margin-left: 220px; }
-html[data-era="mac11"] .dock-shelf { border-radius: 18px; padding: 4px 6px; gap: 4px; box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.4), 0 0 0 0.5px rgba(0, 0, 0, 0.2), 0 8px 24px rgba(0, 0, 0, 0.15); }
-html[data-era="mac11"] .sys-dock .tile { width: 48px; height: 48px; border-radius: 11px; }
+
 html[data-era="mac11"] .btn.soft, html[data-era="mac11"] .btn.plain { box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.15), 0 0.5px 1.5px rgba(0, 0, 0, 0.2); }
 
 /* ---------- windows 10: square corners, the accent of 2015, a flat dark taskbar, rectangles with a border that
@@ -824,11 +748,7 @@ html[data-era="windows10"] .field:focus { background: var(--field); box-shadow: 
 html[data-era="windows10"] .sys-side { background: var(--bar); }
 html[data-era="windows10"] .sys-side a { border-radius: 0; min-height: 40px; }
 html[data-era="windows10"] .sys-side a[aria-current]:before { top: 0; height: 100%; margin-top: 0; width: 4px; border-radius: 0; }
-html[data-era="windows10"] .dock-shelf { height: 40px; background: var(--glass); box-shadow: none; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
-html[data-era="windows10"] .sys-dock a { width: 48px; height: 40px; border-radius: 0; }
-html[data-era="windows10"] .sys-dock a:hover, html[data-era="windows10"] .sys-dock a[aria-current] { background: rgba(255, 255, 255, 0.12); }
-html[data-era="windows10"] .sys-dock .tile { width: 24px; height: 24px; margin: 8px auto; border-radius: 0; }
-html[data-era="windows10"] .sys-dock a[aria-current] .dock-dot { left: 0; right: 0; bottom: 0; width: auto; height: 2px; margin: 0; border-radius: 0; }
+
 html[data-era="windows10"] input[switch] { width: 44px; height: 20px; background: transparent; box-shadow: inset 0 0 0 2px var(--label); border-radius: 10px; }
 html[data-era="windows10"] input[switch]::before { top: 5px; left: 5px; width: 10px; height: 10px; background: var(--label); }
 html[data-era="windows10"] input[switch]:checked { background: var(--accent); box-shadow: none; }
@@ -865,7 +785,7 @@ html[data-era="gnome3"] .sys-alert-buttons button { border-radius: 5px; }
   html[data-era="gnome3"] .btn.soft, html[data-era="gnome3"] .btn.plain, html[data-era="gnome3"] .round:not(.solid) { background-image: linear-gradient(to top, #353535 2px, #3a3a3a); }
 }
 
-/* ---------- ubuntu: yaru, its orange, the ubuntu font, and the dock down the left side ---------- */
+/* ---------- ubuntu: yaru, its orange, the ubuntu font, ---------- */
 html[data-era="ubuntu"] {
   --bg: #fafafa; --surface: #ffffff; --label: #3d3d3d; --label2: #787878; --accent: #e95420; --on-accent: #ffffff; --link: #c7162b;
   --tonal: rgba(233, 84, 32, 0.15); --on-tonal: #c34113; --bar: #ebebeb; --glass: rgba(30, 30, 30, 0.88);
@@ -877,12 +797,7 @@ html[data-era="ubuntu"] {
 html[data-era="ubuntu"] input[switch]:checked { background: var(--accent); }
 html[data-era="ubuntu"] .sys-side a[aria-current] { background: var(--tonal); color: var(--on-tonal); }
 html[data-era="ubuntu"] .sys-side a[aria-current] svg { color: var(--on-tonal); }
-html[data-era="ubuntu"] .sys-dock { top: 0; bottom: 0; right: auto; width: 64px; justify-content: flex-start; align-items: stretch; }
-html[data-era="ubuntu"] .dock-shelf { flex-direction: column; justify-content: flex-start; width: 64px; height: 100%; margin: 0; padding: 8px 0; gap: 4px; border-radius: 0; background: var(--glass); }
-html[data-era="ubuntu"] .sys-dock a { padding: 4px; margin: 0 auto; border-radius: 8px; }
-html[data-era="ubuntu"] .sys-dock .tile { width: 44px; height: 44px; }
-html[data-era="ubuntu"] .sys-dock a[aria-current] .dock-dot { display: block; left: -4px; bottom: auto; top: 50%; margin: -2px 0 0; background: var(--accent); }
-html[data-era="ubuntu"] .sys-dock .dock-name { left: 100%; bottom: auto; top: 50%; margin: 0 0 0 12px; transform: translateY(-50%); }
+
 html[data-era="ubuntu"] .home-page .page { margin-left: 64px; padding-bottom: 32px; }
 
 /* ======================================================================================================================
@@ -919,7 +834,7 @@ html[data-os] ::placeholder { color: var(--label2); opacity: 1; }
 html[data-fold="book"][data-mode="page"] .sys-side { width: var(--fold-a) !important; top: 0; bottom: 0; left: 0; border-radius: 0; }
 html[data-fold="book"][data-mode="page"] .page { margin-left: var(--fold-b) !important; }
 html[data-fold="book"] .home-page .page { margin-left: var(--fold-b); }
-html[data-fold="book"] .home-page .sys-dock { left: var(--fold-b); }
+
 html[data-fold="book"] .top { right: 8px; }
 html[data-fold="book"] .bell-panel { left: auto !important; }
 html[data-fold="tabletop"] .room { height: calc(var(--fold-a) - 80px); }
@@ -931,7 +846,7 @@ html[data-os="android"][data-fold="book"] .sys-side a span { max-width: none; }
 html[data-os="android"][data-fold="book"] .sys-side a svg { padding: 0; margin: 0 12px 0 0; background: none; }
 html[data-os="android"][data-fold="book"] .sys-side a[aria-current] { background: var(--tonal); color: var(--on-tonal); }
 html[data-os="android"][data-fold="book"] .sys-side a[aria-current] svg { background: none; }
-html[data-fold="tabletop"] .sys-tabs, html[data-fold="tabletop"] .sys-dock { top: var(--fold-b); bottom: auto; }
+html[data-fold="tabletop"] .sys-tabs { top: var(--fold-b); bottom: auto; }
 html[data-fold="tabletop"] .sys-alert { top: calc(var(--fold-a) / 2); }
 /* open, nearly square: the page a little narrower so lines don't run across the whole screen */
 html[data-fold="open"] .page > * { max-width: 760px; }
@@ -984,8 +899,6 @@ html[data-era="chromeos"] .sys-side a svg { width: 20px; height: 20px; padding: 
 html[data-era="chromeos"] .sys-side a[aria-current] { background: var(--tonal); color: var(--on-tonal); }
 html[data-era="chromeos"] .sys-side a[aria-current] svg { background: none; color: var(--on-tonal); }
 html[data-era="chromeos"][data-mode="page"]:not([data-form="phone"]) .page { margin-left: 232px; }
-html[data-era="chromeos"] .dock-shelf { border-radius: 0; background: var(--glass); }
-html[data-era="chromeos"] .sys-dock .tile { border-radius: 50%; }
 
 /* ---------- linux: fedora's blue, kde's breeze, mint's green, elementary's, xfce's ---------- */
 html[data-era="fedora"] { --accent: #3c6eb4; --link: #3c6eb4; --tonal: rgba(60, 110, 180, 0.15); --on-tonal: #294172; --font: "Red Hat Text", "Red Hat Display", Cantarell, system-ui, sans-serif; }
@@ -1002,20 +915,17 @@ html[data-era="kde"] {
     --tonal: rgba(61, 174, 233, 0.25); --on-tonal: #8bd0f5; --bar: #2a2e32; --glass: rgba(32, 35, 38, 0.92); --soft: #31363b; --on-soft: #fcfcfc; --soft-line: inset 0 0 0 1px #4d5157; --card-line: 0 0 0 1px rgba(252, 252, 252, 0.1); }
 }
 /* plasma's panel: along the bottom, the tasks named beside their icons */
-html[data-era="kde"] .dock-shelf { border-radius: 0; padding: 2px 6px; background: var(--glass); box-shadow: 0 -1px 0 var(--sep); }
-html[data-era="kde"] .sys-dock .tile { width: 32px; height: 32px; border-radius: 4px; }
-html[data-era="kde"] .sys-dock a[aria-current] { box-shadow: inset 0 -3px 0 var(--accent); }
+
 html[data-era="kde"] .sys-side a { border-radius: 3px; }
 html[data-era="kde"] .sys-side a[aria-current] { background: var(--tonal); box-shadow: inset 0 0 0 1px var(--accent); }
 html[data-era="mint"] { --bg: #f0f0f0; --surface: #ffffff; --accent: #35a854; --link: #2c8c47; --tonal: rgba(53, 168, 84, 0.15); --on-tonal: #237238; --r-card: 6px; --r-btn: 4px; --font: Ubuntu, "Noto Sans", Cantarell, system-ui, sans-serif; }
 @media (prefers-color-scheme: dark) { html[data-era="mint"] { --bg: #2f2f2f; --surface: #383838; --link: #6cc387; --on-tonal: #8fd5a3; } }
-html[data-era="mint"] .dock-shelf { border-radius: 0; background: #2f2f2f; }
+
 html[data-era="elementary"] { --bg: #fafafa; --surface: #ffffff; --accent: #3689e6; --link: #0d52bf; --tonal: rgba(54, 137, 230, 0.15); --on-tonal: #0d52bf; --font: Inter, "Open Sans", system-ui, sans-serif; --r-card: 9px; --r-btn: 5px; --btn-w: 500; }
 @media (prefers-color-scheme: dark) { html[data-era="elementary"] { --bg: #333333; --surface: #3d3d3d; --link: #8cd5ff; --on-tonal: #8cd5ff; } }
-html[data-era="elementary"] .dock-shelf { border-radius: 12px; background: rgba(250, 250, 250, 0.6); }
+
 html[data-era="xfce"] { --bg: #f5f5f5; --surface: #ffffff; --accent: #2d7bd4; --link: #2d7bd4; --tonal: rgba(45, 123, 212, 0.15); --on-tonal: #1f5ea6; --font: "DejaVu Sans", "Noto Sans", system-ui, sans-serif; --text: 14px; --title: 22px; --r-card: 4px; --r-btn: 3px; --r-field: 3px; --btn-w: 400; }
 @media (prefers-color-scheme: dark) { html[data-era="xfce"] { --bg: #2b2b2b; --surface: #353535; --link: #6aa6ec; --on-tonal: #9cc4f3; } }
-html[data-era="xfce"] .dock-shelf { border-radius: 0; background: #dcdcdc; }
 
 /* ---------- tvs and consoles. read from across the room: big, plain, and what the remote or the controller is on
    stands out (it grows a little and is ringed) ---------- */
@@ -1107,7 +1017,7 @@ html[data-os] .win-controls { display: flex; }
 html[data-os] .win-controls a, html[data-os] .win-controls button { display: block; position: relative; margin: 0; padding: 0; border: 0; background: none; cursor: default; text-decoration: none; }
 html[data-os] .win-title { display: none; }
 
-/* mac: the three lights, red closes, yellow minimises (to the dock: home), green fills the screen. their signs on hover */
+/* mac: the three lights, red closes, yellow minimises (home), green fills the screen. their signs on hover */
 html[data-os="mac"] .sys-window { top: 24px; left: 26px; }
 html[data-era="mac11"] .sys-window { top: 18px; left: 20px; }
 html[data-os="mac"] .win-controls { gap: 8px; }
@@ -1236,3 +1146,31 @@ html[data-installed][data-form="desktop"] .sys-window { display: none !important
 html[data-os="windows"][data-installed][data-form="desktop"] .top { top: 12px; }
 html[data-os="windows"][data-installed][data-form="desktop"] .sys-side { padding-top: 10px; }
 html[data-os="mac"][data-installed][data-form="desktop"] .sys-side { padding-top: 14px; }
+
+/* ---------- ios 27: the same glass, less see-through by default ---------- */
+html[data-era="ios"] { --glass: rgba(255, 255, 255, 0.86); }
+@media (prefers-color-scheme: dark) { html[data-era="ios"] { --glass: rgba(28, 28, 30, 0.86); } }
+
+/* ---------- macos 27: the sidebar back to the window's edge, the toolbar a bar of its own with its buttons
+   clearly drawn, the sidebar's icons in their colours. macos 26 keeps its floating sidebar ---------- */
+html[data-era="mac"] .sys-side {
+  top: 0; bottom: 0; left: 0; width: 240px; border-radius: 0; padding-top: 46px;
+  background: var(--glass); box-shadow: 0.5px 0 0 var(--sep);
+}
+html[data-era="mac"] .sys-side a svg { color: var(--tint, var(--accent)); }
+html[data-era="mac"] .sys-side a[aria-current] { background: rgba(0, 0, 0, 0.08); }
+@media (prefers-color-scheme: dark) { html[data-era="mac"] .sys-side a[aria-current] { background: rgba(255, 255, 255, 0.1); } }
+html[data-era="mac"] .sys-window { top: 18px; left: 20px; }
+html[data-era="mac"][data-form="desktop"][data-mode="page"] .hero .h-title { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-era="mac"][data-form="desktop"] .top .ends {
+  gap: 0; padding: 2px; border-radius: 999px; background: var(--surface); box-shadow: inset 0 0 0 0.5px var(--sep), 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+html[data-era="mac"][data-form="desktop"] .top .ends .round { width: 30px; height: 26px; background: none; box-shadow: none; }
+html[data-era="mac"][data-form="desktop"] .top { top: 11px; }
+/* macos 26: the toolbar's buttons together on one piece of glass, the title off the glass */
+html[data-era="mac26"][data-form="desktop"] .top .ends {
+  gap: 0; padding: 2px; border-radius: 999px; background: var(--glass); box-shadow: inset 0 0 0 0.5px var(--glass-line), 0 2px 10px rgba(0, 0, 0, 0.1);
+  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+}
+html[data-era="mac26"][data-form="desktop"] .top .ends .round { width: 30px; height: 26px; background: none; box-shadow: none; }
+html[data-era="mac26"][data-form="desktop"][data-mode="page"] .hero .h-title { background: transparent; box-shadow: none; }

@@ -4,11 +4,11 @@
    the older eras plainly, so their own browsers draw them too */
 
 /* settings: the gray, rows on white cards in groups, the gray headings over them */
-html[data-era="ios"], html[data-era="ios18"] { --bg: #f2f2f7; --surface: #ffffff; }
-@media (prefers-color-scheme: dark) { html[data-era="ios"], html[data-era="ios18"] { --bg: #000000; --surface: #1c1c1e; } }
+html[data-era="ios"], html[data-era="ios26"], html[data-era="ios18"] { --bg: #f2f2f7; --surface: #ffffff; }
+@media (prefers-color-scheme: dark) { html[data-era="ios"], html[data-era="ios26"], html[data-era="ios18"] { --bg: #000000; --surface: #1c1c1e; } }
 
-html[data-era="mac"], html[data-era="mac11"] { --bg: #ececec; --surface: #ffffff; }
-@media (prefers-color-scheme: dark) { html[data-era="mac"], html[data-era="mac11"] { --bg: #1e1e1e; --surface: #2a2a2a; } }
+html[data-era="mac"], html[data-era="mac26"], html[data-era="mac11"] { --bg: #ececec; --surface: #ffffff; }
+@media (prefers-color-scheme: dark) { html[data-era="mac"], html[data-era="mac26"], html[data-era="mac11"] { --bg: #1e1e1e; --surface: #2a2a2a; } }
 
 html[data-era="mac11"] { --bg: #ececec; --surface: #ffffff; }
 @media (prefers-color-scheme: dark) { html[data-era="mac11"] { --bg: #1e1e1e; --surface: #2a2a2a; } }

@@ -1,23 +1,21 @@
-/* home, where closing an app lands: each system's own desktop or home screen. its wallpaper (our own drawing, in
-   each system's manner), its bar with the clock, the widgets, the apps' icons where that system puts them, the dock
-   or taskbar under it all. the newer looks first, the older eras plainly after them */
 
-/* ---------- what every look shares: the wallpaper fills the screen, the places' bars give way to the dock ---------- */
+
+/* home, where closing an app lands: the apps and the widgets on each system's wallpaper (our own drawing, in its
+   manner). no dock, taskbar or menu bar: the device shows its own, and ours inside it would be one too many
+
+   ---------- what every look shares: the wallpaper fills the screen, the places' bars step aside ---------- */
 html[data-os] .home-page, html[data-retro] .home-page { min-height: 100vh; }
 html[data-os] .home-page .sys-tabs, html[data-os] .home-page .sys-side, html[data-retro] .home-page .sys-tabs, html[data-retro] .home-page .sys-side { display: none !important; }
-html[data-os] .home-page .sys-dock { display: flex; }
-html[data-retro] .home-page .sys-dock { display: block; position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; text-align: center; }
+
 html[data-os] .home-page .page, html[data-retro] .home-page .page { margin-left: 0 !important; max-width: none; padding-bottom: 130px; }
 html[data-os] .home-page .home, html[data-retro] .home-page .home { padding: 0; }
-html[data-os] .home-page .home-bar, html[data-retro] .home-page .home-bar { display: block; }
+
 html[data-os] .home-page .widget, html[data-os] .home-page .home-app { color: #ffffff; }
 html[data-os] .home-page .home-name, html[data-retro] .home-page .home-name { color: #ffffff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45); }
 html[data-os] .home-page .home-app .tile { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); }
 
 /* the bar along the top, the system's: its mark on the left, the clock on the right (mac, gnome); phones' status bar */
-.home-bar { position: fixed; z-index: 45; top: 0; left: 0; right: 0; height: 28px; padding: 0 14px; font-size: 13px; line-height: 28px; white-space: nowrap; }
-.home-mark { font-weight: 700; }
-.home-clock { float: right; white-space: pre; }
+
 html[data-os] .home-page .top { position: fixed; z-index: 46; }
 html[data-os] .home-page .hero, html[data-retro] .home-page .hero { display: none; }
 
@@ -40,7 +38,7 @@ html[data-os] .home-page .home-app { width: 84px; margin: 0; }
 html[data-os] .home-page .home-app .tile { width: 60px; height: 60px; }
 
 /* ======================================================================================================================
-   iphone and ipad: the status bar, the widgets on top in their grid, the icons four (six) across, the dock
+   iphone and ipad: the status bar, the widgets on top in their grid, the icons four (six) across
    ==================================================================================================================== */
 html[data-os="ios"] .home-page { background: #5856d6; background: radial-gradient(120% 80% at 20% 0%, #64d2ff 0, transparent 60%), radial-gradient(90% 70% at 100% 100%, #ff6482 0, transparent 60%), linear-gradient(165deg, #5e5ce6 0, #7d4fd6 55%, #bf5af2 100%) fixed; }
 html[data-era="ios18"] .home-page { background: radial-gradient(100% 70% at 0% 100%, #30d158 0, transparent 60%), linear-gradient(170deg, #0a84ff 0, #5ac8fa 100%) fixed; }
@@ -48,9 +46,7 @@ html[data-era="ios18"] .home-page { background: radial-gradient(100% 70% at 0% 1
   html[data-os="ios"] .home-page { background: radial-gradient(120% 80% at 20% 0%, #1f4f7a 0, transparent 60%), radial-gradient(90% 70% at 100% 100%, #6b1f3a 0, transparent 60%), linear-gradient(165deg, #1c1b4d 0, #2a1747 55%, #3b1452 100%) fixed; }
   html[data-era="ios18"] .home-page { background: radial-gradient(100% 70% at 0% 100%, #0f4d22 0, transparent 60%), linear-gradient(170deg, #002b5c 0, #0b3d5c 100%) fixed; }
 }
-html[data-os="ios"] .home-bar, html[data-os="android"] .home-bar { height: 44px; padding: 0 30px; background: none; color: #ffffff; font-size: 16px; font-weight: 600; line-height: 50px; }
-html[data-os="ios"] .home-mark, html[data-os="android"] .home-mark { display: none; }
-html[data-os="ios"] .home-clock, html[data-os="android"] .home-clock { float: left; }
+
 html[data-os="ios"] .home-page .page, html[data-os="android"] .home-page .page { padding-top: 64px; }
 html[data-os="ios"] .home-page .w-clock { text-align: left; }
 html[data-os="ios"] .home-page .w-time { font-size: 40px; font-weight: 600; letter-spacing: -0.02em; }
@@ -85,8 +81,7 @@ html[data-os="android"][data-form="phone"] .home-page .top { top: 48px; right: 8
 html[data-os="mac"] .home-page { background: radial-gradient(90% 70% at 85% 10%, #ff9f6b 0, transparent 55%), radial-gradient(80% 80% at 0% 100%, #2b59c3 0, transparent 60%), linear-gradient(135deg, #3a1c71 0, #6a3093 45%, #d76d77 100%) fixed; }
 html[data-era="mac11"] .home-page { background: radial-gradient(70% 60% at 100% 0%, #ffb36b 0, transparent 60%), linear-gradient(140deg, #5b2a86 0, #c0396b 55%, #f28c3b 100%) fixed; }
 @media (prefers-color-scheme: dark) { html[data-os="mac"] .home-page { background: radial-gradient(80% 80% at 0% 100%, #142c66 0, transparent 60%), linear-gradient(135deg, #12082a 0, #2a1240 50%, #4a1e3a 100%) fixed; } }
-html[data-os="mac"] .home-bar { height: 26px; background: rgba(255, 255, 255, 0.4); -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); color: #000000; line-height: 26px; }
-@media (prefers-color-scheme: dark) { html[data-os="mac"] .home-bar { background: rgba(0, 0, 0, 0.35); color: #ffffff; } }
+
 html[data-os="mac"] .home-page .top { top: 0; right: 170px; }
 html[data-os="mac"] .home-page .top .ends .round { width: 28px; height: 26px; color: inherit; background: none; box-shadow: none; }
 html[data-os="mac"] .home-page .top .ends { padding: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -105,9 +100,7 @@ html[data-os="windows"] .home-page { background: radial-gradient(60% 60% at 55% 
 html[data-era="windows10"] .home-page { background: radial-gradient(40% 70% at 45% 50%, rgba(130, 190, 255, 0.55) 0, transparent 70%), linear-gradient(120deg, #00244d 0, #0063b1 60%, #00244d 100%) fixed; }
 @media (prefers-color-scheme: dark) { html[data-era="windows"] .home-page { background: radial-gradient(60% 60% at 55% 60%, #2a5fbf 0, #0e2a6b 40%, transparent 75%), #0a1530 fixed; } }
 html[data-era="xbox"] .home-page { background: radial-gradient(70% 70% at 70% 30%, #1f6f1f 0, transparent 60%), #0b0b0b fixed; }
-html[data-os="windows"] .home-bar { top: auto; bottom: 0; left: auto; right: 0; z-index: 46; height: 48px; padding: 0 12px; background: none; color: inherit; font-size: 12px; line-height: 16px; text-align: right; }
-html[data-os="windows"] .home-mark { display: none; }
-html[data-os="windows"] .home-clock { display: block; padding-top: 8px; float: none; }
+
 html[data-os="windows"] .home-page .top { top: auto; bottom: 4px; right: 110px; z-index: 46; }
 html[data-os="windows"] .home-page .top .ends { background: none; box-shadow: none; }
 html[data-os="windows"] .home-page .top .ends .round { width: 36px; height: 40px; background: none; box-shadow: none; }
@@ -118,7 +111,6 @@ html[data-os="windows"][data-form="desktop"] .home-page .home-apps { grid-templa
 html[data-os="windows"] .home-page .widget { border-radius: 8px; background: rgba(243, 243, 243, 0.78); }
 html[data-os="windows"] .home-page .home-app .tile { border-radius: 6px; }
 html[data-os="windows"] .home-page .home-name { font-size: 12px; }
-html[data-os="windows"] .home-page .sys-dock { justify-content: center; }
 
 /* gnome: the black top bar, its clock in the middle; the apps as the overview's grid */
 html[data-os="gnome"] .home-page { background: radial-gradient(70% 70% at 100% 100%, #c061cb 0, transparent 60%), linear-gradient(150deg, #1a5fb4 0, #3584e4 45%, #613583 100%) fixed; }
@@ -129,10 +121,7 @@ html[data-era="mint"] .home-page { background: radial-gradient(70% 70% at 70% 40
 html[data-era="elementary"] .home-page { background: linear-gradient(180deg, #3d5a80 0, #98c1d9 60%, #e0fbfc 100%) fixed; }
 html[data-era="xfce"] .home-page { background: linear-gradient(180deg, #2f4f6f 0, #4b77a0 100%) fixed; }
 html[data-era="chromeos"] .home-page { background: radial-gradient(70% 70% at 10% 90%, #8ab4f8 0, transparent 60%), radial-gradient(70% 70% at 90% 10%, #c58af9 0, transparent 60%), #f1e9ff fixed; }
-html[data-os="gnome"] .home-bar { height: 30px; background: #000000; color: #ffffff; text-align: center; line-height: 30px; }
-html[data-os="gnome"] .home-mark { float: left; font-weight: 700; }
-html[data-os="gnome"] .home-clock { float: none; display: inline-block; font-weight: 700; }
-html[data-era="kde"] .home-bar, html[data-era="xfce"] .home-bar, html[data-era="mint"] .home-bar { top: auto; bottom: 0; background: none; text-align: right; z-index: 46; }
+
 html[data-os="gnome"] .home-page .top { top: 0; right: 8px; }
 html[data-os="gnome"] .home-page .top .ends { background: none; box-shadow: none; }
 html[data-os="gnome"] .home-page .top .ends .round { width: 30px; height: 30px; color: #ffffff; background: none; box-shadow: none; }
@@ -156,7 +145,7 @@ html[data-era="switch"] .home-page .home-name { color: #2d2d2d; text-shadow: non
 /* ======================================================================================================================
    the older eras, plainly: their desktops and home screens as their own browsers drew them
    ==================================================================================================================== */
-html[data-retro] .home-page .home-bar { position: fixed; top: 0; left: 0; right: 0; height: 22px; padding: 0 10px; font-size: 12px; line-height: 22px; }
+
 html[data-retro] .home-page .page { padding-top: 40px; }
 html[data-retro] .home-page .widget { width: 280px; min-height: 0; margin: 0 12px 12px 0; }
 html[data-retro] .home-page .home-app { width: 84px; margin: 0 8px 16px 0; }
@@ -164,14 +153,13 @@ html[data-retro] .home-page .home-app .tile { width: 52px; height: 52px; }
 /* ios 7 to 12 and 6 */
 html[data-retro="ios7"] .home-page { background: #3a7bd5; background-image: linear-gradient(160deg, #3a7bd5 0, #00d2ff 100%); }
 html[data-retro="ios6"] .home-page { background: #1b1b1b; background-image: radial-gradient(circle at 50% 30%, #3a4a6b 0, #0b0b14 70%); }
-html[data-retro="ios7"] .home-page .home-bar, html[data-retro="ios6"] .home-page .home-bar { color: #ffffff; text-align: center; }
-html[data-retro="ios6"] .home-page .home-bar { background: #000000; }
+
 html[data-retro="ios7"] .home-page .widget, html[data-retro="ios6"] .home-page .widget { background: rgba(255, 255, 255, 0.85); color: #000000; border-radius: 10px; }
 /* android 5 to 11 and 4 */
 html[data-retro="android5"] .home-page { background: #00796b; background-image: linear-gradient(160deg, #26a69a 0, #00796b 50%, #004d40 100%); padding-top: 0; }
 html[data-retro="android5"] .home-page:before, html[data-retro="android4"] .home-page:before { display: none; }
 html[data-retro="android4"] .home-page { background: #0a1a2a; background-image: radial-gradient(circle at 50% 100%, #1d5a7a 0, #0a1a2a 70%); padding-top: 0; }
-html[data-retro="android5"] .home-page .home-bar, html[data-retro="android4"] .home-page .home-bar { background: rgba(0, 0, 0, 0.3); color: #ffffff; text-align: right; }
+
 html[data-retro="android5"] .home-page .widget { background: #ffffff; color: rgba(0, 0, 0, 0.87); border-radius: 2px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3); }
 html[data-retro="android4"] .home-page .widget { background: rgba(0, 0, 0, 0.6); color: #ffffff; border-radius: 0; border-top: 2px solid #33b5e5; }
 html[data-retro="android5"] .home-page .top, html[data-retro="android4"] .home-page .top { position: fixed; top: 26px; }
@@ -195,8 +183,7 @@ html[data-retro="mac10"] .home-page { background: #4a6fa5; background-image: lin
 html[data-retro="macaqua"] .home-page { background: #1a3e8c; background-image: radial-gradient(circle at 30% 30%, #5e9de6 0, #1a3e8c 70%); }
 html[data-retro="mac9"] .home-page { background: #6271a8; }
 html[data-retro="system7"] .home-page { background: #999999; background-image: repeating-linear-gradient(45deg, #888888 0, #888888 1px, #aaaaaa 1px, #aaaaaa 2px); }
-html[data-retro^="mac"] .home-page .home-bar, html[data-retro="system7"] .home-page .home-bar { background: #ffffff; color: #000000; border-bottom: 1px solid #000000; }
-html[data-retro="mac10"] .home-page .home-bar { background: rgba(240, 240, 240, 0.9); border-bottom: 0; }
+
 html[data-retro^="mac"] .home-page .home-apps, html[data-retro="system7"] .home-page .home-apps { position: absolute; top: 40px; right: 10px; width: 90px; }
 html[data-retro^="mac"] .home-page .home-app, html[data-retro="system7"] .home-page .home-app { display: block; margin: 0 0 14px; }
 html[data-retro="mac9"] .home-page .home-name, html[data-retro="system7"] .home-page .home-name { display: inline; padding: 0 3px; background: #ffffff; color: #000000; text-shadow: none; font-size: 11px; }
@@ -207,10 +194,7 @@ html[data-retro="windowsxp"] .home-page { background: #5d9bf5; background-image:
 html[data-retro="vista"] .home-page { background: #0c3b2e; background-image: radial-gradient(ellipse 80% 50% at 60% 60%, rgba(120, 220, 160, 0.5) 0, transparent 60%), linear-gradient(135deg, #062a1f 0, #0c3b2e 40%, #1f6b6b 100%); }
 html[data-retro="windows7"] .home-page { background: #1a5fae; background-image: radial-gradient(circle at 55% 45%, #6fb8ff 0, #2a7fd4 30%, #0b2f6b 75%); }
 html[data-retro="windows8"] .home-page { background: #180052; }
-html[data-retro^="windows"] .home-page .home-bar, html[data-retro="vista"] .home-page .home-bar { top: auto; bottom: 0; left: auto; z-index: 46; height: 30px; background: none; color: #ffffff; text-align: right; line-height: 14px; padding-top: 2px; }
-html[data-retro="windows95"] .home-page .home-bar, html[data-retro="windows98"] .home-page .home-bar { color: #000000; }
-html[data-retro^="windows"] .home-page .home-mark, html[data-retro="vista"] .home-page .home-mark { display: none; }
-html[data-retro^="windows"] .home-page .home-clock, html[data-retro="vista"] .home-page .home-clock { float: none; }
+
 html[data-retro^="windows"] .home-page .home-apps, html[data-retro="vista"] .home-page .home-apps { position: absolute; top: 12px; left: 10px; width: 90px; }
 html[data-retro="windows8"] .home-page .home-apps { position: static; width: auto; }
 html[data-retro^="windows"] .home-page .home-app, html[data-retro="vista"] .home-page .home-app { display: block; margin: 0 0 14px; }
@@ -221,7 +205,6 @@ html[data-retro="vista"] .home-page .widget, html[data-retro="windows7"] .home-p
 html[data-retro="windows95"] .home-page .widget, html[data-retro="windows98"] .home-page .widget, html[data-retro="windowsxp"] .home-page .widget { background: #ffffff; color: #000000; border: 2px solid #0054e3; border-radius: 0; }
 html[data-retro="windows95"] .home-page .widget, html[data-retro="windows98"] .home-page .widget { background: #c0c0c0; border-color: #ffffff #000000 #000000 #ffffff; }
 html[data-retro="windows8"] .home-page .widget { background: #4617b4; color: #ffffff; border-radius: 0; }
-
 
 /* phones and tablets: a row of small widgets, the apps, then the bigger widgets further down (as their home screens) */
 html[data-os="ios"] .home-page .home, html[data-os="android"] .home-page .home { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
@@ -244,14 +227,23 @@ html[data-os="ios"] .home-page .top .ends, html[data-os="android"] .home-page .t
 html[data-os="ios"] .home-page .top .ends .round, html[data-os="android"] .home-page .top .ends .round { width: 30px; height: 40px; color: #ffffff; background: none; box-shadow: none; }
 html[data-os="ios"] .home-page .top .ends svg, html[data-os="android"] .home-page .top .ends svg { width: 18px; height: 18px; margin: 11px auto; }
 
-/* the dock only where its system has one: the mac's dock, windows' taskbar, chromeos' shelf, ubuntu's dock, kde's,
-   mint's and xfce's panels, elementary's plank, the phones' row along the home screen's bottom. plain gnome and
-   fedora show their dash only in the overview, mac os 9 and system 7 had none, nor windows 8's start screen, windows
-   phone's tiles, blackberry, symbian or the kindle; tvs and consoles have their home row */
-html[data-era="gnome"] .home-page .sys-dock, html[data-era="gnome3"] .home-page .sys-dock, html[data-era="fedora"] .home-page .sys-dock,
-html[data-form="tv"] .home-page .sys-dock, html[data-era="tvos"] .home-page .sys-dock, html[data-era="googletv"] .home-page .sys-dock,
-html[data-era="tizen"] .home-page .sys-dock, html[data-era="lgtv"] .home-page .sys-dock, html[data-era="playstation"] .home-page .sys-dock,
-html[data-era="xbox"] .home-page .sys-dock, html[data-era="switch"] .home-page .sys-dock,
-html[data-retro="mac9"] .home-page .sys-dock, html[data-retro="system7"] .home-page .sys-dock, html[data-retro="windows8"] .home-page .sys-dock,
-html[data-retro="winphone"] .home-page .sys-dock, html[data-retro="blackberry"] .home-page .sys-dock, html[data-retro="symbian"] .home-page .sys-dock,
-html[data-retro="kindle"] .home-page .sys-dock { display: none !important; }
+
+/* the older phones: their home screens were the apps alone, so the apps come first, the widgets after (as ios 7's
+   today view, android's widget pages). a table reorders them in the browsers of their day too */
+html[data-retro][data-form="phone"] .home-page .home { display: table; width: 100%; }
+html[data-retro][data-form="phone"] .home-page .home-apps { display: table-header-group; }
+html[data-retro][data-form="phone"] .home-page .home-widgets { display: table-footer-group; }
+html[data-retro][data-form="phone"] .home-page .widget { display: block; width: auto; margin: 0 0 12px; }
+html[data-retro][data-form="phone"] .home-page .home-app { width: 25%; margin: 0 0 18px; }
+html[data-retro="winphone"][data-form="phone"] .home-page .home-app { width: 48%; margin: 0 2% 8px 0; }
+/* windows phone's home: the bell and help along the top, there's no app bar there */
+html[data-retro="winphone"][data-form="phone"] .home-page .top { top: 8px; bottom: auto; }
+/* the classic mac's icons down the right: the widgets keep clear of them */
+html[data-retro^="mac"] .home-page .home-widgets, html[data-retro="system7"] .home-page .home-widgets { margin-right: 110px; }
+/* no dock below: the page ends with its content */
+html[data-os] .home-page .page, html[data-retro] .home-page .page { padding-bottom: 40px; }
+/* android 5 and 4's home has no bar: the bell and help along the top, the apps below them */
+html[data-retro="android5"][data-form="phone"] .home-page .page, html[data-retro="android4"][data-form="phone"] .home-page .page { padding-top: 56px; }
+html[data-retro="android5"] .home-page .top, html[data-retro="android4"] .home-page .top { top: 4px; }
+/* windows phone's tiles: their words white on the colour */
+html[data-retro="winphone"] .home-page .widget .muted, html[data-retro="winphone"] .home-page .widget .label, html[data-retro="winphone"] .home-page .w-date { color: rgba(255, 255, 255, 0.82); }

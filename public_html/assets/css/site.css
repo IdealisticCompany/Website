@@ -17,7 +17,7 @@ button, input, select, textarea { font-family: inherit; }
 @media (min-width: 1100px) { .page { padding: 0 48px 48px; } }
 .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 /* each device's ways around (system.css shows them): never here */
-.sys-side, .sys-tabs, .sys-dock, .sys-window, .sys-home { display: none; }
+.sys-side, .sys-tabs, .sys-window, .sys-home { display: none; }
 .look-only { display: none; }
 html[data-looks] .look-only { display: block; }
 html[data-looks] .top .ends #looks { display: inline-block; }
@@ -27,7 +27,6 @@ html[data-looks] .top .ends #looks { display: inline-block; }
 .look-row.look-off { opacity: 0.45; }
 .hero .h-title { font-weight: inherit; }
 /* home, plainly: the widgets as cards, the apps as a row of icons with their names. the bar is the looks' */
-.home-bar { display: none; }
 .home { padding: 24px 0; }
 .home-widgets { margin: 0 -8px; }
 .widget { display: inline-block; box-sizing: border-box; width: 300px; max-width: 100%; min-height: 120px; margin: 0 8px 16px; padding: 16px 18px; vertical-align: top;
@@ -345,8 +344,6 @@ p:empty { margin: 0; }
 .columns.wide { column-width: 460px; }
 .columns > * { display: block; width: 100%; box-sizing: border-box; margin: 0 0 20px; break-inside: avoid; page-break-inside: avoid; }
 .columns.narrow > * { margin: 0 0 6px; }
-
-/* the apps, as a dock */
 
 /* the footer: plain, small, serious, in its grey box */
 .foot { margin-top: 56px; font-size: 13px; line-height: 1.6; color: #343434; }
