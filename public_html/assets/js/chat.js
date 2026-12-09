@@ -1463,7 +1463,7 @@
       n.className = 'tour-note' + (i === at ? ' on' : i < at ? ' done' : '');
     });
     document.getElementById('tour-count').textContent = t.note + ' · ' + (t.at + 1) + ' of ' + t.of;
-    tourCard.querySelectorAll('[data-ch]').forEach(function (c) { c.textContent = t.channel || 'jazz-guitar'; });
+    tourCard.querySelectorAll('[data-ch]').forEach(function (c) { c.textContent = t.channel || 'jazz42'; });
     // a step that only works outside a channel, while in one: step out first
     tourCard.querySelector('.tour-out').hidden = !(step.hasAttribute('data-outside') && inChannel());
     const was = tourCard.hidden;

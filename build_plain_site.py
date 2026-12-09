@@ -240,7 +240,7 @@ HINTS = {
                                                     "of my channels fits me best, and why?\u201d.",
     # everyone else joins only the channels their discovery found
     "Joins any channel by its name": "Everyone else joins only the channels their discovery found. red joins any "
-                                     "channel by its name, like Ijoin jazz-guitar, found or not.",
+                                     "channel by its name, like Ijoin jazz42, found or not.",
     "Joins the channel a contact is in": "Everyone else joins only the channels their discovery found. vip also joins "
                                          "the channel a contact is in: I shows where each one is.",
     "Writes to strangers directly": "Everyone can write to their contacts alone, with @ and a message. vip also writes "
@@ -3246,7 +3246,7 @@ LESSONS = [
     ("welcome", "icon:doremi", "Hi, this is doremi.chat", "Meet people who love what you love. Write in the apps you already use, or right here. Start below, free, and this chat walks you through every command, one at a time.",
      "Not to be confused with <a href=\"/idealistic.chat/\">idealistic.chat</a>, which keeps Telegram groups and Discord channels on their topic.",
      "", [], "".join(WELCOME_ART)),
-    ("channels", "icon:join", "Channels", "Anything you write opens a channel, and reaches people into it. A channel's name joins it: <code>Ijoin jazz-guitar</code>. <code>Ijoin</code> alone lists yours, <code>Ileave</code> leaves the one you're in. <code>Isave</code> saves your discovery as it is, <code>Irevert</code> comes back to that save, <code>Ireset</code> empties it.",
+    ("channels", "icon:join", "Channels", "Anything you write opens a channel, and reaches people into it. A channel's name, or its start, joins it: <code>Ijoin jazz42</code>. <code>Ijoin</code> alone lists yours, <code>Ileave</code> leaves the one you're in. <code>Isave</code> saves your discovery as it is, <code>Irevert</code> comes back to that save, <code>Ireset</code> empties it.",
      "You're in one at a time: joining another leaves the one you've been quiet in the longest.",
      "", ["Ijoin", "Isave"], "".join(SEATS_ART)),
     ("conversation", "icon:talk", "A conversation", "Someone's message close to yours reaches you in your app. Join with its name, answer there, and anything else you write starts your own.",
@@ -3374,7 +3374,7 @@ signed_out = (plain_bubble(lesson(0, *LESSONS[0])) + release_bubble + plain_bubb
 # ---------- the tutorial, once you've started: every command, practised on your own account ----------
 # the backend says which step they're on (the hints, src/tour.ts has the same steps); here each is a card above the
 # box you write in, with a picture where the apps get an emoji. the commands in it are tapped into the box
-CH = '<span data-ch>jazz-guitar</span>'
+CH = '<span data-ch>jazz42</span>'
 NOTE_ART = (f'<div class="card plain note tour-note-art">{tile("doremi", "doremi", 28)}'
             f'<span><b>film-cameras · 82%</b><br>re: welcome! what camera do you use?</span></div>')
 SEATS_SMALL = seats_piece(0, 5, "Five seats: do, re, mi, fa and sol")
