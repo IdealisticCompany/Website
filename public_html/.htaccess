@@ -74,12 +74,15 @@ ErrorDocument 500 /500/index.html
 
     # cloudflare can send each domain to /<its name> or straight to /<the domain>/: the short names lead on too
     #   idealistic.download and idealistic.app arrive as /downloadable (doremi.chat now); .help, .email (as /email),
-    #   .trade, .sale (and /sales), and /contact (help now). .shop is with the shop below
+    #   .trade, .sale and /sales (help's sales now), and /contact (help now). .shop is with the shop below
     RewriteRule ^downloadable/?$ /doremi.chat/ [R=301,L]
     RewriteRule ^help/?$ /idealistic.help/ [R=301,L]
     RewriteRule ^contact/?$ /idealistic.help/ [R=301,L]
     RewriteRule ^trade/?$ /idealistic.trade/ [R=301,L]
-    RewriteRule ^sales?/?$ /idealistic.sale/ [R=301,L]
+    RewriteRule ^sales?/?$ /idealistic.help/#sales [NE,R=301,L]
+    RewriteRule ^idealistic\.sale(/.*)?$ /idealistic.help/#sales [NE,R=301,L]
+    # discounts are on club now (idealistic.discount is gone)
+    RewriteRule ^(idealistic\.)?discounts?(/.*)?$ /idealistic.club/#discounts [NE,R=301,L]
     # the domains that have no page of their own: idealistic.download and idealistic.chat are doremi.chat,
     # idealistic.business is the company page
     RewriteRule ^idealistic\.download/?$ /doremi.chat/ [R=301,L]

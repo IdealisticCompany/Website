@@ -75,10 +75,10 @@ OTHER_DOMAINS = {"idealistic.enterprises", "idealistic.email", "idealistic.ai", 
                  "idealistic.legal", "idealistic.chat", "idealistic.business"}
 # where a domain without a page of its own leads
 LEADS_TO = {"idealistic.chat": "doremi.chat", "idealistic.business": "our company page"}
-# every domain we own: the navigation's (/<domain>/), the footer's (sales, discounts, work), doremi.chat, one per plan
+# every domain we own: the navigation's (/<domain>/), the footer's (work), doremi.chat, one per plan
 # and the others. every address on them reaches us (cloudflare email routing)
 OWNED_DOMAINS = sorted({path.strip("/") for _, _, path in NAV + LEGAL_NAV if re.fullmatch(r"/[a-z]+\.[a-z]+/", path)}
-                       | {"idealistic.sale", "idealistic.discount", "idealistic.work"} | {"doremi.chat"} | {f"idealistic.{plan}" for plan in PLANS} | OTHER_DOMAINS,
+                       | {"idealistic.work"} | {"doremi.chat"} | {f"idealistic.{plan}" for plan in PLANS} | OTHER_DOMAINS,
                        key=lambda d: (PRODUCTS.index(d) if d in PRODUCTS else len(PRODUCTS), d))
 
 
@@ -1654,8 +1654,8 @@ SYSTEM_HEAD = (f'<script>{SYSTEM_DETECT}</script>\n'
 # style they do read keeps what's hidden hidden and the looks' extra ways around out of the way
 # each app its own stylesheet (assets/css/apps): how each system, and each of its eras, makes that kind of app. the
 # chat like its messages, the shop like its store, your account like its settings, and so on
-APP_CSS = [("/doremi.chat/", "chat"), ("/sheer.wtf/", "sheer"), ("/idealistic.club/", "club"), ("/idealistic.discount/", "club"),
-           ("/idealistic.sale/", "club"), ("/idealistic.shop/", "shop"), ("/shop/", "shop"), ("/idealistic.ai/", "ai"),
+APP_CSS = [("/doremi.chat/", "chat"), ("/sheer.wtf/", "sheer"), ("/idealistic.club/", "club"),
+           ("/idealistic.shop/", "shop"), ("/shop/", "shop"), ("/idealistic.ai/", "ai"),
            ("/idealistic.news/", "news"), ("/idealistic.help/", "help"),
            ("/idealistic.status/", "help"), ("/idealistic.work/", "help"), ("/idealistic.click/", "click"), ("/account/", "account"), ("/about/", "account")]
 
@@ -1880,9 +1880,8 @@ LEGAL_ICONS = {"terms_of_use": ("doc", "doc"), "privacy_policy": ("doc", "doc"),
                "company": ("company", "company"), "trademark": ("trademark", "trademark")}
 # the footer: only what the law and the record ask for, plainly. the legal pages, the company, its trademark, and
 # spartan anticheat, kept in tribute to our creator. warren buffett is remembered in his story on news
-# sales, discounts and work: in the footer, before the legal pages (lit on their own page)
-FOOT_NAV = [("faq", "Help", "/idealistic.help/"), ("sales", "Sales", "/idealistic.sale/"),
-            ("discounts", "Discounts", "/idealistic.discount/"), ("work", "Work", "/idealistic.work/"),
+# work: in the footer, before the legal pages (lit on their own page)
+FOOT_NAV = [("faq", "Help", "/idealistic.help/"), ("work", "Work", "/idealistic.work/"),
             ("status", "Status", "/idealistic.status/")]
 
 
@@ -1946,7 +1945,7 @@ def version_assets(html: str) -> str:
 # where a mention goes: our places, the legal pages and every plan, by name. bare plan names (vip, red...) mean the
 # plan wherever they're written
 MENTIONS = [(r"(?<![\w.@/-])doremi\.chat(?![\w-])", "/"), (r"\bsheer\.wtf\b", "/sheer.wtf/"), (r"\bClub\b", "/idealistic.club/"),
-            (r"\bShop\b", "/idealistic.shop/"), (r"\bDiscounts\b", "/idealistic.discount/"), (r"\bSales\b", "/idealistic.sale/"),
+            (r"\bShop\b", "/idealistic.shop/"), (r"\bDiscounts\b", "/idealistic.club/#discounts"), (r"\bSales\b", "/idealistic.help/#sales"),
             (r"\bHelp\b", "/idealistic.help/"), (r"\bContact\b", "/idealistic.help/#contact"), (r"\bTerms of Use\b", "/legal/terms_of_use/"),
             (r"\bPrivacy Policy\b", "/legal/privacy_policy/"), (r"\bFREE\b", "/idealistic.club/")]
 # the names we rent out, each to its page in the shop; every domain of ours that has a page of its own, written out
@@ -2181,7 +2180,7 @@ for _domain in RENTALS:
 
 page("/idealistic.shop/", f"Shop | {BRAND}", f"Rent a name on one of our domains: {', '.join(RENTALS)}.", "shop",
      hero(None, "Shop<br><span>A name of your own.</span>",
-          'Rent a name on one of our domains. Everything else we sell is in <a href="/idealistic.sale/">Sales</a>.')
+          'Rent a name on one of our domains. Everything else we sell is in <a href="/idealistic.help/#sales">Sales</a>.')
      + section("domains", "Domains", "Pick a domain.", cards([f"""{badge("For rent")}
 <span class="plan-name"><a href="/shop/{e(d)}/">{e(d)}</a></span>
 <p class="muted">{EXAMPLE_NAME}.{e(d)}</p>
@@ -2265,23 +2264,20 @@ def discount_glance():
     return cards(out, 300)
 
 
-page("/idealistic.discount/", f"Discounts | {BRAND}",
-     f"Discounts on every idealistic.club plan, for students, teachers, non-profits, open-source projects, content "
-     f"creators and anyone for whom the price is too much. No proof asked.",
-     "discounts",
-     hero(None, "Discounts<br><span>On every plan.</span>",
-          "If one of these is you, take its code and enter it at checkout, on any plan. We don't ask for proof: "
-          "checking would take far too long, and we trust you to tell the truth.",
-          pill("See the plans", "/idealistic.club/", icon_name="club"))
-     + section("codes", "Codes", "Who they're for.", discount_cards)
-     + section("glance", "At a glance", "What each code saves, side by side.", discount_glance()
-               + '<p class="muted small">Prices without VAT. Content creators get their first month free, then 30% off.</p>')
-     + section("other", "Something else", "Not on the list?",
-               card(f'<p class="big">Tell us why, and we\'ll see what we can do.</p>'
-                    f'{pill("Write to us", "/idealistic.help/?subject=" + quote("A discount"), "soft", icon_name="email")}')))
+# discounts: sections of club (idealistic.discount is gone), after its plans side by side
+def discount_sections():
+    return (section("discounts", "Discounts", "Who they're for.", discount_cards,
+                    "If one of these is you, take its code and enter it at checkout, on any plan. We don't ask for proof: "
+                    "checking would take far too long, and we trust you to tell the truth.")
+            + section("discount-glance", "At a glance", "What each code saves, side by side.", discount_glance()
+                      + '<p class="muted small">Prices without VAT. Content creators get their first month free, then 30% off.</p>')
+            + section("other", "Something else", "Not on the list?",
+                      card(f'<p class="big">Tell us why, and we\'ll see what we can do.</p>'
+                           f'{pill("Write to us", "/idealistic.help/?subject=" + quote("A discount"), "soft", icon_name="email")}')))
 
 
-# ---------- Sales: everything we sell, with its price, each leading to its own page ----------
+# ---------- Sales: everything we sell, with its price, each leading to its own page. a section of help (idealistic.sale
+# is gone) ----------
 sales_plans = "\n".join(
     f'<a class="link-row" href="/idealistic.{slug}/">{tile("club", slug, 40)}<span class="words"><span class="title ink-{slug}">'
     f'idealistic.{slug}</span><span class="muted small">{PLAN_NOTE[slug]} · {e(CHARACTER[slug][0])} · {money(PLAN_PRICE)} a month + '
@@ -2289,14 +2285,10 @@ sales_plans = "\n".join(
 sales_names = "\n".join(
     f'<a class="link-row" href="/shop/{e(d)}/">{tile("shop", "shop", 40)}<span class="words"><span class="title">{e(d)}'
     f'</span><span class="muted small">{EXAMPLE_NAME}.{e(d)}</span></span></a>' for d in RENTALS)
-page("/idealistic.sale/", f"Sales | {BRAND}", f"What {BRAND} sells, with prices: the Club plans for doremi.chat and names on our domains.",
-     "sales",
-     hero(None, "Sales<br><span>What we sell.</span>",
-          "Plans for doremi.chat, and names on our domains. Prices are without VAT or sales tax.",
-          pill("Talk to sales", "/idealistic.help/?subject=" + quote("Sales"), icon_name="email"))
-     + gap(16) + grid([card(f"""{label("Club")}
+sales_body = (pill("Talk to sales", "/idealistic.help/?subject=" + quote("Sales"), icon_name="email")
+              + gap(16) + grid([card(f"""{label("Club")}
 <span class="title">Plans for doremi.chat.</span>
-<p class="muted small">Seven characters, one price. Discounts work on every plan: <a href="/idealistic.discount/">Discounts</a>.</p>
+<p class="muted small">Seven characters, one price. Discounts work on every plan: <a href="/idealistic.club/#discounts">Discounts</a>.</p>
 {sales_plans}"""), card(f"""{label("Shop")}
 <span class="title">A name on our domains.</span>
 <p class="muted">&euro;{RENT_PRICE} a month + VAT for each name.</p>
@@ -2539,7 +2531,7 @@ legal("terms_of_use", "/legal/terms_of_use/", "Terms of Use",
           "Prices are shown without tax, in euros in Europe and in US dollars elsewhere: Stripe adds the tax of your "
           "country at checkout, and removes VAT, where the law allows, if you buy for a business and give a valid VAT "
           "number.",
-          'Promotion codes, such as the ones on <a href="/idealistic.discount/">Discounts</a>, work on every plan. '
+          'Promotion codes, such as the ones on <a href="/idealistic.club/#discounts">Discounts</a>, work on every plan. '
           "We do not check whether you are eligible: we trust you.",
           "Plans renew every month until you cancel. You can cancel at any time, and your plan then runs until the end "
           "of the month you paid for. Plans belong to your account and cannot be passed on.",
@@ -2914,7 +2906,7 @@ def free_card():
 
 # discounts, told before anyone buys: the codes work on every plan
 DISCOUNT_NOTE = (f'Student, teacher, non-profit, open-source, creator, or the price is too much? Take a code from '
-                 f'<a href="/idealistic.discount/">Discounts</a> and enter it at checkout. It works on every plan, and '
+                 f'<a href="/idealistic.club/#discounts">Discounts</a> and enter it at checkout. It works on every plan, and '
                  f'we don\'t ask for proof.')
 
 
@@ -2942,6 +2934,7 @@ def club_page(path, picked=None):
                    f'<p class="discount-note">{DISCOUNT_NOTE}</p>' + gap(12)
                    + cards([plan_card(s, picked) for s in PLANS] + [free_card()], 300))
          + section("glance", "At a glance", "Every limit, side by side.", glance())
+         + discount_sections()
          + section("paying", "Paying", "How it works.", card(f"""<p class="muted">Prices are without VAT or sales tax: your country's is added at checkout, and if you buy for a business, you can enter your VAT number there to remove it. Plans renew every month until you cancel. One plan at a time: switching ends the one you had. If a plan ends, nothing is deleted: you just cannot add more until you are back under your limits.</p>
 {pill("What doremi.chat does", "/", "soft", icon_name="doremi")}""")))
 
@@ -2997,13 +2990,16 @@ email_side = f"""{label("Or from your own email")}
 <p class="fixed">We always reply from {REPLY_EMAIL} {icon("lock")}</p>
 <p class="muted small">{e(REPLY_HINT)} {e(SUPPORT_NOTE)}</p>"""
 
-# ---------- help: its questions and answers, then contact (one page now: idealistic.contact is gone) ----------
+# ---------- help: its questions and answers, what we sell, then contact (one page now: idealistic.contact and
+# idealistic.sale are gone) ----------
 page("/idealistic.help/", f"Help | {BRAND}",
      f"Answers to common questions about {BRAND}, doremi.chat and our plans.", "faq",
      hero(None, "Help",
           f"Quick answers about {BRAND}, doremi.chat and our plans. Something missing? Write to us below.",
           pill("Contact us", "#contact", "soft", icon_name="email"))
      + section("questions", "FAQ", "Questions and answers.", faq_items)
+     + section("sales", "Sales", "What we sell.", sales_body,
+               "Plans for doremi.chat, and names on our domains. Prices are without VAT or sales tax.")
      + section("contact", "Contact", "Contact us.", grid([card(email_main), card(email_side)], 420),
                f"Signed in, send it from here. Or write to {SEND_EMAIL} from your own email: Gmail, Outlook, Yahoo or the mail app on this device. Humans read every message."),
      scripts=("email",),
