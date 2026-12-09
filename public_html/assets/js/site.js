@@ -227,8 +227,127 @@
     }
   }
 
+  // ---------- a message the way the device shows one: an alert drawn in its look (system.css), with the text to copy
+  // picked out when there is one. no look (old browsers): the browser's own ----------
+  function sysAlert(o) {
+    var buttons = o.buttons || [{label: 'OK', primary: true}];
+    if (!root.getAttribute('data-os') || !document.body) {
+      if (o.value !== undefined) {
+        prompt(o.title, o.value);
+      } else {
+        alert(o.title + (o.text ? '\n\n' + o.text : ''));
+      }
+      return;
+    }
+    var back = document.activeElement;
+    var veil = document.createElement('div');
+    var box = document.createElement('div');
+    var row = document.createElement('div');
+    var h = document.createElement('h2');
+    var field = null;
+    veil.className = 'sys-alert-veil';
+    box.className = 'sys-alert';
+    box.setAttribute('role', 'alertdialog');
+    box.setAttribute('aria-modal', 'true');
+    h.id = 'sys-alert-title';
+    h.appendChild(document.createTextNode(o.title));
+    box.setAttribute('aria-labelledby', h.id);
+    box.appendChild(h);
+    if (o.text) {
+      var p = document.createElement('p');
+      p.appendChild(document.createTextNode(o.text));
+      box.appendChild(p);
+    }
+    if (o.value !== undefined) {
+      field = document.createElement('input');
+      field.className = 'field';
+      field.readOnly = true;
+      field.value = o.value;
+      box.appendChild(field);
+    }
+    row.className = 'sys-alert-buttons' + (buttons.length > 2 ? ' stacked' : '');
+    function close() {
+      document.removeEventListener('keydown', keys, true);
+      veil.parentNode && veil.parentNode.removeChild(veil);
+      back && back.focus && back.focus();
+    }
+    function keys(event) {
+      if (event.key === 'Escape' || event.keyCode === 27) {
+        event.preventDefault();
+        close();
+      }
+    }
+    var first = null;
+    for (var i = 0; i < buttons.length; i++) {
+      (function (b) {
+        var el = document.createElement('button');
+        el.type = 'button';
+        el.className = b.primary ? 'primary' : b.danger ? 'danger' : '';
+        el.appendChild(document.createTextNode(b.label));
+        el.onclick = function () {
+          close();
+          b.run && b.run();
+        };
+        row.appendChild(el);
+        if (b.primary || !first) {
+          first = el;
+        }
+      })(buttons[i]);
+    }
+    box.appendChild(row);
+    veil.appendChild(box);
+    document.body.appendChild(veil);
+    document.addEventListener('keydown', keys, true);
+    if (field) {
+      field.focus();
+      field.select();
+    } else {
+      first.focus();
+    }
+  }
+
+  // ---------- the look (account): kept on this device. none picked is always the device's own, said by name ----------
+  var LOOK_NAMES = {ios: 'iPhone and iPad', android: 'Android', mac: 'Mac', windows: 'Windows', gnome: 'Linux'};
+
+  function looks() {
+    var picks = document.querySelectorAll('input[name="look"]');
+    var now = '';
+    var i;
+
+    if (!picks.length || !window.idealisticLook) {
+      return;
+    }
+    try {
+      now = window.localStorage.getItem('idealistic-look') || '';
+    } catch (error) {
+      now = '';
+    }
+    for (i = 0; i < picks.length; i++) {
+      picks[i].checked = picks[i].value === now;
+      if (!picks[i].value) {
+        var says = picks[i].parentNode.querySelector('.look-says');
+        var own = LOOK_NAMES[root.getAttribute('data-looks')];
+        if (says && own) {
+          says.textContent = 'This device\'s own: ' + own + '.';
+        }
+      }
+      picks[i].onchange = function () {
+        if (this.checked) {
+          window.idealisticLook(this.value);
+        }
+      };
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', looks);
+  } else {
+    looks();
+  }
+
   window.idealistic = {
-    submit: submit
+    submit: submit,
+    alert: sysAlert
   };
 
   // ---------- prices: euros in europe, dollars everywhere else, the way Stripe charges ----------

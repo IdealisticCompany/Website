@@ -367,3 +367,293 @@ html[data-os] .hints .chip, html[data-os] .chip { background: var(--soft); color
 html[data-os] .chip.on { background: var(--tonal); color: var(--on-tonal); }
 html[data-os] .chat-page .top .round, html[data-os] .chat-page .top .btn.soft { background: transparent; box-shadow: none; }
 html[data-os] .chat-page .foot .card { background: var(--surface); box-shadow: var(--card-line), var(--card-shadow); }
+
+/* ---------- switches: a setting that's on or off is the system's own switch (safari draws its own for [switch]; the
+   others are drawn the same way here, so every browser on the device shows the same one) ---------- */
+html[data-os] .toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; cursor: pointer; }
+html[data-os] .toggle input { order: 2; flex: none; }
+html[data-os] input[switch] {
+  -webkit-appearance: none; appearance: none; position: relative; margin: 0; cursor: pointer;
+  width: 51px; height: 31px; border-radius: 999px; background: var(--fill); transition: background 0.2s ease;
+}
+html[data-os] input[switch]::before {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #ffffff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15), 0 1px 1px rgba(0, 0, 0, 0.16); transition: transform 0.2s ease;
+}
+html[data-os] input[switch]:checked { background: #34c759; }
+html[data-os] input[switch]:checked::before { transform: translateX(20px); }
+html[data-os] input[switch]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* mac: the small one from system settings, in the accent */
+html[data-os="mac"] input[switch] { width: 38px; height: 22px; background: rgba(0, 0, 0, 0.09); box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.1); }
+html[data-os="mac"] input[switch]::before { top: 1px; left: 1px; width: 20px; height: 20px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); }
+html[data-os="mac"] input[switch]:checked { background: var(--accent); }
+html[data-os="mac"] input[switch]:checked::before { transform: translateX(16px); }
+/* android: material 3, an outlined track whose thumb grows and takes a tick when on */
+html[data-os="android"] input[switch] { width: 52px; height: 32px; background: var(--fill); box-shadow: inset 0 0 0 2px #747775; }
+html[data-os="android"] input[switch]::before { top: 8px; left: 8px; width: 16px; height: 16px; background: #747775; box-shadow: none; transition: transform 0.2s ease, width 0.2s ease, height 0.2s ease, top 0.2s ease, left 0.2s ease; }
+html[data-os="android"] input[switch]:checked { background: var(--accent); box-shadow: none; }
+html[data-os="android"] input[switch]:checked::before { top: 4px; left: 4px; width: 24px; height: 24px; background: var(--on-accent); transform: translateX(20px); }
+/* windows: fluent, a small outlined pill, filled with the accent when on */
+html[data-os="windows"] input[switch] { width: 40px; height: 20px; background: transparent; box-shadow: inset 0 0 0 1px var(--label2); }
+html[data-os="windows"] input[switch]::before { top: 5px; left: 5px; width: 10px; height: 10px; background: var(--label2); box-shadow: none; transition: transform 0.15s ease; }
+html[data-os="windows"] input[switch]:hover::before { transform: scale(1.2); }
+html[data-os="windows"] input[switch]:checked { background: var(--accent); box-shadow: none; }
+html[data-os="windows"] input[switch]:checked::before { background: var(--on-accent); transform: translateX(20px); }
+html[data-os="windows"] input[switch]:checked:hover::before { transform: translateX(20px) scale(1.2); }
+/* gnome: adwaita, a wide track with a round knob, blue when on */
+html[data-os="gnome"] input[switch] { width: 48px; height: 26px; background: rgba(0, 0, 0, 0.15); }
+html[data-os="gnome"] input[switch]::before { top: 3px; left: 3px; width: 20px; height: 20px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); }
+html[data-os="gnome"] input[switch]:checked { background: var(--accent); }
+html[data-os="gnome"] input[switch]:checked::before { transform: translateX(22px); }
+@media (prefers-color-scheme: dark) {
+  html[data-os="ios"] input[switch]:not(:checked) { background: rgba(120, 120, 128, 0.32); }
+  html[data-os="mac"] input[switch]:not(:checked) { background: rgba(255, 255, 255, 0.12); }
+  html[data-os="android"] input[switch]:not(:checked) { box-shadow: inset 0 0 0 2px #8e918f; }
+  html[data-os="android"] input[switch]:not(:checked)::before { background: #8e918f; }
+  html[data-os="gnome"] input[switch]:not(:checked) { background: rgba(255, 255, 255, 0.15); }
+}
+/* the other ticks: the system's checkbox in its accent */
+html[data-os] input[type="checkbox"]:not([switch]), html[data-os] input[type="radio"] { accent-color: var(--accent); width: 18px; height: 18px; vertical-align: -3px; }
+
+/* ---------- alerts: drawn the way each system draws its own ---------- */
+html[data-os] .sys-alert-veil {
+  position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 24px;
+  background: rgba(0, 0, 0, 0.3); animation: sys-fade 0.2s ease;
+}
+html[data-os] .sys-alert { box-sizing: border-box; width: 100%; max-width: 270px; background: var(--surface); color: var(--label); text-align: center; animation: sys-pop 0.25s ease; }
+html[data-os] .sys-alert h2 { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.3; letter-spacing: 0; }
+html[data-os] .sys-alert p { margin: 4px 0 0; font-size: 13px; line-height: 1.4; color: var(--label); }
+html[data-os] .sys-alert .field { width: 100%; box-sizing: border-box; margin: 14px 0 0; font-size: 13px; }
+html[data-os] .sys-alert-buttons { display: flex; }
+html[data-os] .sys-alert-buttons button { flex: 1 1 0; min-width: 0; margin: 0; border: 0; background: transparent; color: var(--accent); font: inherit; cursor: pointer; }
+html[data-os] .sys-alert-buttons button.danger { color: #ff3b30; }
+html[data-os] .sys-alert-buttons button.primary { font-weight: 600; }
+@keyframes sys-fade { from { opacity: 0; } }
+@keyframes sys-pop { from { opacity: 0; transform: scale(1.12); } }
+/* ios: a frosted card, buttons across the bottom with hairlines between */
+html[data-os="ios"] .sys-alert { padding: 20px 0 0; border-radius: 14px; background: rgba(242, 242, 242, 0.85); -webkit-backdrop-filter: saturate(180%) blur(30px); backdrop-filter: saturate(180%) blur(30px); }
+html[data-os="ios"] .sys-alert h2, html[data-os="ios"] .sys-alert p, html[data-os="ios"] .sys-alert .field { margin-left: 16px; margin-right: 16px; width: auto; }
+html[data-os="ios"] .sys-alert-buttons { margin-top: 20px; border-top: 0.5px solid rgba(60, 60, 67, 0.29); }
+html[data-os="ios"] .sys-alert-buttons button { height: 44px; font-size: 17px; }
+html[data-os="ios"] .sys-alert-buttons button + button { border-left: 0.5px solid rgba(60, 60, 67, 0.29); }
+html[data-os="ios"] .sys-alert-buttons.stacked { flex-direction: column; }
+html[data-os="ios"] .sys-alert-buttons.stacked button + button { border-left: 0; border-top: 0.5px solid rgba(60, 60, 67, 0.29); }
+/* mac: the app's icon above, buttons stacked full width, the default one in the accent */
+html[data-os="mac"] .sys-alert-veil { background: rgba(0, 0, 0, 0.12); }
+html[data-os="mac"] .sys-alert { max-width: 260px; padding: 20px 16px 16px; border-radius: 12px; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.2), 0 20px 50px rgba(0, 0, 0, 0.3); }
+html[data-os="mac"] .sys-alert h2 { font-size: 13px; font-weight: 700; }
+html[data-os="mac"] .sys-alert p { font-size: 11px; }
+html[data-os="mac"] .sys-alert-buttons { flex-direction: column; gap: 8px; margin-top: 16px; }
+html[data-os="mac"] .sys-alert-buttons button { height: 28px; border-radius: 6px; background: rgba(0, 0, 0, 0.05); color: var(--label); font-size: 13px; }
+html[data-os="mac"] .sys-alert-buttons button.primary { background: var(--accent); color: #ffffff; font-weight: 400; }
+/* android: material 3, a big rounded card, left-aligned, text buttons to the right */
+html[data-os="android"] .sys-alert-veil { background: rgba(0, 0, 0, 0.32); }
+html[data-os="android"] .sys-alert { max-width: 312px; padding: 24px; border-radius: 28px; background: var(--tonal-surface, #ece6f0); text-align: left; }
+html[data-os="android"] .sys-alert h2 { font-size: 24px; font-weight: 400; line-height: 32px; }
+html[data-os="android"] .sys-alert p { margin-top: 16px; font-size: 14px; line-height: 20px; color: var(--label2); }
+html[data-os="android"] .sys-alert-buttons { justify-content: flex-end; gap: 8px; margin-top: 24px; }
+html[data-os="android"] .sys-alert-buttons button { flex: none; height: 40px; padding: 0 12px; border-radius: 20px; font-size: 14px; font-weight: 500; }
+/* windows: a content dialog, the buttons on a grey strip at the bottom, the main one in the accent */
+html[data-os="windows"] .sys-alert-veil { background: rgba(0, 0, 0, 0.3); }
+html[data-os="windows"] .sys-alert { max-width: 448px; padding: 24px 24px 0; border-radius: 8px; text-align: left; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1), 0 32px 64px rgba(0, 0, 0, 0.19); overflow: hidden; }
+html[data-os="windows"] .sys-alert h2 { font-size: 20px; }
+html[data-os="windows"] .sys-alert p { margin-top: 12px; font-size: 14px; }
+html[data-os="windows"] .sys-alert-buttons { gap: 8px; margin: 24px -24px 0; padding: 24px; background: var(--bg); border-top: 1px solid rgba(0, 0, 0, 0.06); }
+html[data-os="windows"] .sys-alert-buttons button { height: 32px; border-radius: 4px; background: var(--surface); color: var(--label); font-size: 14px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.12); }
+html[data-os="windows"] .sys-alert-buttons button.primary { background: var(--accent); color: var(--on-accent); font-weight: 400; box-shadow: none; }
+/* gnome: adwaita, a rounded dialog, pill buttons side by side */
+html[data-os="gnome"] .sys-alert { max-width: 372px; padding: 32px 24px 24px; border-radius: 18px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 12px 32px rgba(0, 0, 0, 0.2); }
+html[data-os="gnome"] .sys-alert h2 { font-size: 20px; font-weight: 800; }
+html[data-os="gnome"] .sys-alert p { margin-top: 10px; font-size: 15px; }
+html[data-os="gnome"] .sys-alert-buttons { gap: 12px; margin-top: 24px; }
+html[data-os="gnome"] .sys-alert-buttons button { height: 40px; border-radius: 999px; background: var(--fill); color: var(--label); font-weight: 700; }
+html[data-os="gnome"] .sys-alert-buttons button.primary { background: var(--accent); color: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  html[data-os="ios"] .sys-alert { background: rgba(37, 37, 37, 0.85); }
+  html[data-os="ios"] .sys-alert-buttons, html[data-os="ios"] .sys-alert-buttons button + button { border-color: rgba(84, 84, 88, 0.6); }
+  html[data-os="mac"] .sys-alert-buttons button { background: rgba(255, 255, 255, 0.1); }
+  html[data-os="android"] .sys-alert { background: #2b2930; }
+  html[data-os="windows"] .sys-alert-buttons { border-top-color: rgba(255, 255, 255, 0.06); }
+  html[data-os="windows"] .sys-alert-buttons button { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07); }
+}
+
+/* ---------- menus: the share list opens as the system's menu ---------- */
+html[data-os] .share-menu {
+  display: inline-flex; flex-direction: column; min-width: 180px; margin: 6px 8px 0; padding: 5px; text-align: left;
+  background: var(--surface); border-radius: 12px; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 10px 30px rgba(0, 0, 0, 0.18);
+}
+html[data-os] .share-menu a, html[data-os] .share-menu button {
+  display: block; padding: 6px 10px; border: 0; border-radius: 6px; background: transparent; color: var(--label);
+  font: inherit; font-size: 14px; text-align: left; text-decoration: none; cursor: pointer;
+}
+html[data-os] .share-menu a:hover, html[data-os] .share-menu button:hover, html[data-os] .share-menu a:focus, html[data-os] .share-menu button:focus { background: var(--accent); color: var(--on-accent); outline: 0; }
+html[data-os="mac"] .share-menu { padding: 5px; border-radius: 10px; background: var(--glass); -webkit-backdrop-filter: saturate(180%) blur(30px); backdrop-filter: saturate(180%) blur(30px); }
+html[data-os="mac"] .share-menu a, html[data-os="mac"] .share-menu button { padding: 3px 10px; font-size: 13px; border-radius: 5px; }
+html[data-os="windows"] .share-menu { border-radius: 8px; padding: 4px; }
+html[data-os="windows"] .share-menu a:hover, html[data-os="windows"] .share-menu button:hover, html[data-os="windows"] .share-menu a:focus, html[data-os="windows"] .share-menu button:focus { background: var(--fill); color: var(--label); }
+html[data-os="android"] .share-menu { padding: 8px 0; border-radius: 4px; }
+html[data-os="android"] .share-menu a, html[data-os="android"] .share-menu button { padding: 12px 16px; border-radius: 0; }
+html[data-os="android"] .share-menu a:hover, html[data-os="android"] .share-menu button:hover, html[data-os="android"] .share-menu a:focus, html[data-os="android"] .share-menu button:focus { background: var(--fill); color: var(--label); }
+html[data-os="gnome"] .share-menu a:hover, html[data-os="gnome"] .share-menu button:hover, html[data-os="gnome"] .share-menu a:focus, html[data-os="gnome"] .share-menu button:focus { background: var(--fill); color: var(--label); }
+/* windows dialogs and menus sit on a solid layer, not the see-through card */
+html[data-os="windows"] { --layer: #ffffff; }
+@media (prefers-color-scheme: dark) { html[data-os="windows"] { --layer: #2c2c2c; } }
+html[data-os="windows"] .sys-alert, html[data-os="windows"] .share-menu { background: var(--layer); }
+html[data-os="windows"] .sys-alert-veil { background: rgba(0, 0, 0, 0.4); }
+html[data-os="ios"] .sys-alert .field { display: block; width: calc(100% - 32px); }
+
+/* ========== motion: each system moves the way it does, and nothing else does. the old gray fade between pages and
+   while waiting is the plain look's; here the page goes the device's way, drawn by the browser itself (view
+   transitions, in css), and where it can't, it just changes, like before there were any. less motion asked for:
+   none at all ========== */
+html[data-os] #veil, html[data-os].arriving body:after { display: none; }
+html[data-os] .chosen-up { z-index: auto !important; }
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+/* the bars stay where they are while the page under them changes, like the system's own */
+html[data-os] .sys-tabs { view-transition-name: sys-tabs; }
+html[data-os] .sys-side { view-transition-name: sys-side; }
+html[data-os] .sys-dock { view-transition-name: sys-dock; }
+::view-transition-group(*) { animation-duration: 0.25s; }
+::view-transition-old(sys-tabs), ::view-transition-old(sys-side), ::view-transition-old(sys-dock) { animation: none; opacity: 0; }
+::view-transition-new(sys-tabs), ::view-transition-new(sys-side), ::view-transition-new(sys-dock) { animation: none; }
+/* a page snapshot slides over the one under it, so it gets the edge's shadow */
+@keyframes go-in-right { from { transform: translateX(100%); } }
+@keyframes go-out-right { to { transform: translateX(100%); } }
+@keyframes go-in-under { from { transform: translateX(-30%); filter: brightness(0.92); } }
+@keyframes go-out-under { to { transform: translateX(-30%); filter: brightness(0.92); } }
+@keyframes go-fade-in { from { opacity: 0; } }
+@keyframes go-fade-out { to { opacity: 0; } }
+@keyframes go-through-in { from { opacity: 0; transform: scale(0.92); } }
+@keyframes go-axis-in { from { opacity: 0; transform: translateX(30px); } }
+@keyframes go-axis-out { to { opacity: 0; transform: translateX(-30px); } }
+@keyframes go-axis-back-in { from { opacity: 0; transform: translateX(-30px); } }
+@keyframes go-axis-back-out { to { opacity: 0; transform: translateX(30px); } }
+@keyframes go-rise-in { from { opacity: 0; transform: translateY(40px); } }
+@keyframes go-drill-in { from { opacity: 0; transform: scale(0.94); } }
+@keyframes go-drill-out { to { opacity: 0; transform: scale(1.04); } }
+@keyframes go-drill-back-in { from { opacity: 0; transform: scale(1.04); } }
+@keyframes go-drill-back-out { to { opacity: 0; transform: scale(0.94); } }
+/* nothing said (an older browser that can't tell): a quick fade, the least any of them does */
+html[data-os]::view-transition-old(root) { animation: go-fade-out 0.15s ease both; }
+html[data-os]::view-transition-new(root) { animation: go-fade-in 0.15s ease both; }
+/* iphone and ipad: tabs switch at once; deeper, the page slides in from the right over the last, which slides a
+   third away dimmed; back, the reverse. the spring-like curve of uikit's push */
+html[data-os="ios"][data-go="tab"]::view-transition-old(root), html[data-os="ios"][data-go="tab"]::view-transition-new(root) { animation: none; }
+html[data-os="ios"][data-go="push"]::view-transition-new(root) { animation: go-in-right 0.5s cubic-bezier(0.2, 0.9, 0.25, 1) both; box-shadow: -8px 0 24px rgba(0, 0, 0, 0.12); }
+html[data-os="ios"][data-go="push"]::view-transition-old(root) { animation: go-out-under 0.5s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
+html[data-os="ios"][data-go="pop"]::view-transition-old(root) { z-index: 2; animation: go-out-right 0.45s cubic-bezier(0.2, 0.9, 0.25, 1) both; box-shadow: -8px 0 24px rgba(0, 0, 0, 0.12); }
+html[data-os="ios"][data-go="pop"]::view-transition-new(root) { animation: go-in-under 0.45s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
+/* android: material 3. tabs fade through (out quickly, in growing a little); deeper and back, the shared x axis */
+html[data-os="android"][data-go="tab"]::view-transition-old(root) { animation: go-fade-out 0.09s cubic-bezier(0.4, 0, 1, 1) both; }
+html[data-os="android"][data-go="tab"]::view-transition-new(root) { animation: go-through-in 0.21s cubic-bezier(0, 0, 0.2, 1) 0.09s both; }
+html[data-os="android"][data-go="push"]::view-transition-old(root) { animation: go-axis-out 0.3s cubic-bezier(0.2, 0, 0, 1) both; }
+html[data-os="android"][data-go="push"]::view-transition-new(root) { animation: go-axis-in 0.3s cubic-bezier(0.2, 0, 0, 1) both; }
+html[data-os="android"][data-go="pop"]::view-transition-old(root) { animation: go-axis-back-out 0.3s cubic-bezier(0.2, 0, 0, 1) both; }
+html[data-os="android"][data-go="pop"]::view-transition-new(root) { animation: go-axis-back-in 0.3s cubic-bezier(0.2, 0, 0, 1) both; }
+/* mac: the sidebar switches at once, like finder and settings; deeper and back, a short fade */
+html[data-os="mac"][data-go="tab"]::view-transition-old(root), html[data-os="mac"][data-go="tab"]::view-transition-new(root) { animation: none; }
+html[data-os="mac"][data-go="push"]::view-transition-old(root), html[data-os="mac"][data-go="pop"]::view-transition-old(root) { animation: go-fade-out 0.18s ease both; }
+html[data-os="mac"][data-go="push"]::view-transition-new(root), html[data-os="mac"][data-go="pop"]::view-transition-new(root) { animation: go-fade-in 0.18s ease both; }
+/* windows: fluent. a new place comes up from below (the entrance), deeper drills in, back drills out */
+html[data-os="windows"][data-go="tab"]::view-transition-old(root) { animation: go-fade-out 0.1s linear both; }
+html[data-os="windows"][data-go="tab"]::view-transition-new(root) { animation: go-rise-in 0.3s cubic-bezier(0.1, 0.9, 0.2, 1) 0.05s both; }
+html[data-os="windows"][data-go="push"]::view-transition-old(root) { animation: go-drill-out 0.2s cubic-bezier(0.1, 0.9, 0.2, 1) both; }
+html[data-os="windows"][data-go="push"]::view-transition-new(root) { animation: go-drill-in 0.3s cubic-bezier(0.1, 0.9, 0.2, 1) both; }
+html[data-os="windows"][data-go="pop"]::view-transition-old(root) { animation: go-drill-back-out 0.2s cubic-bezier(0.1, 0.9, 0.2, 1) both; }
+html[data-os="windows"][data-go="pop"]::view-transition-new(root) { animation: go-drill-back-in 0.3s cubic-bezier(0.1, 0.9, 0.2, 1) both; }
+/* gnome: adwaita. the sidebar crossfades; deeper, the page slides over from the right, back, off again */
+html[data-os="gnome"][data-go="tab"]::view-transition-old(root) { animation: go-fade-out 0.2s ease both; }
+html[data-os="gnome"][data-go="tab"]::view-transition-new(root) { animation: go-fade-in 0.2s ease both; }
+html[data-os="gnome"][data-go="push"]::view-transition-new(root) { animation: go-in-right 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both; box-shadow: -6px 0 16px rgba(0, 0, 0, 0.12); }
+html[data-os="gnome"][data-go="push"]::view-transition-old(root) { animation: go-out-under 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both; }
+html[data-os="gnome"][data-go="pop"]::view-transition-old(root) { z-index: 2; animation: go-out-right 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both; box-shadow: -6px 0 16px rgba(0, 0, 0, 0.12); }
+html[data-os="gnome"][data-go="pop"]::view-transition-new(root) { animation: go-in-under 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both; }
+/* the bars' own: android's pill and windows' mark move to the new place; the others change at once */
+html[data-os="ios"]::view-transition-group(sys-tabs), html[data-os="ios"]::view-transition-group(sys-side), html[data-os="ios"]::view-transition-group(sys-dock),
+html[data-os="mac"]::view-transition-group(sys-side), html[data-os="mac"]::view-transition-group(sys-dock) { animation: none; }
+
+/* waiting on our server: no gray. what you pressed dims, the way a busy control does, and android, windows and
+   linux run their thin bar along the top */
+html[data-os].waiting .chosen-up:not(body):not(main):not(.card):not(.room) { opacity: 0.45; transition: opacity 0.2s ease; }
+html[data-os].waiting { cursor: progress; }
+@keyframes busy-bar { from { left: -35%; width: 35%; } 60% { width: 45%; } to { left: 100%; width: 35%; } }
+html[data-os="android"].waiting body::before, html[data-os="windows"].waiting body::before, html[data-os="gnome"].waiting body::before {
+  content: ""; position: fixed; top: 0; left: 0; z-index: 1001; height: 3px; background: var(--accent); border-radius: 0 3px 3px 0;
+  animation: busy-bar 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+html[data-os="windows"].waiting body::before { height: 3px; border-radius: 3px; animation-duration: 2s; }
+
+/* pressed: each its own. ios and mac dim it, android lays its state layer over it, windows dims it a little and
+   lightens the fill, gnome darkens. no growing or shrinking anywhere: none of them do */
+html[data-os] .btn, html[data-os] .round, html[data-os] .chip, html[data-os] .sys-tabs a, html[data-os] .sys-side a { transition: background-color 0.1s ease, opacity 0.1s ease, color 0.1s ease; transform: none; }
+html[data-os] .btn:active, html[data-os] .round:active { transform: none; }
+html[data-os="ios"] .btn:active, html[data-os="ios"] .round:active, html[data-os="ios"] .chip:active, html[data-os="ios"] a:active { opacity: 0.55; transition: none; }
+html[data-os="ios"] .sys-tabs a:active { opacity: 1; }
+html[data-os="mac"] .btn:active, html[data-os="mac"] .round:active, html[data-os="mac"] .chip:active { filter: brightness(0.88); transition: none; }
+html[data-os="android"] .btn:active, html[data-os="android"] .round:active, html[data-os="android"] .chip:active, html[data-os="android"] .sys-tabs a:active .sys-ic, html[data-os="android"] .sys-side a:active {
+  box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.1); transition: box-shadow 0.15s ease;
+}
+html[data-os="windows"] .btn:active, html[data-os="windows"] .round:active, html[data-os="windows"] .chip:active { opacity: 0.8; transition: none; }
+html[data-os="gnome"] .btn:active, html[data-os="gnome"] .round:active, html[data-os="gnome"] .chip:active { box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.12); transition: none; }
+@media (prefers-color-scheme: dark) {
+  html[data-os="android"] .btn:active, html[data-os="android"] .round:active, html[data-os="android"] .chip:active, html[data-os="gnome"] .btn:active, html[data-os="gnome"] .round:active { box-shadow: inset 0 0 0 999px rgba(255, 255, 255, 0.1); }
+}
+/* the bell and the person don't ring, breathe or nod: the system's icons hold still; the count says there's news */
+html[data-os] #bell .bell-glyph svg, html[data-os] #bell:hover .bell-glyph svg, html[data-os] #you svg, html[data-os] #you:hover svg, html[data-os] .top .ends .round:active svg { animation: none; transform: none; }
+html[data-os] .top .ends .round:hover, html[data-os] .top .ends .round:focus { color: var(--accent); }
+
+/* what comes in (a message, a step): the system's own entrance */
+html[data-os="ios"] .appear { animation: in-ios 0.4s cubic-bezier(0.2, 0.9, 0.25, 1.1) both; transform-origin: 50% 100%; }
+html[data-os="ios"] .msg.mine.appear { transform-origin: 100% 100%; }
+html[data-os="mac"] .appear { animation: in-ios 0.25s cubic-bezier(0.2, 0.9, 0.25, 1) both; transform-origin: 50% 100%; }
+html[data-os="android"] .appear { animation: in-rise 0.3s cubic-bezier(0.05, 0.7, 0.1, 1) both; }
+html[data-os="windows"] .appear { animation: in-rise-far 0.33s cubic-bezier(0.1, 0.9, 0.2, 1) both; }
+html[data-os="gnome"] .appear { animation: go-fade-in 0.2s ease both; }
+@keyframes in-ios { from { opacity: 0; transform: translateY(12px) scale(0.92); } }
+@keyframes in-rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes in-rise-far { from { opacity: 0; transform: translateY(24px); } }
+
+/* alerts and menus come the system's way */
+html[data-os="ios"] .sys-alert { animation: pop-ios 0.3s cubic-bezier(0.2, 0.9, 0.25, 1.1) both; }
+html[data-os="mac"] .sys-alert { animation: go-fade-in 0.12s ease both; }
+html[data-os="android"] .sys-alert { animation: pop-android 0.3s cubic-bezier(0.05, 0.7, 0.1, 1) both; transform-origin: 50% 0; }
+html[data-os="windows"] .sys-alert { animation: pop-windows 0.25s cubic-bezier(0.1, 0.9, 0.2, 1) both; }
+html[data-os="gnome"] .sys-alert { animation: pop-gnome 0.2s ease-out both; }
+@keyframes pop-ios { from { opacity: 0; transform: scale(1.15); } }
+@keyframes pop-android { from { opacity: 0; transform: translateY(-16px) scale(0.9); } }
+@keyframes pop-windows { from { opacity: 0; transform: scale(1.05); } }
+@keyframes pop-gnome { from { opacity: 0; transform: scale(0.94); } }
+html[data-os="ios"] .share-menu { animation: menu-ios 0.35s cubic-bezier(0.2, 0.9, 0.25, 1.15) both; transform-origin: 0 0; }
+html[data-os="mac"] .share-menu { animation: none; }
+html[data-os="android"] .share-menu { animation: menu-android 0.25s cubic-bezier(0.2, 0, 0, 1) both; transform-origin: 50% 0; }
+html[data-os="windows"] .share-menu { animation: menu-windows 0.25s cubic-bezier(0.1, 0.9, 0.2, 1) both; }
+html[data-os="gnome"] .share-menu { animation: pop-gnome 0.15s ease-out both; }
+@keyframes menu-ios { from { opacity: 0; transform: scale(0.5); } }
+@keyframes menu-android { from { opacity: 0; transform: scaleY(0.7); } }
+@keyframes menu-windows { from { opacity: 0; transform: translateY(-16px); } }
+html[data-os].calm *, html[data-os].calm *::before, html[data-os].calm *::after { animation: none !important; transition: none !important; }
+
+/* the plain look picked on a browser that draws the others: pages change the plain way, without the browser's fade */
+html:not([data-os])::view-transition-old(root), html:not([data-os])::view-transition-new(root) { animation: none; }
+
+/* ---------- the look picker: the system's own list of choices. ios and mac tick the picked row, android, windows
+   and linux use their radio buttons ---------- */
+html[data-os] .look-row { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 0.5px solid var(--sep); }
+html[data-os] .look-row:first-child { border-top: 0; }
+html[data-os] .look-row input { flex: none; margin: 0; }
+html[data-os] .look-name { flex: 1 1 auto; font-size: var(--text); color: var(--label); }
+html[data-os] .look-says { color: var(--label2); }
+html[data-os="ios"] .look-row input, html[data-os="mac"] .look-row input {
+  order: 2; -webkit-appearance: none; appearance: none; width: 20px; height: 20px; background: transparent;
+}
+html[data-os="ios"] .look-row input:checked, html[data-os="mac"] .look-row input:checked {
+  background: var(--accent); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10.5l4 4 8-9' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10.5l4 4 8-9' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+html[data-os="ios"] .look-row input:focus-visible, html[data-os="mac"] .look-row input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+html[data-os="mac"] .look-row { padding: 7px 0; }
+html[data-os="mac"] .look-row input { width: 14px; height: 14px; }
+html[data-os="android"] .look-row input, html[data-os="windows"] .look-row input, html[data-os="gnome"] .look-row input { width: 20px; height: 20px; }
+html[data-os="android"] .look-row { padding: 14px 0; border-top: 0; }
+html[data-os="windows"] .look-row { padding: 8px 0; border-top: 0; }

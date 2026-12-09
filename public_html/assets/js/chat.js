@@ -805,6 +805,15 @@
     });
   }
 
+  // the link to copy by hand, in the device's own alert where it has one
+  function copyBy(url) {
+    if (window.idealistic && window.idealistic.alert) {
+      window.idealistic.alert({title: 'Copy the link:', value: url});
+    } else {
+      prompt('Copy the link:', url);
+    }
+  }
+
   function places(button, d) {
     const open = button.parentNode.querySelector('.share-menu');
 
@@ -827,9 +836,9 @@
     copy.addEventListener('click', function () {
       const done = function () { copy.textContent = 'Copied'; };
       if (navigator.clipboard) {
-        navigator.clipboard.writeText(d.url).then(done).catch(function () { prompt('Copy the link:', d.url); });
+        navigator.clipboard.writeText(d.url).then(done).catch(function () { copyBy(d.url); });
       } else {
-        prompt('Copy the link:', d.url);
+        copyBy(d.url);
       }
     });
     menu.appendChild(copy);

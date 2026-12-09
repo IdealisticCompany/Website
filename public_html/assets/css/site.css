@@ -18,6 +18,13 @@ button, input, select, textarea { font-family: inherit; }
 .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 /* each device's ways around (system.css shows them): never here */
 .sys-side, .sys-tabs, .sys-dock { display: none; }
+.look-only { display: none; }
+html[data-looks] .look-only { display: block; }
+.look-row { display: block; padding: 10px 0; border-top: 1px solid #c6c6c6; cursor: pointer; }
+.look-row:first-child { border-top: 0; }
+.look-row input { margin: 0 10px 0 0; vertical-align: top; }
+.look-name { display: inline-block; vertical-align: top; }
+.look-says { display: block; }
 .calm * { animation: none !important; transition: none !important; }
 
 /* the top: the places, then your account. our name is in each page's introduction (by iDEALISTIC®) */
@@ -335,8 +342,6 @@ p:empty { margin: 0; }
 /* the footer's box: a shade apart from the page's other boxes */
 .foot .card { background: #cbcbcb; }
 /* the memorial: in its own colour, a little bigger, so no one misses it */
-.foot .memory { margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid #b1b1b1; font-size: 15px; line-height: 1.55; color: #000080; }
-.foot .memory p { max-width: 760px; margin: 0 0 6px; }
 
 /* forms */
 .row { margin: 0 0 18px; }

@@ -543,6 +543,13 @@ button, input, select, textarea {{ font-family: inherit; }}
 .sprite {{ position: absolute; width: 0; height: 0; overflow: hidden; }}
 /* each device's ways around (system.css shows them): never here */
 .sys-side, .sys-tabs, .sys-dock {{ display: none; }}
+.look-only {{ display: none; }}
+html[data-looks] .look-only {{ display: block; }}
+.look-row {{ display: block; padding: 10px 0; border-top: 1px solid #c6c6c6; cursor: pointer; }}
+.look-row:first-child {{ border-top: 0; }}
+.look-row input {{ margin: 0 10px 0 0; vertical-align: top; }}
+.look-name {{ display: inline-block; vertical-align: top; }}
+.look-says {{ display: block; }}
 .calm * {{ animation: none !important; transition: none !important; }}
 
 /* the top: the places, then your account. our name is in each page's introduction (by iDEALISTIC®) */
@@ -807,8 +814,6 @@ p:empty {{ margin: 0; }}
 /* the footer's box: a shade apart from the page's other boxes */
 .foot .card {{ background: #cbcbcb; }}
 /* the memorial: in its own colour, a little bigger, so no one misses it */
-.foot .memory {{ margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid #b1b1b1; font-size: 15px; line-height: 1.55; color: #000080; }}
-.foot .memory p {{ max-width: 760px; margin: 0 0 6px; }}
 
 /* forms */
 .row {{ margin: 0 0 18px; }}
@@ -1408,26 +1413,22 @@ ORGANIZATION = {"@type": "Organization", "name": COMPANY, "alternateName": BRAND
 # system.css only loads where a colour scheme is known, which they don't know, and its rules all need data-os
 SYSTEM_DETECT = """(function () {
   var d = document.documentElement, u = navigator.userAgent, p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
-  var touch = navigator.maxTouchPoints || 0, os, form, picked = null, small, app;
+  var touch = navigator.maxTouchPoints || 0, native, form, small, app, places = __PLACES__;
   if (!window.CSS || !CSS.supports || !CSS.supports('color', 'var(--a)')) return;
-  if (/iPhone|iPod/.test(u)) { os = 'ios'; form = 'phone'; }
-  else if (/iPad/.test(u) || (/Macintosh/.test(u) && touch > 1)) { os = 'ios'; form = 'tablet'; }
-  else if (/Android|CrOS/.test(u)) { os = 'android'; small = Math.min(screen.width, screen.height) < 600; form = /CrOS/.test(u) ? 'desktop' : small ? 'phone' : 'tablet'; }
-  else if (/Mac/i.test(p) || /Macintosh/.test(u)) { os = 'mac'; form = 'desktop'; }
-  else if (/Win/i.test(p) || /Windows/.test(u)) { os = 'windows'; form = 'desktop'; }
-  else { os = 'gnome'; form = 'desktop'; }
-  try { picked = localStorage.getItem('idealistic-look'); } catch (e) {}
-  if (picked && /^(ios|android|mac|windows|gnome)$/.test(picked)) os = picked;
+  // this device's own look: what it shows when nothing else is picked
+  if (/iPhone|iPod/.test(u)) { native = 'ios'; form = 'phone'; }
+  else if (/iPad/.test(u) || (/Macintosh/.test(u) && touch > 1)) { native = 'ios'; form = 'tablet'; }
+  else if (/Android|CrOS/.test(u)) { native = 'android'; small = Math.min(screen.width, screen.height) < 600; form = /CrOS/.test(u) ? 'desktop' : small ? 'phone' : 'tablet'; }
+  else if (/Mac/i.test(p) || /Macintosh/.test(u)) { native = 'mac'; form = 'desktop'; }
+  else if (/Win/i.test(p) || /Windows/.test(u)) { native = 'windows'; form = 'desktop'; }
+  else { native = 'gnome'; form = 'desktop'; }
   app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-  d.setAttribute('data-os', os);
-  d.setAttribute('data-form', form);
-  d.setAttribute('data-mode', app ? 'app' : 'page');
-  d.setAttribute('data-device', os === 'ios' && form === 'tablet' ? 'ipad' : os === 'ios' ? 'iphone' : os + '-' + form);
-  d.style.colorScheme = 'light dark';
+  d.setAttribute('data-looks', native);
   // everything in proportion to the screen: a bigger one (the newer phones, tablets, screens) gets bigger everything,
   // a smaller one smaller, against the size each look is drawn for. phones and tablets by their short side (the same
   // turned sideways), computers by the window, again whenever it changes
   function fit() {
+    if (!d.getAttribute('data-os')) { d.style.zoom = ''; d.style.removeProperty('--app-h'); return; }
     var w = form === 'desktop' ? window.innerWidth : Math.min(screen.width, screen.height);
     var base = form === 'phone' ? 393 : form === 'tablet' ? 820 : 1440;
     var z = Math.max(form === 'desktop' ? 0.85 : 0.88, Math.min(form === 'desktop' ? 1.25 : 1.3, w / base));
@@ -1436,8 +1437,42 @@ SYSTEM_DETECT = """(function () {
     // the screen's height in the page's own (scaled) pixels: what a full-screen chat fills
     d.style.setProperty('--app-h', Math.round(window.innerHeight / z) + 'px');
   }
-  fit();
+  // the look picked on this device (account, look): another system's, the plain one, or none, which is always the
+  // device's own. the screen's shape stays the device's whichever it is
+  function apply(look) {
+    var os = /^(ios|android|mac|windows|gnome)$/.test(look) ? look : look === 'plain' ? null : native;
+    if (!os) {
+      d.removeAttribute('data-os'); d.removeAttribute('data-form'); d.removeAttribute('data-mode'); d.removeAttribute('data-device');
+      d.style.colorScheme = '';
+    } else {
+      d.setAttribute('data-os', os);
+      d.setAttribute('data-form', form);
+      d.setAttribute('data-mode', app ? 'app' : 'page');
+      d.setAttribute('data-device', os === 'ios' && form === 'tablet' ? 'ipad' : os === 'ios' ? 'iphone' : os + '-' + form);
+      d.style.colorScheme = 'light dark';
+    }
+    fit();
+  }
+  window.idealisticLook = function (look) {
+    try { if (look) localStorage.setItem('idealistic-look', look); else localStorage.removeItem('idealistic-look'); } catch (e) {}
+    apply(look);
+  };
+  try { apply(localStorage.getItem('idealistic-look')); } catch (e) { apply(null); }
   window.addEventListener('resize', fit);
+  // going from page to page the way the device does (system.css draws it): between the places in the tab bar, sidebar
+  // or dock it's a tab switch, deeper in it's pushed in from the side, and back it's popped off. said before the new
+  // page shows, so it's here and not in site.js
+  function depth(path) { return path.split('/').filter(Boolean).length; }
+  window.addEventListener('pagereveal', function (event) {
+    var vt = event.viewTransition, act = window.navigation && navigation.activation, from, to, kind;
+    if (!vt || !act || !act.from || !act.entry) return;
+    from = new URL(act.from.url).pathname; to = location.pathname;
+    if (places.indexOf(from) !== -1 && places.indexOf(to) !== -1) kind = 'tab';
+    else if (act.navigationType === 'traverse') kind = act.entry.index < act.from.index ? 'pop' : 'push';
+    else kind = depth(to) < depth(from) && from.indexOf(to) === 0 ? 'pop' : 'push';
+    d.setAttribute('data-go', kind);
+    vt.finished.then(function () { d.removeAttribute('data-go'); }, function () { d.removeAttribute('data-go'); });
+  });
 })();"""
 SYSTEM_HEAD = (f'<script>{SYSTEM_DETECT}</script>\n'
                '    <link rel="stylesheet" href="/assets/css/system.css" media="(prefers-color-scheme: light), (prefers-color-scheme: dark)">')
@@ -1476,7 +1511,7 @@ def head(title: str, description: str, path: str, *, index=True, extra="", look=
     <meta name="twitter:title" content="{e(title)}">
     <meta name="twitter:description" content="{e(description)}">
     <link rel="stylesheet" href="/assets/css/site.css">
-    {SYSTEM_HEAD}
+    {SYSTEM_HEAD.replace('__PLACES__', _json.dumps([place[3] for place in SYS_PLACES]))}
     <script src="/assets/js/site.js"></script>
 </head>
 <body{f' class="{look}"' if look else ""}>
@@ -1575,9 +1610,8 @@ def nav(current: str = "") -> str:
 # each legal page's icon and colour
 LEGAL_ICONS = {"terms_of_use": ("doc", "doc"), "privacy_policy": ("doc", "doc"), "user_data_deletion": ("doc", "doc"),
                "company": ("company", "company"), "trademark": ("trademark", "trademark")}
-# the footer: only what the law and the record ask for, plainly. the legal pages, the company, its trademark,
-# spartan anticheat, kept in tribute to our creator, and warren buffett, lost on the 1st of december 2026, in memory,
-# for good
+# the footer: only what the law and the record ask for, plainly. the legal pages, the company, its trademark, and
+# spartan anticheat, kept in tribute to our creator. warren buffett is remembered in his story on news
 # contact, sales, discounts and work: in the footer, before the legal pages (lit on their own page)
 FOOT_NAV = [("faq", "Help", "/idealistic.help/"), ("email", "Contact", "/idealistic.contact/"), ("sales", "Sales", "/idealistic.sale/"),
             ("discounts", "Discounts", "/idealistic.discount/"), ("work", "Work", "/idealistic.work/"),
@@ -1605,10 +1639,6 @@ def footer(scripts=(), current="", path="") -> str:
 <p>&copy; {YEAR} {e(COMPANY)}, a private limited company registered in Estonia under registry code {REGISTRY_CODE}, {e(ADDRESS)}. All rights reserved.</p>
 <p>{BRAND} is a trademark of {e(COMPANY)}, registered with the European Union Intellectual Property Office under no. {TRADEMARK_NUMBER}.</p>
 <p>In tribute to our creator: <a href="https://vagdedes.com"{NOOPENER}>Spartan AntiCheat</a>.</p>
-<div class="memory">
-<p><b>In memory of Warren Buffett, always: lost on the 1st of December 2026.</b></p>
-<p>I went to Warren Buffett’s website to see if it was still plain HTML, because I was making a similar choice: plain CSS, so this website works even in the oldest browsers. I made a huge decision for my company based on him, on the very day he died, without knowing it at all. When I found out, a deep sense of loss came over me, for a man I never met, yet who reached so far that I felt his death as pain. To him, the trajectory always mattered more than the speed.</p>
-</div>
 </div>
 </footer>
 </div>
@@ -3151,7 +3181,7 @@ email_box = f"""<span class="title">Your email</span>
 <p class="muted small" id="you-keep-status" role="status"></p>
 </div>
 <div id="you-mail" hidden>
-<label class="pick"><input type="checkbox" id="you-mail-on"> Email me now and then about messages nothing else could bring me</label>
+<label class="pick toggle"><input type="checkbox" id="you-mail-on" switch> Email me now and then about messages nothing else could bring me</label>
 <p class="muted small">WhatsApp, Messenger and Instagram only let us write within 24 hours of your last message there. Past that, without notifications in a browser, at most one email a day says what came.</p>
 </div>"""
 browser_box = f"""<span class="title">This browser</span>
@@ -3240,6 +3270,20 @@ for _slug, (_title, _intro, _parts) in NOTE_TROUBLE_PAGES.items():
              f'{pill("Write to us", "/idealistic.contact/?subject=" + quote("Notifications"), "soft", "s", "email")}')))
 
 
+# the look, picked on this device and kept on it: none picked is always the device's own (site.js fills in which)
+LOOKS = [("", "Automatic", "This device's own."), ("ios", "iPhone and iPad", ""), ("android", "Android", ""),
+         ("mac", "Mac", ""), ("windows", "Windows", ""), ("gnome", "Linux", "GNOME."),
+         ("plain", "Plain", "The one that works everywhere, even in the oldest browsers.")]
+def look_row(key, name, says):
+    more = f'<span class="muted small look-says">{e(says)}</span>' if says else ""
+    return f'<label class="look-row"><input type="radio" name="look" value="{key}"><span class="look-name">{e(name)}{more}</span></label>'
+
+
+look_box = f"""<span class="title">Look</span>
+<p class="muted small">How this website looks on this device: like its own apps, like another system's, or plain.</p>
+<div class="look-list" role="radiogroup" aria-label="Look">{"".join(look_row(*look) for look in LOOKS)}</div>"""
+
+
 page("/account/", f"Your account | {BRAND}",
      "Your doremi.chat account: sign in with your email or without one, and everything about the account in one place.",
      "account",
@@ -3258,7 +3302,8 @@ page("/account/", f"Your account | {BRAND}",
 {cards([saved_box], 420, "raised")}
 <div class="sp-20"></div>
 {cards([data_box, delete_box], 420, "raised")}</div>
-</div>""", scripts=("account",), index=False)
+</div>
+<div id="look" class="look-only">{section("look", "Look", "Your device's, or another.", cards([look_box], 420, "raised"))}</div>""", scripts=("account",), index=False)
 
 # the sitemap: every page that should be found
 (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
