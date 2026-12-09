@@ -795,7 +795,8 @@
         setTimeout(function () { button.textContent = was; }, 2500);
         return;
       }
-      if (coarse && navigator.share) {
+      // the system's share sheet: on phones always, and on computers too once they have a look (mac, windows have one)
+      if (navigator.share && (coarse || (window.idealistic && window.idealistic.looks()))) {
         navigator.share({text: r.data.text, url: r.data.url}).catch(function () {});
         return;
       }

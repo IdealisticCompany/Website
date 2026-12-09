@@ -729,6 +729,15 @@
     if (a.n > 1) {
       // a second tap deletes: everything in it goes, and its apps come back to your first account
       const del = button('Delete', 'plain', function () {
+        // with a look, the system asks instead of the second tap
+        if (!del.getAttribute('data-sure') && window.idealistic && window.idealistic.looks()) {
+          window.idealistic.confirm({title: 'Delete account ' + a.number + '?', text: 'Everything in it goes, and its apps come back to your first account.',
+            yes: 'Delete', no: 'Keep it', danger: true}, function () {
+            del.setAttribute('data-sure', '1');
+            del.click();
+          });
+          return;
+        }
         if (!del.getAttribute('data-sure')) {
           del.setAttribute('data-sure', '1');
           del.textContent = 'Sure? Everything in it goes';
@@ -876,6 +885,12 @@
   const quitConfirm = $('quit-confirm');
 
   $('quit-ask').addEventListener('click', function () {
+    // with a look, the system's own confirmation asks
+    if (window.idealistic && window.idealistic.looks()) {
+      window.idealistic.confirm({title: 'Delete your account?', text: 'Sure? This can\'t be undone.', yes: 'Yes, delete it', no: 'Keep it', danger: true},
+        function () { $('quit-yes').click(); });
+      return;
+    }
     quitConfirm.hidden = false;
   });
   $('quit-no').addEventListener('click', function () {

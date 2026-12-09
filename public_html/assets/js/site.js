@@ -229,8 +229,29 @@
 
   // ---------- a message the way the device shows one: an alert drawn in its look (system.css), with the text to copy
   // picked out when there is one. no look (old browsers): the browser's own ----------
+  // the system's own prompts, where the browser shows them as the system does: every browser on the iphone and ipad
+  // (they're all safari underneath), android's, and safari on the mac. elsewhere (chrome and edge on a computer
+  // draw their own), and when another look is picked, it's drawn in the look instead
+  function systemPrompts() {
+    var os = root.getAttribute('data-os');
+    var ua = navigator.userAgent;
+
+    if (!os || os !== root.getAttribute('data-looks')) {
+      return false;
+    }
+    return os === 'ios' || os === 'android' || (os === 'mac' && /Safari\//.test(ua) && !/Chrome|Chromium|Edg|OPR|Firefox/.test(ua));
+  }
+
   function sysAlert(o) {
     var buttons = o.buttons || [{label: 'OK', primary: true}];
+    if (!o.buttons && systemPrompts()) {
+      if (o.value !== undefined) {
+        prompt(o.title, o.value);
+      } else {
+        alert(o.title + (o.text ? '\n\n' + o.text : ''));
+      }
+      return;
+    }
     if (!root.getAttribute('data-os') || !document.body) {
       if (o.value !== undefined) {
         prompt(o.title, o.value);
@@ -345,9 +366,27 @@
     looks();
   }
 
+  // asking first (deleting, and the like): the system's own confirmation where it has one, else drawn in the look,
+  // with what it does on its button. yes runs only when they said yes
+  function sysConfirm(o, yes) {
+    if (systemPrompts() || !root.getAttribute('data-os')) {
+      if (window.confirm(o.title + (o.text ? '\n\n' + o.text : ''))) {
+        yes();
+      }
+      return;
+    }
+    sysAlert({title: o.title, text: o.text, buttons: [
+      {label: o.no || 'Cancel'},
+      {label: o.yes, danger: Boolean(o.danger), primary: !o.danger, run: yes}
+    ]});
+  }
+
   window.idealistic = {
     submit: submit,
-    alert: sysAlert
+    alert: sysAlert,
+    confirm: sysConfirm,
+    // the look draws its own: what asks first can ask this way instead of its own (the plain look keeps its own)
+    looks: function () { return Boolean(root.getAttribute('data-os')); }
   };
 
   // ---------- prices: euros in europe, dollars everywhere else, the way Stripe charges ----------
@@ -1210,6 +1249,10 @@
       document.getElementById('bell-know').hidden = left === 0;
       badge.hidden = left === 0;
       badge.textContent = String(left);
+      // installed: the app's icon carries the count too, like any app's
+      if (root.getAttribute('data-mode') === 'app' && navigator.setAppBadge) {
+        (left ? navigator.setAppBadge(left) : navigator.clearAppBadge()).catch(function () {});
+      }
       // news: the bell rings now and then
       bell.className = bell.className.replace(/\s*\bnews\b/g, '') + (left ? ' news' : '');
     }

@@ -1452,7 +1452,18 @@ SYSTEM_DETECT = """(function () {
       d.style.colorScheme = 'light dark';
     }
     fit();
+    tint();
   }
+  // the browser's own bar takes the look's background, light or dark with the device
+  var BG = {ios: ['#f2f2f7', '#000000'], android: ['#f0f4f9', '#131314'], mac: ['#f5f5f7', '#1e1e1e'], windows: ['#f3f3f3', '#202020'], gnome: ['#fafafb', '#222226']};
+  var dark = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+  function tint() {
+    var m = document.querySelector('meta[name="theme-color"]'), os = d.getAttribute('data-os');
+    if (!m) return;
+    if (!m.getAttribute('data-plain')) m.setAttribute('data-plain', m.getAttribute('content'));
+    m.setAttribute('content', os ? BG[os][dark && dark.matches ? 1 : 0] : m.getAttribute('data-plain'));
+  }
+  if (dark && dark.addEventListener) dark.addEventListener('change', tint);
   window.idealisticLook = function (look) {
     try { if (look) localStorage.setItem('idealistic-look', look); else localStorage.removeItem('idealistic-look'); } catch (e) {}
     apply(look);
