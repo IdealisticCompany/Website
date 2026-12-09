@@ -870,11 +870,12 @@
     return lines;
   }
 
-  // one warning at most on a page, whatever asks for it: a new one takes the old one's place
+  // one warning at most on a page, whatever asks for it: a new one takes the old one's place (a product's maintenance
+  // notice, from the page itself, stays)
   function statusWarn(down) {
     var main = document.getElementById('main');
     var lines = statusLines(down || []);
-    var old = document.querySelectorAll('.status-warn');
+    var old = document.querySelectorAll('.status-warn:not([data-maintenance])');
     var box;
     var line;
     var link;

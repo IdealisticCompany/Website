@@ -60,6 +60,11 @@ LEGAL_NAV = [
 # ---------- what's ours: the help page's faq lists it all ----------
 # products that aren't out yet: their pages say coming soon
 COMING_SOON = ["sheer.wtf"]
+# maintenance: True closes a product (or "all" of them). its pages say so at the top, and the backend (its own
+# Constants.MAINTENANCE, set the same) tells whoever writes and does nothing else
+MAINTENANCE = {"all": False, "doremi.chat": False, "idealistic.chat": False, "sheer.wtf": False}
+# each product's pages
+PRODUCT_PATHS = {"doremi.chat": ("/", "/doremi.chat/", "/account/"), "idealistic.chat": ("/idealistic.chat/",), "sheer.wtf": ("/sheer.wtf/",)}
 # our products first, then the rest by name
 PRODUCTS = ["doremi.chat", "idealistic.chat"] + COMING_SOON
 # domains we own and rent names on (Shop): each name is a subdomain, a directory and, if wanted, an email address
@@ -2070,9 +2075,23 @@ def write(path: str, html: str) -> None:
 SITEMAP = []
 
 
+def under_maintenance(path: str) -> str:
+    """the notice at the top of a product's pages while it's under maintenance (the backend says the same)"""
+    for product, starts in PRODUCT_PATHS.items():
+        if (MAINTENANCE["all"] or MAINTENANCE[product]) and any(path == s or (s != "/" and path.startswith(s)) for s in starts):
+            return (f'<div class="status-warn" role="status" data-maintenance><p><b>{product} is under maintenance right now.</b> It can\'t be '
+                    f"used until it's back, soon.</p></div>\n")
+    return ""
+
+
 def page(path, title, description, current, body, *, index=True, extra="", scripts=(), also=(), look=""):
     # pages with a way back up say so on the body, so each system makes room for it, or doesn't
     look = (look + " has-up").strip() if parent_of(path) else look
+    # under the page's title and buttons, where every system shows it (the chat page holds its own, by the composer)
+    note = under_maintenance(path) if look != "chat-page" else ""
+    if note:
+        end = body.find("\n</div>", body.find("</hgroup>")) if "</hgroup>" in body else -1
+        body = body[:end + 7] + "\n" + note + body[end + 7:] if end != -1 else note + body
     html = (head(title, description, path, index=index, extra=extra, look=look) + nav(current, path)
             + '<main id="main">\n' + body + "\n</main>\n" + footer(scripts, current, path))
     write(path, html)
@@ -2369,24 +2388,10 @@ page("/idealistic.ai/", f"AI | {BRAND}", "The AI in our products: Ibot, the help
 
 # ---------- idealistic.chat: doremi.chat in groups, the topic keeper ----------
 KEEPER_STEPS = [
-    ("/topic", "Set the topic.",
-     "An admin writes /topic and a few words, like /topic jazz guitar: gear, practice, gigs. A forum topic's or a "
-     "Discord channel's own name works too."),
-    ("/topic 80%", "It learns how you talk.",
-     "Over its first 50 messages it learns how the group usually talks, and nothing is nudged until then. Then it "
-     "compares every message with the topic by meaning. 70% strict to start; higher is stricter."),
-    ("/topic report on", "By hand: reports.",
-     "Whoever turns reports on is told privately when a message is off the topic: who wrote it, how often, and its "
-     "link. You decide what happens."),
-    ("/topic nudge", "Automatically: nudge or move.",
-     "Nudge: a short reply, gone after 30 seconds. /topic move: taken out, and its writer told privately where it "
-     "fits, often a doremi.chat channel about exactly that."),
-    ("/topic off", "Or both, or neither.",
-     "Reports with a nudge or a move: you hear about it, and it's handled. /topic off with reports on leaves it all to "
-     "you. What's never allowed is taken out wherever idealistic.chat is, topic or not."),
-    ("/topic list", "Be found.",
-     "With an invite link, people on doremi.chat whose interests are close to your topic can find your group. "
-     "/topic unlist stops it."),
+    ("/topic", "Set the topic.", "An admin writes /topic and a few words, like /topic jazz guitar."),
+    ("/topic nudge", "It's kept.",
+     "Off the topic? A short nudge, the message moved out, or a private report to you. You choose."),
+    ("/topic list", "Be found.", "People on doremi.chat whose interests are close to your topic can find your group."),
 ]
 
 
@@ -2394,22 +2399,15 @@ def keeper_page():
     steps = [f'<span class="typer ink-seat">{e(cmd)}</span>\n<span class="title">{e(title)}</span>\n<p class="muted">{e(text)}</p>'
              for cmd, title, text in KEEPER_STEPS]
     add = pill("Add to Telegram", TG_ADD, "solid") + " " + pill("Add to Discord", DC_ADD, "soft")
-    free = card(f"""<span class="title">1,000 messages a day, free.</span>
-<p class="muted">Each group or channel is kept on its topic for 1,000 messages a day, free. Past that, until the next day, only what's never allowed is taken out, unless whoever set the topic has a plan (<a href="/idealistic.club/">Club</a>).</p>
-<p class="muted">It's this cheap because no AI reads your messages to write anything: each one becomes an embedding, a list of numbers, compared with the topic's.</p>
-<a href="/idealistic.ai/#ai-and-statistics">AI and statistics</a>
-{add}""")
-    private = card("""<span class="title">It keeps none of your messages.</span>
-<p class="muted">We keep only the topic, its embedding, numbers for how close recent messages were, and how many of each person's messages were off the topic or not allowed. Nobody needs an account, and it's only where an admin added it, which it says when it arrives.</p>
-<a href="/legal/privacy_policy/#groups">More in the Privacy Policy</a>""")
+    more = ('<p class="muted small">It keeps none of your messages. Past 1,000 a day, a <a href="/idealistic.club/">Club</a> '
+            'plan. <a href="/legal/privacy_policy/#groups">Privacy Policy</a> · <a href="/idealistic.ai/#ai-and-statistics">'
+            'AI and statistics</a></p>')
     page("/idealistic.chat/", f"idealistic.chat | {BRAND}",
-         "idealistic.chat, the topic keeper for Telegram groups and Discord channels: set a topic, and it keeps them on it, by hand, automatically or both. Free.",
+         "idealistic.chat, the topic keeper for Telegram groups and Discord channels: set a topic, and it keeps them on it. Free.",
          "keeper",
          hero(None, "idealistic.chat<br><span>Keeps your groups on their topic.</span>",
-              "A topic keeper for Telegram groups and Discord channels, free: it helps you set a topic, keep it, and "
-              "handle whoever drifts off it, by hand, automatically, or both.", add, art=tile("keeper", "keeper", 88))
-         + section("how", "How it works", "Set a topic, and it's kept.", cards(steps, 300))
-         + section("free", "Free", "Free for your groups.", columns([free, private], 330)))
+              "For Telegram groups and Discord channels. Free for 1,000 messages a day.", add, art=tile("keeper", "keeper", 88))
+         + section("how", "How it works", "Set a topic, and it's kept.", cards(steps, 340) + '<div class="sp-16"></div>' + more))
 
 
 keeper_page()
@@ -3470,7 +3468,7 @@ chat = f"""<div id="chat" data-api="{API}">
 </div>
 <div id="chat-drift" class="drift" aria-live="off" hidden></div>
 <div id="chat-log" aria-live="polite" data-signed-in hidden><div class="empty" data-empty>{tile("talk", "doremi", 56)}<div class="sp-12"></div><span class="title">Say what you love.</span><span class="muted">Each message reaches people into it. <code>Ihelp</code> lists every command.</span></div></div>
-<div data-signed-in hidden>
+{under_maintenance("/")}<div data-signed-in hidden>
 {tour_card}
 <div id="chat-emojis" class="emojis" role="group" aria-label="Emoji" hidden>{emoji_buttons}</div>
 <div id="chat-attached" class="attached" hidden></div>
