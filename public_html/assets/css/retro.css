@@ -477,3 +477,62 @@ html[data-retro="windowsxp"] .bubble { background: #ffffe1; color: #000000; bord
 html[data-retro="windowsxp"] .msg.mine .bubble { background: #d6dff7; background-image: none; color: #000000; border-color: #215dc6; }
 html[data-retro="windowsxp"] .room { background: #ffffff; border: 1px solid #7f9db9; }
 html[data-retro="windowsxp"] .bell-panel { background: #ffffff; border: 1px solid #0054e3; border-radius: 0; box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.4); color: #000000; }
+
+/* ======================================================================================================================
+   the browser's own parts in each era: scrollbars (chrome and safari draw ::-webkit-scrollbar, internet explorer its
+   scrollbar colours), selected text, the box round what has the keyboard, and what a tap lights up
+   ==================================================================================================================== */
+html[data-retro] a, html[data-retro] button, html[data-retro] label { -webkit-tap-highlight-color: rgba(0, 0, 0, 0); }
+/* ios 7 to 12 and 6 */
+html[data-retro="ios7"] ::selection { background: rgba(0, 122, 255, 0.25); }
+html[data-retro="ios6"] ::selection { background: rgba(80, 140, 230, 0.35); }
+html[data-retro="ios6"] .sys-side a:active, html[data-retro="ios6"] .btn.soft:active, html[data-retro="ios6"] .chip:active {
+  color: #ffffff; background: #035de7; background-image: -webkit-linear-gradient(top, #058cf5 0, #015fe6 100%); background-image: linear-gradient(to bottom, #058cf5 0, #015fe6 100%);
+}
+html[data-retro="ios7"] .sys-side a:active, html[data-retro="ios7"] .btn.soft:active { background: #d9d9d9; }
+/* android 4: holo lit what you pressed in its blue, and threw a blue glow at the end of a scroll */
+html[data-retro="android4"] ::selection { background: rgba(51, 181, 229, 0.45); }
+html[data-retro="android4"] a:active, html[data-retro="android4"] .btn:active, html[data-retro="android4"] .chip:active, html[data-retro="android4"] .sys-tabs a:active { background: rgba(51, 181, 229, 0.6); }
+html[data-retro="android4"] ::-webkit-scrollbar { width: 4px; height: 4px; }
+html[data-retro="android4"] ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.35); }
+/* android 5 to 11 */
+html[data-retro="android5"] ::selection { background: rgba(63, 81, 181, 0.3); }
+html[data-retro="android5"] a:active, html[data-retro="android5"] .sys-tabs a:active, html[data-retro="android5"] .sys-side a:active { background: rgba(0, 0, 0, 0.1); }
+html[data-retro="android5"] ::-webkit-scrollbar { width: 4px; height: 4px; }
+html[data-retro="android5"] ::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.3); }
+/* os x 10.10 to 10.15: the thin gray one that floats, the blue glow round what has the keyboard */
+html[data-retro="mac10"] ::selection { background: #b3d7ff; }
+html[data-retro="mac10"] :focus { outline: 0; box-shadow: 0 0 0 3px rgba(59, 153, 252, 0.5); }
+html[data-retro="mac10"] ::-webkit-scrollbar { width: 11px; height: 11px; background: transparent; }
+html[data-retro="mac10"] ::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 6px; background: rgba(0, 0, 0, 0.45); background-clip: padding-box; }
+/* aqua: the blue gel scrollbar on its striped track */
+html[data-retro="macaqua"] ::selection { background: #b5d5ff; }
+html[data-retro="macaqua"] :focus { outline: 0; box-shadow: 0 0 0 3px rgba(91, 151, 234, 0.6); }
+html[data-retro="macaqua"] ::-webkit-scrollbar { width: 15px; height: 15px; }
+html[data-retro="macaqua"] ::-webkit-scrollbar-track {
+  background: #e6e6e6; background-image: linear-gradient(to right, #d6d6d6 0, #f2f2f2 40%, #e6e6e6 100%); box-shadow: inset 1px 0 0 #b9b9b9;
+}
+html[data-retro="macaqua"] ::-webkit-scrollbar-thumb {
+  border: 1px solid #3f6fb6; border-radius: 8px;
+  background: #6aa0e8; background-image: linear-gradient(to right, #9cc4f4 0, #4f8de0 45%, #2f6fd0 55%, #8bbcf3 100%);
+}
+/* windows 7: the pale gray bar with its gripped thumb, the dotted box round what has the keyboard */
+html[data-retro="windows7"] ::selection { background: #3399ff; color: #ffffff; }
+html[data-retro="windows7"] :focus { outline: 1px dotted #000000; outline-offset: -3px; }
+html[data-retro="windows7"] { scrollbar-face-color: #e8e8e8; scrollbar-track-color: #f0f0f0; scrollbar-arrow-color: #606060; scrollbar-shadow-color: #a0a0a0; scrollbar-highlight-color: #ffffff; }
+html[data-retro="windows7"] ::-webkit-scrollbar { width: 17px; height: 17px; background: #f0f0f0; }
+html[data-retro="windows7"] ::-webkit-scrollbar-thumb {
+  border: 1px solid #959595; border-radius: 3px; background: #e8e8e8; background-image: linear-gradient(to right, #f5f5f5 0, #e3e3e3 50%, #d6d6d6 100%);
+}
+html[data-retro="windows7"] ::-webkit-scrollbar-thumb:hover { border-color: #3c7fb1; background-image: linear-gradient(to right, #e3f4fc 0, #c4e5f6 50%, #a9d9f2 100%); }
+html[data-retro="windows7"] ::-webkit-scrollbar-button:single-button { display: block; height: 17px; background: #f0f0f0; }
+/* windows xp: luna's blue scrollbar, the dotted keyboard box, the navy selection */
+html[data-retro="windowsxp"] ::selection { background: #316ac5; color: #ffffff; }
+html[data-retro="windowsxp"] :focus { outline: 1px dotted #000000; outline-offset: -4px; }
+html[data-retro="windowsxp"] { scrollbar-face-color: #c1d3fb; scrollbar-track-color: #f4f4f0; scrollbar-arrow-color: #4d6185; scrollbar-shadow-color: #7f9db9; scrollbar-highlight-color: #ffffff; scrollbar-base-color: #c1d3fb; }
+html[data-retro="windowsxp"] ::-webkit-scrollbar { width: 17px; height: 17px; background: #f4f4f0; }
+html[data-retro="windowsxp"] ::-webkit-scrollbar-thumb {
+  border: 1px solid #ffffff; border-radius: 3px; box-shadow: 0 0 0 1px #b8cdf8;
+  background: #c1d3fb; background-image: linear-gradient(to right, #c9d8fc 0, #c1d3fb 50%, #a9c1f5 100%);
+}
+html[data-retro="windowsxp"] ::-webkit-scrollbar-button:single-button { display: block; height: 17px; border: 1px solid #ffffff; border-radius: 3px; background: #c1d3fb; }

@@ -69,6 +69,16 @@
   }
   if (store && store.getItem('idealistic-era') && /^(android|mac|windows)/.test(era)) era = store.getItem('idealistic-era');
   app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  // foldables: a phone on its cover screen, a tablet open. said again whenever it folds or unfolds. half folded, the
+  // browser says where the fold runs: side by side (a book) or one above the other (a laptop on a table)
+  var FOLDS = /SM-F[79]\d\d|Fold|Flip|razr|Mate X|Magic V|Find N|CPH2551|CPH2671/i, folding = FOLDS.test(u), fold = '';
+  function shape() {
+    var segs = window.viewport && viewport.segments, short = Math.min(screen.width, screen.height);
+    if (family === 'android' && !/CrOS/.test(u)) form = short < 600 ? 'phone' : 'tablet';
+    if (segs && segs.length > 1) { folding = true; fold = segs[1].left >= segs[0].right - 1 ? 'book' : 'tabletop'; }
+    else fold = folding ? (short < 600 ? 'cover' : 'open') : '';
+  }
+  shape();
   function familyOf(look) { return look.indexOf('ios') === 0 ? 'ios' : look.indexOf('android') === 0 ? 'android' : look.indexOf('mac') === 0 ? 'mac' : look.indexOf('windows') === 0 ? 'windows' : 'gnome'; }
   // everything in proportion to the screen: a bigger one (the newer phones, tablets, screens) gets bigger everything,
   // a smaller one smaller, against the size each look is drawn for. phones and tablets by their short side (the same
@@ -82,11 +92,17 @@
     d.style.zoom = z;
     // the screen's height in the page's own (scaled) pixels: what a full-screen chat fills
     d.style.setProperty('--app-h', Math.round(window.innerHeight / z) + 'px');
+    // half folded: the first half's size and where the second starts, in the page's pixels, so nothing sits on the fold
+    var segs = window.viewport && viewport.segments;
+    if (segs && segs.length > 1) {
+      d.style.setProperty('--fold-a', Math.round((fold === 'book' ? segs[0].width : segs[0].height) / z) + 'px');
+      d.style.setProperty('--fold-b', Math.round((fold === 'book' ? segs[1].left : segs[1].top) / z) + 'px');
+    }
   }
   // the look picked on this device (beside the bell, and in your account): another system's or era's, the plain
   // one, or none, which is always the device's own. the screen's shape stays the device's whichever it is
   function apply(look) {
-    var names = ['data-os', 'data-era', 'data-retro', 'data-form', 'data-mode', 'data-device'], i;
+    var names = ['data-os', 'data-era', 'data-retro', 'data-form', 'data-mode', 'data-device', 'data-fold'], i;
     look = look || era;
     for (i = 0; i < names.length; i++) d.removeAttribute(names[i]);
     d.style.colorScheme = '';
@@ -95,6 +111,7 @@
       if (!RETRO.test(look)) { d.setAttribute('data-era', look); d.style.colorScheme = 'light dark'; }
       d.setAttribute('data-form', form);
       d.setAttribute('data-mode', app ? 'app' : 'page');
+      if (fold) d.setAttribute('data-fold', fold);
       d.setAttribute('data-device', familyOf(look) === 'ios' && form === 'tablet' ? 'ipad' : familyOf(look) === 'ios' ? 'iphone' : familyOf(look) + '-' + form);
     }
     if (modern) fit();
@@ -124,7 +141,8 @@
   apply(picked());
   // chrome, asked which version of its system this is: the era, kept for next time (and changed now, if it was wrong)
   if (uad && uad.getHighEntropyValues && /^(android|mac|windows)/.test(family) && !/CrOS/.test(u)) {
-    uad.getHighEntropyValues(['platformVersion']).then(function (h) {
+    uad.getHighEntropyValues(['platformVersion', 'model']).then(function (h) {
+      if (!folding && FOLDS.test(h.model || '')) { folding = true; shape(); apply(picked()); }
       var n = parseFloat(h.platformVersion || '0'), minor = parseFloat((h.platformVersion || '').split('.')[1] || '0'), was = era;
       if (family === 'windows') era = n >= 13 ? 'windows' : n >= 1 || n >= 0.2 ? 'windows10' : 'windows7';
       else if (family === 'mac') era = n >= 26 ? 'mac' : n >= 11 ? 'mac11' : minor <= 9 ? 'macaqua' : 'mac10';
@@ -134,7 +152,13 @@
       if (era !== was && !picked()) apply(null);
     }, function () {});
   }
-  if (window.addEventListener) window.addEventListener('resize', fit);
+  // folding, unfolding or turning: the shape again, and the look redrawn if it's now another size of device
+  function reshape() {
+    var was = form + fold; shape();
+    if (form + fold !== was) apply(picked()); else if (modern) fit();
+  }
+  if (window.addEventListener) window.addEventListener('resize', reshape);
+  if (navigator.devicePosture && navigator.devicePosture.addEventListener) navigator.devicePosture.addEventListener('change', reshape);
   // going from page to page the way the device does (system.css draws it): between the places in the tab bar, sidebar
   // or dock it's a tab switch, deeper in it's pushed in from the side, and back it's popped off. said before the new
   // page shows, so it's here and not in site.js
@@ -150,8 +174,8 @@
     vt.finished.then(function () { d.removeAttribute('data-go'); }, function () { d.removeAttribute('data-go'); });
   });
 })();</script>
-    <link rel="stylesheet" href="/assets/css/retro.css?v=19fc941df3" media="only all">
-    <link rel="stylesheet" href="/assets/css/system.css?v=a687143821" media="(prefers-color-scheme: light), (prefers-color-scheme: dark)">
+    <link rel="stylesheet" href="/assets/css/retro.css?v=f8346b17c4" media="only all">
+    <link rel="stylesheet" href="/assets/css/system.css?v=981c305dd7" media="(prefers-color-scheme: light), (prefers-color-scheme: dark)">
     <script data-cfasync="false" src="/assets/js/site.js?v=1169680766"></script>
 </head>
 <body>

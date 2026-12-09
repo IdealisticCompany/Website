@@ -891,3 +891,54 @@ html[data-era="ubuntu"] .sys-dock .tile { width: 44px; height: 44px; }
 html[data-era="ubuntu"] .sys-dock a[aria-current] .dock-dot { display: block; left: -4px; bottom: auto; top: 50%; margin: -2px 0 0; background: var(--accent); }
 html[data-era="ubuntu"] .sys-dock .dock-name { left: 100%; bottom: auto; top: 50%; margin: 0 0 0 12px; transform: translateY(-50%); }
 html[data-era="ubuntu"][data-mode="app"] .page { margin-left: 64px; padding-bottom: 32px; }
+
+/* ======================================================================================================================
+   the browser's own parts, the system's way: scrollbars, the colour of selected text, the box round what has the
+   keyboard. (filled in by the browser from a saved password or address: left as the browser shows it, which is
+   already the system's own)
+   ==================================================================================================================== */
+/* selection: mac and windows in the colour set in the system's own settings */
+html[data-os="mac"] ::selection { background: Highlight; color: inherit; }
+html[data-os="windows"] ::selection { background: Highlight; color: HighlightText; }
+html[data-os="gnome"] ::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); }
+html[data-os="android"] ::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+html[data-era="ubuntu"] ::selection { background: rgba(233, 84, 32, 0.3); }
+html[data-era="windows10"] ::selection { background: #0078d7; color: #ffffff; }
+/* scrollbars: windows 10 kept the old wide one with its arrows, in gray; ubuntu and gnome float a thin one */
+html[data-era="windows10"] { scrollbar-width: auto; scrollbar-color: #c2c2c2 #f0f0f0; }
+@media (prefers-color-scheme: dark) { html[data-era="windows10"] { scrollbar-color: #4d4d4d #171717; } }
+html[data-era="ubuntu"], html[data-era="gnome3"] { scrollbar-width: thin; scrollbar-color: rgba(0, 0, 0, 0.4) transparent; }
+/* scrolling areas inside the page (the chat, the lists) the same as the page */
+html[data-os] .room > #intro, html[data-os] .room > #chat-log, html[data-os] .look-panel, html[data-os] .bell-panel { scrollbar-width: inherit; scrollbar-color: inherit; }
+/* the keyboard's box: gnome's and ubuntu's accent outline; windows 10's dashed rectangle */
+html[data-era="windows10"] :focus-visible { outline: 2px dashed var(--label); outline-offset: 1px; box-shadow: none; }
+html[data-os="gnome"] :focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 50%, transparent); outline-offset: 1px; }
+/* phones show no box for a tap, only the press itself */
+html[data-os="ios"] :focus:not(:focus-visible), html[data-os="android"] :focus:not(:focus-visible) { outline: none; }
+/* placeholders in the system's own gray */
+html[data-os] ::placeholder { color: var(--label2); opacity: 1; }
+
+/* ======================================================================================================================
+   foldables. on the cover screen it's a phone, open it's a tablet (the script says which as it folds). half folded
+   like a book, the places sit on the left half and the page on the right, nothing on the fold. half folded like a
+   laptop on a table, the page above the fold and the bars below it; in the chat the messages above, the box below
+   ==================================================================================================================== */
+html[data-fold="book"][data-mode="page"] .sys-side { width: var(--fold-a) !important; top: 0; bottom: 0; left: 0; border-radius: 0; }
+html[data-fold="book"][data-mode="page"] .page { margin-left: var(--fold-b) !important; }
+html[data-fold="book"][data-mode="app"] .page { margin-left: var(--fold-b); }
+html[data-fold="book"][data-mode="app"] .sys-dock { left: var(--fold-b); }
+html[data-fold="book"] .top { right: 8px; }
+html[data-fold="book"] .bell-panel { left: auto !important; }
+html[data-fold="tabletop"] .room { height: calc(var(--fold-a) - 80px); }
+/* the book's left half is the whole list of places, the way android draws its drawer: each icon beside its name */
+html[data-os="android"][data-fold="book"] .sys-side { align-items: stretch; padding: 28px 16px; }
+html[data-os="android"][data-fold="book"] .sys-side .sys-brand { display: block; padding: 0 16px 16px; font-size: 14px; font-weight: 500; color: var(--label2); }
+html[data-os="android"][data-fold="book"] .sys-side a { flex-direction: row; justify-content: flex-start; width: auto; min-height: 56px; padding: 0 24px 0 16px; border-radius: 999px; font-size: 14px; text-align: left; color: var(--label2); }
+html[data-os="android"][data-fold="book"] .sys-side a span { max-width: none; }
+html[data-os="android"][data-fold="book"] .sys-side a svg { padding: 0; margin: 0 12px 0 0; background: none; }
+html[data-os="android"][data-fold="book"] .sys-side a[aria-current] { background: var(--tonal); color: var(--on-tonal); }
+html[data-os="android"][data-fold="book"] .sys-side a[aria-current] svg { background: none; }
+html[data-fold="tabletop"] .sys-tabs, html[data-fold="tabletop"] .sys-dock { top: var(--fold-b); bottom: auto; }
+html[data-fold="tabletop"] .sys-alert { top: calc(var(--fold-a) / 2); }
+/* open, nearly square: the page a little narrower so lines don't run across the whole screen */
+html[data-fold="open"] .page > * { max-width: 760px; }
