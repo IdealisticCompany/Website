@@ -5,6 +5,10 @@
   "start_url": "/doremi.chat/",
   "scope": "/",
   "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone"
+  ],
   "background_color": "#e4e9f1",
   "theme_color": "#e4e9f1",
   "icons": [
@@ -18,5 +22,9 @@
       "sizes": "any",
       "type": "image/svg+xml"
     }
-  ]
+  ],
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  },
+  "prefer_related_applications": false
 }

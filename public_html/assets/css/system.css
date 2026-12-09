@@ -1488,3 +1488,22 @@ html[data-era="gnome3"] { --on-tonal: #1a5fb4; }
 /* the sidebar's groups (general, for users, for owners and admins): each named in small letters above its places */
 html[data-os] .sys-side .sys-group { display: block; padding: 14px 12px 4px; font-size: 11px; font-weight: 600; color: var(--label2); }
 html[data-os] .sys-side .sys-brand + .sys-group { padding-top: 2px; }
+
+/* the browser's ui over ours: while the keyboard is up, or the page is zoomed in, the tab bar steps aside */
+html[data-keyboard] .sys-tabs, html[data-zoomed] .sys-tabs { display: none !important; }
+/* installed on a computer, with the window's bar ours (window controls overlay): the system's buttons sit on it,
+   the rest of the strip drags the window, and nothing of ours goes under it */
+html[data-wco] body::before {
+  content: ""; position: fixed; z-index: 60; top: 0; left: env(titlebar-area-x, 0); width: env(titlebar-area-width, 100%);
+  height: env(titlebar-area-height, 0); -webkit-app-region: drag; app-region: drag; background: var(--bar, transparent);
+}
+html[data-wco] .sys-side { padding-top: calc(env(titlebar-area-height, 0px) + 10px); }
+html[data-wco] .top, html[data-wco] main { margin-top: env(titlebar-area-height, 0px); }
+/* the same for the browsers that only take them prefixed (safari, older chrome) */
+html[data-os] { -webkit-text-size-adjust: 100%; }
+html[data-os] button, html[data-os] .btn, html[data-os] .round, html[data-os] .chip, html[data-os] .nav, html[data-os] .sys-tabs,
+html[data-os] .sys-side, html[data-os] .sys-window, html[data-os] svg {
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+}
+/* no pull to refresh, no bounce past the ends */
+html[data-os], html[data-os] body { overscroll-behavior: none; }

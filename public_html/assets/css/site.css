@@ -1,6 +1,10 @@
 /* idealistic.company: everything here works in internet explorer 11 too. no variables, no grid, no clamp.
    one theme, grey, between white and black: fifty shades of it, and every grey here is one of them */
 html, body { margin: 0; padding: 0; }
+/* no browser extras on our controls: no zoom on a double tap, no long-press menu or tap flash, no
+   bigger text in landscape (old browsers skip all of it) */
+html { text-size-adjust: 100%; }
+button, .btn, .round, .chip, .nav, svg { touch-action: manipulation; user-select: none; }
 article, aside, details, footer, header, hgroup, main, nav, section, summary { display: block; }
 [hidden] { display: none !important; }
 /* a word longer than its line (an email address on a phone) breaks instead of running off */

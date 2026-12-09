@@ -2018,3 +2018,41 @@
     };
   });
 })();
+
+// the browser's own ui over ours: we tell it apart and step aside (system.css). the keyboard on a touch screen,
+// zooming in, the installed app's window bar, and chrome's install flag (our own install steps instead)
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  function flag(name, on) {
+    if (on) root.setAttribute(name, '');
+    else root.removeAttribute(name);
+  }
+  function typing(el) {
+    return !!el && (el.tagName === 'TEXTAREA' || el.isContentEditable || (el.tagName === 'INPUT' && !/^(button|submit|checkbox|radio|range|color|file|reset|image)$/i.test(el.type)));
+  }
+  if (touch) {
+    document.addEventListener('focusin', function (e) { flag('data-keyboard', typing(e.target)); });
+    document.addEventListener('focusout', function () {
+      setTimeout(function () { flag('data-keyboard', typing(document.activeElement)); }, 50);
+    });
+  }
+  var vv = window.visualViewport;
+  if (vv) {
+    var zoom = function () { flag('data-zoomed', vv.scale > 1.05); };
+    vv.addEventListener('resize', zoom);
+    zoom();
+  }
+  var wco = navigator.windowControlsOverlay;
+  if (wco) {
+    var bar = function () { flag('data-wco', wco.visible); };
+    wco.addEventListener('geometrychange', bar);
+    bar();
+  }
+  // kept for our own install button (window.installPrompt.prompt()), never shown by itself
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    window.installPrompt = e;
+  });
+})();

@@ -362,7 +362,9 @@ DOREMI_PRIVACY_LINES = [
     ('<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
      "No email? Your account lasts 24 hours.",
      hint("Write anything and you have an account right away, without an email. It's deleted after 24 hours with "
-          "everything in it, unless you add your email first. Your account page counts down.")),
+          "everything in it, unless you add your email first. Your account page counts down. Until then it gets "
+          "less: your new channels reach the closest 3, 5 saved discoveries, no contacts, 30 messages an hour. Your "
+          "email lifts it all at once.")),
     ('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
      "Your messages are kept for 30 days.",
      hint(f"To match you, what you send is turned into numbers that describe its topics, with {EMBEDDER}, "
@@ -460,8 +462,13 @@ AI_PRODUCTS = [
         "Cloudflare, where doremi.chat runs.",
     ]),
 ]
+# a field nothing else draws on: grammarly, 1password, lastpass, bitwarden, dashlane
+QUIET_FIELD = (' autocomplete="off" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false"'
+               ' data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"')
 APP_HEAD = ('    <link rel="manifest" href="/doremi.chat/manifest.webmanifest">\n'
             '    <meta name="apple-mobile-web-app-capable" content="yes">\n'
+            '    <meta name="mobile-web-app-capable" content="yes">\n'
+            '    <meta name="google" content="notranslate">\n'
             '    <meta name="apple-mobile-web-app-title" content="doremi.chat">\n')
 
 
@@ -559,6 +566,10 @@ R_S, R_M, R_L, R_XL = 8, 12, 20, 28
 CSS = f"""/* idealistic.company: everything here works in internet explorer 11 too. no variables, no grid, no clamp.
    one theme, grey, between white and black: fifty shades of it, and every grey here is one of them */
 html, body {{ margin: 0; padding: 0; }}
+/* no browser extras on our controls: no zoom on a double tap, no long-press menu or tap flash, no
+   bigger text in landscape (old browsers skip all of it) */
+html {{ text-size-adjust: 100%; }}
+button, .btn, .round, .chip, .nav, svg {{ touch-action: manipulation; user-select: none; }}
 article, aside, details, footer, header, hgroup, main, nav, section, summary {{ display: block; }}
 [hidden] {{ display: none !important; }}
 /* a word longer than its line (an email address on a phone) breaks instead of running off */
@@ -1749,12 +1760,17 @@ def head(title: str, description: str, path: str, *, index=True, extra="", look=
     url = SITE + path
     robots = "index, follow" if index else "noindex, nofollow"
     canonical = f'    <link rel="canonical" href="{e(url)}">\n' if index else ""
+    # the browser's own extras kept off our pages: numbers aren't phone links (#4410), the keyboard shrinks the page
+    # instead of covering it, no image toolbar (old ie). the app isn't offered for translation either (APP_HEAD)
+    translate = ' translate="no"' if "notranslate" in extra else ""
     return f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="en"{translate}>
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+    <meta http-equiv="imagetoolbar" content="no">
     <title>{BRAND}</title>
     <meta name="description" content="{e(description)}">
     <meta name="robots" content="{robots}">
@@ -3139,7 +3155,7 @@ email_main = f"""{label("Write to us")}
 <div class="row">{label('<label for="email-subject">Subject (optional)</label>', True)}
 <input class="field" id="email-subject" maxlength="200" placeholder="What it's about"></div>
 <div class="row">{label('<label for="email-body">Message</label>', True)}
-<textarea class="field" id="email-body" rows="6" maxlength="1800" placeholder="Write here…"></textarea></div>
+<textarea class="field" id="email-body" rows="6" maxlength="1800"{QUIET_FIELD} placeholder="Write here…"></textarea></div>
 </form>
 <div id="send-in" hidden>{action("Send", "solid", "s", "send", ' id="send-it"')} <span class="muted small" id="send-status" role="status"></span>
 <p class="muted small">We answer <b id="send-email"></b>, the email on your account.</p></div>
@@ -3646,7 +3662,7 @@ chat = f"""<div id="chat" data-api="{API}">
 <div class="composer">
 {round_button("clip", "Add photos (up to 3)", ' id="chat-attach"', "page")}
 <label for="chat-text" hidden>Message</label>
-<textarea id="chat-text" rows="1" maxlength="4096" enterkeyhint="send" placeholder="Write about what you love…"></textarea>
+<textarea id="chat-text" rows="1" maxlength="4096" enterkeyhint="send"{QUIET_FIELD} placeholder="Write about what you love…"></textarea>
 {round_button("mic", "Dictate", ' id="chat-mic" hidden', "page")}
 {round_button("smile", "Emoji", ' id="chat-emoji" aria-expanded="false" aria-controls="chat-emojis"', "page")}
 {round_button("send", "Send", ' id="chat-send" data-submit', "solid")}
