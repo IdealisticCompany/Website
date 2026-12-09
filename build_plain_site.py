@@ -222,9 +222,9 @@ FREE_LIMITS = "10 saved discoveries and 20 contacts, 50 AI answers a day about y
 CHECKOUT = {}
 HINTS = {
     "50 saved discoveries": "A discovery is one search for people who share your interests, and the channels it "
-                            "found. Isave saves it as it is, Irevert comes back to that save, Idiscover new starts "
+                            "found. Idiscover save saves it as it is, Idiscover back comes back to that save, Idiscover new starts "
                             "another. Free accounts save 10.",
-    "100 contacts": "People you add with Ire in a channel, or Iadd and their username. You can write to contacts from "
+    "100 contacts": "People you add with Iadd re in a channel, or Iadd and their username. You can write to contacts from "
                     "anywhere, and you both see each other's username. Free accounts get 20.",
     "A seat (la) in full channels": "A channel holds 5 people, named do, re, mi, fa and sol. When all 5 seats are "
                                     "taken, vip still gets you in, as la, the 6th seat.",
@@ -373,7 +373,7 @@ DOREMI_PRIVACY_LINES = [
     ('<path d="M12 3.5l1.8 5.2 5.2 1.8-5.2 1.8L12 17.5l-1.8-5.2L5 10.5l5.2-1.8z"/>',
      "AI only reads what you share.",
      hint("Ibot only reads messages you posted in channels you share with the person asking, "
-          "and you can turn even that off with Iopt.")),
+          "and you can turn even that off with Ibot off.")),
     ('<path d="M12 4v10M8 10l4 4 4-4"/><path d="M5 19h14"/>',
      "Your account: a copy of what you pick, or delete it all.",
      hint("Signed in here, Your account downloads a file with what you tick: your account, discoveries, devices, and "
@@ -455,7 +455,7 @@ AI_PRODUCTS = [
         "It answers only about doremi.chat: your messages, discoveries, channels and contacts.",
         "Talking with people is never counted, in channels or anywhere else: only the AI's answers are.",
         "It reads at most the last 50 messages of each channel you share with the person asking. Anyone "
-        "can leave theirs out with Iopt: they show as \u201c[withheld by its author]\u201d.",
+        "can leave theirs out with Ibot off: they show as \u201c[withheld by its author]\u201d.",
         f"Matching people by interest uses {EMBEDDER}, for everyone, with or without a plan. It happens in "
         "Cloudflare, where doremi.chat runs.",
     ]),
@@ -1048,6 +1048,13 @@ html .status-warn a, html .status-warn a:visited, html[data-os] .status-warn a {
 .room > * {{ flex: none; }}
 .room > #intro, .room > #chat-log {{ flex: 1 1 0%; min-height: 0; overflow-y: auto; margin: 0 -6px 8px; padding: 0 6px; }}
 @media (min-width: 700px) {{ .room {{ height: 800px; padding: 22px 22px 18px; }} }}
+/* signed out, the other ways in and what signing in means come under the chat, so the welcome keeps its height */
+.sign-after {{ margin: 12px 2px 0; }}
+/* a narrow phone (320 wide): starting without an email gets a line of its own, under the email */
+@media (max-width: 359px) {{
+  #sign-in {{ flex-wrap: wrap; }}
+  #sign-in #chat-guest {{ order: 3; width: 100%; margin: 6px 0 0; }}
+}}
 .room .bubble {{ background: #dbdbdb; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }}
 .room .msg.mine .bubble {{ box-shadow: none; }}
 .room .card.plain.note {{ border: 1px solid #a5b4fc; border-left: 4px solid #4f46e5; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }}
@@ -2636,7 +2643,7 @@ legal("terms_of_use", "/legal/terms_of_use/", "Terms of Use",
           "The answers are made by AI, so they can be wrong: do not rely on them for important "
           "decisions about a person.",
           "They only use messages posted in channels you share with that person, never those of people "
-          "who turned this off with <code>Iopt</code>. They answer only questions about doremi.chat.",
+          "who turned this off with <code>Ibot off</code>. They answer only questions about doremi.chat.",
           'What pro includes is listed on <a href="/idealistic.club/">idealistic.club</a>.',
       ]),
        ("plans", "Plans and payments", [
@@ -2696,7 +2703,7 @@ legal("terms_of_use", "/legal/terms_of_use/", "Terms of Use",
 
 # Privacy Policy: written from the doremi.chat spec and the backend (30-day message text, embeddings until /quit,
 # embeddinggemma on cloudflare workers ai, request logs and purchases in our postgresql at hetzner, AI reach
-# with the Iopt opt-out, consent by confirming your email) and what the website really does (no analytics; the examples and the country in
+# with the Ibot off opt-out, consent by confirming your email) and what the website really does (no analytics; the examples and the country in
 # the browser; Cloudflare and Turnstile; emails to us reach Gmail)
 legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
       [("Effective Date", "3rd of December 2026"), ("Company", e(COMPANY))],
@@ -2754,7 +2761,7 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
              "past its 24 hours, and no notifications in a browser): part of running the service you asked for. Turn it "
              "off on the Your account page, or with the link in the email, no sign-in needed.",
              "<strong>To let people you share a channel with ask AI about your messages there</strong>: our "
-             "legitimate interest in offering this feature, which you can turn off with <code>Iopt</code> at any time.",
+             "legitimate interest in offering this feature, which you can turn off with <code>Ibot off</code> at any time.",
              "<strong>To keep doremi.chat and our websites safe</strong>, stop abuse and handle reports: our legitimate "
              "interest, and our duties under the EU Digital Services Act.",
              "<strong>To find and fix what goes wrong</strong>, and to look back at what happened when something did: "
@@ -2783,12 +2790,12 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
           "run by Cloudflare (Workers AI): Google and OpenAI do not receive your questions or messages. Anyone can ask "
           "it 10 questions a day. "
           "It gets your question and, when you are in a channel, its latest 20 messages (withheld for anyone who "
-          "turned this off with <code>Iopt</code>). Only you see its answers, every one says it comes from an AI, and it never "
+          "turned this off with <code>Ibot off</code>). Only you see its answers, every one says it comes from an AI, and it never "
           "takes a seat or becomes anyone's contact.",
           "With any plan, <code>Ibot</code> also answers about the asker's own discoveries, channels and contacts, 5 "
           "questions a day, or 30 with pro. Then it also gets their discoveries, the usernames of their contacts and the channels they are in, "
           "and only the messages that person may use: messages posted in channels they share with you, at most the "
-          "last 50 of each, and never those of people who turned this off with <code>Iopt</code>: theirs show as "
+          "last 50 of each, and never those of people who turned this off with <code>Ibot off</code>: theirs show as "
           "\u201c[withheld by its author]\u201d.",
           "The same embeddings are also compared, automatically, with descriptions of what’s never allowed (see the "
           "Terms of Use). This can stop a message, take you out of a channel, pause your writing for a day or close "
@@ -2861,7 +2868,7 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
              '<strong>Delete</strong> it: on the <a href="/account/">Your account</a> page, or see <a href="/legal/user_data_deletion/">Data deletion</a>.',
              "<strong>Correct</strong> it: change your email by sending your current one, a space and the new "
              "one, or ask us.",
-             "<strong>Object:</strong> turn off AI use of your messages with <code>Iopt</code>, or object to anything we do based on "
+             "<strong>Object:</strong> turn off AI use of your messages with <code>Ibot off</code>, or object to anything we do based on "
              "our legitimate interest.",
              "<strong>Withdraw your consent:</strong> delete your account, on the <a href=\"/account/\">Your account</a> page. This does not affect what we did "
              "before.",
@@ -3371,22 +3378,22 @@ LESSONS = [
     ("welcome", "icon:doremi", "Hi, this is doremi.chat", "Meet people who love what you love. Write in the apps you already use, or right here. Start below, free, and this chat walks you through every command, one at a time.",
      "Not to be confused with <a href=\"/idealistic.chat/\">idealistic.chat</a>, for owners and admins: it keeps their Telegram groups and Discord servers on their topic.",
      "", [], "".join(WELCOME_ART)),
-    ("channels", "icon:join", "Channels", "Anything you write opens a channel, and reaches people into it. A channel's name, or its start, joins it: <code>Ijoin jazz42</code>. <code>Ijoin</code> alone lists yours, <code>Ileave</code> leaves the one you're in. <code>Isave</code> saves your discovery as it is, <code>Irevert</code> comes back to that save, <code>Ireset</code> empties it.",
+    ("channels", "icon:join", "Channels", "Anything you write opens a channel, and reaches people into it. A channel's name, or its start, joins it: <code>Ijoin jazz42</code>. <code>Ijoin</code> alone lists yours and who's in the one you're in, <code>Ijoin -</code> leaves it. <code>Idiscover save</code> saves your discovery as it is, <code>Idiscover back</code> comes back to that save, <code>Idiscover reset</code> empties it.",
      "You're in one at a time: joining another leaves the one you've been quiet in the longest.",
-     "", ["Ijoin", "Isave"], "".join(SEATS_ART)),
+     "", ["Ijoin", "Idiscover save"], "".join(SEATS_ART)),
     ("conversation", "icon:talk", "A conversation", "Someone's message close to yours reaches you in your app. Join with its name, answer there, and anything else you write starts your own.",
      "", "", ["scene"]),
     ("install", "icon:notify", "Get notified" + ON_OFF, "Messages close to what you love come to you in the app you last wrote in, and on the web too; when that app holds one back, as a notification on each device you turn them on. A percentage says how many: <code>50%</code> gets you the closest half, <code>100%</code> all of them, <code>0%</code> pauses them.",
      "Your plan sets where matching starts: 70% close for most, 60% with red, 80% with navy, 30% with pink. Your percentage takes that much of it, the closest first: 50% of 70 and up is 85 and up. Each device and browser turns them on by itself, with your link (send <code>%</code>).",
      this_device, ["%", "0%"], f'<details id="devices"><summary>How, on each device</summary>{device_cards}</details>'),
-    ("contacts", "I", "Meet people", "<code>Ire</code> asks re to be your contact, or says yes if they asked first, and <code>Iadd alice</code> asks someone by username. <code>Iwho</code> shows who's in the channel, <code>I</code> your contacts. <code>Ideny re</code> declines them, <code>Idelete alice</code> removes a contact. <code>@re hi</code> writes to them alone.",
+    ("contacts", "I", "Meet people", "<code>Iadd re</code> asks re to be your contact, or says yes if they asked first, and <code>Iadd alice</code> asks someone by username. <code>Ijoin</code> shows who's in the channel, <code>I</code> your contacts. <code>Iadd -re</code> declines them, or removes a contact. <code>@re hi</code> writes to them alone.",
      "In a channel everyone is a stranger, known only by seat. Once you're contacts, you see each other's username and can write to each other from anywhere with @. Writing to strangers directly comes with vip, two messages until they answer. <code>*nobody</code> stops strangers asking or writing, <code>*all</code> lets them again.",
-     "", ["Ire", "*nobody"]),
-    ("mute", "I", "Mute and block" + ON_OFF, "<code>Imute re</code> mutes re, and they never know. <code>Iblock re</code> blocks re everywhere, contacts too. The same again undoes it, and <code>Imute</code> or <code>Iblock</code> alone lists who.",
-     "A stranger muted by most of a channel is removed from it. Blocked, they stop being your contact and can't ask again. Each comes with a number, so <code>Iblock 12345678</code> unblocks them from anywhere.",
-     "", ["Imute re", "Iblock re"]),
+     "", ["Iadd re", "*nobody"]),
+    ("mute", "I", "Mute and block" + ON_OFF, "<code>Imute re</code> mutes re, and they never know. <code>Imute re block</code> blocks re everywhere, contacts too. The same again undoes it, and <code>Imute</code> alone lists who.",
+     "A stranger muted by most of a channel is removed from it. Blocked, they stop being your contact and can't ask again. Each comes with a number, so <code>Imute 12345678 block</code> unblocks them from anywhere.",
+     "", ["Imute re", "Imute re block"]),
     ("privacy", "icon:privacy0", "Your messages are yours to delete.", "What's kept, for how long, and who can read it:",
-     "<code>Iopt</code> keeps others' AI off your messages, <code>Iopt</code> again lets it back.", privacy, []),
+     "<code>Ibot off</code> keeps others' AI off your messages, <code>Ibot on</code> lets it back.", privacy, []),
 ]
 # the notes name the steps, do to si
 STEP_NOTES = ["do", "re", "mi", "fa", "sol", "la", "si"]
@@ -3507,28 +3514,27 @@ TOUR_CARDS = [
     ("write", False, SEATS_SMALL, "Write what you love, in a few words, like <i>film cameras and long walks</i>. It opens a channel, and reaches people who love it too."),
     ("list", False, tile("join", "doc", 40), "Send <code>Ijoin</code>: your channels. Every command starts with I."),
     ("enter", False, tile("join", "doc", 40), f"Send <code>Ijoin {CH}</code>: a channel's name takes you in, and what you write goes to it."),
-    ("who", False, SEATS_SMALL, f"Send <code>Iwho</code>: who's in {CH}, each by seat (do, re, mi, fa, sol). Once someone's there, <code>Ire</code> asks re to be your contact."),
+    ("who", False, SEATS_SMALL, f"Send <code>Ijoin</code> again: in {CH} it shows who's here, each by seat (do, re, mi, fa, sol). Once someone's there, <code>Iadd re</code> asks re to be your contact."),
     ("bot", False, tile("bot", "brand", 40), "Send <code>Ibot hi</code>: bot, the helper, answers. It's an AI, always here, it only talks when you write <code>Ibot</code>, and only you see it."),
-    ("leave", False, tile("t-I", "doc", 40), f"Send <code>Ileave</code>: you leave {CH}. <code>Ileave {CH}</code> leaves it by its name, from anywhere."),
+    ("leave", False, tile("t-I", "doc", 40), f"Send <code>Ijoin -</code>: you leave {CH}. <code>Ijoin -{CH}</code> leaves it by its name, from anywhere."),
     ("how", True, NOTE_ART, "Send <code>%</code>: how close a message must be to reach you (your plan sets it). Notifications look like this: "
      + action("Send me a test notification", "soft", "s", "bell", ' id="tour-test"')),
     ("pause", True, NOTE_ART, "Send <code>0%</code>: notifications pause, everywhere."),
     ("resume", True, NOTE_ART, "Send <code>100%</code>: back on, all of them. <code>50%</code> gets you the closest half."),
     ("nobody", True, tile("t-*", "doc", 40), "Send <code>*nobody</code>: strangers can't ask to be your contact."),
     ("all", True, tile("t-*", "doc", 40), "Send <code>*all</code>: they can again."),
-    ("mute", False, tile("t-I", "doc", 40), "Send <code>Imute</code>: who you muted. In a channel, <code>Imute re</code> mutes re and they never know; the same again unmutes."),
-    ("block", False, tile("t-I", "doc", 40), "Send <code>Iblock</code>: who you blocked. <code>Iblock re</code> blocks re everywhere, contacts too; the same again unblocks."),
-    ("save", False, tile("t-I", "doc", 40), "Send <code>Isave</code>: your discovery is saved as it is. Keep writing: <code>Irevert</code> comes back to this save, <code>Ireset</code> empties it."),
+    ("mute", False, tile("t-I", "doc", 40), "Send <code>Imute</code>: who you muted or blocked. In a channel, <code>Imute re</code> mutes re and they never know; <code>Imute re block</code> blocks them everywhere, contacts too. The same again undoes either."),
+    ("save", False, tile("t-I", "doc", 40), "Send <code>Idiscover save</code>: your discovery is saved as it is. Keep writing: <code>Idiscover back</code> comes back to this save, <code>Idiscover reset</code> empties it."),
     ("discoveries", False, tile("t-I", "doc", 40), "Send <code>Idiscover</code>: your discoveries. <code>Idiscover new</code> starts another, <code>Idiscover 1</code> goes back to one."),
-    ("ai-off", False, tile("ai", "doc", 40), "Send <code>Iopt</code>: others' AI can't read your messages."),
-    ("ai-on", False, tile("ai", "doc", 40), "Send <code>Iopt</code> again: it can, again. With pro, <code>Ibot</code> and a question also asks about your own channels, contacts and discoveries."),
+    ("ai-off", False, tile("ai", "doc", 40), "Send <code>Ibot off</code>: others' AI can't read your messages."),
+    ("ai-on", False, tile("ai", "doc", 40), "Send <code>Ibot on</code>: it can, again. With pro, <code>Ibot</code> and a question also asks about your own channels, contacts and discoveries."),
     ("help", False, tile("doremi", "doremi", 40), "Last one: send <code>Ihelp</code>, every command in one place."),
 ]
 tour_card = (f'''<div id="tour-card" class="tour-card" aria-live="polite" hidden>
 <div class="tour-top"><span class="tour-notes" aria-hidden="true">{"".join(f'<span class="tour-note" data-note="{n}">{n}</span>' for n in STEP_NOTES)}</span>
 <span class="muted small" id="tour-count"></span>
 {action("Skip the tutorial", "page", "s", None, ' id="tour-off"')}</div>
-<p class="tour-out small" hidden>First send <code>Ileave</code> to step out of {CH}: in a channel this would be a message to it.</p>
+<p class="tour-out small" hidden>First send <code>Ijoin -</code> to step out of {CH}: in a channel this would be a message to it.</p>
 ''' + "".join(f'<div class="tour-step" data-step="{sid}"{" data-outside" if out else ""} hidden><span class="art">{art}</span><span class="words">{words}</span></div>'
                 for sid, out, art, words in TOUR_CARDS) + "</div>")
 
@@ -3625,9 +3631,11 @@ chat = f"""<div id="chat" data-api="{API}">
 </div>
 <div class="sp-8"></div>
 <div id="chat-again" hidden>{action("Use another email, or send a new code", "soft", "s")}</div>
+</form>
+</div>
+<div class="sign-after" data-signed-out>
 {sign_with}
 <p class="muted small">Without an email, the account is deleted after 24 hours, unless you add your email. By signing in, you agree to the <a href="/legal/terms_of_use/">Terms of Use</a> and <a href="/legal/privacy_policy/">Privacy Policy</a>, and that what you write is used to match you, including anything sensitive you choose to share.</p>
-</form>
 </div>
 {CAPTCHA}
 </div>"""

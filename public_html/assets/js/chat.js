@@ -848,7 +848,7 @@
     row.appendChild(line);
   }
 
-  // a command (Ijoin, Iwho, I alone, #jazz, @re hi...) isn't something to share
+  // a command (Ijoin, Iadd re, I alone, #jazz, @re hi...) isn't something to share
   function isCommand(t) {
     t = t.trim();
     if (/^[\/#@!*&%$.]/.test(t) || t === 'I') {
@@ -1352,24 +1352,16 @@
   // command. a regular message gets none ("I love jazz" neither). the channels, contacts and requests come with the
   // backend's answers (hints)
 
+  // the 8 commands (I alone is the eighth): what follows each says what it does
   const COMMANDS = [
-    ['join', 'Your channels, or join one by its name'],
-    ['leave', 'Leave this channel, or one by its name'],
-    ['who', 'Who\'s in this channel'],
-    ['bot', 'AI helper: ask it anything, only you see it'],
-    ['add', 'Ask someone to be your contact, by username or number'],
-    ['deny', 'Decline a contact request'],
-    ['delete', 'Remove a contact'],
-    ['mute', 'Who you muted, or mute someone'],
-    ['block', 'Who you blocked, or block someone'],
-    ['save', 'Keep this discovery, start a fresh one'],
-    ['discover', 'Your discoveries, or go back to one'],
+    ['join', 'Your channels, join one, or - to leave'],
+    ['add', 'Ask a seat or someone to be your contact, or - to say no'],
+    ['mute', 'Who you muted or blocked, or mute someone'],
+    ['discover', 'Your discoveries: new, save, back or reset'],
     ['switch', 'Your accounts, or write as another one here'],
-    ['opt', 'Whether others\' AI reads your messages'],
-    ['help', 'What doremi.chat is, and every command'],
-    ['tutorial', 'Practise every command, one at a time']
+    ['bot', 'AI helper: ask it anything, only you see it'],
+    ['help', 'Every command, or tour to practise them']
   ];
-  const SEATS = ['do', 're', 'mi', 'fa', 'sol', 'la', 'si'];
   let hints = {channels: [], contacts: [], requests: [], discovery: false};
   let quiet = false; // escape: none until the next keystroke
   let shownList = []; // the suggestions showing now
@@ -1542,7 +1534,7 @@
       }
     });
     document.getElementById('tour-off').addEventListener('click', function () {
-      field.value = 'Itutorial off';
+      field.value = 'Ihelp tour off';
       window.idealistic.submit(write);
     });
     // notifications: the bell's (site.js), on or a test one, with the bell open to say how it went
@@ -1663,7 +1655,7 @@
       (c.current ? ' · here now' : '');
   }
 
-  // in a channel now: Ileave leaves it, Iwho lists who's in it
+  // in a channel now: Ijoin - leaves it, Ijoin shows who's in it
   const inChannel = function () {
     return hints.channels.some(function (c) { return c.current; });
   };
@@ -1676,9 +1668,9 @@
     const here = hints.channels.some(function (c) { return c.current && c.name === q.channel; });
     return q.seat + (q.channel && !here ? ' ' + q.channel : '');
   };
-  // Ire accepts a request, like asking back
+  // Iadd re accepts a request, like asking back
   const acceptHints = function () {
-    return hints.requests.map(function (q) { return {text: 'I' + requestSeat(q), about: 'asked to be your contact: accept', whole: true}; });
+    return hints.requests.map(function (q) { return {text: 'Iadd ' + requestSeat(q), about: 'asked to be your contact: accept', whole: true}; });
   };
   // outside a channel, * says whether strangers can ask to be your contact, and changes it
   const REQUESTS = [
@@ -1700,21 +1692,25 @@
     };
     switch (cmd) {
       case 'join':
-        return hints.channels.map(function (c) { return {text: c.name, about: people(c)}; });
-      case 'leave':
-        return hints.channels.map(function (c) { return {text: c.name, about: c.current ? 'leave it, here now' : 'leave it, from here'}; });
+        return hints.channels.map(function (c) { return {text: c.name, about: people(c)}; })
+          .concat(inChannel() ? [{text: '-', about: 'leave this channel'}] : [],
+            hints.channels.map(function (c) { return {text: '-' + c.name, about: c.current ? 'leave it, here now' : 'leave it, from here'}; }));
       case 'add':
-        return contacts('a contact');
-      case 'delete':
-        return contacts('remove this contact');
+        return hints.requests.map(function (q) { return {text: requestSeat(q), about: 'asked to be your contact: accept'}; })
+          .concat(contacts('a contact'),
+            hints.requests.map(function (q) { return {text: '-' + requestSeat(q), about: 'asked to be your contact: decline'}; }),
+            hints.contacts.map(function (c) { return {text: '-' + handleOf(c), about: 'remove this contact'}; }));
       case 'mute':
-        return contacts('mute or unmute, everywhere');
-      case 'block':
-        return contacts('block or unblock');
-      case 'deny':
-        return hints.requests.map(function (q) { return {text: requestSeat(q), about: 'asked to be your contact: decline'}; });
-      case 'tutorial':
-        return [{text: 'off', about: 'Skip the rest of the tutorial'}];
+        return contacts('mute or unmute, everywhere').concat(hints.contacts.map(function (c) {
+          return {text: handleOf(c) + ' block', about: 'block or unblock'};
+        }));
+      case 'discover':
+        return [{text: 'new', about: 'Start a fresh one'}, {text: 'save', about: 'Save this one as it is'},
+          {text: 'back', about: 'Back to the save'}, {text: 'reset', about: 'Empty this one'}];
+      case 'bot':
+        return [{text: 'off', about: 'Others\' AI can\'t read your messages'}, {text: 'on', about: 'It can again'}];
+      case 'help':
+        return [{text: 'tour', about: 'Practise every command, one at a time'}, {text: 'tour off', about: 'Skip the rest of the tutorial'}];
       default:
         return [];
     }
@@ -1740,16 +1736,11 @@
 
   // a whole command typed (Ijoin): what it does alone, then what it can take
   const FORMS = {
-    join: 'Your channels',
-    leave: 'Leave this channel',
-    who: 'Who\'s in this channel',
-    mute: 'Who you muted',
-    block: 'Who you blocked',
-    save: 'Keep this discovery, start a fresh one',
+    join: 'Your channels, and who\'s in this one',
+    mute: 'Who you muted or blocked',
     discover: 'Your discoveries',
-    opt: 'Switch whether others\' AI reads your messages',
-    help: 'What doremi.chat is, and every command',
-    tutorial: 'The step you\'re on, or start again'
+    switch: 'Your accounts',
+    help: 'What doremi.chat is, and every command'
   };
 
   function formsOf(cmd) {
@@ -1768,8 +1759,7 @@
 
   // nothing typed yet: where to start
   const STARTERS = [
-    {text: 'Ijoin', about: 'Your channels', open: true},
-    {text: 'Iwho', about: 'Who\'s in this channel', whole: true},
+    {text: 'Ijoin', about: 'Your channels, and who\'s here', open: true},
     {text: 'I', about: 'Your contacts, and every command', open: true},
     {text: 'Ibot', about: 'Ask the AI helper', whole: true},
     {text: 'Ihelp', about: 'Every command', whole: true},
@@ -1794,18 +1784,9 @@
     if (lead === 'I' || lead === 'i') {
       const word = first.slice(1).toLowerCase();
       const whole = commandOf(word);
-      const seat = SEATS.indexOf(word) !== -1;
 
       if (second === undefined) {
-        if (whole) {
-          return formsOf(whole);
-        }
-        // Ire: the requests from re, to accept
-        return seat ? matches(acceptHints(), first, true) : commandsFor(first);
-      }
-      // Ire and the channel: a request from that seat there
-      if (seat) {
-        return matches(acceptHints(), text, false);
+        return whole ? formsOf(whole) : commandsFor(first);
       }
       // a command and the start of what it acts on (Ijoin ja): the whole line, with its name
       return whole ? matches(formsOf(whole).filter(function (f) { return f.text.indexOf(' ') !== -1; }), text, false) : [];
