@@ -38,6 +38,8 @@ html[data-os] .card.station, html[data-retro] .card.station { position: relative
    ==================================================================================================================== */
 html[data-os] .tuner { display: flex; flex-direction: column; margin: 8px 0 22px; }
 html[data-os] .tuner .presets { order: 2; margin-top: 16px; }
+/* each look lays the buttons out its own way (below), not the plain look's set widths */
+html[data-os] .tuner .preset { width: auto; }
 html[data-os] .tuner-keys .round { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }
 html[data-os] .tuner-keys .round svg { margin: 0; }
 html[data-os] .tuner-bar { height: 4px; margin: 12px 0 6px; border-radius: 999px; background: var(--fill); }
@@ -53,6 +55,8 @@ html[data-os] .radio-mini .presets.small .preset[aria-pressed="true"] { backgrou
 /* in a sidebar they go in rows of four */
 html[data-os] .sys-side .radio-mini .presets.small .preset, html[data-retro] .sys-side .radio-mini .presets.small .preset { -ms-flex: 0 1 21%; flex: 0 1 calc(25% - 6px); max-width: none; }
 html[data-os] .radio-mini-words b { color: var(--label2); }
+/* a card's genres in the look's own second colour, so they read in the dark too */
+html[data-os] .station-genres { color: var(--label2); }
 html[data-os] .radio-mini-words span { color: var(--label); }
 html[data-os] .radio-mini .round { background: transparent; box-shadow: none; color: var(--label); }
 html[data-os] .radio-mini .round:hover { background: var(--fill); }
@@ -82,9 +86,18 @@ html[data-os="ios"] .tuner-keys .round svg { width: 34px; height: 34px; }
 html[data-os="ios"] .tuner-keys .round.solid { width: 68px; height: 68px; }
 html[data-os="ios"] .tuner-keys .round.solid svg { width: 46px; height: 46px; }
 html[data-os="ios"] .tuner-keys .round:active { background: rgba(255, 255, 255, 0.18); }
-/* the tiles in even rows: all seven across, or rows of four on phones */
-html:is([data-os="ios"], [data-os="mac"]) .tuner .presets { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 14px 12px; margin: 16px 0 0; }
-@media (max-width: 599px) { html:is([data-os="ios"], [data-os="mac"]) .tuner .presets { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* the tiles in even rows, as many to a row as fit; on phones a shelf of two rows that slides sideways, as music's do */
+html:is([data-os="ios"], [data-os="mac"]) .tuner .presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 14px 12px; margin: 16px 0 0; }
+@media (max-width: 599px) {
+  html:is([data-os="ios"], [data-os="mac"]) .tuner .presets {
+    grid-template-columns: none; grid-template-rows: repeat(2, auto); grid-auto-flow: column; grid-auto-columns: calc((100% - 36px) / 3.5);
+    margin: 16px -16px 0; padding: 0 16px 4px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none;
+  }
+  html:is([data-os="ios"], [data-os="mac"]) .tuner .presets::-webkit-scrollbar { display: none; }
+  html:is([data-os="ios"], [data-os="mac"]) .tuner .preset { scroll-snap-align: start; }
+  /* room for the ring round the one on */
+  html:is([data-os="ios"], [data-os="mac"]) .tuner .presets { padding-top: 6px; margin-top: 10px; }
+}
 html[data-os="ios"] .tuner .preset, html[data-os="ios"] .tuner .preset:hover { min-width: 0; margin: 0; padding: 0; border-radius: 0; color: var(--label); text-align: left; background: transparent; box-shadow: none; }
 html[data-os="ios"] .tuner .preset-freq {
   aspect-ratio: 4 / 3; display: flex; align-items: flex-end; padding: 8px 10px; box-sizing: border-box; border-radius: 12px; font-size: 22px; font-weight: 800; letter-spacing: -0.3px;
@@ -143,7 +156,17 @@ html[data-os="android"] .tuner .preset[aria-pressed="true"] { border-radius: 28p
 html[data-os="android"] .tuner .preset[aria-pressed="true"] .preset-freq { border-radius: 24px; }
 html[data-os="android"] .tuner .preset[aria-pressed="true"] .preset-name { font-weight: 700; }
 html[data-os="android"] .station-freq { border-radius: 16px; box-shadow: none; }
-@media (max-width: 599px) { html[data-os="android"] .tuner .preset { flex-basis: calc(50% - 8px); min-width: 0; } }
+/* however many: in even rows, as many as fit; on phones a carousel of three rows that slides sideways, material's way */
+html[data-os="android"] .tuner .presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin: 16px 0 0; }
+html[data-os="android"] .tuner .preset { min-width: 0; margin: 0; }
+@media (max-width: 599px) {
+  html[data-os="android"] .tuner .presets {
+    grid-template-columns: none; grid-template-rows: repeat(3, auto); grid-auto-flow: column; grid-auto-columns: 44%;
+    margin: 16px -16px 0; padding: 0 16px 4px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none;
+  }
+  html[data-os="android"] .tuner .presets::-webkit-scrollbar { display: none; }
+  html[data-os="android"] .tuner .preset { scroll-snap-align: start; }
+}
 /* its little player: a tonal bar, the art a rounded square */
 html[data-os="android"] .radio-mini { padding: 8px; border-radius: 16px; background: var(--fill); box-shadow: none; }
 html[data-os="android"] .sys-tabs .radio-mini { background: var(--fill); }
@@ -245,6 +268,10 @@ html[data-os="windows"] .tuner .preset[aria-pressed="true"] { color: var(--label
 html[data-os="windows"] .tuner .preset[aria-pressed="true"] .preset-name { font-weight: 600; }
 html[data-os="windows"] .tuner .preset[aria-pressed="true"]:before { content: ""; position: absolute; left: 0; top: 50%; width: 3px; height: 18px; margin-top: -9px; border-radius: 2px; background: var(--accent); }
 html[data-os="windows"] .station-freq { border-radius: 4px; box-shadow: none; }
+/* the library in even rows, however many: as many as fit */
+html[data-os="windows"] .tuner .presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 6px 8px; }
+html[data-os="windows"] .tuner .preset { min-width: 0; margin: 0; }
+@media (max-width: 599px) { html[data-os="windows"] .tuner .presets { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 699px) {
   html[data-os="windows"] .tuner-now { flex-wrap: wrap; }
   html[data-os="windows"] .tuner-now:after { display: none; }
@@ -287,8 +314,8 @@ html[data-os="gnome"] .tuner .preset {
   display: flex; align-items: center; justify-content: center; flex: 0 1 auto; min-width: 0; margin: 0 0 6px; padding: 0 12px; height: 36px; border-radius: 0; box-sizing: border-box;
   color: var(--label); font-weight: 700; background: var(--fill); box-shadow: inset -1px 0 0 var(--sep);
 }
-html[data-os="gnome"] .tuner .preset:first-child { border-radius: 6px 0 0 6px; }
-html[data-os="gnome"] .tuner .preset:last-child { border-radius: 0 6px 6px 0; box-shadow: none; }
+/* so many they can't be one linked row: each its own pill, rows centred */
+html[data-os="gnome"] .tuner .preset, html[data-os="gnome"] .tuner .preset:first-child, html[data-os="gnome"] .tuner .preset:last-child { margin: 0 3px 6px; border-radius: 6px; box-shadow: none; }
 html[data-os="gnome"] .tuner .preset:hover { background: color-mix(in srgb, var(--label) 12%, transparent); }
 html[data-os="gnome"] .tuner .preset-freq { flex: none; width: 10px; height: 10px; margin-right: 8px; padding: 0; border-radius: 50%; font-size: 0; line-height: 0; }
 html[data-os="gnome"] .tuner .preset-name { margin: 0; font-size: 14px; line-height: 36px; }
@@ -750,6 +777,8 @@ html[data-retro="windowsxp"] .radio-mini-words span { font-size: 11px; }
 html[data-retro="windowsxp"] .radio-mini .round { color: #ffffff; }
 html[data-retro="windowsxp"] .radio-mini .presets.small .preset[aria-pressed="true"] { background: #316ac5; box-shadow: inset 0 0 0 1px #ffffff; }
 html[data-retro="windowsxp"] .radio-mini .radio-more { color: #ffffff; }
+/* tahoma bold is wide: a size down so 100.7 fits its tile in the sidebar */
+html[data-retro] .sys-side .radio-mini .presets.small .preset-freq { padding-left: 0; padding-right: 0; font-size: 11px; letter-spacing: -0.2px; }
 
 /* ---------- windows 98, me, 2000 and 95: the cd player. gray, the raised edges, the black display with its green
    numbers, the square buttons; the stations as buttons, the one on pushed in ---------- */
@@ -859,3 +888,61 @@ html[data-retro="mac9"][data-mode="page"][data-form="desktop"] .sys-side:has(.ra
 /* a side bar that scrolls (a full rail): the little player stays at its foot, in sight */
 html[data-os="android"] .sys-side > .radio-mini { position: sticky; bottom: 0; z-index: 3; background-color: var(--surface);
   box-shadow: 0 0 0 8px var(--surface), 0 22px 0 8px var(--surface); }
+
+/* ======================================================================================================================
+   on air: while a station is really playing (radio.js says so on <html>, data-air), the things that show it move, and
+   stop with it. only where the browser can do it cheaply (transforms and opacity) and you haven't asked for less
+   motion: elsewhere the bars stand still (site.css). each look its own way; the older eras keep still, as they did
+   ==================================================================================================================== */
+/* where the button's bars go: on apple's tiles in their corner, white; android's, windows' and gnome's buttons show it
+   their own way instead (below) */
+html:is([data-os="ios"], [data-os="mac"]) .tuner .preset-freq { position: relative; }
+html:is([data-os="ios"], [data-os="mac"]) .tuner .preset-freq .eq { position: absolute; top: 9px; right: 9px; margin: 0; }
+html:is([data-os="android"], [data-os="windows"], [data-os="gnome"]) .preset .eq { display: none !important; }
+@media (prefers-reduced-motion: no-preference) {
+  /* windows: the accent's mark by the button that's on glows on and off */
+  html[data-os="windows"][data-air] .tuner .preset[aria-pressed="true"]:before { animation: radio-fade 1.6s ease-in-out infinite; }
+  /* the bars, from their feet: the card's, the button's, the little player's */
+  .on-air .eq i, html[data-air] .preset[aria-pressed="true"] .eq i, html[data-air] .radio-mini-song .eq i {
+    height: 11px; transform-origin: 50% 100%; animation: radio-eq 0.9s ease-in-out infinite alternate;
+  }
+  .on-air .eq i + i, html[data-air] .preset[aria-pressed="true"] .eq i + i, html[data-air] .radio-mini-song .eq i + i { animation-duration: 0.7s; animation-delay: -0.4s; }
+  .on-air .eq i + i + i, html[data-air] .preset[aria-pressed="true"] .eq i + i + i, html[data-air] .radio-mini-song .eq i + i + i { animation-duration: 1.1s; animation-delay: -0.2s; }
+  /* the station on air: its number breathes, on its card and in the little player's list */
+  .on-air .station-freq, html[data-air] .presets.small .preset[aria-pressed="true"] .preset-freq { animation: radio-breathe 2.4s ease-in-out infinite; }
+  /* the plain look's set: the needle trembles a little, as on a real dial */
+  html[data-air]:not([data-os]):not([data-retro]) .dial-needle { animation: radio-needle 3.2s ease-in-out infinite; }
+
+  /* iphone, ipad and mac: apple music's way. the art full size while it plays, a step back when it's paused; the
+     bars thin and rounded, slower; the numbers breathe less */
+  html[data-os="ios"] .tuner-now:before { transform: scale(0.9); transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.2, 1.2); }
+  html[data-os="ios"][data-air] .tuner-now:before { transform: scale(1); }
+  html:is([data-os="ios"], [data-os="mac"]) .eq i { border-radius: 1px; animation-duration: 1.2s !important; }
+  html:is([data-os="ios"], [data-os="mac"]) .on-air .station-freq, html:is([data-os="ios"], [data-os="mac"])[data-air] .presets.small .preset[aria-pressed="true"] .preset-freq { animation-name: radio-breathe-soft; }
+  /* mac: its display's art glows softly, on and off */
+  html[data-os="mac"][data-air] .tuner-words:before { animation: radio-fade 2.4s ease-in-out infinite; }
+
+  /* android: material's. rounder bars; the art and the playing tile swell gently */
+  html[data-os="android"] .eq i { width: 4px; border-radius: 2px; }
+  html[data-os="android"][data-air] .tuner-now:before { animation: radio-breathe-soft 3s ease-in-out infinite; }
+  html[data-os="android"][data-air] .tuner .preset[aria-pressed="true"] .preset-freq { animation: radio-breathe 2.4s ease-in-out infinite; }
+
+  /* windows: the accent's bars; the art still, as media player's is */
+  html[data-os="windows"] .on-air .eq, html[data-os="windows"][data-air] .preset[aria-pressed="true"] .eq, html[data-os="windows"][data-air] .radio-mini-song .eq { color: var(--accent); }
+
+  /* gnome: amberol's big art swells and settles while it plays; the button's dot breathes */
+  html[data-os="gnome"][data-air] .tuner-now:before { animation: radio-breathe-soft 3.2s ease-in-out infinite; }
+  html[data-os="gnome"][data-air] .tuner .preset[aria-pressed="true"] .preset-freq { animation: radio-fade 1.6s ease-in-out infinite; }
+
+  /* the older eras: still, as their players were (the live light blinks, as it always did) */
+  html[data-retro] .eq i, html[data-retro] .station-freq, html[data-retro] .preset-freq { animation: none !important; }
+}
+@keyframes radio-eq { 0% { transform: scaleY(0.3); } 100% { transform: scaleY(1); } }
+@keyframes radio-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@keyframes radio-breathe-soft { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+@keyframes radio-fade { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+@keyframes radio-needle { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(-1.5px); } 70% { transform: translateX(1.5px); } }
+/* less motion asked for: the live light keeps still too */
+@media (prefers-reduced-motion: reduce) {
+  .tuner-live:before { animation: none; }
+}

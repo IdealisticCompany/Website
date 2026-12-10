@@ -1541,26 +1541,29 @@ img.vagdedes {{ display: block; width: 120px; height: 120px; margin: 0 auto; bor
 .station-cell > .share-part.corner {{ position: absolute; top: 8px; right: 8px; float: none; margin: 0; }}
 .station-ring {{ display: none; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border: 3px solid; border-radius: {R_L}px; pointer-events: none; }}
 .station[aria-pressed="true"] .station-ring {{ display: block; }}
-/* playing: three little bars, moving */
-.eq {{ display: none; margin-right: 6px; vertical-align: -1px; }}
-.on-air .eq {{ display: inline-block; }}
-.eq i {{ display: inline-block; width: 3px; height: 10px; margin-right: 2px; background: currentColor; animation: eq 0.9s ease-in-out infinite; }}
-.eq i + i {{ animation-delay: 0.3s; }}
-.eq i + i + i {{ animation-delay: 0.6s; }}
-@keyframes eq {{ 0%, 100% {{ height: 4px; }} 50% {{ height: 11px; }} }}
+/* playing: three little bars, still here (they move where the browser can do it cheaply and you haven't asked for
+   less motion: native/radio.css). on the card that's on air, by the button that's on, by the little player's song */
+.eq {{ display: none; height: 11px; margin-right: 6px; vertical-align: -1px; }}
+.on-air .eq, html[data-air] .preset[aria-pressed="true"] .eq, html[data-air] .radio-mini-song .eq {{ display: inline-block; }}
+.eq i {{ display: inline-block; width: 3px; height: 11px; margin-right: 2px; vertical-align: bottom; background: currentColor; }}
+.eq i + i {{ height: 7px; }}
+.eq i + i + i {{ height: 9px; margin-right: 0; }}
 /* the credits: every song, whose it is, its licence and where it's from */
 .credits {{ margin: 0 0 12px; }}
 .credits ol {{ margin: 0; padding-left: 22px; }}
 .credits li {{ margin: 0 0 6px; }}
 .credits summary .station-dot, .station-dot {{ display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; }}
-/* the stations' buttons, like a car radio's: its number on its colour, its name under it; the one on, lit */
+/* the stations' buttons, like a car radio's: its number on its colour, its name under it; the one on, lit. however
+   many there are, in even rows: nine to a row on wide screens, six on smaller ones, three on phones */
 .presets {{ display: flex; flex-wrap: wrap; margin: 0 -4px 14px; }}
-.preset {{ -ms-flex: 1 1 11%; flex: 1 1 11%; min-width: 88px; margin: 0 4px 8px; padding: 6px 6px 7px; border: 0; border-radius: {R_M}px; font: inherit; color: #f5f5f7; text-align: center; cursor: pointer; background: #2a2a31; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.4); transition: background-color 0.15s ease; }}
+.preset {{ -ms-flex: 0 0 auto; flex: 0 0 auto; box-sizing: border-box; width: 10.4%; width: calc(11.111% - 8px); min-width: 0; margin: 0 4px 8px; padding: 6px 6px 7px; border: 0; border-radius: {R_M}px; font: inherit; color: #f5f5f7; text-align: center; cursor: pointer; background: #2a2a31; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.4); transition: background-color 0.15s ease; }}
 .preset:hover {{ background: #34343c; }}
 .preset[aria-pressed="true"] {{ background: #f5f5f7; color: #111114; }}
 .preset-freq {{ display: block; padding: 5px 0; border-radius: 8px; color: #ffffff; font-size: 16px; font-weight: 800; line-height: 20px; }}
+.preset-freq .eq {{ margin: 0 0 0 6px; vertical-align: 0; }}
 .preset-name {{ display: block; margin-top: 5px; overflow: hidden; font-size: 12px; font-weight: 700; line-height: 15px; white-space: nowrap; text-overflow: ellipsis; }}
-@media (max-width: 599px) {{ .preset {{ -ms-flex: 1 1 26%; flex: 1 1 26%; max-width: calc(33.333% - 8px); }} }}
+@media (max-width: 1099px) {{ .preset {{ width: 15.9%; width: calc(16.666% - 8px); }} }}
+@media (max-width: 599px) {{ .preset {{ width: 30.6%; width: calc(33.333% - 8px); }} }}
 /* the chat's little player, above where you write: the station, what's on, play or pause, the next one; a tap on the
    station shows them all */
 .radio-mini {{ margin: 0 0 8px; padding: 6px; border-radius: 16px; background: #dbdbdb; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }}
@@ -1571,12 +1574,12 @@ img.vagdedes {{ display: block; width: 120px; height: 120px; margin: 0 auto; bor
 .radio-chip svg {{ display: block; width: 22px; height: 22px; margin: 9px auto; }}
 .radio-presets {{ margin: 8px 0 2px; }}
 .radio-presets .presets {{ margin-bottom: 4px; }}
-.presets.small .preset {{ -ms-flex: 1 1 12%; flex: 1 1 12%; min-width: 44px; max-width: calc(16.667% - 6px); margin: 0 3px 6px; padding: 3px; background: transparent; box-shadow: none; }}
+.presets.small .preset {{ -ms-flex: 0 0 auto; flex: 0 0 auto; width: 15.9%; width: calc(16.666% - 6px); min-width: 0; margin: 0 3px 6px; padding: 3px; background: transparent; box-shadow: none; }}
 .presets.small .preset[aria-pressed="true"] {{ background: #0a0a0a; }}
-.presets.small .preset-freq {{ font-size: 13px; }}
+.presets.small .preset-freq {{ font-size: 13px; white-space: nowrap; overflow: hidden; }}
 .radio-more {{ display: inline-block; margin: 0 0 2px 4px; }}
 .radio-mini-words {{ flex: 1 1 auto; min-width: 0; font-size: 14px; line-height: 18px; }}
-.radio-mini-words b, .radio-mini-words span {{ display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }}
+.radio-mini-words b, .radio-mini-song {{ display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }}
 .radio-mini-words b {{ font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }}
 .radio-mini .round {{ flex: none; width: 36px; height: 36px; margin-left: 4px; background: transparent; }}
 .radio-mini .round svg {{ margin: 8px auto; }}
@@ -2128,15 +2131,25 @@ def wrappable(text):
     return e(text).replace(".", "<wbr>.")
 
 
+# the radio's stations (its page, its little player and the bell's note, below)
+RADIO = _json.loads((ROOT / "assets/radio.json").read_text(encoding="utf-8"))
+assert all(t["license"] in ("CC0 1.0", "CC BY 3.0", "CC BY 4.0", "Public Domain Mark") for s in RADIO["stations"] for t in s["tracks"])
+# how many, in words, counted from the stations themselves (radio.js counts the same way)
+_COUNT_WORDS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen",
+                "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty")
+RADIO_COUNT = _COUNT_WORDS[len(RADIO["stations"])] if len(RADIO["stations"]) < len(_COUNT_WORDS) else str(len(RADIO["stations"]))
+RADIO_COUNT_UP = RADIO_COUNT[:1].upper() + RADIO_COUNT[1:]
+
+
 # the bell's notes, signed out: one per place, in its own words (its page's headline), each gone once you've been there
 # or said got it (site.js keeps which, on this browser). signed in, the bell is doremi.chat's notifications (chat.js)
 BELL_NOTES = {"doremi": "Meet people who love what you love.", "keeper": "For owners and admins: keeps your groups on their topic.", "sheer": "Coming soon.",
               "club": "Seven characters. One price, or none.", "shop": "A name of your own.", "news": "Straight from us.",
-              "faq": "Questions and answers.", "ai": "In our products.", "radio": "Seven stations, always on.", "click": "Make ripples.",
+              "faq": "Questions and answers.", "ai": "In our products.", "radio": f"{RADIO_COUNT_UP} stations, always on.", "click": "Make ripples.",
               "app": "Is it working? For everyone, and on this device."}
 # each place's version: a whole number from 0, raised by one whenever something's new there. everyone who saw an
 # older one gets its note again (site.js, by cookie, and with the account when signed in). 32 bits at most
-BELL_VERSIONS = {"doremi": 0, "keeper": 0, "sheer": 0, "club": 0, "shop": 0, "news": 0, "faq": 0, "ai": 0, "radio": 1, "click": 0, "app": 0}
+BELL_VERSIONS = {"doremi": 0, "keeper": 0, "sheer": 0, "club": 0, "shop": 0, "news": 0, "faq": 0, "ai": 0, "radio": 2, "click": 0, "app": 0}
 assert all(isinstance(v, int) and 0 <= v <= 0xFFFFFFFF for v in BELL_VERSIONS.values())
 
 
@@ -2522,17 +2535,19 @@ PAGES = {}
 LASTMOD = {}
 
 
-# the radio's stations (its page and its little player, below)
-RADIO = _json.loads((ROOT / "assets/radio.json").read_text(encoding="utf-8"))
-assert all(t["license"] in ("CC0 1.0", "CC BY 3.0", "CC BY 4.0", "Public Domain Mark") for s in RADIO["stations"] for t in s["tracks"])
+# the radio's stations: loaded further up, as the bell's note counts them
 RADIO_SRC = "/assets/radio.json?v=" + __import__("hashlib").sha256((ROOT / "assets/radio.json").read_bytes()).hexdigest()[:10]
 RADIO_LOW, RADIO_HIGH = 88.0, 108.0
+
+
+# the three little bars that say it's playing (site.css, native/radio.css)
+EQ = '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>'
 
 
 # the stations, side by side like a car radio's buttons: one tap tunes in (on the chat's little player, just their numbers)
 def presets(small=False):
     keys = "".join(f'<button type="button" class="preset" data-station="{s["id"]}" aria-pressed="false" aria-label="{e(s["name"])} {s["freq"]}" '
-                   f'title="{e(s["name"])} {s["freq"]}"><span class="preset-freq" style="background: {s["colour"]}">{s["freq"]}</span>'
+                   f'title="{e(s["name"])} {s["freq"]}"><span class="preset-freq" style="background: {s["colour"]}">{s["freq"]}{"" if small else EQ}</span>'
                    + ("" if small else f'<span class="preset-name">{e(s["name"])}</span>') + '</button>' for s in RADIO["stations"])
     return f'<div class="presets{" small" if small else ""}" role="group" aria-label="Stations">{keys}</div>'
 
@@ -2545,7 +2560,8 @@ def radio_mini(chat=False):
     return (f'<div class="radio-mini" id="radio-mini" data-src="{RADIO_SRC}" {"data-always" if chat else "data-float"} hidden><div class="radio-mini-row">'
             f'<button type="button" class="radio-pick" id="radio-pick" aria-expanded="false" aria-controls="radio-presets" title="Pick a station">'
             f'<span class="radio-chip" id="radio-chip">{icon("radio")}</span>'
-            '<span class="radio-mini-words" aria-live="polite"><b id="radio-name">Radio</b><span id="radio-title">Pick a station</span></span></button>'
+            '<span class="radio-mini-words" aria-live="polite"><b id="radio-name">Radio</b><span class="radio-mini-song">'
+            f'{EQ}<span id="radio-title">Pick a station</span></span></span></button>'
             + round_button("play", "Play", ' id="radio-play"', "page")
             + round_button("next", "Next station", ' id="radio-next"', "page")
             + round_button("stop", "Turn the radio off", ' id="radio-off" hidden', "page") + '</div>'
@@ -2845,6 +2861,15 @@ page("/idealistic.click/", f"Click | {BRAND}",
 # in hears what everyone on it hears, from where they are in it (radio.js). between songs, the station's few notes.
 # the songs and their credits are in assets/radio.json: only cc0, cc by or public domain, each checked against its
 # licence where it's kept (archive.org), and played from our own copy (api.doremi.chat/radio/, r2)
+# what plays, said once: each station's first genre, in the dial's order ("Classical, funk, jazz ... and techno"); names from places keep their capital
+
+# what plays, said once: each station's first genre, in the dial's order ("Funk, hip hop, rock ... and lo-fi")
+def _genre_word(g, first):
+    return g if first or g.isupper() or g[:2].isupper() or g in ("Latin", "Celtic") else g[:1].lower() + g[1:]
+
+
+_firsts = [_genre_word(s["genres"][0], i == 0) for i, s in enumerate(RADIO["stations"]) if s.get("genres")]
+RADIO_GENRES = ", ".join(_firsts[:-1]) + " and " + _firsts[-1] if len(_firsts) > 1 else "".join(_firsts)
 
 
 def dial_at(freq):
@@ -2867,7 +2892,7 @@ def station_button(s):
             f'<span class="station-words"><span class="title">{e(s["name"])}</span><span class="muted small">{e(s["line"])}</span>'
             # the genres everyone knows by name, so it's clear what plays before tuning in
             f'<span class="small station-genres">{e(" · ".join(s.get("genres", [])))}</span>'
-            f'<span class="small station-now" data-now><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span data-now-words></span></span></span>'
+            f'<span class="small station-now" data-now>{EQ}<span data-now-words></span></span></span>'
             f'<span class="station-ring" style="border-color: {s["colour"]}"></span></button>')
 
 
@@ -2891,8 +2916,8 @@ tuner = f"""<div class="tuner" id="radio" data-src="{RADIO_SRC}">
 {presets()}
 <div class="tuner-now">
 <div class="tuner-words" aria-live="polite">
-<span class="tuner-station"><span id="radio-name">Pick a station</span> <span id="radio-freq"></span><span class="tuner-live" id="radio-live" hidden>Live</span> {share("what's playing", "Radio: seven stations of free music, playing live.", "/radio/", False, ' data-share-station=""')}</span>
-<span class="tuner-title" id="radio-title">Seven stations, always on.</span>
+<span class="tuner-station"><span id="radio-name">Pick a station</span> <span id="radio-freq"></span><span class="tuner-live" id="radio-live" hidden>Live</span> {share("what's playing", f"Radio: {RADIO_COUNT} stations of free music, playing live.", "/radio/", False, ' data-share-station=""')}</span>
+<span class="tuner-title" id="radio-title">{RADIO_COUNT_UP} stations, always on.</span>
 <span class="tuner-credit" id="radio-credit">Pick a station to tune in.</span>
 <div class="tuner-bar" aria-hidden="true"><span id="radio-progress"></span></div>
 <span class="tuner-time" id="radio-time"></span>
@@ -2901,10 +2926,10 @@ tuner = f"""<div class="tuner" id="radio" data-src="{RADIO_SRC}">
 </div>
 </div>"""
 page("/radio/", f"Radio | {BRAND}",
-     "Radio: seven stations of free music, playing live. Funk and soul, beats, rock, country, house, EDM and chill. No ads, no hosts.",
+     f"Radio: {RADIO_COUNT} stations of free music, playing live. {RADIO_GENRES}. No ads, no hosts.",
      "radio",
      hero(None, "Radio<br><span>Always on.</span>",
-          "Seven stations of free music, playing live: everyone on a station hears the same song at the same moment. "
+          f"{RADIO_COUNT_UP} stations of free music, playing live: everyone on a station hears the same song at the same moment. "
           "No ads, no hosts, a few notes between songs.")
      + tuner
      + grid([station_cell(s) for s in RADIO["stations"]], 340)
@@ -3934,7 +3959,7 @@ STATUS_GROUPS = [
                                                                   ("messenger", "Messenger"), ("instagram", "Instagram"), ("discord", "Discord")]),
     ("doremi.chat", "Meeting people.", [("matching", "Matching people"), ("ai", "Ibot and AI answers")]),
     ("idealistic.chat", "Keeping groups on their topic.", [("telegram", "Telegram groups"), ("gateway", "Discord servers")]),
-    ("Radio", "Seven stations.", [("radio", "The music")]),
+    ("Radio", f"{RADIO_COUNT_UP} stations.", [("radio", "The music")]),
     ("Signing in", "With another account.", [("signin-google", "Google"), ("signin-microsoft", "Microsoft"), ("signin-apple", "Apple"),
                                              ("signin-discord", "Discord"), ("signin-telegram", "Telegram")]),
 ]

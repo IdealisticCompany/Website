@@ -939,26 +939,29 @@ img.vagdedes { display: block; width: 120px; height: 120px; margin: 0 auto; bord
 .station-cell > .share-part.corner { position: absolute; top: 8px; right: 8px; float: none; margin: 0; }
 .station-ring { display: none; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border: 3px solid; border-radius: 20px; pointer-events: none; }
 .station[aria-pressed="true"] .station-ring { display: block; }
-/* playing: three little bars, moving */
-.eq { display: none; margin-right: 6px; vertical-align: -1px; }
-.on-air .eq { display: inline-block; }
-.eq i { display: inline-block; width: 3px; height: 10px; margin-right: 2px; background: currentColor; animation: eq 0.9s ease-in-out infinite; }
-.eq i + i { animation-delay: 0.3s; }
-.eq i + i + i { animation-delay: 0.6s; }
-@keyframes eq { 0%, 100% { height: 4px; } 50% { height: 11px; } }
+/* playing: three little bars, still here (they move where the browser can do it cheaply and you haven't asked for
+   less motion: native/radio.css). on the card that's on air, by the button that's on, by the little player's song */
+.eq { display: none; height: 11px; margin-right: 6px; vertical-align: -1px; }
+.on-air .eq, html[data-air] .preset[aria-pressed="true"] .eq, html[data-air] .radio-mini-song .eq { display: inline-block; }
+.eq i { display: inline-block; width: 3px; height: 11px; margin-right: 2px; vertical-align: bottom; background: currentColor; }
+.eq i + i { height: 7px; }
+.eq i + i + i { height: 9px; margin-right: 0; }
 /* the credits: every song, whose it is, its licence and where it's from */
 .credits { margin: 0 0 12px; }
 .credits ol { margin: 0; padding-left: 22px; }
 .credits li { margin: 0 0 6px; }
 .credits summary .station-dot, .station-dot { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; }
-/* the stations' buttons, like a car radio's: its number on its colour, its name under it; the one on, lit */
+/* the stations' buttons, like a car radio's: its number on its colour, its name under it; the one on, lit. however
+   many there are, in even rows: nine to a row on wide screens, six on smaller ones, three on phones */
 .presets { display: flex; flex-wrap: wrap; margin: 0 -4px 14px; }
-.preset { -ms-flex: 1 1 11%; flex: 1 1 11%; min-width: 88px; margin: 0 4px 8px; padding: 6px 6px 7px; border: 0; border-radius: 12px; font: inherit; color: #f5f5f7; text-align: center; cursor: pointer; background: #2a2a31; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.4); transition: background-color 0.15s ease; }
+.preset { -ms-flex: 0 0 auto; flex: 0 0 auto; box-sizing: border-box; width: 10.4%; width: calc(11.111% - 8px); min-width: 0; margin: 0 4px 8px; padding: 6px 6px 7px; border: 0; border-radius: 12px; font: inherit; color: #f5f5f7; text-align: center; cursor: pointer; background: #2a2a31; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.4); transition: background-color 0.15s ease; }
 .preset:hover { background: #34343c; }
 .preset[aria-pressed="true"] { background: #f5f5f7; color: #111114; }
 .preset-freq { display: block; padding: 5px 0; border-radius: 8px; color: #ffffff; font-size: 16px; font-weight: 800; line-height: 20px; }
+.preset-freq .eq { margin: 0 0 0 6px; vertical-align: 0; }
 .preset-name { display: block; margin-top: 5px; overflow: hidden; font-size: 12px; font-weight: 700; line-height: 15px; white-space: nowrap; text-overflow: ellipsis; }
-@media (max-width: 599px) { .preset { -ms-flex: 1 1 26%; flex: 1 1 26%; max-width: calc(33.333% - 8px); } }
+@media (max-width: 1099px) { .preset { width: 15.9%; width: calc(16.666% - 8px); } }
+@media (max-width: 599px) { .preset { width: 30.6%; width: calc(33.333% - 8px); } }
 /* the chat's little player, above where you write: the station, what's on, play or pause, the next one; a tap on the
    station shows them all */
 .radio-mini { margin: 0 0 8px; padding: 6px; border-radius: 16px; background: #dbdbdb; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }
@@ -969,12 +972,12 @@ img.vagdedes { display: block; width: 120px; height: 120px; margin: 0 auto; bord
 .radio-chip svg { display: block; width: 22px; height: 22px; margin: 9px auto; }
 .radio-presets { margin: 8px 0 2px; }
 .radio-presets .presets { margin-bottom: 4px; }
-.presets.small .preset { -ms-flex: 1 1 12%; flex: 1 1 12%; min-width: 44px; max-width: calc(16.667% - 6px); margin: 0 3px 6px; padding: 3px; background: transparent; box-shadow: none; }
+.presets.small .preset { -ms-flex: 0 0 auto; flex: 0 0 auto; width: 15.9%; width: calc(16.666% - 6px); min-width: 0; margin: 0 3px 6px; padding: 3px; background: transparent; box-shadow: none; }
 .presets.small .preset[aria-pressed="true"] { background: #0a0a0a; }
-.presets.small .preset-freq { font-size: 13px; }
+.presets.small .preset-freq { font-size: 13px; white-space: nowrap; overflow: hidden; }
 .radio-more { display: inline-block; margin: 0 0 2px 4px; }
 .radio-mini-words { flex: 1 1 auto; min-width: 0; font-size: 14px; line-height: 18px; }
-.radio-mini-words b, .radio-mini-words span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.radio-mini-words b, .radio-mini-song { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .radio-mini-words b { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
 .radio-mini .round { flex: none; width: 36px; height: 36px; margin-left: 4px; background: transparent; }
 .radio-mini .round svg { margin: 8px auto; }

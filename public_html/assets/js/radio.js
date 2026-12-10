@@ -32,6 +32,9 @@
   var waiting = null; // the timer between songs
   var fading = null;
   var chipIcon = '';
+  // how many stations, in words (the build counts the same way)
+  var COUNT = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen',
+    'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty'];
 
   // once a window: a page that comes in place of another finds this one already running
   if (!window.XMLHttpRequest || window.idealisticRadio) {
@@ -189,7 +192,8 @@
 
   function notes(station) {
     var j = station.jingle;
-    var base = 196 * Math.pow(2, (stations.indexOf(station) * 2) / 12);
+    // its key from where it sits on the dial, low to high, all in one octave however many stations there are
+    var base = 196 * Math.pow(2, Math.round((parseFloat(station.freq) - LOW) / (HIGH - LOW) * 12) / 12);
     var soft;
     var at;
     var i;
@@ -253,6 +257,10 @@
       show();
     });
     audio.addEventListener('pause', function () {
+      show();
+    });
+    // still on its way: the bars wait for it
+    audio.addEventListener('waiting', function () {
       show();
     });
     return audio;
@@ -452,7 +460,7 @@
   }
 
   function show(note) {
-    var live = on && !blocked && playing && audio && !audio.paused;
+    var live = on && !blocked && playing && audio && !audio.paused && audio.readyState > 2;
     var buttons;
     var i;
     var title;
@@ -464,8 +472,14 @@
     if (!there(mini)) {
       mini = null;
     }
-    title = note || (!tuned ? 'Seven stations, always on.' : blocked ? 'Tap play to keep listening.' : !on ? 'Paused.'
+    title = note || (!tuned ? (COUNT[stations.length] || stations.length) + ' stations, always on.' : blocked ? 'Tap play to keep listening.' : !on ? 'Paused.'
       : playing ? playing.title : tuned.name + ', ' + tuned.freq);
+    // playing right now, on every page: what moves while it plays moves (site.css, native/radio.css), and stops with it
+    if (live) {
+      root.setAttribute('data-air', '');
+    } else {
+      root.removeAttribute('data-air');
+    }
     // the station's colour, for the looks that tint the player with it (native/radio.css)
     if (root.style.setProperty) {
       if (tuned) {
