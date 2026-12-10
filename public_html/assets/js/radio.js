@@ -10,6 +10,25 @@
   'use strict';
 
   var KEY = 'idealistic-radio';
+  // one radio per browser: the tab or window playing says so every second (LIVE), and a new one stays quiet while it
+  // does. this tab's own name lasts as it goes from page to page (sessionStorage), so moving on isn't another tab
+  var LIVE = 'idealistic-radio-live';
+  var ELSEWHERE = 'Playing in another tab or window. Press play to have it here instead.';
+  var away = false;
+  var TAB = (function () {
+    var id = '';
+
+    try {
+      id = window.sessionStorage.getItem(LIVE) || '';
+      if (!id) {
+        id = String(Math.random()).slice(2, 12);
+        window.sessionStorage.setItem(LIVE, id);
+      }
+    } catch (error) {
+      id = String(Math.random()).slice(2, 12);
+    }
+    return id;
+  })();
   var START = Date.UTC(2026, 0, 1); // the radio's first day: every station's rounds count from it
   var GAP = 3; // seconds between songs, for the station's notes
   var NOTES = 1.6; // about how long the notes take
@@ -77,6 +96,41 @@
         window.localStorage.removeItem(KEY);
       }
     } catch (error) {}
+  }
+
+  // the tab or window playing right now, if one is, and not this one
+  function elsewhere() {
+    var l;
+
+    try {
+      l = JSON.parse(window.localStorage.getItem(LIVE) || 'null');
+    } catch (error) {
+      l = null;
+    }
+    return Boolean(l && l.tab !== TAB && now() - l.at < 4000);
+  }
+
+  // this one's playing: said, every second (and at once, when it starts)
+  function live(playingHere) {
+    try {
+      if (playingHere) {
+        window.localStorage.setItem(LIVE, JSON.stringify({tab: TAB, at: now()}));
+      } else if (!elsewhere()) {
+        window.localStorage.removeItem(LIVE);
+      }
+    } catch (error) {}
+  }
+
+  // another tab or window started playing: this one stops, without turning the radio off for the rest (not kept)
+  function yieldTo() {
+    on = false;
+    blocked = false;
+    clearTimeout(waiting);
+    if (audio) {
+      audio.pause();
+    }
+    away = true;
+    show();
   }
 
   // ---------- the schedule: the same for everyone, worked out from the clock ----------
@@ -338,6 +392,8 @@
     on = true;
     blocked = false;
     keep();
+    away = false;
+    live(true);
     if (byHand) {
       notes(tuned);
       player().volume = 0.3;
@@ -360,6 +416,7 @@
       audio.pause();
     }
     keep();
+    live(false);
     show();
   }
 
@@ -460,6 +517,7 @@
   }
 
   function show(note) {
+    note = note || (away ? ELSEWHERE : '');
     var live = on && !blocked && playing && audio && !audio.paused && audio.readyState > 2;
     var buttons;
     var i;
@@ -542,6 +600,9 @@
     var i;
     var station;
 
+    if (on && !blocked) {
+      live(true);
+    }
     if (there(page)) {
       if (playing && audio && on) {
         $('radio-progress').style.width = Math.min(100, audio.currentTime / playing.length * 100) + '%';
@@ -596,8 +657,12 @@
     }
     controls();
     setInterval(tick, 1000);
-    // it was on when the last page was left: on again, from wherever the station is now
-    if (tuned && state.on) {
+    // it was on when the last page was left: on again, from wherever the station is now. unless it's playing in
+    // another tab or window: then it's there, not twice
+    if (tuned && state.on && elsewhere()) {
+      away = true;
+      show();
+    } else if (tuned && state.on) {
       tune(tuned.id, false);
     } else {
       show();
@@ -750,7 +815,7 @@
     }
     state = kept();
     tuned = byId[state.station] || null;
-    if (tuned && state.on) {
+    if (tuned && state.on && !elsewhere()) {
       tune(tuned.id, false);
     } else {
       on = false;
@@ -780,6 +845,12 @@
   document.addEventListener('click', pressed);
   window.addEventListener('resize', place);
   window.addEventListener('pageshow', resume);
+  // another tab or window took it
+  window.addEventListener('storage', function (event) {
+    if (event.key === LIVE && on && elsewhere()) {
+      yieldTo();
+    }
+  });
   window.addEventListener('idealistic-page', mount);
   mount();
 })();
