@@ -2675,20 +2675,20 @@ VAGDEDES = [
         "I was always a realist. My idealistic father made me move between two worlds: reality and pure ideas.",
         f"That's where the name {BRAND} comes from.",
     ]),
-    ("spartan", "Where I started.", [
+    ("hcpvp", "Where I started.", [
         "I taught myself to program, more than ten years ago.",
-        "My first product was Spartan AntiCheat, an anti-cheat for Minecraft servers. It sold over 15,000 times around "
-        "the world, and I answered over 100,000 support messages myself.",
-        "That's why support here is answered by humans.",
-    ]),
-    ("hcpvp", "My server.", [
-        Raw(f'I also ran a Minecraft server, HCPVP (HardcorePvP), on <a href="https://hcpvp.net"{NOOPENER}>hcpvp.net</a> '
+        Raw(f'My first product was a Minecraft server, HCPVP (HardcorePvP), on <a href="https://hcpvp.net"{NOOPENER}>hcpvp.net</a> '
             'and hcpvp.eu. It was considered the best Greek KitPvP server.'),
         "I took ideas from MCPVP and old soup PvP, and later added pot PvP, MCSG, Build UHC and more. It created memories "
         "that the kid version of many of us will never forget.",
         Raw(f'hcpvp.net is still mine, and leads to my Discord server today. Its trailers: '
             f'<a href="https://www.youtube.com/watch?v=2BaHPPuKknM"{NOOPENER}>2015</a> and '
             f'<a href="https://www.youtube.com/watch?v=1chkPnoqryw"{NOOPENER}>2016</a>.'),
+    ]),
+    ("spartan", "Spartan AntiCheat.", [
+        "My second was Spartan AntiCheat, an anti-cheat for Minecraft servers. For about 5 years, it sold more than any "
+        "other anti-cheat: over 15,000 times around the world, and I answered over 100,000 support messages myself.",
+        "That's why support here is answered by humans.",
     ]),
     ("adhd", "ADHD.", [
         "I have ADHD. idealistic.click is water you click or tap to make ripples: it helped me deal with it.",
