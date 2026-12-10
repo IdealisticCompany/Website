@@ -183,10 +183,25 @@
     if (!button) {
       return;
     }
-    // an ⓘ: its explanation shows underneath, or goes
+    // an ⓘ: its explanation shows underneath, or goes. one at a time in a card: the others in it close
     var more = document.getElementById(button.getAttribute('data-reveal'));
+    var card;
+    var others;
+    var i;
+    var other;
 
     if (more.hasAttribute('hidden')) {
+      card = up(button, function (el) { return typeof el.className === 'string' && /(^|\s)(card|cell|station-cell|plan)(\s|$)/.test(el.className); });
+      others = card ? card.querySelectorAll('[data-reveal]') : [];
+      for (i = 0; i < others.length; i++) {
+        if (others[i] !== button && others[i].getAttribute('aria-expanded') === 'true') {
+          other = document.getElementById(others[i].getAttribute('data-reveal'));
+          if (other) {
+            other.setAttribute('hidden', '');
+          }
+          others[i].setAttribute('aria-expanded', 'false');
+        }
+      }
       more.removeAttribute('hidden');
     } else {
       more.setAttribute('hidden', '');
