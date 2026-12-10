@@ -13,6 +13,15 @@ SITE = "https://idealistic.company"
 BRAND = "iDEALISTIC®"
 COMPANY = "Idealistic OÜ"
 COMPANY_DETAILS = "https://ariregister.rik.ee/eng/company/17320016/Idealistic-OÜ"
+# where to find the company (vagdedes.com is his own, on his page): our short links (cloudflare redirect rules on
+# idealistic.company, so a handle can change without the website), and where each leads, for crawlers
+COMPANY_LINKS = [("X", "@idealisticHQ", "x", "https://x.com/idealisticHQ"),
+                 ("Instagram", "idealistic.company", "instagram", "https://instagram.com/idealistic.company"),
+                 ("Facebook", "idealistic.business", "facebook", "https://facebook.com/idealistic.business"),
+                 ("WhatsApp", "a message to us", "whatsapp", None),
+                 ("Telegram", "@idealisticBot", "telegram", "https://t.me/idealisticBot"),
+                 ("Discord", "our server", "discord", None),
+                 ("GitHub", "IdealisticCompany", "github", "https://github.com/IdealisticCompany")]
 ADDRESS = "Järvevana tee 9, Tallinn, 11314, Estonia"
 REGISTRY_CODE = COMPANY_DETAILS.split("/company/")[1].split("/")[0]
 # its vat number expired: shown only so the company can be identified by it
@@ -1783,7 +1792,7 @@ ORGANIZATION = {"@type": "Organization", "@id": ORG_ID, "name": BRAND, "legalNam
                             "postalCode": "11314", "addressCountry": "EE"},
                 "contactPoint": {"@type": "ContactPoint", "contactType": "customer support", "email": SEND_EMAIL,
                                  "url": SITE + "/idealistic.help/#contact"},
-                "sameAs": [COMPANY_DETAILS]}
+                "sameAs": [COMPANY_DETAILS] + [u for _, _, _, u in COMPANY_LINKS if u]}
 PUBLISHER = {"@type": "Organization", "@id": ORG_ID, "name": BRAND, "url": SITE + "/"}
 
 # how this website is made, said in plain html too (the about page, the footer, llms.txt), since crawlers rarely run
@@ -3677,7 +3686,10 @@ record_page("/about/", "Company",
             "View in the Estonian Business Register", COMPANY_DETAILS,
             f"{COMPANY}, registry code {REGISTRY_CODE}, registered in Estonia, and {BRAND}, EU trademark no. {TRADEMARK_NUMBER}. "
             "And how this website is made: each device's own look, an app to install, back to Internet Explorer 11.",
-            f'<section class="section" id="trademark"><div class="prose">{trademark_card}</div></section>' + website_section() + work_sections + about_cards(),
+            f'<section class="section" id="trademark"><div class="prose">{trademark_card}</div></section>'
+            + section("find-us", "Where to find us", "Our accounts.",
+                      card("<ul>" + "".join(f'<li>{e(n)}: <a href="https://idealistic.company/{s}"{NOOPENER}>{e(h)}</a></li>' for n, h, s, _ in COMPANY_LINKS) + "</ul>"))
+            + website_section() + work_sections + about_cards(),
             "A dormant company: it holds our rights and helps us with online distribution, and isn't meant to be used "
             "for taxes. Its VAT number has expired and is shown only to identify it.", key="company",
             extra=ld({"@graph": [ORGANIZATION, WEBSITE, {"@type": "AboutPage", "url": SITE + "/about/", "about": PUBLISHER, "isPartOf": {"@id": WEBSITE["@id"]}}]}))
