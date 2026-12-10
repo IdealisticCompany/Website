@@ -421,6 +421,10 @@ FAQ = [
     ("How do I use doremi.chat?",
      'Send it your email address, then click the link it emails you (or paste the link or its code), or sign in with your email at the bottom of <a href="/#chat">the chat on doremi.chat</a>. After that, write about what you love, and <code>Ihelp</code> lists every command. '
      '<a href="/#chat">See how it works, step by step</a>.'),
+    ("How long does a channel's link work?",
+     'When a channel opens, its link comes with it: share it anywhere, and whoever opens it can join. It works for '
+     'a week, or a month when you have any plan. A name on needs.mom always leads to the channel, with a fresh link '
+     'each time: <a href="/shop/needs.mom/">see needs.mom</a>.'),
     ("What are the plans?",
      f'doremi.chat is free, with {FREE_LIMITS}. Club\'s plans give you more: <a href="/idealistic.club/">see '
      f'the plans</a>.'),
