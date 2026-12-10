@@ -1175,6 +1175,72 @@
     buttons();
   }
 
+  // ---------- shared to the installed app from another one (the manifest's share_target sends ?title=&text=&url=):
+  // it waits in the box the same way, once they're signed in. never sent by itself ----------
+  let sharedNow = null;
+
+  function keepShared(q) {
+    let words = '';
+
+    ['title', 'text', 'url'].forEach(function (k) {
+      const part = (q.get(k) || '').trim();
+
+      if (part && words.indexOf(part) < 0) {
+        words = words ? words + ' ' + part : part;
+      }
+    });
+    if (!words) {
+      return false;
+    }
+    sharedNow = words.slice(0, 4096);
+    try {
+      sessionStorage.setItem('doremi-shared', sharedNow);
+    } catch (error) {
+      // kept for this page only
+    }
+    return true;
+  }
+
+  const arrivedAt = location.href;
+
+  if (keepShared(new URLSearchParams(location.search))) {
+    // what was shared isn't kept in the address
+    const left = new URLSearchParams(location.search);
+    ['title', 'text', 'url'].forEach(function (k) {
+      left.delete(k);
+    });
+    history.replaceState(null, '', location.pathname + (left.toString() ? '?' + left : '') + location.hash);
+  }
+  // the app already open: the browser brings it to the front (launch_handler) and hands over what was shared here
+  if ('launchQueue' in window) {
+    window.launchQueue.setConsumer(function (launch) {
+      if (launch.targetURL && launch.targetURL !== arrivedAt && keepShared(new URL(launch.targetURL).searchParams)) {
+        useShared();
+      }
+    });
+  }
+
+  function useShared() {
+    let words = sharedNow;
+    try {
+      words = sessionStorage.getItem('doremi-shared') || words;
+    } catch (error) {
+      // kept for this page only
+    }
+    if (!words || !session || field.value) {
+      return;
+    }
+    sharedNow = null;
+    try {
+      sessionStorage.removeItem('doremi-shared');
+    } catch (error) {
+      // kept for this page only
+    }
+    field.value = words;
+    suggest();
+    buttons();
+  }
+
   function inviteNote() {
     const invite = pendingInvite();
     const intro = byId('intro');
@@ -2207,6 +2273,7 @@
       toBottom();
       useInvite();
       useAdd();
+      useShared();
     }).catch(function () {
       // the socket catches up when it connects
     });
