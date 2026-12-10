@@ -1908,9 +1908,22 @@ SYSTEM_DETECT = """(function () {
     var on = d.getAttribute('data-html') !== null, all = document.querySelectorAll ? document.querySelectorAll('link[rel="stylesheet"], style') : [], i;
     for (i = 0; i < all.length; i++) if (!all[i].hasAttribute('data-keep')) all[i].disabled = on;
   }
+  // the way out, at the top of every page while it's on: said plainly, one big button
+  function exitBar() {
+    var on = d.getAttribute('data-html') !== null, bar = document.getElementById('html-exit');
+    if (!on) { if (bar) bar.parentNode.removeChild(bar); return; }
+    if (bar || !document.body) return;
+    bar = document.createElement('div');
+    bar.id = 'html-exit';
+    bar.innerHTML = '<b>This is plain HTML, the look you picked.</b> <button type="button">Leave plain HTML</button>';
+    bar.getElementsByTagName('button')[0].onclick = function () { window.idealisticLook(null); };
+    document.body.insertBefore(bar, document.body.firstChild);
+  }
+  if (document.addEventListener) document.addEventListener('DOMContentLoaded', exitBar);
   function plainHtml(on) {
     if (on) d.setAttribute('data-html', ''); else d.removeAttribute('data-html');
     bare();
+    exitBar();
     if (on && !watching && window.MutationObserver && document.readyState === 'loading') {
       watching = new MutationObserver(bare);
       watching.observe(d, {childList: true, subtree: true});
