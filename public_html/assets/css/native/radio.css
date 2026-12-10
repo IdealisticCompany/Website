@@ -855,3 +855,7 @@ html[data-retro="mac9"][data-form="desktop"] .sys-side .radio-presets[hidden], h
 html[data-retro="mac9"][data-form="desktop"] .sys-side .radio-more, html[data-retro="system7"][data-form="desktop"] .sys-side .radio-more { display: inline; padding: 0; color: #000000; font: inherit; line-height: 20px; }
 /* the menu open: the menu bar over the window, as it always was */
 html[data-retro="mac9"][data-mode="page"][data-form="desktop"] .sys-side:has(.radio-presets:not([hidden])), html[data-retro="system7"][data-mode="page"][data-form="desktop"] .sys-side:has(.radio-presets:not([hidden])) { z-index: 90; }
+
+/* a side bar that scrolls (a full rail): the little player stays at its foot, in sight */
+html[data-os="android"] .sys-side > .radio-mini { position: sticky; bottom: 0; z-index: 3; background-color: var(--surface);
+  box-shadow: 0 0 0 8px var(--surface), 0 22px 0 8px var(--surface); }
