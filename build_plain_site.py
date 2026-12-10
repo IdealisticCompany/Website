@@ -599,6 +599,9 @@ ICONS["bot"] = '<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4.
 ICONS["smile"] = '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.2c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2"/><path d="M9.2 9.6v.2M14.8 9.6v.2"/>'
 ICONS["refresh"] = '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/>'
 ICONS["user"] = '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-3.8 4-5.8 7.5-5.8s6.3 2 7.5 5.8"/>'
+# the chat's controls: discoveries a compass, settings two sliders
+ICONS["compass"] = '<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>'
+ICONS["tune"] = '<path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/>'
 ICONS["shop"] = '<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>'
 # radio: an old set, its aerial up, a grille and a dial
 # idealistic.app: is it working, a pulse
@@ -1224,6 +1227,32 @@ html .status-warn a, html .status-warn a:visited, html[data-os] .status-warn a {
 .room {{ box-sizing: border-box; display: flex; flex-direction: column; height: 720px; margin: 16px 0 0; padding: 16px 14px 14px; border: 1px solid #6d7693; border-radius: {R_XL}px; background: #c6ccdf; }}
 .room > * {{ flex: none; }}
 .room > #intro, .room > #chat-log {{ flex: 1 1 0%; min-height: 0; overflow-y: auto; margin: 0 -6px 8px; padding: 0 6px; }}
+/* the chat's lists (chat.js): a row of them on top, sideways when they don't fit; one open takes the conversation's place */
+.room-tools {{ margin: 0 -6px 8px; padding: 0 6px 2px; white-space: nowrap; overflow-x: auto; overflow-y: hidden; }}
+.room-tools .btn {{ margin: 0 4px 0 0; }}
+.room-tools .btn[aria-pressed="true"] {{ background: #c7d2fe; color: #1e1b4b; }}
+.room.ctl-open > #chat-log, .room.ctl-open > #chat-drift {{ display: none; }}
+.room > .ctl {{ flex: 1 1 0%; min-height: 0; overflow-y: auto; margin: 0 -6px 8px; padding: 0 6px; }}
+.ctl-head {{ display: flex; align-items: center; justify-content: space-between; margin: 0 0 10px; }}
+.ctl-head .title {{ margin: 0; }}
+.ctl-said {{ margin: 0 0 12px; padding: 8px 12px; border-left: 3px solid #4f46e5; border-radius: {R_S}px; background: #dbdbdb; font-size: 14px; }}
+.ctl-said code {{ font-weight: 700; }}
+.ctl-group {{ margin: 0 0 16px; }}
+.ctl-group > .label {{ margin: 0 0 6px 4px; }}
+.ctl-group > .muted {{ margin: 6px 4px 0; }}
+.ctl-list {{ padding: 0 12px; border-radius: {R_L}px; background: #dbdbdb; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }}
+.ctl-row {{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 9px 0; border-top: 1px solid #c2c2c2; }}
+.ctl-row:first-child {{ border-top: 0; }}
+.ctl-row.inner {{ margin-left: 16px; padding: 6px 0; }}
+.ctl-what {{ flex: 1 1 160px; min-width: 0; margin: 0 8px 0 0; }}
+.ctl-what b, .ctl-what .muted {{ display: block; }}
+.ctl-do {{ flex: none; }}
+.ctl-do .btn, .ctl-do select, .ctl-do input {{ margin: 3px 0 3px 6px; vertical-align: middle; }}
+.ctl .btn[disabled], .ctl select[disabled], .ctl input[disabled] {{ opacity: 0.45; cursor: default; }}
+.ctl-do select, .ctl-row .field {{ padding: 5px 8px; border: 1px solid #6d7693; border-radius: {R_S}px; background: #e6e6e6; color: inherit; font: inherit; font-size: 14px; }}
+.ctl-row .field {{ flex: 1 1 140px; min-width: 0; margin: 3px 0; }}
+.ctl-row .toggle {{ flex: 1 1 auto; margin: 0; }}
+.ctl-range {{ width: 100%; margin: 4px 0; }}
 @media (min-width: 700px) {{ .room {{ height: 800px; padding: 22px 22px 18px; }} }}
 /* signed out, the other ways in and what signing in means come under the chat, so the welcome keeps its height */
 .sign-after {{ margin: 12px 2px 0; }}
@@ -4807,6 +4836,11 @@ keep_with = ('<div class="sign-with"><span class="muted small">Or keep it with</
                        f'title="Keep it with {name}">{icon("b-" + logo)}</button>' for p, name, logo in SIGN_WITH_ALL if p not in SIGN_NO_EMAIL)
              + "</span></div>")
 
+# signed in, the chat's lists, a tap away instead of typing: your channels, contacts, discoveries and settings (chat.js
+# draws each, and every change is the command it stands for, sent as your message)
+CONTROLS = [("channels", "join", "Channels"), ("contacts", "user", "Contacts"), ("discoveries", "compass", "Discoveries"),
+            ("settings", "tune", "Settings")]
+
 # signed out, the welcome message says who it is (no header saying it again above); signed in, the header says who you
 # are, and holds the bell. no name or tile there: the page already says doremi.chat, and a phone needs the room
 chat = f"""<div id="chat" data-api="{API}" data-live>
@@ -4821,8 +4855,10 @@ chat = f"""<div id="chat" data-api="{API}" data-live>
 </div>
 <div id="sign-thread" aria-live="polite"></div>
 </div>
+<div id="chat-tools" class="room-tools" role="toolbar" aria-label="Your lists" data-signed-in hidden>{"".join(f'<button type="button" class="btn s soft" data-ctl="{k}" aria-pressed="false" aria-controls="chat-panel">{icon(i)}{w}</button> ' for k, i, w in CONTROLS)}</div>
 <div id="chat-drift" class="drift" aria-live="off" hidden></div>
 <div id="chat-log" aria-live="polite" data-signed-in hidden><div class="empty" data-empty>{tile("talk", "doremi", 56)}<div class="sp-12"></div><span class="title">Say what you love.</span><span class="muted">Each message reaches people into it. <code>Ihelp</code> lists every command.</span></div></div>
+<div id="chat-panel" class="ctl" role="region" aria-labelledby="ctl-title" hidden></div>
 {radio_mini(True)}
 {under_maintenance("/")}<div data-signed-in hidden>
 {tour_card}

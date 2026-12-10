@@ -925,6 +925,8 @@
       if (m.fleeting && !m.mine) {
         fleeting(row.tr, m);
       }
+      // a list's change answered: the list shows it
+      ctlAnswer(m);
       // a group's message: reply to it and yours goes there (it's your group then), as in the apps
       if (!m.mine && m.channel) {
         replyable(row.tr, m);
@@ -1283,10 +1285,14 @@
       return post('/web/say', {
         inbox: session.inbox, token: session.token, after: last,
         texts: batch.map(function (q) {
-          if (!(q.ids && q.ids.length) && !q.replyTo) {
+          if (!(q.ids && q.ids.length) && !q.replyTo && !q.control) {
             return q.text;
           }
           const o = {text: q.text};
+
+          if (q.control) {
+            o.control = true;
+          }
 
           if (q.ids && q.ids.length) {
             o.images = q.ids;
@@ -1930,6 +1936,10 @@
           if (r.status === 200) {
             useHints(r.data.hints);
           }
+          // a list open, and nobody busy in it: it comes again too (a request, someone joining)
+          if (area && !ctlWait && !panel.contains(document.activeElement)) {
+            loadControls();
+          }
         }).catch(function () {});
       }
     }, 1500);
@@ -2189,6 +2199,423 @@
     }
   });
 
+  // ---------- the lists: your channels, contacts, discoveries and settings, a tap away instead of typing ----------
+  // each change is the command it stands for, sent as your message (marked as the controls', so a setting is one even
+  // in a channel). its answer shows on the list too, and the list comes again from the backend (/web/controls)
+  const tools = byId('chat-tools');
+  const panel = byId('chat-panel');
+  const AREAS = {channels: 'Channels', contacts: 'Contacts', discoveries: 'Discoveries', settings: 'Settings'};
+  // what someone is to you (Iconnect): a contact unless you say more
+  const TIERS = ['Contact', 'Friend', 'Close friend', 'Family', 'Trusted', 'Work'];
+  // var: a sign-out or a message may come before this line has run
+  var area = ''; // the list open now ('': the conversation)
+  var ctl = null; // what the backend said last
+  var ctlSaid = null; // the answer to the last change, shown on the list
+  var ctlWait = null; // a change sent, its answer not here yet: {after, timer}
+  var ctlLoading = 0;
+
+  function openArea(name) {
+    area = name === area ? '' : name;
+    tools.querySelectorAll('[data-ctl]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-ctl') === area));
+      // the open one stays in view, on a row that scrolls sideways
+      if (b.getAttribute('data-ctl') === area && b.scrollIntoView) {
+        b.scrollIntoView({block: 'nearest', inline: 'nearest'});
+      }
+    });
+    room.classList.toggle('ctl-open', Boolean(area));
+    panel.hidden = !area;
+    ctlSaid = null;
+    if (!area) {
+      toBottom();
+      return;
+    }
+    panel.scrollTop = 0;
+    drawArea();
+    loadControls();
+  }
+
+  function loadControls() {
+    if (!session || !area) {
+      return;
+    }
+    const mine = ++ctlLoading;
+    post('/web/controls', {inbox: session.inbox, token: session.token}).then(function (r) {
+      if (mine !== ctlLoading) {
+        return;
+      }
+      if (r.status === 401) {
+        signedOut('You were signed out. Sign in again to carry on.');
+        return;
+      }
+      ctl = r.status === 200 ? r.data.controls : null;
+      drawArea(r.status === 200 ? '' : 'That didn\'t load. Try again in a moment.');
+    }).catch(function () {
+      if (mine === ctlLoading) {
+        drawArea('That didn\'t load. Check your connection and try again.');
+      }
+    });
+  }
+
+  // a change: its command goes as your message, the list waits for the answer
+  function ctlSend(text) {
+    if (!session) {
+      return;
+    }
+    const row = line(true, 0);
+    row.tr.setAttribute('data-pending', '');
+    row.tr.className += ' pending';
+    row.text.textContent = text;
+    log.appendChild(row.tr);
+    queue.push({text: text, files: null, el: row.tr, control: true});
+    choicesNow();
+    ctlSaid = {mine: text, html: ''};
+    clearTimeout(ctlWait && ctlWait.timer);
+    // no answer in a while: the list comes again anyway, and says so
+    ctlWait = {after: last, timer: setTimeout(function () {
+      ctlWait = null;
+      if (ctlSaid && !ctlSaid.html) {
+        ctlSaid.html = 'Sent. Its answer comes in the conversation.';
+      }
+      loadControls();
+    }, 8000)};
+    drawArea();
+    flush('');
+  }
+
+  // the bot's answer to it (the first of its own after it, not a group's): on the list, then the list again
+  function ctlAnswer(m) {
+    if (!ctlWait || m.mine || m.channel || m.n <= ctlWait.after) {
+      return;
+    }
+    clearTimeout(ctlWait.timer);
+    ctlWait = null;
+    if (ctlSaid) {
+      ctlSaid.html = m.html;
+    }
+    loadControls();
+  }
+
+  // some confirm first: the look's own question, or a second tap where there's no look
+  function sure(button, q, run) {
+    if (window.idealistic && window.idealistic.looks && window.idealistic.looks()) {
+      window.idealistic.confirm({title: q.title, text: q.text, yes: q.yes, no: q.no || 'Cancel', danger: true}, run);
+      return;
+    }
+    if (button.getAttribute('data-sure')) {
+      run();
+      return;
+    }
+    button.setAttribute('data-sure', '1');
+    button.textContent = 'Sure? ' + q.yes;
+  }
+
+  function ctlButton(words, kind, run) {
+    const b = make('button', 'btn s' + (kind ? ' ' + kind : ''), words);
+    b.type = 'button';
+    b.disabled = Boolean(ctlWait);
+    b.addEventListener('click', function () { run(b); });
+    return b;
+  }
+
+  // a group: its name over a list of rows, or a line saying there's none
+  function group(into, label, rows, none) {
+    const g = make('div', 'ctl-group');
+    g.appendChild(make('span', 'label', label));
+    if (rows.length) {
+      const list = make('div', 'ctl-list');
+      rows.forEach(function (r) { list.appendChild(r); });
+      g.appendChild(list);
+    } else if (none) {
+      g.appendChild(make('p', 'muted small', none));
+    }
+    into.appendChild(g);
+    return g;
+  }
+
+  // a row: what it is (and a quieter line under it), and what you can do with it
+  function ctlRow(main, sub, actions, cls) {
+    const row = make('div', 'ctl-row' + (cls ? ' ' + cls : ''));
+    const what = make('div', 'ctl-what');
+    what.appendChild(make('b', null, main));
+    if (sub) {
+      what.appendChild(make('span', 'muted small', sub));
+    }
+    row.appendChild(what);
+    if (actions && actions.length) {
+      const doing = make('div', 'ctl-do');
+      actions.forEach(function (a) { doing.appendChild(a); });
+      row.appendChild(doing);
+    }
+    return row;
+  }
+
+  // a switch, the system's own where it has one
+  function ctlSwitch(words, on, run) {
+    const row = make('div', 'ctl-row');
+    const label = make('label', 'pick toggle');
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.setAttribute('switch', '');
+    box.checked = on;
+    box.disabled = Boolean(ctlWait);
+    box.addEventListener('change', function () { run(box.checked); });
+    label.appendChild(box);
+    label.appendChild(document.createTextNode(' ' + words));
+    row.appendChild(label);
+    return row;
+  }
+
+  function tierPick(now, label) {
+    const pick = document.createElement('select');
+    pick.setAttribute('aria-label', label);
+    pick.disabled = Boolean(ctlWait);
+    TIERS.forEach(function (t) {
+      const o = make('option', null, t);
+      o.value = t;
+      o.selected = t.toLowerCase() === String(now || 'contact').toLowerCase();
+      pick.appendChild(o);
+    });
+    return pick;
+  }
+
+  // the tier in the command: none for a plain contact
+  function tierWords(t) {
+    return t && t !== 'Contact' ? ' ' + t.toLowerCase() : '';
+  }
+
+  function drawArea(trouble) {
+    if (!area) {
+      return;
+    }
+    const keepScroll = panel.scrollTop;
+    panel.textContent = '';
+    const head = make('div', 'ctl-head');
+    const title = make('span', 'title', AREAS[area]);
+    title.id = 'ctl-title';
+    head.appendChild(title);
+    const done = make('button', 'btn s plain', 'Done');
+    done.type = 'button';
+    done.addEventListener('click', function () { openArea(''); });
+    head.appendChild(done);
+    panel.appendChild(head);
+    if (ctlSaid) {
+      const said = make('div', 'ctl-said');
+      said.setAttribute('role', 'status');
+      said.appendChild(make('code', null, ctlSaid.mine));
+      said.appendChild(document.createElement('br'));
+      if (ctlSaid.html) {
+        safe(ctlSaid.html, said);
+      } else {
+        said.appendChild(document.createTextNode('Sending…'));
+      }
+      panel.appendChild(said);
+    }
+    if (trouble) {
+      panel.appendChild(make('p', 'muted small', trouble));
+    }
+    if (!ctl) {
+      if (!trouble) {
+        panel.appendChild(make('p', 'muted small', 'Loading…'));
+      }
+      return;
+    }
+    ({channels: drawChannels, contacts: drawContacts, discoveries: drawDiscoveries, settings: drawSettings})[area](panel);
+    panel.scrollTop = keepScroll;
+  }
+
+  // channels: yours (who sits where in each), and the ones that reached you, to join
+  const opened = {}; // the channels whose people show
+  function drawChannels(into) {
+    const mine = ctl.channels.filter(function (c) { return c.member; });
+    const near = ctl.channels.filter(function (c) { return !c.member; });
+    const rows = [];
+    mine.forEach(function (c) {
+      const showing = opened[c.name] !== undefined ? opened[c.name] : c.current;
+      const who = ctlButton(showing ? 'Hide who\'s here' : 'Who\'s here', 'plain', function () {
+        opened[c.name] = !showing;
+        drawArea();
+      });
+      who.setAttribute('aria-expanded', String(showing));
+      const acts = [who];
+      if (!c.current) {
+        acts.push(ctlButton('Open', 'soft', function () { ctlSend('Ijoin ' + c.name); }));
+      }
+      acts.push(ctlButton('Leave', 'plain', function (b) {
+        sure(b, {title: 'Leave #' + c.name + '?', text: 'Its messages stop coming.', yes: 'Leave'}, function () { ctlSend('Ijoin -' + c.name); });
+      }));
+      rows.push(ctlRow('#' + c.name, people(Object.assign({}, c, {people: c.count})), acts));
+      if (!showing) {
+        return;
+      }
+      c.people.forEach(function (p) {
+        const said = p.you ? 'you' : p.contact !== null ? 'your contact' + (p.contact ? ' ' + p.contact : '') : 'not a contact';
+        const acts2 = [];
+        if (!p.you) {
+          const seat = p.seat + ' ' + c.name;
+          if (p.contact === null) {
+            acts2.push(ctlButton('Connect', 'soft', function () { ctlSend('Iconnect ' + seat); }));
+          }
+          acts2.push(ctlButton(p.muted ? 'Unmute' : 'Mute', 'plain', function () { ctlSend('Imute ' + seat); }));
+        }
+        rows.push(ctlRow(p.seat, said + (p.muted ? ' · muted' : ''), acts2, 'inner'));
+      });
+    });
+    group(into, 'Yours', rows, 'None yet. Write about what you love: a channel opens for it.');
+    if (near.length) {
+      group(into, 'They reached you', near.map(function (c) {
+        return ctlRow('#' + c.name, c.count + (c.count === 1 ? ' person' : ' people'), [ctlButton('Join', 'soft', function () { ctlSend('Ijoin ' + c.name); })]);
+      }));
+    }
+  }
+
+  // contacts: who's asking, who you know (and what they are to you), and someone new by their username
+  function drawContacts(into) {
+    const seatOf = function (q) { return q.seat ? q.seat + (q.channel ? ' ' + q.channel : '') : String(q.handle || '').replace(/^@/, ''); };
+    const named = function (q) { return q.seat ? q.seat + (q.channel ? ' in #' + q.channel : '') : q.handle || 'someone'; };
+    if (ctl.requests.length) {
+      group(into, 'Asking you', ctl.requests.map(function (q) {
+        const tier = tierPick('contact', 'What they are to you');
+        return ctlRow(named(q), 'asked to be your contact', [tier,
+          ctlButton('Accept', '', function () { ctlSend('Iconnect ' + seatOf(q) + tierWords(tier.value)); }),
+          ctlButton('Decline', 'plain', function () { ctlSend('Iconnect -' + seatOf(q)); })]);
+      }));
+    }
+    group(into, 'Your contacts', ctl.contacts.map(function (c) {
+      const who = c.handle ? c.handle.replace(/^@/, '') : c.number;
+      const tier = tierPick(c.tier, 'What ' + (c.handle || c.number) + ' is to you');
+      tier.addEventListener('change', function () { ctlSend('Iconnect ' + who + ' ' + tier.value.toLowerCase()); });
+      return ctlRow(c.handle || '@' + c.number, (c.channel ? 'in #' + c.channel : 'not in a channel') + (c.muted ? ' · muted' : ''), [tier,
+        ctlButton(c.muted ? 'Unmute' : 'Mute', 'plain', function () { ctlSend('Imute ' + who); }),
+        ctlButton('Remove', 'plain', function (b) {
+          sure(b, {title: 'Remove ' + (c.handle || c.number) + '?', text: 'They\'re not your contact any more.', yes: 'Remove'}, function () {
+            ctlSend('Iconnect -' + who);
+          });
+        })]);
+    }), 'None yet. In a channel, Connect beside someone asks them.');
+    if (ctl.asked.length) {
+      group(into, 'Waiting for them', ctl.asked.map(function (q) { return ctlRow(named(q), 'you asked to be their contact'); }));
+    }
+    // someone by their username or number
+    const add = make('form', 'ctl-row');
+    add.setAttribute('data-no-veil', '');
+    const field = document.createElement('input');
+    field.className = 'field';
+    field.type = 'text';
+    field.placeholder = 'A username or number…';
+    field.setAttribute('aria-label', 'A username or number');
+    field.maxLength = 40;
+    field.autocomplete = 'off';
+    const tier = tierPick('contact', 'What they are to you');
+    const go = ctlButton('Connect', '', function () {});
+    go.type = 'submit';
+    const doing = make('div', 'ctl-do');
+    doing.appendChild(tier);
+    doing.appendChild(go);
+    add.appendChild(field);
+    add.appendChild(doing);
+    add.addEventListener('submit', function (event) {
+      event.preventDefault();
+      const who = field.value.trim().replace(/^@/, '');
+      if (/^\S+$/.test(who) && !ctlWait) {
+        ctlSend('Iconnect ' + who + tierWords(tier.value));
+      }
+    });
+    group(into, 'Connect with someone', [add]);
+  }
+
+  // discoveries: each, the one in use, and what you can do with it
+  function drawDiscoveries(into) {
+    const now = ctl.discoveries.filter(function (d) { return d.active; })[0];
+    group(into, 'Your discoveries', ctl.discoveries.map(function (d) {
+      const what = d.messages + (d.messages === 1 ? ' message' : ' messages') + (d.saved ? ' · saved' : '') + (d.active ? ' · in use' : '');
+      return ctlRow(d.name || 'Discovery ' + d.id, what, d.active ? [] : [ctlButton('Use', 'soft', function () { ctlSend('Idiscover ' + d.id); })]);
+    }), 'None yet. Write a message and your first discovery starts.');
+    const rows = [];
+    if (now) {
+      const save = ctlButton('Save', 'soft', function () { ctlSend('Idiscover save'); });
+      save.disabled = save.disabled || !now.messages;
+      rows.push(ctlRow('Save', 'Save this one as it is', [save]));
+      const back = ctlButton('Back', 'soft', function () { ctlSend('Idiscover back'); });
+      back.disabled = back.disabled || !now.back;
+      rows.push(ctlRow('Back', 'Back to the save', [back]));
+      rows.push(ctlRow('Reset', 'Empty this one', [ctlButton('Reset', 'plain', function (b) {
+        sure(b, {title: 'Empty this discovery?', text: 'Its save stays: Back comes back to it.', yes: 'Reset'}, function () { ctlSend('Idiscover reset'); });
+      })]));
+    }
+    rows.push(ctlRow('New', 'Start a fresh one', [ctlButton('New', 'soft', function () { ctlSend('Idiscover new'); })]));
+    group(into, now ? (now.name || 'Discovery ' + now.id) + ', in use' : 'In use', rows);
+  }
+
+  // settings: notifications, who can reach you, others' AI, who's muted or blocked, and every browser out
+  function drawSettings(into) {
+    const n = ctl.notifications;
+    const rows = [ctlSwitch('Notifications', !n.paused, function (on) { ctlSend(on ? (n.share || 100) + '%' : '0%'); })];
+    if (!n.paused) {
+      const how = make('div', 'ctl-row');
+      const what = make('label', 'ctl-what');
+      const words = make('b', null, n.share + '% of the messages your plan matches');
+      what.appendChild(words);
+      what.appendChild(make('span', 'muted small', '100% is all of them, the closest first'));
+      const range = document.createElement('input');
+      range.type = 'range';
+      range.className = 'ctl-range';
+      range.min = '10';
+      range.max = '100';
+      range.step = '10';
+      range.value = String(n.share);
+      range.disabled = Boolean(ctlWait);
+      range.addEventListener('input', function () { words.textContent = range.value + '% of the messages your plan matches'; });
+      range.addEventListener('change', function () {
+        if (Number(range.value) !== n.share) {
+          ctlSend(range.value + '%');
+        }
+      });
+      what.appendChild(range);
+      how.appendChild(what);
+      rows.push(how);
+    }
+    rows.push(ctlRow('Your devices', n.devices.length ? n.devices.join(', ') : 'None yet: the bell turns them on here'));
+    group(into, 'Notifications', rows);
+    group(into, 'Who can reach you', [
+      ctlSwitch('Strangers can ask to be your contact', ctl.requestsFrom === 'all', function (on) { ctlSend(on ? '*all' : '*nobody'); }),
+      ctlSwitch('Others\' AI can read your messages', ctl.bot, function (on) { ctlSend(on ? 'Ibot on' : 'Ibot off'); })
+    ]);
+    const muted = ctl.muted.map(function (m) {
+      return ctlRow(m.label, 'muted everywhere', [ctlButton('Unmute', 'plain', function () { ctlSend('Imute ' + m.who); })]);
+    }).concat(ctl.seats.map(function (s) {
+      return ctlRow(s.seat + ' in #' + s.channel, 'muted in that channel', [ctlButton('Unmute', 'plain', function () { ctlSend('Imute ' + s.seat + ' ' + s.channel); })]);
+    }), ctl.groups.map(function (g) {
+      return ctlRow('#' + g, 'a group, muted', [ctlButton('Unmute', 'plain', function () { ctlSend('Imute #' + g); })]);
+    }));
+    group(into, 'Muted', muted, 'Nobody. They never know.');
+    group(into, 'Blocked', ctl.blocked.map(function (b) {
+      return ctlRow(b.label, 'number ' + b.number, [ctlButton('Unblock', 'plain', function () { ctlSend('Imute ' + b.number + ' block'); })]);
+    }), 'Nobody.');
+    group(into, 'Browsers', [ctlRow('Sign every browser out', 'This one too', [ctlButton('Sign out', 'plain', function (b) {
+      sure(b, {title: 'Sign every browser out?', text: 'This one too. Your apps stay as they are.', yes: 'Sign out'}, function () { ctlSend('Iweb off'); });
+    })])]);
+  }
+
+  tools.addEventListener('click', function (event) {
+    const b = event.target.closest ? event.target.closest('[data-ctl]') : null;
+    if (b) {
+      openArea(b.getAttribute('data-ctl'));
+    }
+  });
+  // escape closes it, unless it's for the message box (its suggestions) or an alert
+  document.addEventListener('keydown', function (event) {
+    if (area && event.key === 'Escape' && document.activeElement !== field && !document.querySelector('.sys-alert-veil')) {
+      openArea('');
+    }
+  });
+  // a message written: the conversation again, to see it go
+  write.addEventListener('submit', function () {
+    if (area) {
+      openArea('');
+    }
+  });
+
   // ---------- live: a socket to this account's object, its token sent first (not in the address) ----------
 
   function connect() {
@@ -2285,6 +2712,10 @@
     if (driftBox) {
       driftBox.hidden = true;
     }
+    if (area) {
+      openArea('');
+    }
+    ctl = null;
     if (elsewhere) {
       session = null;
     } else {
