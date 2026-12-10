@@ -2714,8 +2714,6 @@ VAGDEDES = [
         "No ads. No selling your data. No fake people: an AI here is always marked as one. No abusers.",
     ]),
 ]
-VAGDEDES_LINKS = [("vagdedes.com", "https://vagdedes.com"), ("GitHub", "https://github.com/vagdedes"),
-                  ("X: @idealisticHQ", "https://x.com/idealisticHQ"), ("Instagram: idealistic.company", "https://www.instagram.com/idealistic.company/")]
 
 
 def vagdedes_part(said):
@@ -2729,7 +2727,8 @@ page("/vagdedes/", f"Vagdedes | {BRAND}",
           art='<img class="vagdedes" src="/assets/img/vagdedes.png" width="120" height="120" alt="Vagdedes">')
      + cards([f'<span class="title">{e(title)}</span><div class="prose">{vagdedes_part(said)}</div>' for _, title, said in VAGDEDES], 340)
      + '<div class="sp-16"></div>'
-     + card('<span class="title">Where to find me</span><p>' + " · ".join(f'<a href="{e(u)}"{NOOPENER}>{e(t)}</a>' for t, u in VAGDEDES_LINKS) + "</p>"))
+     + card(f'<span class="title">Where to find me</span><p><a href="https://vagdedes.com"{NOOPENER}>vagdedes.com</a>, '
+            'with an invite to my Discord server.</p>'))
 
 # ---------- sheer.wtf: coming soon, next to doremi.chat ----------
 for key, name, _ in [item for item in NAV if item[1] in COMING_SOON]:
