@@ -2961,11 +2961,19 @@ page("/vagdedes/", f"Vagdedes | {BRAND}",
             "I don't update it often: I'd rather talk for real.</p>"))
 
 # ---------- sheer.wtf: coming soon, next to doremi.chat ----------
+# a preview for the few with its password (site.js keeps it in a cookie for /try/ alone; the server checks it there,
+# a wrong one comes back here with ?preview=wrong)
+PREVIEW_FORM = (f'<div class="sp-16"></div>' + card(
+    '<form class="preview-form" id="preview" autocomplete="off"><span class="title">Have the password?</span>'
+    '<p class="muted small">Play the preview.</p>'
+    '<input class="field" id="preview-pass" type="password" autocomplete="current-password" maxlength="60" placeholder="Password" aria-label="Password">'
+    f'<div class="sp-8"></div>{action("Play", "solid", "m", "arrow", " data-submit")}'
+    '<p class="muted small" id="preview-said" role="status"></p></form>'))
 for key, name, _ in [item for item in NAV if item[1] in COMING_SOON]:
     page(f"/{name}/", f"{name} | {BRAND}", f"{name}, a new product by {COMPANY}. Coming soon.", key,
          hero(None, f"{name}<br><span>Coming soon.</span>",
               f"A new product by {BRAND}, on its way. You will find it here when it is ready.", center=True, art=tile(key, key, 88))
-         + (f'<div class="sp-16"></div>{card(connected_preview())}' if name == "sheer.wtf" else ""))
+         + (f'<div class="sp-16"></div>{card(connected_preview())}{PREVIEW_FORM}' if name == "sheer.wtf" else ""))
 
 # ---------- the shop: a name on one of our domains ----------
 # a name is three things at once: name.domain, domain/name and, if wanted, name@domain. it leads to a link its renter

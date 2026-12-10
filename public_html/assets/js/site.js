@@ -1089,6 +1089,36 @@
     return null;
   }
 
+  // sheer.wtf's preview: its password, kept in a cookie for /try/ alone (the server checks it there; a wrong one
+  // comes back with ?preview=wrong)
+  document.addEventListener('submit', function (event) {
+    var form = event.target;
+    var pass;
+
+    if (!form || form.id !== 'preview') {
+      return;
+    }
+    event.preventDefault();
+    pass = document.getElementById('preview-pass').value.replace(/^\s+|\s+$/g, '').toLowerCase();
+    if (!/^[a-z0-9-]{8,60}$/.test(pass)) {
+      document.getElementById('preview-said').textContent = 'That isn\'t the password.';
+      return;
+    }
+    document.cookie = 'sheer_preview=' + pass + '; path=/try/; max-age=' + 30 * 86400 + '; samesite=lax' + (location.protocol === 'https:' ? '; secure' : '');
+    location.href = '/try/';
+  });
+
+  function previewSaid() {
+    var said = document.getElementById('preview-said');
+
+    if (said && /[?&]preview=wrong\b/.test(location.search)) {
+      said.textContent = 'That isn\'t the password.';
+      document.cookie = 'sheer_preview=; path=/try/; max-age=0';
+    }
+  }
+  previewSaid();
+  window.addEventListener('idealistic-page', previewSaid);
+
   window.idealisticResume = {
     get: resumeGet,
     keep: function (s) {
