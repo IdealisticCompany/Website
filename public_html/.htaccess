@@ -53,10 +53,12 @@ ErrorDocument 500 /500/index.html
     # (/<app> on this domain is a Cloudflare redirect to the app itself). 302 so a later Cloudflare fix is not cached away
     RewriteRule ^doremi(?:\.chat)?/(ios|ipados|android|whatsapp|telegram|messenger|instagram|discord|x|twitter|facebook|github)/?$ /$1 [NC,R=302,L]
 
-    # the domains we own without a page of their own arrive as /<the domain> (or a short name): idealistic.app,
-    # idealistic.download (as /downloadable) are doremi.chat, idealistic.email and idealistic.help
-    # (as /email, /help) are help, idealistic.business is the company page
-    RewriteRule ^idealistic\.app(/.*)?$ /doremi.chat/ [R=301,L]
+    # the domains we own without a page of their own arrive as /<the domain> (or a short name):
+    # idealistic.download (as /downloadable) is doremi.chat, idealistic.email and idealistic.help
+    # (as /email, /help) are help, idealistic.business is the company page. idealistic.app has its page (the app's
+    # checks); only its old sign-in links (?u=...&t=...) still go to doremi.chat, keeping them
+    RewriteCond %{QUERY_STRING} (^|&)u=
+    RewriteRule ^idealistic\.app(/.*)?$ /doremi.chat/ [R=302,L]
     RewriteRule ^idealistic\.download/?$ /doremi.chat/ [R=301,L]
     RewriteRule ^downloadable/?$ /doremi.chat/ [R=301,L]
     RewriteRule ^idealistic\.email(/.*)?$ /idealistic.help/ [R=301,L]
