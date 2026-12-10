@@ -1060,6 +1060,8 @@ html .status-warn a, html .status-warn a:visited, html[data-os] .status-warn a {
 .msg {{ margin: 0 0 14px; text-align: left; }}
 .msg.mine {{ text-align: right; }}
 .msg .meta {{ display: block; margin: 0 8px 3px; font-size: 12px; color: #343434; }}
+.msg.fleeting .meta:after {{ content: " \\00b7  just for now"; }}
+.msg.fading {{ opacity: 0; transition: opacity .4s; }}
 .bubble {{ display: inline-block; max-width: 80%; box-sizing: border-box; padding: 10px 15px; border-radius: {R_L}px {R_L}px {R_L}px {R_S}px; background: #d0d0d0; text-align: left; line-height: 1.45; word-wrap: break-word; }}
 .msg.mine .bubble {{ border-radius: {R_L}px {R_L}px {R_S}px {R_L}px; color: #ffffff; {gradient(GRADS["mine"])} }}
 .msg.pending .bubble {{ opacity: 0.7; }}

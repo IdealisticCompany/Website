@@ -758,6 +758,46 @@
     return {tr: wrap, text: text};
   }
 
+  // a reply that's only for now (help, the lists, the helper's answers): it goes once it's been on screen long
+  // enough for the slowest readers, counted only while the page is in front and it's in view. then it's gone in
+  // every browser of theirs
+  const fleets = [];
+  let fleetTimer = null;
+
+  function fleeting(el, m) {
+    el.className += ' fleeting';
+    fleets.push({el: el, n: m.n, ms: m.fleeting, read: 0});
+    fleetTimer = fleetTimer || setInterval(fleetTick, 500);
+  }
+
+  function fleetTick() {
+    const front = document.visibilityState === 'visible';
+    const view = window.innerHeight || document.documentElement.clientHeight;
+    for (let i = fleets.length - 1; i >= 0; i--) {
+      const f = fleets[i];
+      if (!f.el.parentNode) {
+        fleets.splice(i, 1);
+        continue;
+      }
+      const box = f.el.getBoundingClientRect();
+      if (front && box.bottom > 0 && box.top < view) {
+        f.read += 500;
+      }
+      if (f.read >= f.ms) {
+        fleets.splice(i, 1);
+        f.el.className += ' fading';
+        setTimeout(function () { f.el.remove(); }, 450);
+        if (socket && socket.readyState === 1) {
+          socket.send(JSON.stringify({gone: f.n}));
+        }
+      }
+    }
+    if (!fleets.length) {
+      clearInterval(fleetTimer);
+      fleetTimer = null;
+    }
+  }
+
   // messages from the backend, in order; each is shown once (an answer and the socket can both bring it)
   function show(list) {
     if (!list || !list.length) {
@@ -805,6 +845,9 @@
 
       if (m.topics) {
         about(m.n, m.topics);
+      }
+      if (m.fleeting && !m.mine) {
+        fleeting(row.tr, m);
       }
     });
     choicesNow();
