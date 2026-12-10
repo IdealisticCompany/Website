@@ -2425,7 +2425,7 @@ def _reveal(m) -> str:
 # every paragraph, heading and list item in a page's main part gets its text's hash (data-say): the backend makes each
 # in every voice once, from the texts sent after a build (speech.json, sent by speech_sync.py), and keeps it. a changed
 # paragraph is a new hash; the rest are never made again
-SPEECH_VOICES = [("thalia", "Thalia"), ("luna", "Luna"), ("helena", "Helena"), ("apollo", "Apollo"), ("arcas", "Arcas"), ("orion", "Orion")]
+SPEECH_VOICES = [("thalia", "Thalia"), ("luna", "Luna"), ("helena", "Helena"), ("apollo", "Apollo"), ("arcas", "Arcas"), ("orion", "Orion"), ("asteria", "Asteria")]
 SPEECH_SPEEDS = ["1", "1.2", "1.4"]  # how fast it's played; 1.2 unless someone picks (the voices pause a lot at 1)
 SPEECH_PRICE = 0.03  # dollars per 1,000 characters (aura 2 on workers ai)
 SPEECH = {}

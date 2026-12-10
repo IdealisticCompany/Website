@@ -10,7 +10,7 @@ from pathlib import Path
 API = "https://api.doremi.chat"
 UA = {"user-agent": "idealistic-build"}  # cloudflare turns python's own away
 HERE = Path(__file__).resolve().parent
-VOICES = ["thalia", "luna", "helena", "apollo", "arcas", "orion"]  # as src/speech.ts and the build
+VOICES = ["thalia", "luna", "helena", "apollo", "arcas", "orion", "asteria"]  # as src/speech.ts and the build
 PRICE = 0.03  # dollars per 1,000 characters
 
 texts = json.loads((HERE / "speech.json").read_text(encoding="utf-8"))
