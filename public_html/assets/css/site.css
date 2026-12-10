@@ -629,7 +629,12 @@ html .status-warn a, html .status-warn a:visited, html[data-os] .status-warn a {
 .room-tools { margin: 0 -6px 8px; padding: 0 6px 2px; white-space: nowrap; overflow-x: auto; overflow-y: hidden; }
 .room-tools .btn { margin: 0 4px 0 0; }
 .room-tools .btn[aria-pressed="true"] { background: #c7d2fe; color: #1e1b4b; }
-.room.ctl-open > #chat-log, .room.ctl-open > #chat-drift { display: none; }
+.room.ctl-open > #chat-log, .room.ctl-open #chat-drift { display: none; }
+/* one row on top: the lists' buttons, the wave beside them when there's room (under them when not), and the radio */
+.room-top { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; }
+.room-top > .room-tools { flex: 0 1 auto; max-width: 100%; }
+.room-top > .drift { flex: 1 1 320px; min-width: 260px; }
+.room-top > .radio-mini { flex: 1 1 260px; max-width: 420px; }
 .room > .ctl { flex: 1 1 0%; min-height: 0; overflow-y: auto; margin: 0 -6px 8px; padding: 0 6px; }
 .ctl-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 10px; }
 .ctl-head .title { margin: 0; }
@@ -733,10 +738,6 @@ html .status-warn a, html .status-warn a:visited, html[data-os] .status-warn a {
 .tour { position: relative; }
 .tour-clock { position: absolute; left: 14px; right: 14px; bottom: 3px; height: 3px; border-radius: 999px; background: #cbcbcb; overflow: hidden; }
 .tour-clock span { display: block; width: 0; height: 100%; background: #4f46e5; }
-/* what your message is about, under it: the high topics in % */
-/* your message on its topics: grey squares under it, the biggest under the bubble's tail, each smaller as its % is.
-   the bubble sits over their tops, their words at their feet */
-#chat-log .squared .bubble { position: relative; z-index: 1; }
 /* a discovery as a whole: a wave of boxes, each as tall as its topic's %, the strongest in the middle. it slides
    away while older messages are read (chat.js), and back toward the newest */
 .drift { flex: none; margin: 0 0 8px; overflow: hidden; transition: max-height 0.3s ease, opacity 0.25s ease, margin 0.3s ease; }
@@ -768,15 +769,6 @@ html .status-warn a, html .status-warn a:visited, html[data-os] .status-warn a {
 .share-menu a, .share-menu button { display: inline-block; margin: 0 0 6px 6px; padding: 5px 10px; border: 0; border-radius: 8px; background: #e6e6f2; color: #1f1f1f; font: inherit; font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer; }
 .share-menu a:hover, .share-menu button:hover { background: #d6d6ea; }
 .invite-note { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: #e6e6f2; font-size: 14px; font-weight: 600; }
-#chat-log .squares { display: flex; flex-direction: row-reverse; align-items: flex-end; margin: -14px 0 0; }
-#chat-log .square { display: flex; flex-direction: column; justify-content: flex-end; flex: none; box-sizing: border-box; margin: 0 0 0 10px; padding: 4px 5px; overflow: hidden; border-radius: 8px; background: #c2c2c2; color: #1f1f1f; text-align: left; line-height: 1.15; }
-/* they stand right to left: each one's gap is on its left, towards the next, none after the last */
-#chat-log .square:last-child { margin-left: 0; }
-/* each square comes in on its own: fades and grows from its foot */
-#chat-log .square { opacity: 0; transform: scale(0.6); transform-origin: 50% 100%; transition: opacity 0.3s ease, transform 0.3s ease; }
-#chat-log .square.in { opacity: 1; transform: none; }
-#chat-log .square b { display: block; font-weight: 700; white-space: nowrap; }
-#chat-log .square span { display: block; overflow: hidden; font-size: 10px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
 /* the tutorial, compact: on a computer every step fits the chat without scrolling. more than one example: each its
    own little chat, side by side there, a line between them */
 #lessons .msg { margin: 0 0 6px; }

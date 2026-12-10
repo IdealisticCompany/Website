@@ -675,8 +675,8 @@
       buttons[i].setAttribute('aria-pressed', tuned && buttons[i].getAttribute('data-station') === tuned.id ? 'true' : 'false');
     }
     if (mini) {
-      // the chat's is always there; elsewhere it's there once a station's been picked
-      mini.hidden = !tuned && !mini.hasAttribute('data-always');
+      // the chat's is always there in the sidebar; elsewhere (its top row too) once a station's been picked
+      mini.hidden = !tuned && !(mini.hasAttribute('data-always') && mini.getAttribute('data-at') === 'side');
       if (mini.hasAttribute('data-float') && !mini.hidden) {
         root.setAttribute('data-radio', mini.getAttribute('data-at') || 'float');
       } else {
@@ -870,11 +870,30 @@
     var gap;
     var at;
 
-    if (!there(mini) || !mini.hasAttribute('data-float')) {
+    if (!there(mini)) {
       return;
     }
     tabs = document.querySelector('.page > .sys-tabs');
     side = document.querySelector('.page > .sys-side');
+    // the chat's: in the sidebar where there is one, out of the way; otherwise in the chat's top row, beside its buttons
+    if (mini.hasAttribute('data-always')) {
+      var top = document.getElementById('room-top');
+      at = shown(side) && !shown(tabs) ? 'side' : 'top';
+      if (at === 'side' && mini.parentNode !== side) {
+        gap = side.querySelector('.sys-gap');
+        side.insertBefore(mini, gap ? gap.nextSibling : null);
+      } else if (at === 'top' && top && mini.parentNode !== top) {
+        top.appendChild(mini);
+      }
+      if (mini.getAttribute('data-at') !== at) {
+        mini.setAttribute('data-at', at);
+        mini.hidden = !tuned && at !== 'side';
+      }
+      return;
+    }
+    if (!mini.hasAttribute('data-float')) {
+      return;
+    }
     mini.style.left = '';
     mini.style.right = '';
     mini.style.bottom = '';

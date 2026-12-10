@@ -1056,10 +1056,7 @@
 
     list.forEach(function (m) {
       if (shown.has(m.n)) {
-        // shown already: what it's about, and the channel it opened, may have come since
-        if (m.topics) {
-          about(m.n, m.topics);
-        }
+        // shown already: the channel it opened may have come since
         shareable(log.querySelector('[data-n="' + m.n + '"]'), m);
         return;
       }
@@ -1112,9 +1109,6 @@
       }
       shareable(row.tr, m);
 
-      if (m.topics) {
-        about(m.n, m.topics);
-      }
       if (m.fleeting && !m.mine) {
         fleeting(row.tr, m);
       }
@@ -1137,64 +1131,6 @@
     }
   }
 
-  // a square says its % and its topic, each on one line, so it's never smaller than both need: smaller as its %
-  // is, down to that, then all the same. as many as fit in one row, the biggest first; the rest stay out
-  const SQUARE_MIN = 56;
-
-  function fitSquares(sides, room, gap) {
-    const fitted = [];
-    let used = 0;
-    for (let i = 0; i < sides.length; i++) {
-      const side = Math.max(SQUARE_MIN, Math.floor(sides[i]));
-      const need = fitted.length ? used + gap + side : side;
-      if (need > room) {
-        break;
-      }
-      fitted.push(side);
-      used = need;
-    }
-    return fitted;
-  }
-
-  // what your message is about: it sits on a few grey squares, one a topic (up to 9, named in its language), each
-  // smaller as its % is, the biggest under the bubble's tail
-  function about(n, topics) {
-    const row = log.querySelector('[data-n="' + n + '"]');
-
-    if (!row || row.querySelector('.squares') || !topics.length) {
-      return;
-    }
-    const top = topics[0][1] || 1;
-    // the whole width under it, if it takes that: a little bubble can stand on a long row
-    const room = Math.max(160, log.clientWidth - 8);
-    const sides = fitSquares(topics.slice(0, 9).map(function (t) { return 34 + 58 * Math.sqrt(t[1] / top); }), room, 10);
-    const shown = topics.slice(0, sides.length);
-    const squares = make('div', 'squares');
-    // one by one, the biggest first, each as soon as it's there (they stand right to left: none moves for the next)
-    const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    shown.forEach(function (t, k) {
-      const side = Math.floor(sides[k]);
-      const box = make('span', 'square');
-      // the biggest the darkest grey, the smallest the lightest
-      const grey = Math.round(194 + (212 - 194) * (shown.length > 1 ? k / (shown.length - 1) : 0));
-      box.style.width = box.style.height = side + 'px';
-      box.style.background = 'rgb(' + grey + ',' + grey + ',' + grey + ')';
-      box.title = t[1] + '% ' + t[0];
-      const pct = make('b', null, t[1] + '%');
-      pct.style.fontSize = Math.max(12, Math.round(side * 0.22)) + 'px';
-      box.appendChild(pct);
-      box.appendChild(make('span', null, t[0]));
-      setTimeout(function () {
-        squares.appendChild(box);
-        // drawn once hidden, then it comes in
-        void box.offsetWidth;
-        box.classList.add('in');
-      }, still ? 0 : k * 140);
-    });
-    const msg = row.querySelector('[data-text]').parentNode;
-    msg.classList.add('squared');
-    msg.insertBefore(squares, msg.querySelector('.share-line'));
-  }
 
   // ---------- sharing: your message with its channel's card, or a channel a message came in, as an invite ----------
   // (never anyone else's words). on phones the system's share sheet, on computers a menu of places to post it
@@ -3373,7 +3309,7 @@
     })])]);
   }
 
-  room.insertBefore(bar, driftBox || byId('chat-log'));
+  room.insertBefore(bar, byId('chat-log'));
 
   tools.addEventListener('click', function (event) {
     const b = event.target.closest ? event.target.closest('[data-ctl]') : null;
@@ -3420,7 +3356,6 @@
       try {
         const frame = JSON.parse(event.data);
         show(frame.said);
-        (frame.tags || []).forEach(function (tag) { about(tag.n, tag.topics); });
         if (frame.drift) {
           useDrift(frame.drift);
         }
