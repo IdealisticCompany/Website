@@ -150,6 +150,9 @@
   function pageReady() {
     var i;
 
+    // the install buttons of the page that came in
+    if (window.idealisticInstalls) window.idealisticInstalls();
+
     for (i = 0; i < pageSteps.length; i++) {
       try {
         pageSteps[i]();
@@ -2535,9 +2538,32 @@
     wco.addEventListener('geometrychange', bar);
     bar();
   }
-  // kept for our own install button (window.installPrompt.prompt()), never shown by itself
+  // kept for our own install buttons ([data-install], shown once the browser can install it); the browser's own
+  // install and open-in-app in the address bar stay as they are
+  var installs = function () {
+    var all = document.querySelectorAll('[data-install]');
+    for (var i = 0; i < all.length; i++) {
+      all[i].hidden = !window.installPrompt;
+    }
+  };
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     window.installPrompt = e;
+    installs();
   });
+  window.addEventListener('appinstalled', function () {
+    window.installPrompt = null;
+    installs();
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-install] button') : null;
+    if (!b || !window.installPrompt) return;
+    var p = window.installPrompt;
+    p.prompt();
+    p.userChoice.then(function (c) {
+      if (c.outcome === 'accepted') window.installPrompt = null;
+      installs();
+    }, function () {});
+  });
+  window.idealisticInstalls = installs;
 })();

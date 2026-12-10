@@ -479,9 +479,11 @@ AI_PRODUCTS = [
 # a field nothing else draws on: grammarly, 1password, lastpass, bitwarden, dashlane
 QUIET_FIELD = (' autocomplete="off" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false"'
                ' data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"')
-APP_HEAD = ('    <link rel="manifest" href="/doremi.chat/manifest.webmanifest">\n'
+# the app, offered on every page (its scope is all of them), so the browser can install or open it from anywhere
+APP_LINK = ('    <link rel="manifest" href="/doremi.chat/manifest.webmanifest">\n'
             '    <meta name="apple-mobile-web-app-capable" content="yes">\n'
-            '    <meta name="mobile-web-app-capable" content="yes">\n'
+            '    <meta name="mobile-web-app-capable" content="yes">\n')
+APP_HEAD = (APP_LINK +
             '    <meta name="google" content="notranslate">\n'
             '    <meta name="apple-mobile-web-app-title" content="doremi.chat">\n')
 
@@ -1903,7 +1905,7 @@ def head(title: str, description: str, path: str, *, index=True, extra="", look=
 {canonical}    <link rel="icon" type="image/svg+xml" href="/assets/img/icon.svg">
     <link rel="icon" type="image/png" sizes="180x180" href="/assets/img/icon-180.png">
     <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
-{extra}    <meta property="og:type" content="website">
+{"" if "webmanifest" in extra else APP_LINK}{extra}    <meta property="og:type" content="website">
     <meta property="og:site_name" content="{BRAND}">
     <meta property="og:url" content="{e(url)}">
     <meta property="og:title" content="{e(title)}">
@@ -3567,7 +3569,8 @@ page("/idealistic.app/", f"idealistic.app | {BRAND}",
                '<button type="button" class="btn m soft" id="diag-again">Check again</button></p>'
                + cards(diag_cards, 340) + gap(8)
                + '<p class="muted small" id="diag-said" role="status"></p></div>')
-     + section("install", "Install", "On your Home Screen, or in your Dock.", cards(install_cards, 260))
+     + section("install", "Install", "On your Home Screen, or in your Dock.",
+               '<p data-install hidden><button type="button" class="btn m solid">Install the app</button></p>' + cards(install_cards, 260))
      + section("fixes", "Fixes", "Step by step.", fix_rows
                + f'<p class="muted small">Still stuck? <a href="/idealistic.help/?subject={quote("The app")}">Write to us</a> with your device and browser: we answer.</p>'),
      scripts=("status", "app"))
@@ -3819,7 +3822,7 @@ example_bubble = ('<div class="msg" id="example" hidden><span class="meta">dorem
                   'examples, their words written by AI.</p><div class="example-lines" id="example-lines"></div><div class="sp-8"></div>'
                   + action("Another example", "soft", "s", None, ' id="example-next" hidden') + '</div></div>')
 signed_out = (plain_bubble(lesson(0, *LESSONS[0])) + example_bubble + release_bubble + plain_bubble(lesson(0, *LESSONS[-1]))
-              + f'''<div class="lesson" id="install" hidden><div class="msg"><span class="meta">doremi.chat</span><div class="bubble lesson-more">{this_device}<div class="sp-10"></div><details id="devices"><summary>How, on each device</summary>{device_cards}</details></div></div></div>''')
+              + f'''<div class="lesson" id="install" hidden><div class="msg"><span class="meta">doremi.chat</span><div class="bubble lesson-more">{this_device}<div class="sp-10"></div><p data-install hidden><button type="button" class="btn s solid">Install the app</button></p><details id="devices"><summary>How, on each device</summary>{device_cards}</details></div></div></div>''')
 
 # ---------- the tutorial, once you've started: every command, practised on your own account ----------
 # the backend says which step they're on (the hints, src/tour.ts has the same steps); here each is a card above the
