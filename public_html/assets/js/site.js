@@ -982,6 +982,77 @@
     ]});
   }
 
+  // ---------- this device, sent with every sign-in (account.js, chat.js) ----------
+  // kept as evidence when someone breaks the rules (see privacy): a random id this browser keeps, so the same browser
+  // is recognised (the same one as notifications use, when there is one already), and what it says about itself.
+  // anything it can't say is left out
+
+  var DEVICE = 'idealistic-device';
+
+  function deviceId() {
+    var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+    var cryptic = window.crypto || window.msCrypto;
+    var bytes = [];
+    var id = '';
+    var i;
+
+    try {
+      id = localStorage.getItem(DEVICE) || '';
+    } catch (error) {
+      id = '';
+    }
+    if (/^[\w-]{8,40}$/.test(id)) {
+      return id;
+    }
+    id = '';
+    if (cryptic && cryptic.getRandomValues && window.Uint8Array) {
+      bytes = cryptic.getRandomValues(new Uint8Array(22));
+    }
+    for (i = 0; i < 22; i++) {
+      id += chars.charAt(bytes.length ? bytes[i] % 64 : Math.floor(Math.random() * 64));
+    }
+    try {
+      localStorage.setItem(DEVICE, id);
+    } catch (error) {
+      // not kept: a new one next time
+    }
+    return id;
+  }
+
+  function device() {
+    var nav = window.navigator || {};
+    var out = {};
+    var reads = {
+      id: deviceId,
+      tz: function () { return Intl.DateTimeFormat().resolvedOptions().timeZone; },
+      langs: function () { return (nav.languages || [nav.language]).join(','); },
+      screen: function () { return screen.width + 'x' + screen.height + '@' + (window.devicePixelRatio || 1); },
+      colors: function () { return screen.colorDepth; },
+      platform: function () { return nav.platform; },
+      cores: function () { return nav.hardwareConcurrency; },
+      mem: function () { return nav.deviceMemory; },
+      touch: function () { return nav.maxTouchPoints; }
+    };
+    var key;
+    var value;
+
+    for (key in reads) {
+      if (reads.hasOwnProperty(key)) {
+        try {
+          value = reads[key]();
+          if (value !== undefined && value !== null && value !== '') {
+            out[key] = value;
+          }
+        } catch (error) {
+          // this one isn't there
+        }
+      }
+    }
+    return out;
+  }
+
+  window.idealisticDevice = device;
+
   window.idealistic = {
     submit: submit,
     alert: sysAlert,

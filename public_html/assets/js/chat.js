@@ -93,6 +93,11 @@
     window.dispatchEvent(new Event('idealistic-account'));
   }
 
+  // this browser and device (site.js), with every sign-in: kept as evidence if the rules are broken (see privacy)
+  function device() {
+    return window.idealisticDevice ? window.idealisticDevice() : undefined;
+  }
+
   function post(path, body) {
     return fetch(api + path, {
       method: 'POST',
@@ -333,7 +338,7 @@
       say(true, email);
     }
     signWait('Sending you a code…');
-    post('/web/code', {email: email, captcha: answer || undefined}).then(function (r) {
+    post('/web/code', {email: email, captcha: answer || undefined, device: device()}).then(function (r) {
       if (r.status === 200) {
         emailRow.hidden = true;
         codeRow.hidden = false;
@@ -343,6 +348,8 @@
         signSay('I emailed ' + email + '. Click the link in it, or paste the link or its code below.');
       } else if (r.data && r.data.error === 'closed') {
         signSay('That email can\'t be used on doremi.chat: an account with it was closed for breaking the rules.');
+      } else if (r.data && r.data.error === 'throwaway') {
+        signSay('Use your own email here, not a throwaway one.');
       } else if (r.status === 429 && r.data.captcha) {
         signSay('One quick check first.');
         captcha(r.data.captcha).then(function (a) {
@@ -378,7 +385,7 @@
     }
     signWait('Checking your code…');
     codeInput.value = '';
-    post('/web/session', {email: email, code: code, label: label(), captcha: answer || undefined}).then(function (r) {
+    post('/web/session', {email: email, code: code, label: label(), captcha: answer || undefined, device: device()}).then(function (r) {
       checking = false;
 
       if (r.status === 200) {
@@ -484,7 +491,7 @@
       say(true, 'Without an email');
     }
     signWait('Starting your account…');
-    post('/web/guest', {label: label(), captcha: answer || undefined}).then(function (r) {
+    post('/web/guest', {label: label(), captcha: answer || undefined, device: device()}).then(function (r) {
       if (r.status === 200) {
         keep({inbox: r.data.inbox, token: r.data.token, email: ''});
         signSay('');
@@ -2265,7 +2272,7 @@
       tell(PROVIDER_SAYS[q[2]] || PROVIDER_SAYS.again, q[2]);
       return true;
     }
-    post('/web/oauth', {code: q[2]}).then(function (r) {
+    post('/web/oauth', {code: q[2], device: device()}).then(function (r) {
       if (r.status === 200) {
         keep({inbox: r.data.inbox, token: r.data.token, email: r.data.email});
         enter();

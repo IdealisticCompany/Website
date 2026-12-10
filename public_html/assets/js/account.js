@@ -40,6 +40,11 @@
     window.dispatchEvent(new Event('idealistic-account'));
   }
 
+  // this browser and device (site.js), with every sign-in: kept as evidence if the rules are broken (see privacy)
+  function device() {
+    return window.idealisticDevice ? window.idealisticDevice() : undefined;
+  }
+
   function post(path, body) {
     return fetch(api + path, {
       method: 'POST',
@@ -158,7 +163,7 @@
       emailInput.focus();
       return;
     }
-    post('/web/code', {email: email, captcha: answer || undefined}).then(function (r) {
+    post('/web/code', {email: email, captcha: answer || undefined, device: device()}).then(function (r) {
       if (r.status === 200) {
         emailInput.hidden = true;
         codeInput.hidden = false;
@@ -181,6 +186,8 @@
         signStatus.textContent = 'That doesn\'t look like an email. Try again.';
       } else if (r.data.error === 'closed') {
         signStatus.textContent = 'That email can\'t be used on doremi.chat: an account with it was closed for breaking the rules.';
+      } else if (r.data.error === 'throwaway') {
+        signStatus.textContent = 'Use your own email here, not a throwaway one.';
       } else {
         signStatus.textContent = 'I couldn\'t send the email just now. Try again in a minute.';
       }
@@ -195,7 +202,7 @@
     }
     checking = true;
     codeInput.value = '';
-    post('/web/session', {email: email, code: code, label: label(), captcha: answer || undefined}).then(function (r) {
+    post('/web/session', {email: email, code: code, label: label(), captcha: answer || undefined, device: device()}).then(function (r) {
       checking = false;
 
       if (r.status === 200) {
@@ -263,7 +270,7 @@
 
   // no email: an account right away, deleted after 24 hours unless an email comes
   function startGuest(answer) {
-    post('/web/guest', {label: label(), captcha: answer || undefined}).then(function (r) {
+    post('/web/guest', {label: label(), captcha: answer || undefined, device: device()}).then(function (r) {
       if (r.status === 200) {
         keep({inbox: r.data.inbox, token: r.data.token, email: ''});
         signStatus.textContent = '';
@@ -813,7 +820,7 @@
     }
     const why = {
       paused: 'You can\'t write until ' + (s.writeAfter ? when(s.writeAfter) : 'tomorrow') + ': three of your messages in 30 days broke the rules. Commands still work.',
-      strikes: s.strikes + ' of your messages broke the rules in the last 30 days. At 3 you can\'t write for a day, at 5 the account is closed.',
+      strikes: s.strikes + ' of your messages broke the rules in the last year. At 3 you can\'t write for a day, at 4 for a week, at 5 for a month, at 6 the account is closed.',
       noemail: 'Without an email, this account is deleted on ' + when(s.deleteAt) + '. Keep it with your email below.',
       unpaid: 'This extra account has no plan of its own, so it\'s paused, and deleted on ' + when(s.deleteAt) + '. Get it a plan on the club with its number.',
       inactive: 'Nobody has used this account for almost two years, so it\'s deleted on ' + when(s.deleteAt) + '. Write anything, anywhere, to keep it.'
@@ -821,7 +828,7 @@
     let words = why[s.why] || '';
 
     if (s.why !== 'strikes' && s.why !== 'paused' && s.strikes) {
-      words += ' And ' + s.strikes + ' of your messages broke the rules in the last 30 days.';
+      words += ' And ' + s.strikes + ' of your messages broke the rules in the last year.';
     }
     $('standing-why').textContent = words;
     $('standing-title').textContent = s.level === 'bad' ? 'This account needs a look, now' : 'This account needs a look';
@@ -1116,7 +1123,7 @@
       tell(PROVIDER_SAYS[q[2]] || PROVIDER_SAYS.again, q[2]);
       return true;
     }
-    post('/web/oauth', {code: q[2]}).then(function (r) {
+    post('/web/oauth', {code: q[2], device: device()}).then(function (r) {
       if (r.status === 200) {
         keep({inbox: r.data.inbox, token: r.data.token, email: r.data.email});
         enter();

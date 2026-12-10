@@ -3057,8 +3057,9 @@ legal("terms_of_use", "/legal/terms_of_use/", "Terms of Use",
           "serious it is. We tell you what we did and why, unless the law or someone’s safety stops us.",
           "Some things are stopped automatically, by what a message means: sexual content involving children, graphic "
           "gore, terrorism and violent extremism, encouraging self-harm or suicide, and explicit sexual content. Such a "
-          "message is never delivered, and it is a strike: two in one channel and you are out of it for good, three in "
-          "30 days and you cannot write for a day, five in 30 days and your account is closed. Anything involving "
+          "message is never delivered, and it is a strike: two in one channel and you are out of it for good. Strikes count for a year: "
+          "at three you cannot write for a day, at four for a week, at five for a month, at six your account is closed, "
+          "and what was written is kept as evidence. Anything involving "
           "children closes it at once. A closed account’s email, and the apps it used, cannot start another.",
           "If you write about your own struggles, that is never a strike: you get where to find help, and your message "
           "goes as it is.",
@@ -3141,6 +3142,8 @@ legal("terms_of_use", "/legal/terms_of_use/", "Terms of Use",
           "account without a plan of its own is paused, then deleted after 30 days; deleting your first account deletes them all.",
           "We may close your account if you seriously or repeatedly break these terms, or if the law requires it, "
           "and we tell you why. An account nobody uses for two years is deleted; when it has an email, we write a month before.",
+          "An account closed or paused for breaking these terms gets no refund for its plan or the packs it had, and what "
+          f"led to it is kept as evidence (see the {privacy_link}).",
       ]),
        ("liability", "Liability", [
           "We are responsible for harm we cause on purpose or through gross negligence, and for anything the law does "
@@ -3198,6 +3201,14 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
              "or a messaging app: when it came, your IP address, country and network, your browser, which account it "
              "was for, and what it carried, including your messages. Never passwords, sign-in codes, keys or the "
              "photos themselves.",
+             "<strong>Safety records:</strong> when an account starts, at each sign-in, and when a message breaks the "
+             "rules (a strike), writing is paused or an account is closed for harm: when, the account’s email and app "
+             "accounts (Telegram, WhatsApp number, Discord, Instagram, Messenger), your IP address, rough location and "
+             "network, your browser and device, and a random id this browser keeps, so the same browser is recognised. "
+             "For a message, also what was written and what our checks said about it (never images of child abuse: "
+             "only a fingerprint of the image and the report). They are kept to stop abuse, to recognise someone "
+             "closed for harm who comes back, to settle disputes (like a card dispute, with the payment company) and "
+             "when the law asks. Payments themselves stay with Stripe, which keeps its own payment records.",
              "<strong>Our websites:</strong> technical data needed to deliver them safely, like your IP address and "
              "browser, handled by Cloudflare. We use no analytics or tracking."),
           "If you use the microphone in the chat on the web, your browser turns your speech into text before anything "
@@ -3257,7 +3268,8 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
           "\u201c[withheld by its author]\u201d.",
           "The same embeddings are also compared, automatically, with descriptions of what’s never allowed (see the "
           "Terms of Use). This can stop a message, take you out of a channel, pause your writing for a day or close "
-          "your account; we keep only that it happened, the kind and when, never the message. You can always ask a "
+          "your account; we keep that it happened, the kind and when, and the message as a safety record (see How long "
+          "we keep it). You can always ask a "
           "person to look at it again: reply to our message or email us.",
       ]),
        ("groups", "idealistic.chat in a group", [
@@ -3317,9 +3329,11 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
              "<strong>Reports and actions on accounts:</strong> as long as needed for safety and to answer appeals.",
              "<strong>Request logs:</strong> 30 days, then deleted, sooner if they grow too large. They expire on their "
              "own, also after you delete your account. For yours, email us.",
+             "<strong>Safety records:</strong> 1 year, also after you delete your account; for an account closed for "
+             "harm, as long as the closure stands.",
              "<strong>Website technical data:</strong> briefly, by Cloudflare, for security."),
           "When you delete your account, we delete it and everything linked to it within 30 days, including the "
-          "messages you posted in channels, except what the law requires us to keep.",
+          "messages you posted in channels, except the safety records and what the law requires us to keep.",
       ]),
        ("your-rights", "Your rights", [
           ul("<strong>Get a copy</strong> of your data: on the <a href=\"/account/\">Your account</a> page, picking what you want in it.",
