@@ -4618,7 +4618,10 @@ SIGN_NO_EMAIL = ["telegram", "whatsapp", "instagram", "messenger"]
 sign_with = ('<div class="sign-with"><span class="muted small">Or continue with</span> <span class="sign-logos">'
              + "".join(f'<a class="round" href="{API}/auth/{p}/start" data-signin="{p}" aria-label="Continue with {name}" '
                        f'title="Continue with {name}">{icon("b-" + logo)}</a>' for p, name, logo in SIGN_WITH_ALL)
-             + "</span></div>")
+             + "</span>"
+             # a tv, console or headset: it shows a code, the phone's app sends it (Itv and the code)
+             + f' <a class="small" href="{API}/auth/screen/start" data-signin="screen">On a TV or console? Sign in with a code</a>'
+             + "</div>")
 # keeping an account without an email: the same, but the email they confirm becomes this account's (account.js posts
 # its sign-in). buttons, not links: a link opened in a new tab would sign in instead, and lose this account. the ones
 # that confirm no email aren't here

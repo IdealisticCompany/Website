@@ -2386,6 +2386,35 @@
     signedView(false);
     inviteNote();
   }
+  // a link from Iweb or Iapp, sent in an app: its key signs this browser in, once (Iapp's then opens the box that adds
+  // the app to the home screen)
+  function fromKey() {
+    const m = /^#key=([\w-]{40,64})$/.exec(location.hash);
+    const app = /[?&]app=1\b/.test(location.search);
+
+    if (!m) {
+      return false;
+    }
+    history.replaceState(null, '', location.pathname);
+    post('/web/key', {key: m[1], label: label(), device: device()}).then(function (r) {
+      if (r.status === 200) {
+        keep({inbox: r.data.inbox, token: r.data.token, email: r.data.email});
+        enter();
+        select('chat', true);
+        if (app) {
+          openPart('#install');
+        }
+        return;
+      }
+      select('chat', Boolean(session));
+      say(false, r.status === 429 ? 'Too many wrong links from here. Try again tomorrow.'
+        : 'That link has expired or was used already. Send Iweb in your app for a new one.');
+    }).catch(function () {
+      say(false, 'That didn\'t work. Send Iweb in your app for a new link.');
+    });
+    return true;
+  }
+  fromKey();
   fromProvider(function (text) {
     select('chat', false);
     say(false, text);
