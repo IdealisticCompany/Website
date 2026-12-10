@@ -1,0 +1,200 @@
+/* the apps' looks: whatsapp, telegram, messenger, instagram, facebook, discord, signal, slack, x, snapchat, tiktok.
+   their colours, type and shapes, over whichever family this device is (its bars, sidebar or tab bar stay its own),
+   so every device can take them. in their colours only: never their logos. light and dark, as each app has both */
+
+/* ---------- whatsapp: white bars, its green, the beige chat, light green bubbles of yours ---------- */
+html[data-era="whatsapp"] {
+  --bg: #ffffff; --surface: #ffffff; --fill: #f0f2f5; --field: #f0f2f5; --label: #111b21; --label2: #54656f; --sep: #e9edef;
+  --accent: #1daa61; --on-accent: #ffffff; --link: #027eb5; --tonal: #d9fdd3; --on-tonal: #0a5c36; --bar: #ffffff; --bar-on: #ffffff;
+  --glass: rgba(255, 255, 255, 0.92); --menu: #ffffff; --soft: #f0f2f5; --on-soft: #111b21; --soft-line: none;
+  --font: "Segoe UI", "Helvetica Neue", Helvetica, "Lucida Grande", Arial, system-ui, sans-serif;
+  --title: 28px; --title-w: 600; --h2: 19px; --h2-w: 600; --r-card: 12px; --r-btn: 999px; --r-field: 999px; --r-small: 8px; --btn-w: 600;
+  --card-line: none; --card-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
+  --chat-bg: #efeae2; --in: #ffffff; --on-in: #111b21; --out: #d9fdd3; --on-out: #111b21; --r-bubble: 8px; --r-tail: 0px;
+  --composer: #ffffff; --composer-line: transparent; --r-composer: 999px;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-era="whatsapp"] { --bg: #111b21; --surface: #111b21; --fill: #202c33; --field: #202c33; --label: #e9edef; --label2: #8696a0; --sep: #222d34;
+    --accent: #21c063; --on-accent: #0b141a; --link: #53bdeb; --tonal: #005c4b; --on-tonal: #e9edef; --bar: #202c33; --bar-on: #202c33;
+    --glass: rgba(32, 44, 51, 0.92); --menu: #233138; --soft: #202c33; --on-soft: #e9edef; --card-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.3);
+    --chat-bg: #0b141a; --in: #202c33; --on-in: #e9edef; --out: #005c4b; --on-out: #e9edef; --composer: #2a3942; }
+}
+
+/* ---------- telegram: its blue, the green patterned chat, pale green bubbles of yours ---------- */
+html[data-era="telegram"] {
+  --bg: #ffffff; --surface: #ffffff; --fill: #f4f4f5; --field: #f4f4f5; --label: #000000; --label2: #707579; --sep: #dfe1e5;
+  --accent: #3390ec; --on-accent: #ffffff; --link: #3390ec; --tonal: rgba(51, 144, 236, 0.1); --on-tonal: #3390ec; --bar: #ffffff; --bar-on: #ffffff;
+  --glass: rgba(255, 255, 255, 0.9); --menu: #ffffff; --soft: rgba(51, 144, 236, 0.1); --on-soft: #3390ec; --soft-line: none;
+  --font: Roboto, -apple-system, BlinkMacSystemFont, "Apple Color Emoji", "Segoe UI", Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+  --title: 28px; --title-w: 500; --h2: 19px; --h2-w: 500; --r-card: 12px; --r-btn: 10px; --r-field: 12px; --r-small: 10px; --btn-w: 500;
+  --card-line: none; --card-shadow: 0 1px 2px rgba(16, 35, 47, 0.15);
+  --chat-bg: linear-gradient(135deg, #dbddbb 0%, #6ba587 35%, #d5d88d 70%, #88b884 100%);
+  --in: #ffffff; --on-in: #000000; --out: #eeffde; --on-out: #000000; --r-bubble: 15px; --r-tail: 6px;
+  --composer: #ffffff; --composer-line: transparent; --r-composer: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-era="telegram"] { --bg: #212121; --surface: #212121; --fill: #2c2c2c; --field: #2c2c2c; --label: #ffffff; --label2: #aaaaaa; --sep: #0f0f0f;
+    --accent: #8774e1; --on-accent: #ffffff; --link: #8774e1; --tonal: rgba(135, 116, 225, 0.16); --on-tonal: #a899f0; --bar: #212121; --bar-on: #212121;
+    --glass: rgba(33, 33, 33, 0.9); --menu: #212121; --soft: rgba(135, 116, 225, 0.16); --on-soft: #a899f0; --card-shadow: none;
+    --chat-bg: linear-gradient(135deg, #1c2a1d 0%, #0f1b15 50%, #232b17 100%); --in: #212121; --on-in: #ffffff; --out: #766ac8; --on-out: #ffffff; --composer: #212121; }
+}
+
+/* ---------- messenger: white, round, blue to purple bubbles of yours ---------- */
+html[data-era="messenger"] {
+  --bg: #ffffff; --surface: #ffffff; --fill: #f0f0f0; --field: #f0f0f0; --label: #080809; --label2: #65676b; --sep: #e5e5e5;
+  --accent: #0a7cff; --on-accent: #ffffff; --link: #0a7cff; --tonal: #e6f2ff; --on-tonal: #0a62cc; --bar: #ffffff; --bar-on: #ffffff;
+  --glass: rgba(255, 255, 255, 0.9); --menu: #ffffff; --soft: #f0f0f0; --on-soft: #080809; --soft-line: none;
+  --font: system-ui, -apple-system, "Segoe UI Historic", "Segoe UI", Helvetica, Arial, sans-serif;
+  --title: 28px; --title-w: 700; --h2: 20px; --h2-w: 700; --r-card: 16px; --r-btn: 999px; --r-field: 999px; --r-small: 12px; --btn-w: 600;
+  --card-line: none; --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --chat-bg: #ffffff; --in: #f0f0f0; --on-in: #080809; --out: linear-gradient(180deg, #a033ff 0%, #0a7cff 100%); --on-out: #ffffff;
+  --r-bubble: 18px; --r-tail: 4px; --composer: #f0f0f0; --composer-line: transparent; --r-composer: 999px;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-era="messenger"] { --bg: #000000; --surface: #1c1c1d; --fill: #303030; --field: #303030; --label: #e4e6eb; --label2: #a8abaf; --sep: #2f3031;
+    --accent: #0a7cff; --link: #4c9bff; --tonal: #0f2a4a; --on-tonal: #7db6ff; --bar: #000000; --bar-on: #000000; --glass: rgba(0, 0, 0, 0.9); --menu: #242526;
+    --soft: #303030; --on-soft: #e4e6eb; --card-shadow: none; --chat-bg: #000000; --in: #303030; --on-in: #e4e6eb; --composer: #303030; }
+}
+
+/* ---------- instagram: black on white, thin lines, its blue buttons, purple bubbles of yours ---------- */
+html[data-era="instagram"] {
+  --bg: #ffffff; --surface: #ffffff; --fill: #efefef; --field: #efefef; --label: #0c1014; --label2: #737373; --sep: #dbdbdb;
+  --accent: #0095f6; --on-accent: #ffffff; --link: #00376b; --tonal: #efefef; --on-tonal: #0c1014; --bar: #ffffff; --bar-on: #ffffff;
+  --glass: rgba(255, 255, 255, 0.92); --menu: #ffffff; --soft: #efefef; --on-soft: #0c1014; --soft-line: none;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --title: 26px; --title-w: 700; --h2: 18px; --h2-w: 700; --r-card: 12px; --r-btn: 8px; --r-field: 8px; --r-small: 8px; --btn-h: 34px; --btn-w: 600;
+  --card-line: 0 0 0 1px #dbdbdb; --card-shadow: none;
+  --chat-bg: #ffffff; --in: #efefef; --on-in: #0c1014; --out: linear-gradient(180deg, #a33fd8 0%, #6a4dfb 55%, #3797f0 100%); --on-out: #ffffff;
+  --r-bubble: 22px; --r-tail: 22px; --composer: #ffffff; --composer-line: #dbdbdb; --r-composer: 999px;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-era="instagram"] { --bg: #000000; --surface: #000000; --fill: #262626; --field: #262626; --label: #f5f5f5; --label2: #a8a8a8; --sep: #262626;
+    --link: #e0f1ff; --tonal: #262626; --on-tonal: #f5f5f5; --bar: #000000; --bar-on: #000000; --glass: rgba(0, 0, 0, 0.92); --menu: #262626;
+    --soft: #262626; --on-soft: #f5f5f5; --card-line: 0 0 0 1px #262626; --chat-bg: #000000; --in: #262626; --on-in: #f5f5f5; --composer: #000000; --composer-line: #363636; }
+}
+
+/* ---------- facebook: the grey page behind white cards, its blue, small radii ---------- */
+html[data-era="facebook"] {
+  --bg: #f0f2f5; --surface: #ffffff; --fill: #e4e6eb; --field: #f0f2f5; --label: #080809; --label2: #65686c; --sep: #ced0d4;
+  --accent: #0866ff; --on-accent: #ffffff; --link: #0064d1; --tonal: #ebf5ff; --on-tonal: #0064d1; --bar: #ffffff; --bar-on: #ffffff;
+  --glass: rgba(255, 255, 255, 0.95); --menu: #ffffff; --soft: #e4e6eb; --on-soft: #080809; --soft-line: none;
+  --font: "Segoe UI Historic", "Segoe UI", Helvetica, Arial, system-ui, sans-serif;
+  --title: 28px; --title-w: 700; --h2: 20px; --h2-w: 700; --r-card: 8px; --r-btn: 6px; --r-field: 999px; --r-small: 6px; --btn-h: 36px; --btn-w: 600;
+  --card-line: none; --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --chat-bg: #ffffff; --in: #e4e6eb; --on-in: #080809; --out: #0866ff; --on-out: #ffffff; --r-bubble: 18px; --r-tail: 4px;
+  --composer: #f0f2f5; --composer-line: transparent; --r-composer: 999px;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-era="facebook"] { --bg: #18191a; --surface: #242526; --fill: #3a3b3c; --field: #3a3b3c; --label: #e4e6eb; --label2: #b0b3b8; --sep: #3e4042;
+    --link: #4599ff; --tonal: #263951; --on-tonal: #4599ff; --bar: #242526; --bar-on: #242526; --glass: rgba(36, 37, 38, 0.95); --menu: #242526;
+    --soft: #3a3b3c; --on-soft: #e4e6eb; --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); --chat-bg: #242526; --in: #3a3b3c; --on-in: #e4e6eb; --composer: #3a3b3c; }
+}
+
+/* ---------- discord: blurple, the greys in layers, no bubbles to speak of ---------- */
+html[data-era="discord"] {
+  --bg: #ffffff; --surface: #f2f3f5; --fill: #e3e5e8; --field: #ebedef; --label: #313338; --label2: #4e5058; --sep: #e1e2e4;
+  --accent: #5865f2; --on-accent: #ffffff; --link: #006ce7; --tonal: rgba(88, 101, 242, 0.12); --on-tonal: #4752c4; --bar: #f2f3f5; --bar-on: #f2f3f5;
+  --glass: rgba(242, 243, 245, 0.95); --menu: #ffffff; --soft: #4e5058; --on-soft: #ffffff; --soft-line: none;
+  --font: "gg sans", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --title: 24px; --title-w: 800; --h2: 18px; --h2-w: 700; --r-card: 8px; --r-btn: 8px; --r-field: 8px; --r-small: 4px; --btn-h: 38px; --btn-w: 500;
+  --card-line: none; --card-shadow: none;
+  --chat-bg: #ffffff; --in: transparent; --on-in: #313338; --out: rgba(88, 101, 242, 0.1); --on-out: #313338; --r-bubble: 8px; --r-tail: 8px;
+  --composer: #ebedef; --composer-line: transparent; --r-composer: 8px;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-era="discord"] { --bg: #313338; --surface: #2b2d31; --fill: #1e1f22; --field: #383a40; --label: #dbdee1; --label2: #b5bac1; --sep: #3f4147;
+    --link: #00a8fc; --tonal: rgba(88, 101, 242, 0.24); --on-tonal: #c9cdfb; --bar: #2b2d31; --bar-on: #2b2d31; --glass: rgba(43, 45, 49, 0.95); --menu: #111214;
+    --soft: #4e5058; --on-soft: #ffffff; --chat-bg: #313338; --on-in: #dbdee1; --out: rgba(88, 101, 242, 0.2); --on-out: #dbdee1; --composer: #383a40; }
+}
+html[data-era="discord"] .sys-side { background: var(--surface); }
+
+/* ---------- signal: its ultramarine, plain and calm, Inter ---------- */
+html[data-era="signal"] {
+  --bg: #ffffff; --surface: #ffffff; --fill: #f6f6f6; --field: #e9e9e9; --label: #1b1b1b; --label2: #5e5e5e; --sep: #e9e9e9;
+  --accent: #2c6bed; --on-accent: #ffffff; --link: #2c6bed; --tonal: #e3ecfd; --on-tonal: #1851b4; --bar: #ffffff; --bar-on: #ffffff;
+  --glass: rgba(255, 255, 255, 0.92); --menu: #ffffff; --soft: #e9e9e9; --on-soft: #1b1b1b; --soft-line: none;
+  --font: Inter, "SF Pro Text", -apple-system, "Segoe UI", Roboto, system-ui, sans-serif;
+  --title: 26px; --title-w: 600; --h2: 18px; --h2-w: 600; --r-card: 12px; --r-btn: 999px; --r-field: 18px; --r-small: 8px; --btn-w: 500;
+  --card-line: none; --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  --chat-bg: #ffffff; --in: #e9e9e9; --on-in: #1b1b1b; --out: #2c6bed; --on-out: #ffffff; --r-bubble: 18px; --r-tail: 4px;
+  --composer: #e9e9e9; --composer-line: transparent; --r-composer: 18px;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-era="signal"] { --bg: #121212; --surface: #1b1b1b; --fill: #2e2e2e; --field: #2e2e2e; --label: #e9e9e9; --label2: #b9b9b9; --sep: #2e2e2e;
+    --link: #8ab0f5; --tonal: #1a2d55; --on-tonal: #a9c3f7; --bar: #121212; --bar-on: #121212; --glass: rgba(18, 18, 18, 0.92); --menu: #1b1b1b;
+    --soft: #2e2e2e; --on-soft: #e9e9e9; --card-shadow: none; --chat-bg: #121212; --in: #3b3b3b; --on-in: #e9e9e9; --composer: #2e2e2e; }
+}
+
+/* ---------- slack: the aubergine sidebar, white work area, its green button, Lato ---------- */
+html[data-era="slack"] {
+  --bg: #ffffff; --surface: #ffffff; --fill: #f8f8f8; --field: #ffffff; --label: #1d1c1d; --label2: #616061; --sep: #dddddd;
+  --accent: #007a5a; --on-accent: #ffffff; --link: #1264a3; --tonal: #e8f5fa; --on-tonal: #1264a3; --bar: #3f0e40; --bar-on: #3f0e40;
+  --glass: rgba(63, 14, 64, 0.96); --menu: #ffffff; --soft: #ffffff; --on-soft: #1d1c1d; --soft-line: inset 0 0 0 1px rgba(29, 28, 29, 0.3);
+  --font: Lato, "Slack-Lato", "Helvetica Neue", Helvetica, "Segoe UI", Tahoma, Arial, sans-serif;
+  --title: 28px; --title-w: 900; --h2: 18px; --h2-w: 900; --r-card: 8px; --r-btn: 4px; --r-field: 8px; --r-small: 4px; --btn-h: 36px; --btn-w: 700;
+  --card-line: 0 0 0 1px rgba(29, 28, 29, 0.13); --card-shadow: none;
+  --chat-bg: #ffffff; --in: transparent; --on-in: #1d1c1d; --out: #f8f8f8; --on-out: #1d1c1d; --r-bubble: 8px; --r-tail: 8px;
+  --composer: #ffffff; --composer-line: rgba(29, 28, 29, 0.3); --r-composer: 8px;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-era="slack"] { --bg: #1a1d21; --surface: #222529; --fill: #2c2d30; --field: #222529; --label: #d1d2d3; --label2: #ababad; --sep: #35373b;
+    --link: #1d9bd1; --tonal: #1d2b36; --on-tonal: #1d9bd1; --bar: #19171d; --bar-on: #19171d; --glass: rgba(25, 23, 29, 0.96); --menu: #222529;
+    --soft: #222529; --on-soft: #d1d2d3; --soft-line: inset 0 0 0 1px rgba(209, 210, 211, 0.3); --card-line: 0 0 0 1px rgba(209, 210, 211, 0.13);
+    --chat-bg: #1a1d21; --on-in: #d1d2d3; --out: #222529; --on-out: #d1d2d3; --composer: #222529; --composer-line: rgba(209, 210, 211, 0.3); }
+}
+html[data-era="slack"] .sys-side { background: var(--bar); color: rgba(255, 255, 255, 0.85); }
+html[data-era="slack"] .sys-side a, html[data-era="slack"] .sys-side .sys-group, html[data-era="slack"] .sys-side .sys-brand { color: rgba(255, 255, 255, 0.85); }
+html[data-era="slack"] .sys-side a[aria-current] { background: #1164a3; color: #ffffff; }
+
+/* ---------- x: black and white, round black buttons, its blue for links ---------- */
+html[data-era="x"] {
+  --bg: #ffffff; --surface: #ffffff; --fill: #eff3f4; --field: #eff3f4; --label: #0f1419; --label2: #536471; --sep: #eff3f4;
+  --accent: #0f1419; --on-accent: #ffffff; --link: #1d9bf0; --tonal: #e8f5fd; --on-tonal: #1a8cd8; --bar: #ffffff; --bar-on: rgba(255, 255, 255, 0.85);
+  --glass: rgba(255, 255, 255, 0.85); --menu: #ffffff; --soft: #ffffff; --on-soft: #0f1419; --soft-line: inset 0 0 0 1px #cfd9de;
+  --font: "TwitterChirp", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --title: 31px; --title-w: 800; --h2: 20px; --h2-w: 800; --r-card: 16px; --r-btn: 999px; --r-field: 999px; --r-small: 12px; --btn-h: 36px; --btn-w: 700;
+  --card-line: 0 0 0 1px #eff3f4; --card-shadow: none;
+  --chat-bg: #ffffff; --in: #eff3f4; --on-in: #0f1419; --out: #1d9bf0; --on-out: #ffffff; --r-bubble: 24px; --r-tail: 4px;
+  --composer: #eff3f4; --composer-line: transparent; --r-composer: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-era="x"] { --bg: #000000; --surface: #000000; --fill: #16181c; --field: #202327; --label: #e7e9ea; --label2: #71767b; --sep: #2f3336;
+    --accent: #eff3f4; --on-accent: #0f1419; --tonal: #031018; --on-tonal: #1d9bf0; --bar: #000000; --bar-on: rgba(0, 0, 0, 0.65); --glass: rgba(0, 0, 0, 0.65); --menu: #000000;
+    --soft: #000000; --on-soft: #eff3f4; --soft-line: inset 0 0 0 1px #536471; --card-line: 0 0 0 1px #2f3336;
+    --chat-bg: #000000; --in: #2f3336; --on-in: #e7e9ea; --composer: #202327; }
+}
+
+/* ---------- snapchat: its yellow, black type, round everything ---------- */
+html[data-era="snapchat"] {
+  --bg: #ffffff; --surface: #ffffff; --fill: #f2f2f2; --field: #f2f2f2; --label: #000000; --label2: #646464; --sep: #e6e6e6;
+  --accent: #fffc00; --on-accent: #000000; --link: #0fadff; --tonal: #fffc00; --on-tonal: #000000; --bar: #ffffff; --bar-on: #ffffff;
+  --glass: rgba(255, 255, 255, 0.92); --menu: #ffffff; --soft: #f2f2f2; --on-soft: #000000; --soft-line: none;
+  --font: "Avenir Next", "Graphik", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --title: 28px; --title-w: 800; --h2: 19px; --h2-w: 700; --r-card: 20px; --r-btn: 999px; --r-field: 999px; --r-small: 12px; --btn-w: 700;
+  --card-line: none; --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --chat-bg: #ffffff; --in: #f2f2f2; --on-in: #000000; --out: #e9f7ff; --on-out: #000000; --r-bubble: 14px; --r-tail: 14px;
+  --composer: #f2f2f2; --composer-line: transparent; --r-composer: 999px;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-era="snapchat"] { --bg: #121212; --surface: #1e1e1e; --fill: #2a2a2a; --field: #2a2a2a; --label: #ffffff; --label2: #a8a8a8; --sep: #2a2a2a;
+    --bar: #121212; --bar-on: #121212; --glass: rgba(18, 18, 18, 0.92); --menu: #1e1e1e; --soft: #2a2a2a; --on-soft: #ffffff; --card-shadow: none;
+    --chat-bg: #121212; --in: #2a2a2a; --on-in: #ffffff; --out: #0d3348; --on-out: #ffffff; --composer: #2a2a2a; }
+}
+
+/* ---------- tiktok: its red, near black type, small radii ---------- */
+html[data-era="tiktok"] {
+  --bg: #ffffff; --surface: #ffffff; --fill: #f1f1f2; --field: #f1f1f2; --label: #161823; --label2: rgba(22, 24, 35, 0.6); --sep: rgba(22, 24, 35, 0.12);
+  --accent: #fe2c55; --on-accent: #ffffff; --link: #2b5db9; --tonal: rgba(254, 44, 85, 0.08); --on-tonal: #de2149; --bar: #ffffff; --bar-on: #ffffff;
+  --glass: rgba(255, 255, 255, 0.94); --menu: #ffffff; --soft: #f1f1f2; --on-soft: #161823; --soft-line: none;
+  --font: "TikTok Sans", "ProximaNova", Arial, "Segoe UI", system-ui, sans-serif;
+  --title: 28px; --title-w: 700; --h2: 19px; --h2-w: 700; --r-card: 8px; --r-btn: 6px; --r-field: 8px; --r-small: 4px; --btn-h: 40px; --btn-w: 600;
+  --card-line: none; --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --chat-bg: #ffffff; --in: #f1f1f2; --on-in: #161823; --out: #fe2c55; --on-out: #ffffff; --r-bubble: 8px; --r-tail: 2px;
+  --composer: #f1f1f2; --composer-line: transparent; --r-composer: 8px;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-era="tiktok"] { --bg: #121212; --surface: #121212; --fill: #2f2f2f; --field: #2f2f2f; --label: rgba(255, 255, 255, 0.9); --label2: rgba(255, 255, 255, 0.5);
+    --sep: rgba(255, 255, 255, 0.12); --link: #6b9fff; --tonal: rgba(254, 44, 85, 0.16); --on-tonal: #ff6b86; --bar: #121212; --bar-on: #121212;
+    --glass: rgba(18, 18, 18, 0.94); --menu: #252525; --soft: #2f2f2f; --on-soft: rgba(255, 255, 255, 0.9); --card-shadow: none;
+    --chat-bg: #121212; --in: #2f2f2f; --on-in: rgba(255, 255, 255, 0.9); --composer: #2f2f2f; }
+}

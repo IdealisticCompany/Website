@@ -1874,13 +1874,17 @@ SYSTEM_DETECT = """(function () {
   var TALL = /^(ios|ios26|ios18|ios7|ios6|android|android12|android5|android4|oneui|harmony|winphone|blackberry|symbian|palm)$/;
   var SQUARE = /^(ios|ios26|ios18|ios7|ios6|android|android12|android5|android4|oneui|harmony|blackberry|palm|kindle|windows8|chromeos)$/;
   var WIDE = /^(mac|mac26|mac11|mac10|macaqua|mac9|system7|windows|windows10|windows8|windows7|vista|windowsxp|windows98|windows95|chromeos|gnome|gnome3|ubuntu|fedora|kde|mint|elementary|xfce|tvos|googletv|tizen|lgtv|playstation|xbox|switch)$/;
+  // the apps' looks (whatsapp, telegram...): their colours and shapes on this device's own ways around, so they fit
+  // every screen. they want a browser that draws them
+  var APPS = /^(whatsapp|telegram|messenger|instagram|facebook|discord|signal|slack|x|snapchat|tiktok)$/;
   function fits(look) {
     if (!look || look === 'plain' || look === 'html' || look === era) return true;
     if (!RETRO.test(look) && !modern) return false;
+    if (APPS.test(look)) return true;
     return (form === 'phone' ? TALL : form === 'tablet' ? SQUARE : WIDE).test(look);
   }
   window.idealisticFits = function (look) { return fits(look) ? '' : !RETRO.test(look) && !modern ? 'browser' : 'screen'; };
-  function familyOf(look) { return KIN[look] || (look.indexOf('ios') === 0 ? 'ios' : look.indexOf('android') === 0 ? 'android' : look.indexOf('mac') === 0 ? 'mac' : look.indexOf('windows') === 0 ? 'windows' : 'gnome'); }
+  function familyOf(look) { if (APPS.test(look)) return familyOf(era); return KIN[look] || (look.indexOf('ios') === 0 ? 'ios' : look.indexOf('android') === 0 ? 'android' : look.indexOf('mac') === 0 ? 'mac' : look.indexOf('windows') === 0 ? 'windows' : 'gnome'); }
   window.idealisticFamily = familyOf;
   // everything in proportion to the screen: a bigger one (the newer phones, tablets, screens) gets bigger everything,
   // a smaller one smaller, against the size each look is drawn for. phones and tablets by their short side (the same
@@ -1965,7 +1969,10 @@ SYSTEM_DETECT = """(function () {
     playstation: ['#00439c', '#00439c'], xbox: ['#107c10', '#107c10'], 'switch': ['#ebebeb', '#2d2d2d'],
     winphone: ['#000000', '#000000'], blackberry: ['#1a1a1a', '#1a1a1a'], symbian: ['#0b4ea2', '#0b4ea2'], palm: ['#2b2b2b', '#2b2b2b'],
     mac9: ['#cccccc', '#cccccc'], system7: ['#ffffff', '#ffffff'], windows8: ['#1d1d1d', '#1d1d1d'], vista: ['#1c2a3a', '#1c2a3a'],
-    windows98: ['#008080', '#008080'], windows95: ['#008080', '#008080'], kindle: ['#ffffff', '#ffffff']};
+    windows98: ['#008080', '#008080'], windows95: ['#008080', '#008080'], kindle: ['#ffffff', '#ffffff'],
+    whatsapp: ['#ffffff', '#0b141a'], telegram: ['#ffffff', '#212121'], messenger: ['#ffffff', '#000000'], instagram: ['#ffffff', '#000000'],
+    facebook: ['#ffffff', '#242526'], discord: ['#ffffff', '#313338'], signal: ['#ffffff', '#121212'], slack: ['#3f0e40', '#1a1d21'],
+    x: ['#ffffff', '#000000'], snapchat: ['#ffffff', '#121212'], tiktok: ['#ffffff', '#121212']};
   var dark = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
   function tint() {
     var m = document.querySelector && document.querySelector('meta[name="theme-color"]'), look = d.getAttribute('data-era') || d.getAttribute('data-retro');
@@ -2037,9 +2044,10 @@ APP_CSS = [("/doremi.chat/", "chat"), ("/sheer.wtf/", "sheer"), ("/idealistic.cl
 
 
 # each family's finishing touches, last, so they have the final word on their own looks: what makes every page feel
-# its system's own (apple's, android's, windows', linux's, tvs', and the older phones' and computers'). then the radio
+# its system's own (apple's, android's, windows', linux's, tvs', and the older phones' and computers'), and the apps'
+# looks over whichever family they sit on. then the radio
 # as each one's own music player would show it, on every page since its little player follows you
-NATIVE_CSS = ["apple", "android", "windows", "linux", "tv", "retro-phones", "retro-desktops", "radio"]
+NATIVE_CSS = ["apple", "android", "windows", "linux", "tv", "retro-phones", "retro-desktops", "apps", "radio"]
 
 
 def app_css(path: str) -> str:
@@ -2200,6 +2208,10 @@ def system_nav(current: str = "", path: str = "") -> str:
 
 # the look, picked on this device and kept on it: none picked is always the device's own (site.js fills in which)
 LOOKS = [("Automatic", [("", "Automatic", "This device's own.")]),
+         # the apps people know, on any device: their colours and shapes, this device's own ways around
+         ("Apps", [("whatsapp", "WhatsApp", ""), ("telegram", "Telegram", ""), ("messenger", "Messenger", ""), ("instagram", "Instagram", ""),
+                   ("facebook", "Facebook", ""), ("discord", "Discord", ""), ("signal", "Signal", ""), ("slack", "Slack", ""), ("x", "X", ""),
+                   ("snapchat", "Snapchat", ""), ("tiktok", "TikTok", "")]),
          ("iPhone and iPad", [("ios", "iOS 27", ""), ("ios26", "iOS 26", ""), ("ios18", "iOS 13 to 18", ""), ("ios7", "iOS 7 to 12", ""), ("ios6", "iOS 6 and earlier", "")]),
          ("Android", [("android", "Android 14 and later", ""), ("android12", "Android 12 and 13", ""), ("android5", "Android 5 to 11", ""), ("android4", "Android 4", ""),
                       ("oneui", "Samsung One UI", ""), ("harmony", "HarmonyOS", "")]),
@@ -2230,7 +2242,7 @@ def look_list(group="look"):
     for system, looks in LOOKS:
         rows = "".join(look_row(*look, group=group) for look in looks)
         parts.append(rows if system in ("Automatic", "Plain") else
-                     f'<details class="look-fold"><summary class="look-group">{e(system)}</summary>{rows}</details>')
+                     f'<details class="look-fold" name="{group}-folds"><summary class="look-group">{e(system)}</summary>{rows}</details>')
     return f'<div class="look-list" role="radiogroup" aria-label="Look">{"".join(parts)}</div>'
 
 

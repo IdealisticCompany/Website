@@ -610,6 +610,23 @@
     }
   }
 
+  // one list open at a time: opening one folds the rest (browsers without <details name> too)
+  document.addEventListener('toggle', function (event) {
+    var fold = event.target;
+    var all;
+    var i;
+
+    if (!fold.open || !fold.className || (' ' + fold.className + ' ').indexOf(' look-fold ') < 0) {
+      return;
+    }
+    all = fold.parentNode.querySelectorAll('details.look-fold');
+    for (i = 0; i < all.length; i++) {
+      if (all[i] !== fold && all[i].open) {
+        all[i].open = false;
+      }
+    }
+  }, true);
+
   function looks() {
     var picks = document.querySelectorAll('input[data-look]');
     var button = document.getElementById('looks');
