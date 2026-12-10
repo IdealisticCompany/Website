@@ -508,18 +508,111 @@
     });
   });
 
-  // ---------- the names you rent in the shop: their addresses, and asking us to change or end one ----------
+  // ---------- the names you rent in the shop: their addresses, where each leads, and asking us to change or end one ----------
 
   function ask(subject, body) {
     return '/idealistic.help/?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   }
 
-  function button(text, href) {
+  // (not button: that one, further down, is the accounts' and would take its place)
+  function askLink(text, href) {
     const a = document.createElement('a');
     a.className = 'btn s soft';
     a.href = href;
     a.textContent = text;
     return a;
+  }
+
+  // the site a link is on, to say where a name leads: instagram.com
+  function hostOf(link) {
+    const m = /^[a-z][a-z0-9+.-]*:\/\/(?:[^\/?#@]*@)?([^\/?#:]+)/i.exec(link || '');
+    return m ? m[1].toLowerCase().replace(/^www\./, '') : '';
+  }
+
+  function leadsTo(r) {
+    return r.to ? 'Leads to ' + hostOf(r.to) + '.' : 'Not leading anywhere yet.';
+  }
+
+  // where a name leads: a link pasted and saved (the backend checks it, and says why when it won't), or cleared
+  function leadForm(r, line) {
+    const form = document.createElement('form');
+    const id = 'lead-' + r.name + '-' + r.domain.replace(/\./g, '-');
+    const tag = document.createElement('label');
+    const field = document.createElement('input');
+    const save = document.createElement('button');
+    const clear = document.createElement('button');
+    const status = document.createElement('span');
+
+    form.className = 'row lead-form';
+    tag.htmlFor = id;
+    tag.hidden = true;
+    tag.textContent = 'Where ' + r.name + '.' + r.domain + ' leads';
+    field.className = 'field';
+    field.id = id;
+    // text, not url: a link pasted without its https:// is fine too (it's added)
+    field.type = 'text';
+    field.inputMode = 'url';
+    field.autocomplete = 'off';
+    field.autocapitalize = 'none';
+    field.spellcheck = false;
+    field.placeholder = 'https://instagram.com/' + r.name;
+    field.value = r.to || '';
+    save.type = 'submit';
+    save.className = 'btn s';
+    save.textContent = 'Save';
+    clear.type = 'button';
+    clear.className = 'btn s plain';
+    clear.textContent = 'Clear';
+    clear.hidden = !r.to;
+    status.className = 'muted small';
+    status.setAttribute('role', 'status');
+
+    function send(to) {
+      post('/web/rental', {inbox: session.inbox, token: session.token, name: r.name, domain: r.domain, to: to}).then(function (res) {
+        if (res.status === 401) {
+          signedOut('You were signed out. Sign in again to see your account.');
+          return;
+        }
+        if (res.status === 200 && res.data.ok) {
+          r.to = res.data.to || null;
+          field.value = r.to || '';
+          line.textContent = leadsTo(r);
+          clear.hidden = !r.to;
+          status.textContent = r.to ? 'Saved.' : 'Cleared: it doesn\'t lead anywhere for now.';
+          return;
+        }
+        status.textContent = res.status === 400 && res.data.why ? res.data.why
+          : res.status === 403 ? 'That name isn\'t yours.' : 'That didn\'t work. Try again in a moment.';
+      }).catch(function () {
+        status.textContent = 'That didn\'t work. Check your connection and try again.';
+      });
+    }
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      let to = field.value.trim();
+
+      if (!to) {
+        field.focus();
+        return;
+      }
+      // pasted without its https://
+      if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(to)) {
+        to = 'https://' + to;
+      }
+      send(to);
+    });
+    clear.addEventListener('click', function () {
+      send('');
+    });
+    form.appendChild(tag);
+    form.appendChild(field);
+    form.appendChild(save);
+    form.appendChild(document.createTextNode(' '));
+    form.appendChild(clear);
+    form.appendChild(document.createTextNode(' '));
+    form.appendChild(status);
+    return form;
   }
 
   // ---------- their discoveries: each one's topics as a whole, and how far it moved since it was saved ----------
@@ -637,16 +730,21 @@
       more.textContent = r.domain + '/' + r.name + ' · ' + r.name + '@' + r.domain
         + (r.forward ? ', forwarded to your email' : ', not forwarded') + ' · since '
         + new Date(r.since).toLocaleDateString(undefined, {day: 'numeric', month: 'long', year: 'numeric'});
+      const leads = document.createElement('p');
+      leads.className = 'name-leads';
+      leads.textContent = leadsTo(r);
       const end = document.createElement('div');
       end.className = 'name-end';
-      end.appendChild(button(r.forward ? 'Stop forwarding' : 'Forward its emails',
+      end.appendChild(askLink(r.forward ? 'Stop forwarding' : 'Forward its emails',
         ask((r.forward ? 'Stop forwarding ' : 'Forward ') + r.name + '@' + r.domain,
           'Please ' + (r.forward ? 'stop forwarding' : 'forward') + ' ' + r.name + '@' + r.domain + (r.forward ? '.' : ' to my email.'))));
       end.appendChild(document.createTextNode(' '));
-      end.appendChild(button('Stop renting', ask('Stop renting ' + site,
+      end.appendChild(askLink('Stop renting', ask('Stop renting ' + site,
         'Please stop renting ' + site + ' at the end of this month.')));
       row.appendChild(title);
       row.appendChild(more);
+      row.appendChild(leads);
+      row.appendChild(leadForm(r, leads));
       row.appendChild(end);
       box.appendChild(row);
     });

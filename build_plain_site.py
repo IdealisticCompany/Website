@@ -73,20 +73,17 @@ PRODUCTS = ["doremi.chat", "idealistic.chat"] + COMING_SOON
 # (alice.needs.mom, needs.mom/alice, alice@needs.mom). each has its page, /shop/<domain>/
 RENTALS = ["needs.mom", "dms.exposed", "cringe.rip", "argument.win"]
 RENT_PRICE = "1.99"
-# each domain has one use: (an example name, what a name there is, one line on it, how it's claimed, {name} its spot).
-# one name free for everyone signed in, all four with Club, more rented. the backend sends each name where it leads
-NAME_USE = {
-    "needs.mom": ("sourdough", "A channel of yours.", "A doremi.chat channel, a topic people join: sourdough needs a mom.",
-                  "In your channel in doremi.chat, send <code>Iname {name}.needs.mom</code>."),
-    "dms.exposed": ("alice", "Your profile page.", "Your doremi.chat name and your discoveries, with a button to add you.",
-                    "In doremi.chat, send <code>Iname {name}.dms.exposed</code>."),
-    "cringe.rip": ("alice", "Held for sheer.wtf.", "Your place on sheer.wtf, held for you until it opens. Coming soon.",
-                   "In doremi.chat, send <code>Iname {name}.cringe.rip</code>."),
-    "argument.win": ("linux", "Your group's name.", "Your Telegram group or Discord server, kept on its topic by idealistic.chat.",
-                     "In your group, its admin sends <code>/topic name {name}</code>."),
-}
-NAME_FREE = "Everyone signed in gets one name free, on one of the four."
-NAME_CLUB = "Any Club plan: a name on all four, changed whenever you like."
+# a rented name leads to a link its renter picks, changed whenever they like (on their account page, or Iname in
+# doremi.chat). the backend checks it each time: only someone's own profile, a group or a place of ours (NAME_LEADS),
+# never NAME_NEVER. the help answer (NAME_QUESTION) lists both
+NAME_QUESTION = "What can a rented name lead to?"
+NAME_LEADS = [
+    ("Your profile, or your page's", "Instagram, TikTok, X, YouTube, Twitch, Facebook, LinkedIn, Bluesky, Threads, "
+                                     "Mastodon, Reddit, GitHub, Pinterest, Snapchat, SoundCloud and the like."),
+    ("A group or a channel", "Telegram, Discord, WhatsApp or Signal, or a Facebook group."),
+    ("Our own places", "A doremi.chat channel or your link to add you, or an idealistic.chat group."),
+]
+NAME_NEVER = "adult content, gambling or crypto, link shorteners, or a page that asks you to sign in or pay"
 # names no one rents: brands, official bodies, words that pass for us or for a sign-in, and our own. a name that has
 # one of the RESERVED_PARTS in it is out too (paypal-login, apple-support). the worker has the same (Constants.RESERVED)
 RESERVED = ["idealistic", "doremi", "sheer", "admin", "administrator", "root", "www", "mail", "email", "api", "app", "abuse",
@@ -423,8 +420,7 @@ FAQ = [
      '<a href="/#chat">See how it works, step by step</a>.'),
     ("How long does a channel's link work?",
      'When a channel opens, its link comes with it: share it anywhere, and whoever opens it can join. It works for '
-     'a week, or a month when you have any plan. A name on needs.mom always leads to the channel, with a fresh link '
-     'each time: <a href="/shop/needs.mom/">see needs.mom</a>.'),
+     'a week, or a month when you have any plan.'),
     ("What are the plans?",
      f'doremi.chat is free, with {FREE_LIMITS}. Club\'s plans give you more: <a href="/idealistic.club/">see '
      f'the plans</a>.'),
@@ -442,8 +438,8 @@ FAQ = [
      f'<p>Only these domains belong to {BRAND}. Websites and email addresses on them are ours, and you can trust '
      f'them:</p>'
      f'<ul>{"".join(f"<li>{owned_line(d)}</li>" for d in OWNED_DOMAINS)}</ul>'
-     f'<p>We also own {", ".join(RENTALS[:-1])} and {RENTALS[-1]}, and give names on them through '
-     f'<a href="/idealistic.shop/">Shop</a> (like sourdough.{RENTALS[0]}): what is on a name is its owner\'s, '
+     f'<p>We also own {", ".join(RENTALS[:-1])} and {RENTALS[-1]}, and rent names on them through '
+     f'<a href="/idealistic.shop/">Shop</a> (like alice.{RENTALS[0]}): what is on a rented name is its renter\'s, '
      f'not ours.</p>'
      f'<p>You write to us at <tt>{SEND_EMAIL}</tt>. doremi.chat\'s sign-in codes and email confirmations come from '
      f'<tt>{SIGNIN_EMAIL}</tt>, and our replies from <tt>{REPLY_EMAIL}</tt>, the one address that is not on our '
@@ -451,6 +447,12 @@ FAQ = [
      f'Do not trust any other domain or address that says it is us, even one that looks almost the same '
      f'(like idealistic-help.com or idea1istic.app): it is not ours. Never enter a password or payment details there, '
      f'and let us know about it at <a href="/idealistic.help/#contact">{SEND_EMAIL}</a>.</p>'),
+    (NAME_QUESTION,
+     f'<p>A name you rent in <a href="/idealistic.shop/">Shop</a>, like alice.{RENTALS[0]}, leads to a link you pick. '
+     f'Change it whenever you like, on <a href="/account/">your account page</a> or in doremi.chat: '
+     f'<code>Iname alice.{RENTALS[0]}</code> and the link. We check it each time. It can lead to:</p>'
+     f'<ul>{"".join(f"<li><b>{who}</b>: {what}</li>" for who, what in NAME_LEADS)}</ul>'
+     f'<p>Never to {NAME_NEVER}.</p>'),
     ("How do I delete my data?",
      'Follow the steps in <a href="/legal/user_data_deletion/">Data deletion</a>.'),
 ]
@@ -740,6 +742,10 @@ html[data-looks][data-form="phone"] .top .ends #looks {{ display: none; }}
 .name-row {{ margin: 0 0 12px; padding: 12px 14px; border-radius: {R_M}px; background: #dbdbdb; }}
 .name-row .title {{ margin: 0 0 2px; font-size: 17px; }}
 .name-row .name-end {{ margin: 8px -2px -3px; }}
+/* ...where it leads, and the link to change it (account.js) */
+.name-row .name-leads {{ margin: 8px 0 6px; font-weight: 600; }}
+.name-row .lead-form {{ margin: 0; }}
+.name-row .lead-form .field {{ background: #f2f2f2; }}
 .you-clock {{ font-size: 44px; line-height: 52px; font-weight: 800; letter-spacing: 2px; color: #c81e1e; }}
 #you-page .row .field {{ margin-bottom: 8px; }}
 /* signing in and keeping it: the form ends the card, its status (once there is one) just under it */
@@ -2148,11 +2154,6 @@ def parent_of(path: str):
                         ("/idealistic.click/", "Click"), ("/account/", "Account")):
         if path.startswith(start):
             return (start if start != "/doremi.chat/" else "/"), name
-    # a name's own page: a profile is doremi.chat's, a held name sheer.wtf's
-    if path.startswith("/dms.exposed/"):
-        return "/", "Chat"
-    if path.startswith("/cringe.rip/"):
-        return "/sheer.wtf/", "sheer.wtf"
     if any(path == f"/idealistic.{plan}/" for plan in PLANS):
         return "/idealistic.club/", "Club"
     if path.strip("/").isdigit():
@@ -2505,9 +2506,13 @@ for key, name, _ in [item for item in NAV if item[1] in COMING_SOON]:
               f"A new product by {BRAND}, on its way. You will find it here when it is ready.", center=True, art=tile(key, key, 88)))
 
 # ---------- the shop: a name on one of our domains ----------
-# each domain has one use (NAME_USE). a name is three things at once: name.domain, domain/name and, if wanted,
-# name@domain. each domain has its page, /shop/<domain>/, and any other address under it (/shop/needs.mom/alice/) is
-# that page too (.htaccess), with the name from the address filled in and looked up (rent.js)
+# a name is three things at once: name.domain, domain/name and, if wanted, name@domain. it leads to a link its renter
+# picks (NAME_LEADS), the backend sends it there. each domain has its page, /shop/<domain>/, and any other address
+# under it (/shop/needs.mom/alice/) is that page too (.htaccess), with the name from the address filled in and looked
+# up (rent.js): free, taken and where it leads, or not for anyone
+EXAMPLE_NAME = "yourname"
+NAME_HELP = "/idealistic.help/#" + slug_of(NAME_QUESTION)
+NAME_LINE = "It leads to your profile or your group, and you change where whenever you like."
 
 
 def rent_link(domain, name="", email=True):
@@ -2519,92 +2524,66 @@ def rent_link(domain, name="", email=True):
     return "/idealistic.help/?subject=" + quote(f"Rent {name}.{domain}") + "&body=" + quote(body)
 
 
-def named(text, example):
-    return text.replace("{name}", f'<span data-name>{example}</span>')
-
-
-def report_link(domain):
-    return (f'See a name on {e(domain)} misused? <a href="/idealistic.help/?subject={quote("Report a name on " + domain)}" '
-            f'data-report>Report it</a>: we look at every report within 24 hours.')
+def named(text):
+    return text.replace("{name}", f'<span data-name>{EXAMPLE_NAME}</span>')
 
 
 def rent_page(domain):
     others = [d for d in RENTALS if d != domain]
-    ex, what, says, claim = NAME_USE[domain]
-    # where claiming happens: idealistic.chat for a group's name, doremi.chat for the rest
-    where = (pill("Add idealistic.chat", "/idealistic.chat/", "soft", "s", "keeper") if domain == "argument.win"
-             else pill("Open doremi.chat", "/", "soft", "s", "doremi"))
     form = f"""<form id="rent" data-domain="{e(domain)}" data-price="{RENT_PRICE}" data-api="{API}" data-reserved="{e(" ".join(RESERVED))}" data-reserved-parts="{e(" ".join(RESERVED_PARTS))}" onsubmit="return false">
-{label('<label for="rent-name">A name</label>')}
-<input class="field name-field" id="rent-name" maxlength="63" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="{ex}" aria-describedby="rent-rule">
+{label('<label for="rent-name">Your name</label>')}
+<input class="field name-field" id="rent-name" maxlength="63" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="{EXAMPLE_NAME}" aria-describedby="rent-rule">
 <p class="muted small" id="rent-rule" role="status">Letters, digits and hyphens, up to 63, not starting or ending with a hyphen.</p>
-<div id="rent-there" hidden><p class="big" id="rent-there-says"></p>{pill("See where it leads", "/", "soft", "s", "arrow", ' id="rent-there-go"')}</div>
+<p class="big" id="rent-there" hidden></p>
 <div id="rent-free">
 <ul class="ticks forms">
-<li><span class="tick bg-shop">{icon("check")}</span><code>{named("{name}", ex)}.{e(domain)}</code><br><span class="muted small">{e(says)}</span></li>
-<li><span class="tick bg-shop">{icon("check")}</span><code>{e(domain)}/{named("{name}", ex)}</code><br><span class="muted small">Your short address: the same link</span></li>
-<li><span class="tick bg-shop">{icon("check")}</span><label><input type="checkbox" id="rent-email" checked><code>{named("{name}@", ex)}{e(domain)}</code></label><br><span class="muted small">Forwarded to your own email, for receiving only. Optional: untick it if you don't want it</span></li>
+<li><span class="tick bg-shop">{icon("check")}</span><code>{named("{name}")}.{e(domain)}</code><br><span class="muted small">Your subdomain: it takes people to a link you pick, your profile or your group</span></li>
+<li><span class="tick bg-shop">{icon("check")}</span><code>{e(domain)}/{named("{name}")}</code><br><span class="muted small">Your short address: the same link</span></li>
+<li><span class="tick bg-shop">{icon("check")}</span><label><input type="checkbox" id="rent-email" checked><code>{named("{name}")}@{e(domain)}</code></label><br><span class="muted small">Forwarded to your own email, for receiving only. Optional: untick it if you don't want it</span></li>
 </ul>
-{label("Claim it")}
-<p>{named(claim, ex)}</p>
-{where} {pill(f"Rent a name on {domain}", rent_link(domain), "solid", "s", "email", ' id="rent-go"')}
+{pill(f"Rent a name on {domain}", rent_link(domain), icon_name="email", size="l", attrs=' id="rent-go"')}
 </div>
 </form>"""
-    who = f"""{label("Free")}
-<p class="big"><b>One name</b>, for everyone signed in, on one of the four.</p>
-{label("Club")}
-<p class="muted">{e(NAME_CLUB)}</p>
-{label("More")}
-<p><span class="price">&euro;{RENT_PRICE}</span> <span class="muted">a month + VAT for each name on top.</span></p>
-<p class="muted">Up to {RENT_CAP:,} names on {e(domain)}, first come.</p>
+    price = f"""{label("Price")}
+<span class="price">&euro;{RENT_PRICE}</span> <span class="muted">a month + VAT</span>
+<p class="muted">For one name, all three ways. The same for everyone.</p>
+{label("How many")}
+<p class="big"><b>Up to {RENT_CAP:,} names</b> on {e(domain)}, first come.</p>
+{label("Then")}
+<p class="muted">The button starts an email to us with your name in it. We check it and confirm by email, with how to pay. Then you pick where it leads, on <a href="/account/">your account page</a> or with <code>Iname</code> in doremi.chat, and change it whenever you like: we check it each time.</p>
+{label("Where it can lead")}
+<p class="muted">Your profile on Instagram, TikTok, X and the like, or a group on Telegram, Discord or WhatsApp. <a href="{NAME_HELP}">The full list</a>.</p>
 {label("Rules")}
-<p class="muted">Names of brands, official bodies and ours aren't for anyone, nor ones made to look like a sign-in. A name that misleads or harms anyone is taken down.</p>
-<p class="muted">{report_link(domain)}</p>"""
+<p class="muted">Names of brands, official bodies and ours aren't for rent, nor ones made to look like a sign-in. A name that misleads or harms anyone is taken down.</p>
+<p class="muted">See a name on {e(domain)} misused? <a href="/idealistic.help/?subject={quote("Report a name on " + domain)}">Report it</a>: we look at every report within 24 hours.</p>"""
     more = cards([f"""<span class="title"><a href="/shop/{e(d)}/">{e(d)}</a></span>
-<p class="muted small">{e(NAME_USE[d][1])} {NAME_USE[d][0]}.{e(d)}</p>
+<p class="muted small">{EXAMPLE_NAME}.{e(d)}</p>
 {pill(f"See {d}", f"/shop/{d}/", "page", "s", "arrow")}""" for d in others], 420)
-    page(f"/shop/{domain}/", f"A name on {domain} | {BRAND}",
-         f"{domain}: {says} {NAME_FREE} {NAME_CLUB}", "shop",
-         hero("Shop", f'<span id="rent-top">{wrappable(domain)}</span><br><span>{e(what)}</span>', e(says),
-              share(domain, f"{domain}: {says}", f"/shop/{domain}/", False))
-         + gap(8) + grid([card(form), card(who)], 420)
-         + section("more", "Also", "Our other domains.", more), scripts=("rent",))
+    page(f"/shop/{domain}/", f"Rent a name on {domain} | {BRAND}",
+         f"Your name on {domain}: {EXAMPLE_NAME}.{domain}, {domain}/{EXAMPLE_NAME} and {EXAMPLE_NAME}@{domain}, leading to "
+         f"your profile or your group, for €{RENT_PRICE} a month + VAT.", "shop",
+         hero("Shop", f'<span id="rent-top">{wrappable(domain)}</span><br><span>A name of your own.</span>',
+              f"Pick a name: it's yours on {e(domain)} three ways. {NAME_LINE}",
+              share(domain, f"{domain}: a name of your own, leading to your profile or your group.", f"/shop/{domain}/", False))
+         + gap(8) + grid([card(form), card(price)], 420)
+         + section("more", "Also for rent", "Our other domains.", more), scripts=("rent",))
 
 
 for _domain in RENTALS:
     rent_page(_domain)
 
-page("/idealistic.shop/", f"Shop | {BRAND}", f"A name on one of our domains: {', '.join(RENTALS)}. {NAME_FREE}", "shop",
+page("/idealistic.shop/", f"Shop | {BRAND}", f"Rent a name on one of our domains: {', '.join(RENTALS)}. {NAME_LINE}", "shop",
      hero(None, "Shop<br><span>A name of your own.</span>",
-          f'A name on one of our domains, each for one thing. {NAME_FREE} Club gets all four, and more are &euro;{RENT_PRICE} a month. Everything else we sell is in <a href="/idealistic.help/#sales">Sales</a>.')
-     + section("domains", "Domains", "Pick a domain.", cards([f"""{share(d, f"{d}: {NAME_USE[d][1]}", f"/shop/{d}/")}<span class="plan-name"><a href="/shop/{e(d)}/">{e(d)}</a></span>
-<p class="muted">{e(NAME_USE[d][1])}</p>
-<p class="muted small">{NAME_USE[d][0]}.{e(d)}</p>
-{pill("Get a name", f"/shop/{d}/", icon_name="arrow", label=f"Get a name on {d}")}""" for d in RENTALS], g="g4w")))
-
-
-# ---------- a name's own page: alice.dms.exposed (a profile) and alice.cringe.rip (held for sheer.wtf) lead here,
-# /<domain>/<name>/. one page for every name (.htaccess sends them all to /<domain>/_/, _ is no name), name.js looks
-# the name up and shows what it is ----------
-def name_page(domain, current):
-    ex, what, says, claim = NAME_USE[domain]
-    go = (pill("Add on doremi.chat", "/", icon_name="user", attrs=' id="who-add" hidden')
-          + pill("Join it", "/", icon_name="join", attrs=' id="who-join" hidden')
-          + pill("Open doremi.chat", "/", "soft", icon_name="doremi", attrs=' id="who-open" hidden')
-          + pill(f"See {domain}", f"/shop/{domain}/", "soft", icon_name="shop", attrs=' id="who-shop" hidden')
-          + (pill("sheer.wtf", "/sheer.wtf/", "soft", icon_name="sheer", attrs=' id="who-sheer" hidden') if domain == "cringe.rip" else "")
-          + action("Try again", "soft", "m", "refresh", ' id="who-again" hidden'))
-    page(f"/{domain}/_/", f"{domain} | {BRAND}", f"A name on {domain}. {says}", current,
-         f'<div id="who" data-domain="{e(domain)}" data-api="{API}">'
-         + hero(domain, f'<span id="who-name">{wrappable(ex + "." + domain)}</span><br><span><span id="who-head">is being looked up…</span></span>',
-                f'<span id="who-says"></span> <span id="who-claim" hidden>{named(claim, ex)}</span>', go)
-         + '<div id="who-more" hidden>' + section("discoveries", "Discoveries", "What they love.", '<div id="who-list"></div>') + "</div>"
-         + gap(16) + f'<p class="muted small">{report_link(domain)}</p></div>',
-         index=False, scripts=("name",))
-
-
-name_page("dms.exposed", "doremi")
-name_page("cringe.rip", "sheer")
+          'Rent a name on one of our domains: it leads to your profile or your group. Everything else we sell is in <a href="/idealistic.help/#sales">Sales</a>.')
+     + section("domains", "Domains", "Pick a domain.", cards([f"""{share(d, f"{d}: a name of your own, leading to your profile or your group.", f"/shop/{d}/")}{badge("For rent")}
+<span class="plan-name"><a href="/shop/{e(d)}/">{e(d)}</a></span>
+<p class="muted">{EXAMPLE_NAME}.{e(d)}</p>
+{pill("Rent a name", f"/shop/{d}/", icon_name="arrow", label=f"Rent a name on {d}")}""" for d in RENTALS], g="g4w"))
+     + section("how", "How it works", "Three ways, one link.", cards([
+         f'<span class="title">{EXAMPLE_NAME}.{e(RENTALS[0])}, {e(RENTALS[0])}/{EXAMPLE_NAME} and {EXAMPLE_NAME}@{e(RENTALS[0])}.</span>',
+         f'<span class="title">Your profile or your group, changed whenever you like.</span>'
+         + gap(8) + pill("What it can lead to", NAME_HELP, "page", "s", "arrow"),
+         f'<span class="title">&euro;{RENT_PRICE} a month + VAT, the same for everyone.</span>'], 340)))
 
 # ---------- Click: water to make ripples in, for the fun of it ----------
 # it helped our creator with his adhd. a click or a tap drops a stone in, moving across it ripples behind you, carried
@@ -2780,14 +2759,14 @@ sales_plans = "\n".join(
     f'<span class="tax">VAT</span></span></span></a>' for slug in PLANS)
 sales_names = "\n".join(
     f'<a class="link-row" href="/shop/{e(d)}/">{tile("shop", "shop", 40)}<span class="words"><span class="title">{e(d)}'
-    f'</span><span class="muted small">{e(NAME_USE[d][1])} {NAME_USE[d][0]}.{e(d)}</span></span></a>' for d in RENTALS)
+    f'</span><span class="muted small">{EXAMPLE_NAME}.{e(d)}</span></span></a>' for d in RENTALS)
 sales_body = (pill("Talk to sales", "/idealistic.help/?subject=" + quote("Sales"), icon_name="email")
               + gap(16) + grid([card(f"""{label("Club")}
 <span class="title">Plans for doremi.chat.</span>
 <p class="muted small">Seven characters, one price. Discounts work on every plan: <a href="/idealistic.club/#discounts">Discounts</a>.</p>
 {sales_plans}"""), card(f"""{label("Shop")}
 <span class="title">A name on our domains.</span>
-<p class="muted">One free, all four with Club, then &euro;{RENT_PRICE} a month + VAT for each name.</p>
+<p class="muted">&euro;{RENT_PRICE} a month + VAT for each name, leading to your profile or your group.</p>
 {sales_names}""")], 420))
 
 # ---------- FAQ: one question open at a time (site.js closes the others) ----------
@@ -3506,9 +3485,6 @@ def club_page(path, picked=None):
                    f'<p class="discount-note">{DISCOUNT_NOTE}</p>' + gap(12)
                    + cards([plan_card(s, picked) for s in PLANS] + [free_card()], 300))
          + section("glance", "At a glance", "Every limit, side by side.", glance())
-         + section("extra", "Extra", "More than a plan.", card(f"""<p class="muted">A name on all four of our domains, {', '.join(RENTALS[:-1])} and {RENTALS[-1]}, with any plan, changed whenever you like. Without a plan, one name is free.</p>
-<p class="muted">More names: &euro;{RENT_PRICE} a month + VAT each, on top of your plan.</p>
-{pill("Pick a domain", "/idealistic.shop/", "soft", icon_name="shop")}"""))
          + discount_sections()
          + section("paying", "Paying", "How it works.", card(f"""<p class="muted">Prices are without VAT or sales tax: your country's is added at checkout, and if you buy for a business, you can enter your VAT number there to remove it. Plans renew every month until you cancel. One plan at a time: switching ends the one you had. If a plan ends, nothing is deleted: you just cannot add more until you are back under your limits.</p>
 {pill("What doremi.chat does", "/", "soft", icon_name="doremi")}""")))
@@ -3817,7 +3793,7 @@ LESSONS = [
      "Not to be confused with <a href=\"/idealistic.chat/\">idealistic.chat</a>, for owners and admins: it keeps their Telegram groups and Discord servers on their topic.",
      "", [], "".join(WELCOME_ART)),
     ("channels", "icon:join", "Channels", "Anything you write opens a channel, and reaches people into it. A channel's name, or its start, joins it: <code>Ijoin jazz42</code>. <code>Ijoin</code> alone lists yours and who's in the one you're in, <code>Ijoin -</code> leaves it. <code>Idiscover save</code> saves your discovery as it is, <code>Idiscover back</code> comes back to that save, <code>Idiscover reset</code> empties it.",
-     "You're in one at a time: joining another leaves the one you've been quiet in the longest. <code>Iname sourdough.needs.mom</code> names the channel you're in, <code>Iname alice.dms.exposed</code> gives you a profile page, <code>Iname</code> alone lists yours.",
+     "You're in one at a time: joining another leaves the one you've been quiet in the longest.",
      "", ["Ijoin", "Idiscover save"], "".join(SEATS_ART)),
     ("conversation", "icon:talk", "A conversation", "Someone's message close to yours reaches you in your app. Join with its name, answer there, and anything else you write starts your own.",
      "", "", ["scene"]),
@@ -3905,15 +3881,16 @@ accounts_box = f"""<span class="title">Your accounts</span>
 <p class="muted small">Up to 7 under one email, each with its own username, number and plan, kept apart, and never two in the same channel. Every extra one needs a plan of its own: without one it's paused, then deleted after 30 days. One new account a day.</p>
 <div id="acc-list"></div>
 <div class="row">{action("New account", "solid", "s", None, ' id="acc-new"')} <span class="muted small" id="acc-status" role="status"></span></div>"""
-# your names on our domains: each as all three of its addresses, and what you can ask for (rented ones by hand)
 saved_box = f"""<span class="title">Your discoveries</span>
 <p class="muted small">The one you're in and the ones you saved: what each is about as a whole, and how far it moved since you saved it.</p>
 <div id="saved-list"><p class="muted small" id="saved-none">None yet. Write a message and your first discovery starts.</p></div>
 <div class="sp-8"></div>{action("Refresh", "soft", "s", "refresh", ' id="saved-refresh"')} <span class="muted small" id="saved-status" role="status"></span>"""
+# the names you rent in the shop: each as all three of its addresses, where it leads (a link to paste, saved and checked
+# by the backend), and what you can ask us for
 names_box = f"""<span class="title">Your names</span>
-<p class="muted small">Your names on our domains, on this email. Each takes people to a place of yours. <code>Iname -alice.dms.exposed</code> in doremi.chat lets one go; rented ones end through us, by email.</p>
-<div id="names-list"><p class="muted small" id="names-none">None yet. One name is free: in doremi.chat, send <code>Iname alice.dms.exposed</code>. <code>Iname</code> alone lists yours.</p></div>
-{pill("Get a name", "/idealistic.shop/", "soft", "s", "arrow")}"""
+<p class="muted small">The names you rent on our domains, on this email. Each leads to a link you pick, your profile or your group, and can forward email to you. <a href="{NAME_HELP}">What it can lead to</a>.</p>
+<div id="names-list"><p class="muted small" id="names-none">None yet. A name on {", ".join(RENTALS[:-1])} or {RENTALS[-1]} is &euro;{RENT_PRICE} a month + VAT.</p></div>
+{pill("Rent a name", "/idealistic.shop/", "soft", "s", "arrow")}"""
 data_box = f"""<span class="title">Your data</span>
 <p class="muted small">Tick what goes in the file. One download an hour.</p>
 <form id="data-pick">

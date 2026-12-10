@@ -123,6 +123,10 @@ html[data-looks][data-form="phone"] .top .ends #looks { display: none; }
 .name-row { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; background: #dbdbdb; }
 .name-row .title { margin: 0 0 2px; font-size: 17px; }
 .name-row .name-end { margin: 8px -2px -3px; }
+/* ...where it leads, and the link to change it (account.js) */
+.name-row .name-leads { margin: 8px 0 6px; font-weight: 600; }
+.name-row .lead-form { margin: 0; }
+.name-row .lead-form .field { background: #f2f2f2; }
 .you-clock { font-size: 44px; line-height: 52px; font-weight: 800; letter-spacing: 2px; color: #c81e1e; }
 #you-page .row .field { margin-bottom: 8px; }
 /* signing in and keeping it: the form ends the card, its status (once there is one) just under it */
