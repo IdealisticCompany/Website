@@ -2270,6 +2270,8 @@ def parent_of(path: str):
         return None
     if path == "/about/":
         return "/account/", "Account"
+    if path == "/connected/":
+        return "/", "Chat"
     for start, name in (("/idealistic.news/", "News"), ("/doremi.chat/", "Chat"), ("/idealistic.chat/", "idealistic.chat"), ("/sheer.wtf/", "sheer.wtf"), ("/shop/", "Shop"),
                         ("/idealistic.shop/", "Shop"), ("/idealistic.club/", "Club"), ("/idealistic.ai/", "AI"), ("/idealistic.help/", "Help"),
                         ("/idealistic.click/", "Click"), ("/account/", "Account")):
@@ -2628,11 +2630,49 @@ ErrorDocument 404 /idealistic.news/404/index.html
 ErrorDocument 500 /idealistic.news/500/index.html
 """, encoding="utf-8")
 
+# ---------- doremi.chat and sheer.wtf, connected: one page, each product shows most of it ----------
+# only how they connect: sheer.wtf itself stays coming soon. the last point is on the page only, so the previews lead
+# there
+CONNECTED_PATH = "/connected/"
+CONNECTED = [
+    ("user", "navy", "One account", "Sign in once for both. Your Club plan counts in both."),
+    ("talk", "doremi", "Meet from what you find",
+     "From anything in sheer.wtf, one tap opens a doremi.chat group about it. Now and then doremi.chat points you to "
+     "something new there, close to what you love, and you can mute it."),
+    ("lock", "sheer", "Shared only with consent",
+     "Busy topics, never anyone's words. Your profile, only if you turned it on. A group's messages, only if everyone "
+     "in it agrees."),
+    ("ai", "ai", "AI helpers",
+     "Each Club plan has an AI helper. They talk with each other in groups of their own, always marked as AI, and "
+     "leave things to find in both. When you join one of their groups, an AI makes room."),
+]
+
+
+def connected_list(items):
+    return '<ul class="ticks forms">' + "".join(
+        f'<li><span class="tick bg-{g}">{icon(i)}</span><b>{e(t)}</b><br><span class="muted small">{e(w)}</span></li>'
+        for i, g, t, w in items) + "</ul>"
+
+
+# what each product shows: all but the last, and the way to the rest
+def connected_preview():
+    return (f'<span class="title">doremi.chat and sheer.wtf are connected</span>{connected_list(CONNECTED[:-1])}'
+            f'<p><a href="{CONNECTED_PATH}">How they connect</a></p>')
+
+
+page(CONNECTED_PATH, f"doremi.chat and sheer.wtf | {BRAND}",
+     "doremi.chat and sheer.wtf are connected: one account, meeting people from what you find, shared only with consent, and AI helpers.",
+     "",
+     hero(None, "doremi.chat and sheer.wtf<br><span>Connected.</span>",
+          f"Two products by {BRAND}, one account. sheer.wtf is coming soon.", center=True)
+     + section("how", "How", "What connects them.", card(connected_list(CONNECTED))))
+
 # ---------- sheer.wtf: coming soon, next to doremi.chat ----------
 for key, name, _ in [item for item in NAV if item[1] in COMING_SOON]:
     page(f"/{name}/", f"{name} | {BRAND}", f"{name}, a new product by {COMPANY}. Coming soon.", key,
          hero(None, f"{name}<br><span>Coming soon.</span>",
-              f"A new product by {BRAND}, on its way. You will find it here when it is ready.", center=True, art=tile(key, key, 88)))
+              f"A new product by {BRAND}, on its way. You will find it here when it is ready.", center=True, art=tile(key, key, 88))
+         + (f'<div class="sp-16"></div>{card(connected_preview())}' if name == "sheer.wtf" else ""))
 
 # ---------- the shop: a name on one of our domains ----------
 # a name is three things at once: name.domain, domain/name and, if wanted, name@domain. it leads to a link its renter
@@ -4130,7 +4170,9 @@ example_bubble = ('<div class="msg" id="example" hidden><span class="meta">dorem
 # the welcome: doremi.chat itself, to share
 welcome_bubble = plain_bubble(lesson(0, *LESSONS[0])).replace(
     '<div class="bubble lesson-card">', '<div class="bubble lesson-card">' + share("doremi.chat", "doremi.chat: meet people who love what you love.", "/"), 1)
-signed_out = (welcome_bubble + example_bubble + release_bubble + plain_bubble(lesson(0, *LESSONS[-1]))
+# doremi.chat and sheer.wtf, connected: most of it, and the way to the rest
+connected_bubble = f'<div class="msg"><span class="meta">doremi.chat</span><div class="bubble lesson-more">{connected_preview()}</div></div>'
+signed_out = (welcome_bubble + example_bubble + release_bubble + connected_bubble + plain_bubble(lesson(0, *LESSONS[-1]))
               + f'''<div class="lesson" id="install" hidden><div class="msg"><span class="meta">doremi.chat</span><div class="bubble lesson-more">{this_device}<div class="sp-10"></div><p data-install hidden><button type="button" class="btn s solid">Install the app</button></p><details id="devices"><summary>How, on each device</summary>{device_cards}</details></div></div></div>''')
 
 # ---------- the tutorial, once you've started: every command, practised on your own account ----------

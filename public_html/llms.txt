@@ -45,6 +45,7 @@ How to install it, device by device: https://idealistic.company/idealistic.app/#
 
 ## Pages
 
+- [doremi.chat and sheer.wtf](https://idealistic.company/connected/): doremi.chat and sheer.wtf are connected: one account, meeting people from what you find, shared only with consent, and AI helpers.
 - [Rent a name on needs.mom](https://idealistic.company/shop/needs.mom/): Your name on needs.mom: yourname.needs.mom, needs.mom/yourname and yourname@needs.mom, leading to your profile or your group, for €1.99 a month + VAT.
 - [Rent a name on dms.exposed](https://idealistic.company/shop/dms.exposed/): Your name on dms.exposed: yourname.dms.exposed, dms.exposed/yourname and yourname@dms.exposed, leading to your profile or your group, for €1.99 a month + VAT.
 - [Rent a name on cringe.rip](https://idealistic.company/shop/cringe.rip/): Your name on cringe.rip: yourname.cringe.rip, cringe.rip/yourname and yourname@cringe.rip, leading to your profile or your group, for €1.99 a month + VAT.
