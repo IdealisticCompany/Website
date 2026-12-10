@@ -1,7 +1,7 @@
-// a shop domain's page (/shop/needs.mom/): the name you pick, shown the ways you get it, how to claim it free and the
-// button that starts the email to rent more. any other address under the page (/shop/needs.mom/alice/) is the same
-// page, with that name filled in. each name is looked up (api.doremi.chat/names): a taken one says where it leads
-// instead. written the old way, like site.js
+// a shop domain's page (/shop/needs.mom/): the name you pick, shown the three ways you get it, and the button that
+// starts the email to rent it. any other address under the page (/shop/needs.mom/alice/) is the same page, with
+// that name filled in. each name is looked up (api.doremi.chat/names): a taken one says where it leads instead, just
+// the site. written the old way, like site.js
 (function () {
   'use strict';
 
@@ -24,8 +24,6 @@
   var rule = document.getElementById('rent-rule');
   var free = document.getElementById('rent-free');
   var there = document.getElementById('rent-there');
-  var thereSays = document.getElementById('rent-there-says');
-  var thereGo = document.getElementById('rent-there-go');
   var top = document.getElementById('rent-top');
   var h1 = top;
 
@@ -40,16 +38,9 @@
   var price = form.getAttribute('data-price');
   // like a dns label: letters, digits and hyphens, 1 to 63, no hyphen at either end
   var LABEL = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
-  // names no one gets (brands, official bodies, ours, sign-in lookalikes): the build's RESERVED
+  // names no one rents (brands, official bodies, ours, sign-in lookalikes): the build's RESERVED
   var reserved = (form.getAttribute('data-reserved') || '').split(' ');
   var parts = (form.getAttribute('data-reserved-parts') || '').split(' ');
-  // where a taken name leads, by what it is
-  var KINDS = {
-    profile: ['is someone\'s profile.', 'See it'],
-    channel: ['is a channel on doremi.chat.', 'Join it'],
-    group: ['is a group, kept on its topic by idealistic.chat.', 'Join it'],
-    soon: ['is held for its owner until sheer.wtf opens.', 'See it']
-  };
   var asked = '';
   var timer = null;
 
@@ -82,9 +73,9 @@
       + '&body=' + encodeURIComponent(body);
   }
 
-  // a link from the answer, only https
-  function safe(url) {
-    return typeof url === 'string' && /^https:\/\/[a-z0-9.-]+(\/|$)/i.test(url) ? url : '';
+  // the site a taken name leads to, as the answer says it: a plain host, nothing else
+  function site(host) {
+    return typeof host === 'string' && /^[a-z0-9.-]{1,253}$/i.test(host) ? host.toLowerCase() : '';
   }
 
   // the title: the domain alone, or the name on it and what it is now
@@ -110,20 +101,15 @@
 
   // free (or not known): it's offered. taken: where it leads, nothing offered
   function offer(name, data) {
-    var kind = data && KINDS[data.kind];
-
-    there.hidden = !kind;
-    free.hidden = Boolean(kind);
-    if (!kind) {
+    there.hidden = !data;
+    free.hidden = Boolean(data);
+    if (!data) {
       return;
     }
-    // a profile and a held name have their page here, a channel and a group their own link
-    var link = data.kind === 'profile' ? '/dms.exposed/' + name + '/' : data.kind === 'soon' ? '/cringe.rip/' + name + '/' : safe(data.join);
+    var host = site(data.host);
 
-    thereSays.textContent = name + '.' + domain + ' ' + kind[0];
-    thereGo.hidden = !link;
-    thereGo.href = link || '/';
-    thereGo.lastChild.textContent = kind[1];
+    there.textContent = name + '.' + domain + ' is taken. '
+      + (host ? 'It leads to ' + host + '.' : 'It doesn\'t lead anywhere yet.');
     title(name, 'is taken.');
   }
 
@@ -145,7 +131,7 @@
         data = null;
       }
       if (xhr.status === 200 && data) {
-        offer(name, data);
+        offer(name, data.to ? data : {});
       } else if (xhr.status === 404) {
         title(name, 'is free. Make it yours.');
       } else if (xhr.status === 400) {
@@ -173,14 +159,17 @@
       : typed && !ok ? 'That name isn\'t for anyone: it belongs to a brand, an official body or us, or looks like a sign-in.' : ruleText;
     go.href = contact(ok ? typed : '');
     go.lastChild.textContent = ok ? 'Rent ' + typed + '.' + domain : 'Rent a name on ' + domain;
-    if (refused === true) {
+    asked = '';
+    clearTimeout(timer);
+    // one no one rents: said in the title too, nothing looked up
+    if (shape && !ok) {
+      offer(typed, null);
+      title(typed, 'isn\'t for anyone.');
       return;
     }
     // what's typed is looked up once typing stops; until then it's offered
     offer(typed, null);
     title(ok ? typed : '', '');
-    asked = '';
-    clearTimeout(timer);
     if (ok) {
       timer = setTimeout(function () { lookUp(typed); }, 500);
     }

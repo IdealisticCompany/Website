@@ -1084,8 +1084,8 @@
     });
   }
 
-  // ---------- a profile's add button (alice.dms.exposed) brought them (?add=): Iadd and their name waits in the box
-  // once they're signed in, for them to send. never sent by itself ----------
+  // ---------- a link with ?add= brought them: Iadd and that name waits in the box once they're signed in, for them
+  // to send. never sent by itself ----------
   const addParam = /[?&]add=([a-z0-9-]{1,63})(?:[&#]|$)/.exec(location.search);
   try {
     if (addParam) {
@@ -1496,7 +1496,7 @@
   const COMMANDS = [
     ['join', 'Your channels, join one, or - to leave'],
     ['add', 'Ask a seat or someone to be your contact, or - to say no'],
-    ['name', 'Your names, claim one like alice.dms.exposed, or - to let go'],
+    ['name', 'Where your rented names lead: Iname alice.needs.mom and a link'],
     ['mute', 'Who you muted or blocked, or mute someone'],
     ['discover', 'Your discoveries: new, save, back or reset'],
     ['switch', 'Your accounts, or write as another one here'],
