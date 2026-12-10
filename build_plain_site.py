@@ -1752,13 +1752,39 @@ def ld(data) -> str:
 
 
 def plain_text(html: str) -> str:
-    return re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", " ", html))).strip()
+    # no space left before a full stop or comma where a link ended
+    return re.sub(r" ([.,;:!?)])", r"\1", re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", " ", html)))).strip()
 
 
-ORGANIZATION = {"@type": "Organization", "name": COMPANY, "alternateName": BRAND, "url": SITE + "/",
+# a page's description from its first words: whole sentences that fit, or whole words, never cut mid-word
+def short_description(html: str, most=155) -> str:
+    text = plain_text(html)
+    if len(text) <= most:
+        return text
+    cut = text[:most + 1]
+    end = max(cut.rfind(". "), cut.rfind("? "), cut.rfind("! "))
+    return cut[:end + 1] if end > 60 else cut[:most].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+
+
+# who we are, for search engines: the company's own record is the one profile it has (no social accounts)
+ORG_ID = SITE + "/#organization"
+ORGANIZATION = {"@type": "Organization", "@id": ORG_ID, "name": BRAND, "legalName": COMPANY, "url": SITE + "/",
                 "logo": SITE + "/assets/img/icon-600.png", "email": SEND_EMAIL,
+                "identifier": {"@type": "PropertyValue", "propertyID": "Estonian registry code", "value": REGISTRY_CODE},
                 "address": {"@type": "PostalAddress", "streetAddress": "Järvevana tee 9", "addressLocality": "Tallinn",
-                            "postalCode": "11314", "addressCountry": "EE"}}
+                            "postalCode": "11314", "addressCountry": "EE"},
+                "contactPoint": {"@type": "ContactPoint", "contactType": "customer support", "email": SEND_EMAIL,
+                                 "url": SITE + "/idealistic.help/#contact"},
+                "sameAs": [COMPANY_DETAILS]}
+PUBLISHER = {"@type": "Organization", "@id": ORG_ID, "name": BRAND, "url": SITE + "/"}
+
+# how this website is made, said in plain html too (the about page, the footer, llms.txt), since crawlers rarely run
+# what adds it: the words of the story about it (warren-buffett-in-our-design)
+WEBSITE_LINE = ("Its CSS is plain, and works even in browsers no one supports anymore, Internet Explorer 11 included. "
+                "Each device's own look, on iPhone and iPad, Android, Mac, Windows and Linux, is added on top of it, so "
+                "a browser that doesn't understand it keeps the plain one, and nothing breaks.")
+WEBSITE = {"@type": "WebSite", "@id": SITE + "/#website", "name": BRAND, "url": SITE + "/", "inLanguage": "en",
+           "description": WEBSITE_LINE, "publisher": PUBLISHER}
 
 
 # ---------- each device's own look (system.css): iphone and ipad, android, mac, windows, linux (gnome) ----------
@@ -2292,6 +2318,7 @@ def footer(scripts=(), current="", path="", end="") -> str:
 <p>&copy; {YEAR} {e(COMPANY)}, a private limited company registered in Estonia under registry code {REGISTRY_CODE}, {e(ADDRESS)}. All rights reserved.</p>
 <p>{BRAND} is a trademark of {e(COMPANY)}, registered with the European Union Intellectual Property Office under no. {TRADEMARK_NUMBER}.</p>
 <p>In tribute to our creator: <a href="https://vagdedes.com"{NOOPENER}>Spartan AntiCheat</a>.</p>
+<p>This website takes each device's own look, installs as an app, and works back to Internet Explorer 11: <a href="/about/#website">how</a>.</p>
 </div>
 </footer>
 {end}</div>
@@ -2441,6 +2468,9 @@ def write(path: str, html: str) -> None:
 
 
 SITEMAP = []
+# each page found, with its full name and what it is (llms.txt), and the day it last changed where we know it (news)
+PAGES = {}
+LASTMOD = {}
 
 
 # the radio's stations (its page and its little player, below)
@@ -2505,6 +2535,7 @@ def page(path, title, description, current, body, *, index=True, extra="", scrip
         write(other, html)
     if index:
         SITEMAP.append(path)
+        PAGES[path] = (title, description)
 
 
 # ---------- news on a card ----------
@@ -2541,6 +2572,9 @@ for slug, date, title, summary, paragraphs in NEWS:
          + '<div class="prose wide">' + card(share("this story", title, f"/idealistic.news/{slug}/") + f'<div class="story">{body}</div>'
                                              + pill("All news", "/idealistic.news/", "page", "s", "news")) + "</div>",
          extra=article)
+    LASTMOD[f"/idealistic.news/{slug}/"] = date
+if NEWS:
+    LASTMOD["/idealistic.news/"] = NEWS[0][1]
 
 for code, h1, lead in [
     ("401", "Sign-in<br><span>required.</span>", "You need to be signed in to read this story."),
@@ -2889,22 +2923,39 @@ KEEPER_STEPS = [
 ]
 
 
+KEEPER_FREE = "5,000"
+KEEPER_MILLION = "10"
+KEEPER_ABOUT = ("idealistic.chat, the topic keeper for owners and admins of Telegram groups and Discord servers: set a "
+                "topic, and it keeps them on it. Free.")
+# for search engines: what it is, where it runs and what it costs, in the page's own words
+KEEPER_APP = {"@type": "WebApplication", "@id": SITE + "/idealistic.chat/#app", "name": "idealistic.chat",
+              "url": SITE + "/idealistic.chat/", "description": KEEPER_ABOUT, "applicationCategory": "CommunicationApplication",
+              "operatingSystem": "Telegram, Discord", "installUrl": [TG_ADD, DC_ADD], "isAccessibleForFree": True,
+              "image": SITE + "/assets/img/icon-600.png", "publisher": PUBLISHER,
+              "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "EUR",
+                          "description": f"Free for {KEEPER_FREE} messages a day."},
+                         {"@type": "Offer", "name": f"Past {KEEPER_FREE} a day", "price": KEEPER_MILLION, "priceCurrency": "USD",
+                          "description": f"Past {KEEPER_FREE} a day: 1 million a month with a Club plan, then ${KEEPER_MILLION} per million.",
+                          "priceSpecification": {"@type": "UnitPriceSpecification", "price": KEEPER_MILLION, "priceCurrency": "USD",
+                                                 "unitText": "1 million messages"}}]}
+
+
 def keeper_page():
     steps = [f'<span class="typer ink-seat">{e(cmd)}</span>\n<span class="title">{e(title)}</span>\n<p class="muted">{e(text)}</p>'
              for cmd, title, text in KEEPER_STEPS]
     add = pill("Add to Telegram", TG_ADD, "solid") + " " + pill("Add to Discord", DC_ADD, "soft")
-    more = ('<p class="muted small" id="packs">It keeps none of your messages. Past 5,000 a day: 1 million a month with a '
-            '<a href="/idealistic.club/">Club</a> plan, then $10 per million. <a href="/legal/privacy_policy/#groups">Privacy Policy</a> · <a href="/idealistic.ai/#ai-and-statistics">'
+    more = (f'<p class="muted small" id="packs">It keeps none of your messages. Past {KEEPER_FREE} a day: 1 million a month with a '
+            f'<a href="/idealistic.club/">Club</a> plan, then ${KEEPER_MILLION} per million. <a href="/legal/privacy_policy/#groups">Privacy Policy</a> · <a href="/idealistic.ai/#ai-and-statistics">'
             'AI and statistics</a></p>')
-    page("/idealistic.chat/", f"idealistic.chat | {BRAND}",
-         "idealistic.chat, the topic keeper for owners and admins of Telegram groups and Discord servers: set a topic, and it keeps them on it. Free.",
+    page("/idealistic.chat/", f"idealistic.chat | {BRAND}", KEEPER_ABOUT,
          "keeper",
          hero(None, "idealistic.chat<br><span>Keeps your groups on their topic.</span>",
-              "For owners and admins of Telegram groups and Discord servers. Free for 5,000 messages a day.", add, art=tile("keeper", "keeper", 88))
+              f"For owners and admins of Telegram groups and Discord servers. Free for {KEEPER_FREE} messages a day.", add, art=tile("keeper", "keeper", 88))
          + '<p class="muted small">Not to be confused with <a href="/">doremi.chat</a>, for everyone: where you meet people who love what you love.</p>\n'
          + section("how", "How it works", "Set a topic, and it's kept.", cards(steps, 340) + '<div class="sp-16"></div>' + more,
                    share_=share("idealistic.chat", "idealistic.chat keeps your groups on their topic: Telegram groups and Discord servers.",
-                                "/idealistic.chat/#how", False)))
+                                "/idealistic.chat/#how", False)),
+         extra=ld(KEEPER_APP))
 
 
 keeper_page()
@@ -2917,16 +2968,17 @@ def legal_tabs(key):
                     for k, text, href in LEGAL_NAV)
 
 
-def legal_page(key, path, h1, lead, body, description):
+def legal_page(key, path, h1, lead, body, description, extra=""):
     # the records go by their names (Company, Trademark), the rest by their heading's first line
     plain_h1 = {"company": "Company", "trademark": "Trademark"}.get(key) or re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", h1.split("<br>")[0])).strip()
-    write(path, head(f"{plain_h1} | {BRAND}", description, path, look="has-up") + nav("legal", path) + f"""<main id="main">
+    write(path, head(f"{plain_h1} | {BRAND}", description, path, look="has-up", extra=extra) + nav("legal", path) + f"""<main id="main">
 {hero("Legal", h1, lead)}
 <div class="tabs">{legal_tabs(key)}</div>
 {body}
 </main>
 """ + footer(path=path))
     SITEMAP.append(path)
+    PAGES[path] = (f"{plain_h1} | {BRAND}", description)
 
 
 # the company and the trademark: their official records, the trademark's under the company's (idealistic.trade is gone)
@@ -2943,9 +2995,9 @@ def record_card(key, lab, heading, facts, action_text, href, note=""):
 {pill(action_text, href, icon_name="arrow")}""")
 
 
-def record_page(path, title, h1, lead, lab, heading, facts, action_text, href, description, more="", note="", key="trademark"):
+def record_page(path, title, h1, lead, lab, heading, facts, action_text, href, description, more="", note="", key="trademark", extra=""):
     inner = record_card(key, lab, heading, facts, action_text, href, note)
-    legal_page(key, path, h1, lead, f'<div class="sp-16"></div><div class="prose">{inner}</div>{more}', description)
+    legal_page(key, path, h1, lead, f'<div class="sp-16"></div><div class="prose">{inner}</div>{more}', description, extra)
 
 
 # terms, privacy and data deletion: need no javascript
@@ -3410,16 +3462,35 @@ def about_cards():
     return f'<section class="section"><div class="about-app">{cards([lists, words], 420, "raised")}</div></section>'
 
 
+# this website: what site.js and the looks add, said in plain html, so it's known even where they don't load
+WEBSITE_MORE = ("Any of them can be picked under Look, in your account. It installs as an app, on your Home Screen or "
+                "in your Dock, follows your device in light and dark, and is written by hand.")
+
+
+def website_section():
+    systems = "\n".join(f"<li><b>{e(system)}</b>: {e(', '.join(name for _, name, _ in looks))}</li>"
+                        for system, looks in LOOKS if system != "Automatic")
+    return section("website", "This website", "Each device's own look.", card(f"""<p>{e(WEBSITE_LINE)}</p>
+<ul>
+{systems}
+</ul>
+<p>{e(WEBSITE_MORE)}</p>
+{pill("Install the app", "/idealistic.app/#install", "soft", "s")}"""),
+                   "How this website looks on this device: like its own apps, like another system's or an older one, or plain.")
+
+
 record_page("/about/", "Company",
             f"{e(COMPANY)}<br><span>Registered in Estonia.</span>",
             f"{BRAND} is made by {e(COMPANY)}, a company registered in the Estonian Business Register.",
             "Company", "The official record.",
             [("Name", e(COMPANY)), ("Registry code", e(REGISTRY_CODE)), ("VAT number", VAT_NUMBER), ("Address", e(ADDRESS))],
             "View in the Estonian Business Register", COMPANY_DETAILS,
-            f"{COMPANY}, registry code {REGISTRY_CODE}, registered in Estonia, and {BRAND}, EU trademark no. {TRADEMARK_NUMBER}.",
-            f'<section class="section" id="trademark"><div class="prose">{trademark_card}</div></section>' + work_sections + about_cards(),
+            f"{COMPANY}, registry code {REGISTRY_CODE}, registered in Estonia, and {BRAND}, EU trademark no. {TRADEMARK_NUMBER}. "
+            "And how this website is made: each device's own look, an app to install, back to Internet Explorer 11.",
+            f'<section class="section" id="trademark"><div class="prose">{trademark_card}</div></section>' + website_section() + work_sections + about_cards(),
             "A dormant company: it holds our rights and helps us with online distribution, and isn't meant to be used "
-            "for taxes. Its VAT number has expired and is shown only to identify it.", key="company")
+            "for taxes. Its VAT number has expired and is shown only to identify it.", key="company",
+            extra=ld({"@graph": [ORGANIZATION, WEBSITE, {"@type": "AboutPage", "url": SITE + "/about/", "about": PUBLISHER, "isPartOf": {"@id": WEBSITE["@id"]}}]}))
 
 
 
@@ -3523,6 +3594,29 @@ DISCOUNT_NOTE = (f'Student, teacher, non-profit, open-source, creator, or the pr
                  f'we don\'t ask for proof.')
 
 
+DOREMI_ABOUT = (f"doremi.chat: meet people who share your interests. Write in WhatsApp, Telegram, Messenger, Instagram, "
+                f"Discord or on the web, and get replies right there. Made by {COMPANY}.")
+
+
+def plan_line(slug):
+    who, pros, cons, _ = CHARACTER[slug]
+    return f"idealistic.{slug}, {who}. Good at: " + ", ".join(x.lower() for x in pros) + ". Gives up: " + ", ".join(x.lower() for x in cons) + "."
+
+
+# for search engines: doremi.chat, where it runs (the web, installed on each device, and the messaging apps) and its
+# plans, free and the seven, each a month, without vat
+DOREMI_APP = {"@type": "WebApplication", "@id": SITE + "/#app", "name": "doremi.chat", "url": SITE + "/",
+              "description": DOREMI_ABOUT, "applicationCategory": "SocialNetworkingApplication",
+              "operatingSystem": ", ".join(["Web"] + [d for _, name, _, _ in INSTALL_DEVICES for d in name.split(" and ")] + list(APP_BRANDS)),
+              "browserRequirements": "A current Chrome, Edge, Firefox, Safari or Samsung Internet.",
+              "isAccessibleForFree": True, "image": SITE + "/assets/img/icon-600.png", "publisher": PUBLISHER,
+              "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "EUR", "description": FREE_LIMITS[0].upper() + FREE_LIMITS[1:] + "."}]
+              + [{"@type": "Offer", "name": f"idealistic.{s}", "url": f"{SITE}/idealistic.{s}/", "description": plan_line(s),
+                  "price": PLAN_PRICE, "priceCurrency": "EUR",
+                  "priceSpecification": {"@type": "UnitPriceSpecification", "price": PLAN_PRICE, "priceCurrency": "EUR",
+                                         "unitText": "month", "valueAddedTaxIncluded": False}} for s in PLANS]}
+
+
 def club_page(path, picked=None):
     picker = " ".join(pill(f"idealistic.{s}", f"/idealistic.{s}/", "solid" if s == picked else "soft", "s",
                            grad=f"g-{s}") for s in PLANS)
@@ -3549,7 +3643,8 @@ def club_page(path, picked=None):
          + section("glance", "At a glance", "Every limit, side by side.", glance())
          + discount_sections()
          + section("paying", "Paying", "How it works.", card(f"""<p class="muted">Prices are without VAT or sales tax: your country's is added at checkout, and if you buy for a business, you can enter your VAT number there to remove it. Plans renew every month until you cancel. One plan at a time: switching ends the one you had. If a plan ends, nothing is deleted: you just cannot add more until you are back under your limits.</p>
-{pill("What doremi.chat does", "/", "soft", icon_name="doremi")}""")))
+{pill("What doremi.chat does", "/", "soft", icon_name="doremi")}""")),
+         extra=ld(DOREMI_APP))
 
 
 club_page("/idealistic.club/")
@@ -4140,9 +4235,8 @@ chat = f"""<div id="chat" data-api="{API}" data-live>
 {CAPTCHA}
 </div>"""
 
-page("/", f"doremi.chat | {BRAND}",
-     f"doremi.chat: meet people who share your interests. Write in WhatsApp, Telegram, Messenger, Instagram, Discord or on the web, and get replies right there. Made by {COMPANY}.",
-     "doremi", gap(8) + chat, extra=APP_HEAD + ld({"@graph": [ORGANIZATION, {"@type": "WebSite", "name": "doremi.chat", "url": SITE + "/", "publisher": {"@type": "Organization", "name": COMPANY}}]}),
+page("/", f"doremi.chat | {BRAND}", DOREMI_ABOUT,
+     "doremi", gap(8) + chat, extra=APP_HEAD + ld({"@graph": [ORGANIZATION, WEBSITE, DOREMI_APP]}),
      scripts=("chat", "install", "radio"), also=("/doremi.chat/",), look="chat-page")
 
 # ---------- your account: its own page, the person at the top ----------
@@ -4258,7 +4352,7 @@ NOTE_TROUBLE_PAGES = {
 
 for _slug, (_title, _intro, _parts) in NOTE_TROUBLE_PAGES.items():
     page(f"/doremi.chat/notifications/{_slug}/", f"{re.sub('<[^>]+>', ' ', _title).split('  ')[0].strip()} · Notifications | doremi.chat",
-         re.sub("<[^>]+>", "", _intro)[:155], "doremi",
+         short_description(_intro), "doremi",
          hero(None, _title, _intro, pill("All about notifications", "/doremi.chat/notifications/", "soft", "s", "bell"))
          + section("how", "How", "Step by step.", cards([f"""<span class="title">{e(name)}</span>
 <ol>
@@ -4298,6 +4392,60 @@ page("/account/", f"Your account | {BRAND}",
 
 
 
-# the sitemap: every page that should be found
+# the sitemap: every page that should be found, with the day it last changed where we know it (news)
 (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                                  + "".join(f"  <url><loc>{SITE}{p}</loc></url>\n" for p in SITEMAP) + "</urlset>\n", encoding="utf-8")
+                                  + "".join(f"  <url><loc>{SITE}{p}</loc>" + (f"<lastmod>{LASTMOD[p]}</lastmod>" if p in LASTMOD else "")
+                                            + "</url>\n" for p in SITEMAP) + "</urlset>\n", encoding="utf-8")
+
+
+# ---------- llms.txt: who we are and every page, in plain markdown, for ai crawlers (llmstxt.org) ----------
+# made from the same data as the pages, so it never says more than they do. llms-full.txt adds the help answers, the
+# plans, the radio's stations and the news, written out
+def md_link(path):
+    return f"{SITE}{path}"
+
+
+# an answer's html as markdown: its paragraphs apart, its lists as lists
+def md_text(html):
+    blocks = re.sub(r"</p>|</ul>|</ol>|<br\s*/?>", "\x03", re.sub(r"<li[^>]*>", "\x02- ", html)).split("\x03")
+    return "\n\n".join("\n".join(x for x in map(plain_text, b.split("\x02")) if x) for b in blocks if plain_text(b))
+
+
+def md_page(path):
+    title, description = PAGES[path]
+    return f"- [{title.replace(f' | {BRAND}', '')}]({md_link(path)}): {description}"
+
+
+NEWS_PATHS = [f"/idealistic.news/{slug}/" for slug, *_ in NEWS]
+NAV_PATHS = [path for _, _, path in NAV if path in PAGES]
+llms = [f"# {BRAND}", "", f"> {plain_text(FAQ[0][1])}", "",
+        f"{COMPANY}, registered in Estonia under registry code {REGISTRY_CODE}, {ADDRESS}. {BRAND} is an EU trademark, "
+        f"no. {TRADEMARK_NUMBER}. Our address is {SITE}.", "",
+        "## Products and places", ""] + [md_page(p) for p in NAV_PATHS] + [
+        "", "## This website", "", WEBSITE_LINE, ""] + [
+        f"- {system}: {', '.join(name for _, name, _ in looks)}" for system, looks in LOOKS if system != "Automatic"] + [
+        "", WEBSITE_MORE, f"How to install it, device by device: {md_link('/idealistic.app/#install')}",
+        "", "## Contact", "",
+        f"- Email: {SEND_EMAIL}. We always reply from {REPLY_EMAIL}. {SUPPORT_NOTE}",
+        f"- [Help]({md_link('/idealistic.help/#contact')}): questions and answers, and writing to us",
+        f"- [Company record]({COMPANY_DETAILS}): {COMPANY} in the Estonian Business Register",
+        f"- [Trademark record]({TRADEMARK_URL}): {BRAND} at the EUIPO",
+        "", "## Pages", ""] + [md_page(p) for p in SITEMAP if p not in NAV_PATHS and p not in NEWS_PATHS] + [
+        f"- [Everything in one file]({md_link('/llms-full.txt')}): these pages' help answers, plans, radio stations and news, written out",
+        "", "## Optional", ""] + [md_page(p) for p in NEWS_PATHS if p in PAGES]
+(ROOT / "llms.txt").write_text("\n".join(llms) + "\n", encoding="utf-8")
+
+full = llms[:llms.index("## Pages")]
+full += ["## Club: the plans for doremi.chat", "",
+         f"Free: {FREE_LIMITS}.", ""] + [f"- €{PLAN_PRICE} a month: {plan_line(s)}" for s in PLANS] + ["", VAT_HINT, ""]
+full += ["## Help: questions and answers", ""]
+for q, a in FAQ:
+    full += [f"### {q}", "", md_text(a), ""]
+full += ["## Radio", "", PAGES["/radio/"][1], ""] + [f"- {s['name']}, {s['freq']}: {s['line']}" for s in RADIO["stations"]] + [""]
+full += ["## News", ""]
+for slug, date, title, summary, paragraphs in NEWS:
+    full += [f"### {title}", "", f"{news_date(date)}. {md_link(f'/idealistic.news/{slug}/')}", ""]
+    full += [line for p in paragraphs if "<form" not in p for line in (md_text(p), "")]
+full += ["## Pages", ""] + [md_page(p) for p in SITEMAP]
+(ROOT / "llms-full.txt").write_text("\n".join(full) + "\n", encoding="utf-8")
+assert "\x00" not in "".join(full)
