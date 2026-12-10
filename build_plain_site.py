@@ -550,6 +550,13 @@ ICONS["play"] = '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>'
 ICONS["pause"] = '<path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z" fill="currentColor"/>'
 ICONS["next"] = '<path d="M6 5.5v13l9-6.5z" fill="currentColor"/><path d="M18 5.5v13"/>'
 ICONS["prev"] = '<path d="M18 5.5v13l-9-6.5z" fill="currentColor"/><path d="M6 5.5v13"/>'
+# share, each system's own: apple's box with an arrow up, android's three dots, windows' arrow curving out of a box
+ICONS["share-apple"] = ('<path d="M8.5 9.5H7.5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1"/>'
+                        '<path d="M12 3.5v11M8.5 7 12 3.5 15.5 7"/>')
+ICONS["share-android"] = ('<circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/>'
+                          '<path d="m8.7 10.7 6.6-3.9M8.7 13.3l6.6 3.9"/>')
+ICONS["share-windows"] = ('<path d="M10 5.5H7a2.5 2.5 0 0 0-2.5 2.5v9A2.5 2.5 0 0 0 7 19.5h9a2.5 2.5 0 0 0 2.5-2.5v-2"/>'
+                          '<path d="M14.5 4.5h5v5"/><path d="M19.5 4.5c-5 .5-8.5 3.5-9 9"/>')
 for _i, (_icon, _, _) in enumerate(DOREMI_PRIVACY_LINES):
     ICONS[f"privacy{_i}"] = _icon
 # the apps' own logos (simple icons, cc0), filled: #b-<name>
@@ -812,6 +819,23 @@ a.btn, a.btn:visited {{ color: #ffffff; }}
 .round svg {{ display: block; width: 20px; height: 20px; margin: 10px auto; }}
 .round.plain {{ background: #dbdbdb; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }}
 .round.solid, .round.on {{ color: #ffffff; {gradient(GRADS["brand"], "135deg")} }}
+/* share: small and quiet, the word here (each look draws its own glyph instead: system.css, retro.css) */
+.share-part {{ display: inline-block; margin: 0; padding: 4px 10px; border: 0; border-radius: 999px; background: transparent; font: inherit; font-size: 13px; font-weight: 600; line-height: 18px; color: #2b3bd9; cursor: pointer; vertical-align: middle; }}
+.share-part:hover, .share-part:focus {{ background: #c4c4cc; }}
+.share-part .i {{ display: none; pointer-events: none; }}
+.share-part.corner {{ position: relative; z-index: 1; float: right; margin: -8px -12px 4px 8px; }}
+.section > .share-part {{ float: right; margin: -4px 0 0 8px; }}
+.hero .share-part {{ margin-left: -10px; }}
+/* on the radio's player: in its own colours */
+.tuner .share-part {{ color: inherit; }}
+.tuner .share-part:hover, .tuner .share-part:focus {{ background: transparent; text-decoration: underline; }}
+/* "link copied", for a moment, where there's no share sheet */
+.share-note {{ position: fixed; z-index: 960; left: 50%; bottom: 120px; width: 220px; margin-left: -110px; padding: 10px 0; border-radius: 999px; background: #1d1d1f; color: #ffffff; font-size: 14px; font-weight: 600; line-height: 20px; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }}
+.share-note.on {{ opacity: 1; }}
+/* the part a link leads to (#id), lit up for a moment */
+.shared-here {{ animation: shared 2.6s ease-out 1; }}
+.calm .shared-here {{ box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.55); }}
+@keyframes shared {{ 0%, 35% {{ box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.6); }} 100% {{ box-shadow: 0 0 0 4px rgba(79, 70, 229, 0); }} }}
 .chip {{ display: inline-block; border: 0; border-radius: 999px; padding: 7px 13px; margin: 3px 2px; font-size: 14px; line-height: 20px; white-space: nowrap; text-decoration: none; cursor: pointer; background: #d0d0d0; color: #0a0a0a; }}
 .chip code, .btn code, .forms code {{ display: inline; padding: 0; margin: 0; border: 0; background: transparent; color: inherit; font-size: inherit; line-height: inherit; }}
 .chip code {{ font-weight: 700; }}
@@ -1427,6 +1451,9 @@ a.link-row, a.link-row:visited {{ color: #0a0a0a; }}
 .station-words {{ flex: 1 1 auto; min-width: 0; }}
 .station .title {{ display: block; margin: 0; font-size: 17px; }}
 .station-now {{ display: block; margin-top: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }}
+.station-cell {{ position: relative; height: 100%; }}
+.station-cell .station {{ padding-right: 48px; }}
+.station-cell > .share-part.corner {{ position: absolute; top: 8px; right: 8px; float: none; margin: 0; }}
 .station-ring {{ display: none; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border: 3px solid; border-radius: {R_L}px; pointer-events: none; }}
 .station[aria-pressed="true"] .station-ring {{ display: block; }}
 /* playing: three little bars, moving */
@@ -1558,6 +1585,22 @@ def card(content, kind="", attrs="") -> str:
     return f'<div class="card{" " + kind if kind else ""}"{attrs}>\n{content}\n</div>'
 
 
+# share: one quiet button for each part worth sending to a friend (a plan, a station, a story, an answer), never more.
+# site.js opens the device's own share sheet, or copies the link where there's none. the link ends in the part's #id,
+# which opens it right there, lit up for a moment. the word here (plain, old browsers), each look its own glyph
+def share(what, line, href, corner=True, attrs=""):
+    """what: after Share, its name (Share this plan); line: the words that go with the link; href: /path/#id"""
+    return (f'<button type="button" class="share-part{" corner" if corner else ""}" data-share-part="{e(href)}" '
+            f'data-share-line="{e(line)}" aria-label="Share {e(what)}" title="Share"{attrs}>'
+            + "".join(icon(f"share-{k}", f"i share-{k}") for k in ("apple", "android", "windows"))
+            + '<span class="share-word">Share</span></button>')
+
+
+# a stable #id from words: lowercase, letters and digits, hyphens between, the first few words
+def slug_of(text, words=6):
+    return "-".join(re.findall(r"[a-z0-9]+", plain_text(text).lower().replace("’", "").replace("'", ""))[:words])
+
+
 def gap(h) -> str:
     return f'<div class="sp-{min(SPACES, key=lambda s: abs(s - h))}"></div>'
 
@@ -1621,11 +1664,13 @@ def hero(eyebrow, h1: str, lead: str, actions: str = "", center=False, art: str 
 </div>"""
 
 
-def section(sid, lab, title, body, lead=None):
+def section(sid, lab, title, body, lead=None, share_=""):
     intro = f'\n<p class="intro">{lead}</p>' if lead else ""
+    # a section worth sending as a whole: its share beside its label
+    share_ = share_ + "\n" if share_ else ""
     return f"""
 <section class="section" id="{sid}">
-{label(lab)}
+{share_}{label(lab)}
 <h2>{title} {CLICK_SPOT}</h2>{intro}
 {body}
 </section>
@@ -2169,7 +2214,7 @@ def latest_news(path=""):
     if path == "/idealistic.news/":
         return ""
     picks = [s for s in NEWS if f"/idealistic.news/{s[0]}/" != path][:3]
-    return section("latest", "News", "The latest from us.", cards([story(*s) for s in picks], 340)) if picks else ""
+    return section("latest", "News", "The latest from us.", cards([story(*s, shared=False) for s in picks], 340)) if picks else ""
 
 
 def footer(scripts=(), current="", path="", end="") -> str:
@@ -2406,8 +2451,10 @@ def read_time(*parts):
     return f"{max(1, round(words / 220))} min read"
 
 
-def story(slug, date, title, summary, paragraphs=()):
-    return f"""<span class="muted small"><time datetime="{e(date)}">{e(news_date(date))}</time> · {read_time(title, summary, *paragraphs)}</span>
+def story(slug, date, title, summary, paragraphs=(), shared=True):
+    # shared from the news' own list, not from the latest above every footer
+    sent = share("this story", title, f"/idealistic.news/{slug}/") if shared else ""
+    return f"""{sent}<span class="muted small"><time datetime="{e(date)}">{e(news_date(date))}</time> · {read_time(title, summary, *paragraphs)}</span>
 <span class="title"><a href="/idealistic.news/{e(slug)}/">{e(title)}</a></span>
 <p class="muted">{e(summary)}</p>
 {pill("Read the story", f"/idealistic.news/{slug}/", "page", "s", "arrow")}"""
@@ -2428,7 +2475,8 @@ for slug, date, title, summary, paragraphs in NEWS:
         "publisher": {"@type": "Organization", "name": COMPANY, "logo": {"@type": "ImageObject", "url": SITE + "/assets/img/icon-600.png"}}})
     page(f"/idealistic.news/{slug}/", f"{title} | {BRAND}", summary, "news",
          hero(f"{news_date(date)} · {read_time(title, summary, *paragraphs)}", e(title), e(summary)) + gap(16)
-         + '<div class="prose wide">' + card(f'<div class="story">{body}</div>' + pill("All news", "/idealistic.news/", "page", "s", "news")) + "</div>",
+         + '<div class="prose wide">' + card(share("this story", title, f"/idealistic.news/{slug}/") + f'<div class="story">{body}</div>'
+                                             + pill("All news", "/idealistic.news/", "page", "s", "news")) + "</div>",
          extra=article)
 
 for code, h1, lead in [
@@ -2513,7 +2561,8 @@ def rent_page(domain):
 {pill(f"See {d}", f"/shop/{d}/", "page", "s", "arrow")}""" for d in others], 420)
     page(f"/shop/{domain}/", f"A name on {domain} | {BRAND}",
          f"{domain}: {says} {NAME_FREE} {NAME_CLUB}", "shop",
-         hero("Shop", f'<span id="rent-top">{wrappable(domain)}</span><br><span>{e(what)}</span>', e(says))
+         hero("Shop", f'<span id="rent-top">{wrappable(domain)}</span><br><span>{e(what)}</span>', e(says),
+              share(domain, f"{domain}: {says}", f"/shop/{domain}/", False))
          + gap(8) + grid([card(form), card(who)], 420)
          + section("more", "Also", "Our other domains.", more), scripts=("rent",))
 
@@ -2524,7 +2573,7 @@ for _domain in RENTALS:
 page("/idealistic.shop/", f"Shop | {BRAND}", f"A name on one of our domains: {', '.join(RENTALS)}. {NAME_FREE}", "shop",
      hero(None, "Shop<br><span>A name of your own.</span>",
           f'A name on one of our domains, each for one thing. {NAME_FREE} Club gets all four, and more are &euro;{RENT_PRICE} a month. Everything else we sell is in <a href="/idealistic.help/#sales">Sales</a>.')
-     + section("domains", "Domains", "Pick a domain.", cards([f"""<span class="plan-name"><a href="/shop/{e(d)}/">{e(d)}</a></span>
+     + section("domains", "Domains", "Pick a domain.", cards([f"""{share(d, f"{d}: {NAME_USE[d][1]}", f"/shop/{d}/")}<span class="plan-name"><a href="/shop/{e(d)}/">{e(d)}</a></span>
 <p class="muted">{e(NAME_USE[d][1])}</p>
 <p class="muted small">{NAME_USE[d][0]}.{e(d)}</p>
 {pill("Get a name", f"/shop/{d}/", icon_name="arrow", label=f"Get a name on {d}")}""" for d in RENTALS], g="g4w")))
@@ -2600,6 +2649,13 @@ def station_button(s):
             f'<span class="station-ring" style="border-color: {s["colour"]}"></span></button>')
 
 
+# a station with its share beside it (a button can't hold another): the song playing on it goes in the words (site.js)
+def station_cell(s):
+    return (f'<div class="station-cell" id="{s["id"]}">{station_button(s)}'
+            + share(f'{s["name"]} {s["freq"]}', f'{s["name"]} {s["freq"]}, on Radio: {s["line"]}', f'/radio/#{s["id"]}',
+                    attrs=f' data-share-station="{s["id"]}"') + '</div>')
+
+
 def credits_list(s):
     rows = "".join(f'<li><cite>{e(t["title"])}</cite> by {e(t["artist"])}, from {e(t["album"])}. '
                    f'<a href="{e(t["license_url"])}"{NOOPENER}>{e(t["license"])}</a>, <a href="{e(t["source"])}"{NOOPENER}>source</a>.</li>'
@@ -2613,7 +2669,7 @@ tuner = f"""<div class="tuner" id="radio" data-src="{RADIO_SRC}">
 {presets()}
 <div class="tuner-now">
 <div class="tuner-words" aria-live="polite">
-<span class="tuner-station"><span id="radio-name">Pick a station</span> <span id="radio-freq"></span><span class="tuner-live" id="radio-live" hidden>Live</span></span>
+<span class="tuner-station"><span id="radio-name">Pick a station</span> <span id="radio-freq"></span><span class="tuner-live" id="radio-live" hidden>Live</span> {share("what's playing", "Radio: six stations of free music, playing live.", "/radio/", False, ' data-share-station=""')}</span>
 <span class="tuner-title" id="radio-title">Six stations, always on.</span>
 <span class="tuner-credit" id="radio-credit">Pick a station to tune in.</span>
 <div class="tuner-bar" aria-hidden="true"><span id="radio-progress"></span></div>
@@ -2629,7 +2685,7 @@ page("/radio/", f"Radio | {BRAND}",
           "Six stations of free music, playing live: everyone on a station hears the same song at the same moment. "
           "No ads, no hosts, a few notes between songs.")
      + tuner
-     + grid([station_button(s) for s in RADIO["stations"]], 340)
+     + grid([station_cell(s) for s in RADIO["stations"]], 340)
      + section("credits", "Credits", "Every song, and whose it is.",
                "".join(credits_list(s) for s in RADIO["stations"]),
                "Every song here is free to share: CC0, CC BY or public domain. Each plays from where it's kept.")
@@ -2702,7 +2758,9 @@ def discount_glance():
 def discount_sections():
     return (section("discounts", "Discounts", "Who they're for.", discount_cards,
                     "If one of these is you, take its code and enter it at checkout, on any plan. We don't ask for proof: "
-                    "checking would take far too long, and we trust you to tell the truth.")
+                    "checking would take far too long, and we trust you to tell the truth.",
+                    share("the discounts", "Discounts on every doremi.chat plan, for students, teachers, creators and more. No proof asked.",
+                          "/idealistic.club/#discounts", False))
             + section("discount-glance", "At a glance", "What each code saves, side by side.", discount_glance()
                       + '<p class="muted small">Prices without VAT. Content creators get their first month free, then 30% off.</p>')
             + section("other", "Something else", "Not on the list?",
@@ -2729,10 +2787,12 @@ sales_body = (pill("Talk to sales", "/idealistic.help/?subject=" + quote("Sales"
 {sales_names}""")], 420))
 
 # ---------- FAQ: one question open at a time (site.js closes the others) ----------
-faq_items = cards([f"""<details data-group="faq">
+FAQ_IDS = [slug_of(q) for q, _ in FAQ]
+assert len(set(FAQ_IDS)) == len(FAQ_IDS), "two questions with the same #id"
+faq_items = cards([f"""<details data-group="faq" id="{qid}">
 <summary>{e(q)}</summary>
-{a if a.startswith("<p>") else f"<p>{a}</p>"}
-</details>""" for q, a in FAQ], 380)
+{share("this answer", q, f"/idealistic.help/#{qid}")}{a if a.startswith("<p>") else f"<p>{a}</p>"}
+</details>""" for (q, a), qid in zip(FAQ, FAQ_IDS)], 380)
 # ---------- Work: sections of the company page (idealistic.work is gone) ----------
 work_sections = (
      section("work", "Work with us", "Engineers and email support.", cards([f"""{tile(name, grad, 52)}
@@ -2811,7 +2871,9 @@ def keeper_page():
          hero(None, "idealistic.chat<br><span>Keeps your groups on their topic.</span>",
               "For owners and admins of Telegram groups and Discord servers. Free for 5,000 messages a day.", add, art=tile("keeper", "keeper", 88))
          + '<p class="muted small">Not to be confused with <a href="/">doremi.chat</a>, for everyone: where you meet people who love what you love.</p>\n'
-         + section("how", "How it works", "Set a topic, and it's kept.", cards(steps, 340) + '<div class="sp-16"></div>' + more))
+         + section("how", "How it works", "Set a topic, and it's kept.", cards(steps, 340) + '<div class="sp-16"></div>' + more,
+                   share_=share("idealistic.chat", "idealistic.chat keeps your groups on their topic: Telegram groups and Discord servers.",
+                                "/idealistic.chat/#how", False)))
 
 
 keeper_page()
@@ -3361,7 +3423,8 @@ def plan_card(slug, picked):
     # no checkout yet: it says so, instead of a link that goes nowhere
     buy = (pill("Subscribe", CHECKOUT[slug], grad=f"g-{slug}", icon_name="arrow")
            if slug in CHECKOUT else '<span class="btn soon" aria-disabled="true">Soon</span>')
-    return f"""<span id="{slug}"></span>{badge(who)}{mark}
+    sent = share(f"idealistic.{slug}", f"idealistic.{slug}, {who}: a doremi.chat plan.", f"/idealistic.{slug}/#{slug}")
+    return f"""<span id="{slug}"></span>{sent}{badge(who)}{mark}
 <span class="plan-name ink-{slug}"><span class="plan-note bg-{slug}" title="Its note">{PLAN_NOTE[slug]}</span>idealistic.{slug}</span>
 <span class="price">{money(PLAN_PRICE)}</span> <span class="per"><span class="muted">a month + <span class="tax">VAT</span></span>{hint(VAT_HINT)}</span>
 <ul class="ticks">
@@ -3399,7 +3462,8 @@ def free_card():
         [f'<li><span class="tick pro" title="Good at">{icon("check")}</span>{e(x)}</li>' for x in pros]
         + [f'<li class="con-row"><span class="tick con" title="Gives up">&minus;</span>{e(x)}</li>' for x in cons]
         + [f'<li class="same-row"><span class="tick same" title="As free">&middot;</span>{e(x)}</li>' for x in same])
-    return f"""<span id="free"></span>{badge(who) if who else ""}
+    sent = share("FREE", "FREE: doremi.chat, and it costs nothing.", "/idealistic.club/#free")
+    return f"""<span id="free"></span>{sent}{badge(who) if who else ""}
 <span class="plan-name ink-free">FREE</span>
 <span class="price">{money("0")}</span> <span class="muted">always</span>
 <ul class="ticks">
@@ -3603,7 +3667,7 @@ APP_FIXES = [
 ]
 fix_rows = grid([card(f"""<details data-group="fixes" id="fix-{k}">
 <summary>{e(title)}</summary>
-<ol>
+{share("this fix", f"{title}: how to fix it, step by step.", f"/idealistic.app/#fix-{k}")}<ol>
 {NL.join(f"<li>{step}</li>" for step in steps)}
 </ol>
 </details>""") for k, title, steps in APP_FIXES], 380)
@@ -3616,7 +3680,8 @@ page("/idealistic.app/", f"idealistic.app | {BRAND}",
      + '<noscript><p class="status-warn">JavaScript is off: the checks need it, and so does the app. Turn it on in the browser\'s settings.</p></noscript>'
      + section("status", "For everyone", "Status.", cards(status_cards, 340) + gap(8)
                + '<p class="muted small" id="status-at" role="status"></p>',
-               "Not set up yet means it isn't on yet, so nothing's wrong.")
+               "Not set up yet means it isn't on yet, so nothing's wrong.",
+               share("the status", "Is it working? The status of everything our products rely on.", "/idealistic.app/#status", False))
      + section("device", "On this device", "This device and browser.",
                f'<div id="diag" data-api="https://{API_HOST}">'
                + '<p><button type="button" class="btn m solid" id="diag-fix" hidden>Fix it</button> '
@@ -3875,7 +3940,10 @@ example_bubble = ('<div class="msg" id="example" hidden><span class="meta">dorem
                   '<p class="muted small">Played for real: what doremi.chat answered, in a world of its own. The people are '
                   'examples, their words written by AI.</p><div class="example-lines" id="example-lines"></div><div class="sp-8"></div>'
                   + action("Another example", "soft", "s", None, ' id="example-next" hidden') + '</div></div>')
-signed_out = (plain_bubble(lesson(0, *LESSONS[0])) + example_bubble + release_bubble + plain_bubble(lesson(0, *LESSONS[-1]))
+# the welcome: doremi.chat itself, to share
+welcome_bubble = plain_bubble(lesson(0, *LESSONS[0])).replace(
+    '<div class="bubble lesson-card">', '<div class="bubble lesson-card">' + share("doremi.chat", "doremi.chat: meet people who love what you love.", "/"), 1)
+signed_out = (welcome_bubble + example_bubble + release_bubble + plain_bubble(lesson(0, *LESSONS[-1]))
               + f'''<div class="lesson" id="install" hidden><div class="msg"><span class="meta">doremi.chat</span><div class="bubble lesson-more">{this_device}<div class="sp-10"></div><p data-install hidden><button type="button" class="btn s solid">Install the app</button></p><details id="devices"><summary>How, on each device</summary>{device_cards}</details></div></div></div>''')
 
 # ---------- the tutorial, once you've started: every command, practised on your own account ----------
