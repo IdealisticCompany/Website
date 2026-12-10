@@ -1251,6 +1251,7 @@ html[data-os="windows"] .win-min[disabled], html[data-os="gnome"] .win-min[disab
   html[data-os] .ticks li.con-row, html[data-os] .ticks li.same-row, html[data-os] .status-state { color: var(--label2); }
   html[data-os] .status-state.up, html[data-os] .typer.ink-seat { color: #4ade80; }
   html[data-os] .status-state.down { color: #ff6b6b; }
+  html[data-os] .status-state.warn { color: #fbbf24; }
   /* a row that links somewhere: the system's dark fill, not the light grey */
   html[data-os] .link-row { background: var(--fill); color: var(--label); }
 }

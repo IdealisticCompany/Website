@@ -22,7 +22,8 @@
   var fixes = {}; // what Fix it does: a problem's key, and how
   var round = 0; // each Check again starts a new round: answers from an older one are dropped
 
-  // a row: its state (up, down, off, unknown), its words, and the link to its fix when it's a problem
+  // a row: its state (up, down, off, unknown, or warn: it works, but it's worth doing), its words, and the link to
+  // its fix when it's a problem (or to how, when it's worth doing)
   function set(key, state, words, fix) {
     var row = box.querySelector('[data-diag="' + key + '"]');
 
@@ -33,7 +34,10 @@
     var how = row.querySelector('a');
     badge.className = 'status-state ' + state;
     badge.textContent = words || {up: 'Working', down: 'Not working', off: 'Off', unknown: 'Can\'t check'}[state];
-    how.hidden = state !== 'down';
+    how.hidden = state !== 'down' && state !== 'warn';
+    // not installed but fine: the install steps for this device, just below
+    how.textContent = key === 'home' && state === 'warn' ? 'How to install' : 'How to fix';
+    how.setAttribute('href', key === 'home' && state === 'warn' ? '#install' : '#fix-' + key);
 
     if (fix && state === 'down') {
       fixes[key] = fix;
@@ -256,10 +260,10 @@
       // apple's websites send notifications only from the home screen
       set('home', 'down', 'Not on the Home Screen');
     } else {
-      set('home', 'off', 'In the browser, that\'s fine');
+      set('home', 'warn', 'Not installed yet');
     }
     if (!('Notification' in window)) {
-      set('notify', ios && !installed ? 'off' : 'down', ios && !installed ? 'From the Home Screen' : 'Not in this browser');
+      set('notify', ios && !installed ? 'warn' : 'down', ios && !installed ? 'From the Home Screen' : 'Not in this browser');
       set('push', 'off', '—');
       return;
     }

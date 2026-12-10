@@ -818,7 +818,8 @@ a.btn, a.btn:visited {{ color: #ffffff; }}
     + "".join(f"{', '.join(f'html[{at}={chr(34)}{o}{chr(34)}] .ink-{k}' for at, o in GREY_LOOKS)} {{ color: {c}; }}\n" for k, c in DEEP_INKS.items()) \
     + f"{', '.join(f'html[{at}={chr(34)}{o}{chr(34)}] [class*={chr(34)}ink-{chr(34)}]' for at, o in BLUE_LOOKS)} {{ color: inherit; }}\n" \
     + f"{', '.join(f'html[{at}={chr(34)}{o}{chr(34)}] {x}' for at, o in DARK_LOOKS for x in ('.ticks li.con-row', '.ticks li.same-row', '.status-state', '.msg .meta'))} {{ color: #b0b0b0; }}\n" \
-    + f"{', '.join(f'html[{at}={chr(34)}{o}{chr(34)}] .status-state.up' for at, o in DARK_LOOKS)} {{ color: #4ade80; }}\n" + f"""
+    + f"{', '.join(f'html[{at}={chr(34)}{o}{chr(34)}] .status-state.up' for at, o in DARK_LOOKS)} {{ color: #4ade80; }}\n" \
+    + f"{', '.join(f'html[{at}={chr(34)}{o}{chr(34)}] .status-state.warn' for at, o in DARK_LOOKS)} {{ color: #fbbf24; }}\n" + f"""
 /* words */
 .label {{ display: block; margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #000080; }}
 .label.muted {{ color: #343434; }}
@@ -1027,7 +1028,8 @@ code.promo {{ display: inline-block; padding: 2px 8px; border: 1px dashed #11632
 .pond-words.still .pond-crawl {{ position: static; margin: 0 auto; padding: 24px 0; text-align: center; transform: none; }}
 @media (max-width: 699px) {{ .pond-crawl {{ width: 88%; margin-left: -44%; }} .pond-head {{ font-size: 22px; }} .pond-text {{ font-size: 17px; }} }}
 .click-back {{ margin: 0 0 12px; }}
-/* status: a row each, its state on the right with a dot (green working, red down, gray not set up or not known) */
+/* status: a row each, its state on the right with a dot (green working, red down, yellow works but worth doing, gray
+   not set up or not known) */
 .status-list {{ margin: 8px 0 0; padding: 0; list-style: none; }}
 .status-list li {{ overflow: hidden; padding: 8px 0; border-top: 1px solid #c4c4c4; font-size: 15px; }}
 .status-list li:first-child {{ border-top: 0; }}
@@ -1037,6 +1039,8 @@ code.promo {{ display: inline-block; padding: 2px 8px; border: 1px dashed #11632
 .status-state.up:before {{ background: #1fae4b; }}
 .status-state.down {{ color: #a11616; font-weight: 700; }}
 .status-state.down:before {{ background: #e5262f; }}
+.status-state.warn {{ color: #6b4a00; }}
+.status-state.warn:before {{ background: #f5b301; }}
 /* the warning on every page when something's down (site.js) */
 .status-warn {{ margin: 12px 0 0; padding: 10px 16px; border-radius: {R_M}px; background: #f3dcae; color: #3d2600; font-size: 14px; }}
 /* its link in its own dark brown, whatever the look's link colour */
