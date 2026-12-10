@@ -1375,7 +1375,8 @@ a.link-row, a.link-row:visited {{ color: #0a0a0a; }}
 .link-row .tile {{ flex: none; margin-right: 14px; }}
 .link-row .title {{ margin: 0; font-size: 17px; }}
 
-/* radio: the set itself, dark whatever the look, its dial lit warm, the needle red */
+/* radio: the set itself, dark, its dial lit warm, the needle red (the plain look's: the others are their own music
+   players, native/radio.css) */
 .tuner {{ margin: 8px 0 20px; padding: 18px; border-radius: {R_L}px; color: #f5f5f7; background: #141418; background: linear-gradient(180deg, #26262d, #101014); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 30px rgba(0, 0, 0, 0.18); }}
 .dial {{ position: relative; height: 66px; margin: 0 0 16px; overflow: hidden; border-radius: {R_M}px; background: #2a2116; background: linear-gradient(180deg, #3b2e1c, #1b150d); box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.65); }}
 .dial-tick {{ position: absolute; bottom: 8px; width: 1px; height: 7px; margin-left: -1px; background: #8a7552; }}
@@ -1868,8 +1869,9 @@ APP_CSS = [("/doremi.chat/", "chat"), ("/sheer.wtf/", "sheer"), ("/idealistic.cl
 
 
 # each family's finishing touches, last, so they have the final word on their own looks: what makes every page feel
-# its system's own (apple's, android's, windows', linux's, tvs', and the older phones' and computers')
-NATIVE_CSS = ["apple", "android", "windows", "linux", "tv", "retro-phones", "retro-desktops"]
+# its system's own (apple's, android's, windows', linux's, tvs', and the older phones' and computers'). then the radio
+# as each one's own music player would show it, on every page since its little player follows you
+NATIVE_CSS = ["apple", "android", "windows", "linux", "tv", "retro-phones", "retro-desktops", "radio"]
 
 
 def app_css(path: str) -> str:
