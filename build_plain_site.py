@@ -1527,6 +1527,7 @@ a.link-row, a.link-row:visited {{ color: #0a0a0a; }}
 /* the genres by name: small, its own line, one line only */
 .station-genres {{ display: block; margin-top: 2px; overflow: hidden; color: #3f3f46; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }}
 .station-cell {{ position: relative; height: 100%; }}
+img.vagdedes {{ display: block; width: 120px; height: 120px; margin: 0 auto; border-radius: 28px; -ms-interpolation-mode: nearest-neighbor; image-rendering: pixelated; }}
 .station-cell .station {{ padding-right: 48px; }}
 .station-cell > .share-part.corner {{ position: absolute; top: 8px; right: 8px; float: none; margin: 0; }}
 .station-ring {{ display: none; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border: 3px solid; border-radius: {R_L}px; pointer-events: none; }}
@@ -2356,7 +2357,7 @@ def footer(scripts=(), current="", path="", end="") -> str:
 <nav class="foot-links" aria-label="More"><ul class="foot-list">{links(FOOT_NAV)}</ul><ul class="foot-list">{links(LEGAL_NAV)}</ul></nav>
 <p>&copy; {YEAR} {e(COMPANY)}, a private limited company registered in Estonia under registry code {REGISTRY_CODE}, {e(ADDRESS)}. All rights reserved.</p>
 <p>{BRAND} is a trademark of {e(COMPANY)}, registered with the European Union Intellectual Property Office under no. {TRADEMARK_NUMBER}.</p>
-<p>In tribute to our creator: <a href="https://vagdedes.com"{NOOPENER}>Spartan AntiCheat</a>.</p>
+<p>In tribute to <a href="/vagdedes/">our creator</a>: <a href="https://vagdedes.com"{NOOPENER}>Spartan AntiCheat</a>.</p>
 <p>This website takes each device's own look, installs as an app, and works back to Internet Explorer 11: <a href="/about/#website">how</a>.</p>
 </div>
 </footer>
@@ -2666,6 +2667,57 @@ page(CONNECTED_PATH, f"doremi.chat and sheer.wtf | {BRAND}",
      hero(None, "doremi.chat and sheer.wtf<br><span>Connected.</span>",
           f"Two products by {BRAND}, one account. sheer.wtf is coming soon.", center=True)
      + section("how", "How", "What connects them.", card(connected_list(CONNECTED))))
+
+# ---------- vagdedes: the one who makes it, in his own words ----------
+# his voice: plain, short, honest. his github picture, pixels kept sharp
+VAGDEDES = [
+    ("name", "The name.", [
+        "I was always a realist. My idealistic father made me move between two worlds: reality and pure ideas.",
+        f"That's where the name {BRAND} comes from.",
+    ]),
+    ("spartan", "Where I started.", [
+        "I taught myself to program, more than ten years ago.",
+        "My first product was Spartan AntiCheat, an anti-cheat for Minecraft servers. It sold over 15,000 times around "
+        "the world, and I answered over 100,000 support messages myself.",
+        "That's why support here is answered by humans.",
+    ]),
+    ("adhd", "ADHD.", [
+        "I have ADHD. idealistic.click is water you click or tap to make ripples: it helped me deal with it.",
+        "I build with it, not against it.",
+    ]),
+    ("buffett", "Trajectory over speed.", [
+        "To Warren Buffett, the trajectory always mattered more than the speed. His website was always plain HTML.",
+        Raw('So this website\'s CSS is plain, and works even in the oldest browsers. '
+            '<a href="/idealistic.news/warren-buffett-in-our-design/">His story, in how this website is made</a>.'),
+    ]),
+    ("why", f"Why {BRAND}.", [
+        "I want people to meet over what they love, and to keep what they write theirs.",
+        "I'm not letting abusers in. They do it, we catch them, and if we don't, the experience is so bad that they "
+        "never come back.",
+    ]),
+    ("work", "How I work.", [
+        "One person, with AI. Ideas come fast and I work in bursts, but every detail is checked before it goes out.",
+    ]),
+    ("never", "What I won't do.", [
+        "No ads. No selling your data. No fake people: an AI here is always marked as one. No abusers.",
+    ]),
+]
+VAGDEDES_LINKS = [("vagdedes.com", "https://vagdedes.com"), ("GitHub", "https://github.com/vagdedes"),
+                  ("X: @idealisticHQ", "https://x.com/idealisticHQ"), ("Instagram: idealistic.company", "https://www.instagram.com/idealistic.company/")]
+
+
+def vagdedes_part(said):
+    return "".join(f"<p>{s if isinstance(s, Raw) else e(s)}</p>" for s in said)
+
+
+page("/vagdedes/", f"Vagdedes | {BRAND}",
+     f"Vagdedes, who makes {BRAND}: a realist with an idealistic father, self-taught, the maker of Spartan AntiCheat.",
+     "",
+     hero(None, f"Vagdedes<br><span>I make {BRAND}.</span>", "A realist, raised by an idealist.", center=True,
+          art='<img class="vagdedes" src="/assets/img/vagdedes.png" width="120" height="120" alt="Vagdedes">')
+     + cards([f'<span class="title">{e(title)}</span><div class="prose">{vagdedes_part(said)}</div>' for _, title, said in VAGDEDES], 340)
+     + '<div class="sp-16"></div>'
+     + card('<span class="title">Where to find me</span><p>' + " · ".join(f'<a href="{e(u)}"{NOOPENER}>{e(t)}</a>' for t, u in VAGDEDES_LINKS) + "</p>"))
 
 # ---------- sheer.wtf: coming soon, next to doremi.chat ----------
 for key, name, _ in [item for item in NAV if item[1] in COMING_SOON]:
@@ -3585,7 +3637,7 @@ def about_cards():
     lists = f'<nav class="foot-links" aria-label="More"><ul class="foot-list">{links(FOOT_NAV)}</ul><ul class="foot-list">{links(LEGAL_NAV)}</ul></nav>'
     words = (f"<p>&copy; {YEAR} {e(COMPANY)}, a private limited company registered in Estonia under registry code {REGISTRY_CODE}, {e(ADDRESS)}. All rights reserved.</p>\n"
              f"<p>{BRAND} is a trademark of {e(COMPANY)}, registered with the European Union Intellectual Property Office under no. {TRADEMARK_NUMBER}.</p>\n"
-             f'<p>In tribute to our creator: <a href="https://vagdedes.com"{NOOPENER}>Spartan AntiCheat</a>.</p>')
+             f'<p>In tribute to <a href="/vagdedes/">our creator</a>: <a href="https://vagdedes.com"{NOOPENER}>Spartan AntiCheat</a>.</p>')
     return f'<section class="section"><div class="about-app">{cards([lists, words], 420, "raised")}</div></section>'
 
 

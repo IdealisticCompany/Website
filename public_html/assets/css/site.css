@@ -934,6 +934,7 @@ a.link-row, a.link-row:visited { color: #0a0a0a; }
 /* the genres by name: small, its own line, one line only */
 .station-genres { display: block; margin-top: 2px; overflow: hidden; color: #3f3f46; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
 .station-cell { position: relative; height: 100%; }
+img.vagdedes { display: block; width: 120px; height: 120px; margin: 0 auto; border-radius: 28px; -ms-interpolation-mode: nearest-neighbor; image-rendering: pixelated; }
 .station-cell .station { padding-right: 48px; }
 .station-cell > .share-part.corner { position: absolute; top: 8px; right: 8px; float: none; margin: 0; }
 .station-ring { display: none; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border: 3px solid; border-radius: 20px; pointer-events: none; }
