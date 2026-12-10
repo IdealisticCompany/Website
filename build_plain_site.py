@@ -3534,6 +3534,7 @@ APP_FIXES = [
         "On iPhone and iPad, notifications come only from the Home Screen: see Install above, "
         f"or <a href=\"{NOTES}iphone/\">step by step</a>."]),
     ("notify", "Notifications are blocked here", [
+        "In a private or incognito window? Notifications don't work there (Chrome turns them down by itself): open doremi.chat in a normal window.",
         f"The browser remembers a no for this website until you allow them again: <a href=\"{NOTES}blocked/\">how, in each browser</a>.",
         f"Some browsers and devices can't show them at all: <a href=\"{NOTES}browser/\">which ones</a>."]),
     ("push", "Allowed, but not connected (fixed by itself)", [
@@ -4054,7 +4055,7 @@ NOTE_TROUBLE_PAGES = {
     "browser": ("This browser<br><span>Can't, or won't.</span>",
                 "Some devices and browsers can't receive web notifications, and some are set not to. Which one is yours?",
                 [("Inside an app", ["Instagram, Facebook, TikTok, Telegram and other apps open links in a browser of their own, which can't show notifications.", "Tap ⋯ (or Share) and choose Open in Safari, or Open in Chrome."]),
-                 ("A private window", ["Private and incognito windows forget everything when they close, notifications too.", "Open doremi.chat in a normal window."]),
+                 ("A private window", ["Private and incognito windows forget everything when they close, notifications too, and Chrome turns them down there by itself.", "Open doremi.chat in a normal window."]),
                  ("Brave", ["Open Settings, then Privacy and security.", "Turn on Use Google services for push messaging, then restart Brave."]),
                  ("Site data blocked", ["If the browser blocks cookies and site data for every website, it can't keep notifications either.", "Allow site data for idealistic.company in the browser's settings."]),
                  ("An old browser", ["Internet Explorer and old versions of others can't show them.", "Use a current Chrome, Edge, Firefox, Safari or Samsung Internet."]),
