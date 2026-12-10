@@ -110,7 +110,7 @@
   }
   if (apple && !homeScreen) {
     // iphone and ipad only show notifications from the home screen
-    what.textContent = 'Tap Share, then Add to Home Screen. Open doremi.chat from your Home Screen and turn them on there.';
+    what.textContent = 'Tap Share, then Add to Home Screen. Open iDEALISTIC® from your Home Screen and turn them on there.';
     return;
   }
   if (!canPush) {

@@ -340,7 +340,7 @@ VAT_HINT = ("Prices are without VAT or sales tax. Your country's is added at che
 INSTALL_DEVICES = [
     ("iphone", "iPhone and iPad", "Safari, Chrome, Firefox, Edge",
      ["Tap Share, then Add to Home Screen.",
-      "Open doremi.chat from your Home Screen and sign in.",
+      "Open iDEALISTIC® from your Home Screen and sign in.",
       "Tap the bell at the top, then Turn on notifications, and allow them."]),
     ("android", "Android", "Chrome, Firefox, Edge, Samsung Internet",
      ["Sign in on doremi.chat.", "Tap the bell at the top, then Turn on notifications, and allow them."]),
@@ -548,13 +548,14 @@ AI_PRODUCTS = [
 # a field nothing else draws on: grammarly, 1password, lastpass, bitwarden, dashlane
 QUIET_FIELD = (' autocomplete="off" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false"'
                ' data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"')
-# the app, offered on every page (its scope is all of them), so the browser can install or open it from anywhere
+# the app, offered on every page (its scope is all of them), so the browser can install or open it from anywhere.
+# it's all of ours, so it's called iDEALISTIC® (the manifest's long name says what's in it), its id unchanged
 APP_LINK = ('    <link rel="manifest" href="/doremi.chat/manifest.webmanifest">\n'
             '    <meta name="apple-mobile-web-app-capable" content="yes">\n'
-            '    <meta name="mobile-web-app-capable" content="yes">\n')
+            '    <meta name="mobile-web-app-capable" content="yes">\n'
+            '    <meta name="apple-mobile-web-app-title" content="iDEALISTIC®">\n')
 APP_HEAD = (APP_LINK +
-            '    <meta name="google" content="notranslate">\n'
-            '    <meta name="apple-mobile-web-app-title" content="doremi.chat">\n')
+            '    <meta name="google" content="notranslate">\n')
 
 
 def _inner(svg: str) -> str:
@@ -3780,7 +3781,7 @@ diag_cards = [f"""<span class="title">{e(name)}</span>
 APP_INSTALL = [
     ("iphone", "iPhone and iPad", ["Open doremi.chat in Safari (or Chrome, Edge or Firefox, from iOS 17).",
                                    "Tap Share, then Add to Home Screen, then Add.",
-                                   "Open doremi.chat from its icon on your Home Screen, and sign in: it's separate from the browser."]),
+                                   "Open iDEALISTIC® from its icon on your Home Screen, and sign in: it's separate from the browser."]),
     ("android", "Android", ["Open doremi.chat in Chrome.", "Tap ⋮, then Add to Home screen, then Install.",
                             "Samsung Internet: tap ≡, then Add page to, then Home screen."]),
     ("mac", "Mac", ["Safari: open doremi.chat, then File, then Add to Dock.",
@@ -4358,7 +4359,7 @@ NOTE_TROUBLE_PAGES = {
                "16.4 on. It takes a minute, once.",
                [("Up to date", ["Settings, then General, then Software Update: 16.4 or later."]),
                 ("On your Home Screen", ["Open doremi.chat in Safari (or Chrome, Edge or Firefox, from iOS 17).", "Tap Share, then Add to Home Screen, then Add."]),
-                ("From there", ["Open doremi.chat from its icon on your Home Screen, and sign in: it's separate from the browser.", "Tap the bell at the top, then Turn on notifications, and Allow."]),
+                ("From there", ["Open iDEALISTIC® from its icon on your Home Screen, and sign in: it's separate from the browser.", "Tap the bell at the top, then Turn on notifications, and Allow."]),
                 ("Later", ["To turn them off: Settings, then Notifications, then doremi.chat."])]),
     "browser": ("This browser<br><span>Can't, or won't.</span>",
                 "Some devices and browsers can't receive web notifications, and some are set not to. Which one is yours?",
