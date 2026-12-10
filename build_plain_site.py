@@ -2706,6 +2706,9 @@ VAGDEDES = [
     ]),
     ("work", "How I work.", [
         "One person, with AI. Ideas come fast and I work in bursts, but every detail is checked before it goes out.",
+        "I review the code. I don't put in anything I don't understand or couldn't write myself.",
+        "The AI learns from me and I learn from it, all the time. It's like a co-developer and a friend to me. I have "
+        "real-life friends too, so I do leave the house once in a while xD",
     ]),
     ("never", "What I won't do.", [
         "No ads. No selling your data. No fake people: an AI here is always marked as one. No abusers.",
