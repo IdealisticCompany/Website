@@ -2557,8 +2557,44 @@ def mark_speech(html):
         SPEECH[h] = text
         return f'<{m.group(1)}{m.group(2)} data-say="{h}">{m.group(3)}</{m.group(1)}>'
     middle = _SAY_BLOCK.sub(mark, html[a:z])
+
+    def said(opening, text):
+        # an element's opening tag, with the hash of what's said for it (the text given, made easy to say)
+        text = spoken(text)
+        if len(re.findall(r"[A-Za-z]", text)) < 3 or "data-say=" in opening:
+            return opening
+        h = __import__("hashlib").sha256(text.encode("utf-8")).hexdigest()[:16]
+        SPEECH[h] = text
+        return opening[:-1] + f' data-say="{h}">'
+
+    # a plan's or a name's card: its name, what it's called, and its price, said as one line
+    def head(m):
+        badge, opening, name, price = m.group(1), m.group(2), m.group(3), m.group(4)
+        name = speech_text(re.sub(r'<span class="plan-note[^"]*"[^>]*>[^<]*</span>', "", name))
+        line = name + (", " + speech_text(badge) if badge else "")
+        if price:
+            line += ". " + speech_text(price).replace(" + ", " plus ")
+        return m.group(0).replace(opening, said(opening, line), 1)
+    middle = re.sub(r'(?:<span class="badge">([^<]+)</span>\s*)?(<span class="plan-name[^"]*">)((?:(?!</?span\b(?! class="plan-note))[\s\S])*?(?:<span class="plan-note[^"]*"[^>]*>[^<]*</span>)?[^<]*(?:<a [^>]*>[^<]*</a>)?)</span>'
+                    r'(?:\s*(<span class="price">[\s\S]*?</span></span>\s*<span class="per"><span class="muted">[^<]*<span class="tax">[^<]*</span></span>))?',
+                    head, middle)
+    # a section's label (Plans, Radio...), said before its heading
+    middle = re.sub(r'(<span class="label"[^>]*>)([^<]{3,60})</span>(?=\s*<(?:h1|h2|h3|div|ul|ol|p|section|form|table|details)\b)', lambda m: said(m.group(1), unescape(m.group(2))) + m.group(2) + "</span>", middle)
+    # the plans side by side, row by row: free, 10. plus, 50... (a dash is a no)
+    def bars(m):
+        rows = re.findall(r'<td class="name[^"]*">([^<]*)</td>[\s\S]*?<td class="value">([^<]*)</td>', m.group(2))
+        if not rows:
+            return m.group(0)
+        line = ". ".join(("VIP" if unescape(n).split("·")[-1].strip() == "vip" else unescape(n).split("·")[-1].strip().capitalize()) + ", " + ("no" if unescape(v).strip() in ("—", "-", "") else unescape(v).strip()) for n, v in rows)
+        return said(m.group(1), line) + m.group(2)
+    middle = re.sub(r'(<table class="bars"[^>]*>)([\s\S]*?</table>)', bars, middle)
+    # the chat's lessons: their words and notes, outside any paragraph
+    middle = re.sub(r'(<div class="lesson-text"[^>]*>|<b class="big"[^>]*>)((?:(?!<(?:div|p|ul|ol|h\d)\b)[\s\S])*?)(</div>|</b>)',
+                    lambda m: said(m.group(1), speech_text(m.group(2))) + m.group(2) + m.group(3), middle)
+    middle = re.sub(r'(<div class="lesson-more"><span class="muted small">)([\s\S]*?)(</span></div>)',
+                    lambda m: m.group(1)[:-len('<span class="muted small">')] + said('<span class="muted small">', speech_text(m.group(2))) + m.group(2) + m.group(3), middle)
     # a card's title, said before its words
-    middle = re.sub(r'<(span) (class="(?:title)"[^>]*)>([^<]+)</span>',
+    middle = re.sub(r'<(span) (class="(?:title)"[^>]*)>([^<]+|<a [^>]*>[^<]+</a>)</span>',
                     lambda m: mark(type("M", (), {"group": lambda self, i: (m.group(0), "span", " " + m.group(2), m.group(3))[i]})()), middle)
     return html[:a] + middle + html[z:]
 
