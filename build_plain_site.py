@@ -3381,8 +3381,8 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
              "<strong>Reports and actions on accounts:</strong> as long as needed for safety and to answer appeals.",
              "<strong>Request logs:</strong> 30 days, then deleted, sooner if they grow too large. They expire on their "
              "own, also after you delete your account. For yours, email us.",
-             "<strong>Safety records:</strong> up to 7 years, also after you delete your account, as disputes and "
-             "claims can come that late.",
+             "<strong>Safety records:</strong> 3 years, also after you delete your account, as disputes and claims "
+             "can come that late; for an account closed for harm, 7 years.",
              "<strong>Website technical data:</strong> briefly, by Cloudflare, for security."),
           "When you delete your account, we delete it and everything linked to it within 30 days, including the "
           "messages you posted in channels, except the safety records and what the law requires us to keep.",
