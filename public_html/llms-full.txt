@@ -165,6 +165,16 @@ Radio: seventeen stations of free music, playing live. Classical, funk, jazz, re
 
 ## News
 
+### sheer.wtf is launching soon
+
+10 December 2026. https://idealistic.company/idealistic.news/sheer-wtf-launching-soon/
+
+sheer.wtf is our next product, on its way, next to doremi.chat. You will find it here when it is ready.
+
+A few are trying a preview already.
+
+More on sheer.wtf. We will announce the launch date here soon.
+
 ### idealistic.chat is launching soon
 
 9 December 2026. https://idealistic.company/idealistic.news/idealistic-chat-launching-soon/
@@ -226,6 +236,7 @@ We will announce the launch date here soon.
 ## Pages
 
 - [News](https://idealistic.company/idealistic.news/): News and announcements from iDEALISTIC®.
+- [sheer.wtf is launching soon](https://idealistic.company/idealistic.news/sheer-wtf-launching-soon/): A new product by iDEALISTIC®, on its way, next to doremi.chat. The launch date comes soon.
 - [idealistic.chat is launching soon](https://idealistic.company/idealistic.news/idealistic-chat-launching-soon/): For owners and admins: keeps your Telegram groups and Discord servers on their topic. Free for 5,000 messages a day.
 - [Warren Buffett, in how this website is made](https://idealistic.company/idealistic.news/warren-buffett-in-our-design/): Plain CSS, so this website works even in the oldest browsers: to him, the trajectory always mattered more than the speed.
 - [Shop is launching soon](https://idealistic.company/idealistic.news/shop-launching-soon/): Rent a name of your own on one of our domains: a website, a page and an email address, for one small price.

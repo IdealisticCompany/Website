@@ -193,6 +193,11 @@ class Raw(str):
 
 
 NEWS = [
+    ("sheer-wtf-launching-soon", "2026-12-10", "sheer.wtf is launching soon",
+     "A new product by iDEALISTIC®, on its way, next to doremi.chat. The launch date comes soon.",
+     ["sheer.wtf is our next product, on its way, next to doremi.chat. You will find it here when it is ready.",
+      "A few are trying a preview already.",
+      Raw('More on <a href="/sheer.wtf/">sheer.wtf</a>. We will announce the launch date here soon.')]),
     ("idealistic-chat-launching-soon", "2026-12-09", "idealistic.chat is launching soon",
      "For owners and admins: keeps your Telegram groups and Discord servers on their topic. Free for 5,000 messages a day.",
      ["idealistic.chat is our next product, for owners and admins: it keeps your Telegram groups and Discord servers on their topic.",
@@ -4163,20 +4168,30 @@ page("/idealistic.help/", f"Help | {BRAND}",
 # ---------- status: is everything we rely on working (on idealistic.app's page, above the device's checks). checked when the page opens (status.js asks the backend's
 # /status, which checks at most once a minute), not watched live. site.js's warning uses the same keys (with its own
 # words for each): a new check needs a line there too ----------
+# grouped by what runs, not by product: products are one row each, from NAV, so a product added or taken away
+# changes the page by itself. a new product needs its checks here (the build stops until it has them), one coming
+# soon says so. a row with more than one check shows the worst of them
+PRODUCT_CHECKS = {"doremi": ["matching", "ai"], "keeper": ["telegram", "gateway"], "club": ["plans"], "shop": ["api", "plans"],
+                  "ai": ["ai"], "radio": ["radio"]}
+STATUS_SKIP = OFF_NAV | {"app"}  # not products: news, help, click, and this page itself
+_missing = [name for key, name, _ in NAV if key not in STATUS_SKIP and key not in PRODUCT_CHECKS and name not in COMING_SOON]
+assert not _missing, f"the status page needs checks for {_missing} (PRODUCT_CHECKS)"
 STATUS_GROUPS = [
     ("Everything", "What all of it runs on.", [("api", "The backend"), ("site", "Our website"), ("plans", "Payments"),
                                                 ("email", "Emails"), ("captcha", "The spam check")]),
-    ("Apps", "Where doremi.chat and idealistic.chat reach you.", [("whatsapp", "WhatsApp"), ("telegram", "Telegram"),
-                                                                  ("messenger", "Messenger"), ("instagram", "Instagram"), ("discord", "Discord")]),
-    ("doremi.chat", "Meeting people.", [("matching", "Matching people"), ("ai", "Ibot and AI answers")]),
-    ("idealistic.chat", "Keeping groups on their topic.", [("telegram", "Telegram groups"), ("gateway", "Discord servers")]),
-    ("Radio", f"{RADIO_COUNT_UP} stations.", [("radio", "The music")]),
-    ("Signing in", "With another account.", [("signin-google", "Google"), ("signin-microsoft", "Microsoft"), ("signin-apple", "Apple"),
-                                             ("signin-discord", "Discord"), ("signin-telegram", "Telegram")]),
+    ("Products", "Each of ours.", [(" ".join(PRODUCT_CHECKS[key]) if key in PRODUCT_CHECKS else "", name)
+                                    for key, name, _ in NAV if key not in STATUS_SKIP]),
+    ("Apps", "Where we reach you.", [("whatsapp", "WhatsApp"), ("telegram", "Telegram"), ("messenger", "Messenger"),
+                                     ("instagram", "Instagram"), ("discord", "Discord")]),
+    ("Signing in", "With another account, or a message from an app.", [("signin-google", "Google"), ("signin-microsoft", "Microsoft"),
+                                                                       ("signin-apple", "Apple"), ("signin-discord", "Discord"),
+                                                                       ("signin-telegram", "Telegram"), ("whatsapp", "A WhatsApp message"),
+                                                                       ("instagram", "An Instagram message"), ("messenger", "A Messenger message")]),
 ]
 status_cards = [f"""<span class="title">{e(name)}</span>
 <p class="muted small">{e(lead)}</p>
-<ul class="status-list">{"".join(f'<li data-check="{k}"><span>{e(label)}</span> <span class="status-state">Checking…</span></li>' for k, label in rows)}</ul>"""
+<ul class="status-list">{"".join(f'<li data-check="{k}"><span>{e(label)}</span> <span class="status-state">Checking…</span></li>' if k
+                                  else f'<li><span>{e(label)}</span> <span class="status-state">Coming soon</span></li>' for k, label in rows)}</ul>"""
                 for name, lead, rows in STATUS_GROUPS]
 
 # ---------- idealistic.app: is it working? first for everyone (the status, status.js), then on this device: app.js checks this browser, and the backend where it

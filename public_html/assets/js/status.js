@@ -8,22 +8,34 @@
   var api = 'https://api.doremi.chat';
   var at = document.getElementById('status-at');
 
-  function set(key, state) {
-    var rows = document.querySelectorAll('[data-check="' + key + '"] .status-state');
-    var i;
+  // each row names one check or more (a product's, split by spaces): it shows the worst of them. not set up only
+  // counts when all of them are
+  var states = {};
+  var WORST = ['down', 'unknown', 'up', 'off'];
 
-    for (i = 0; i < rows.length; i++) {
-      rows[i].className = 'status-state ' + state;
-      rows[i].textContent = SAYS[state] || SAYS.unknown;
-    }
+  function set(key, state) {
+    states[key] = state;
   }
 
   function all(state) {
+    states = {};
+    states['*'] = state;
+  }
+
+  function show() {
     var rows = document.querySelectorAll('[data-check]');
-    var i;
+    var i, j, keys, state, s, out;
 
     for (i = 0; i < rows.length; i++) {
-      set(rows[i].getAttribute('data-check'), state);
+      keys = rows[i].getAttribute('data-check').split(' ');
+      state = null;
+      for (j = 0; j < keys.length; j++) {
+        s = states[keys[j]] || states['*'] || 'unknown';
+        if (state === null || WORST.indexOf(s) < WORST.indexOf(state)) state = s;
+      }
+      out = rows[i].getElementsByTagName('span')[1];
+      out.className = 'status-state ' + state;
+      out.textContent = SAYS[state] || SAYS.unknown;
     }
   }
 
@@ -55,12 +67,14 @@
     }
     set('api', 'up');
     set('site', 'up');
+    show();
     at.textContent = 'Checked at ' + time(body.at || new Date().getTime()) + '. Open this page again to check again.';
   };
   xhr.onerror = xhr.ontimeout = function () {
     all('unknown');
     set('api', 'down');
     set('site', 'up');
+    show();
     at.textContent = 'The backend didn\'t answer, so the rest can\'t be checked from here right now.';
   };
   xhr.send();
