@@ -365,6 +365,7 @@
       showName(r.data);
       showStanding(r.data.standing);
       showMail(r.data);
+      showProfile(r.data);
       showNames(r.data.rentals || []);
       showSaved(r.data.saved || []);
       showAccounts(said);
@@ -505,6 +506,53 @@
       }
     }).catch(function () {
       mailOn.checked = !mailOn.checked;
+    });
+  });
+
+  // ---------- your profile: its link to copy or share, and whether your interests show on it ----------
+
+  const profileLink = $('you-profile');
+  const profileDo = $('you-profile-do');
+  const profileOpen = $('you-profile-open');
+  const profileStatus = $('you-profile-status');
+
+  function showProfile(index) {
+    const link = index.profile || '';
+
+    profileLink.textContent = link.replace(/^https?:\/\//, '');
+    profileLink.href = link || '#';
+    profileLink.hidden = !link;
+    $('you-profile-none').hidden = Boolean(link);
+    profileDo.hidden = !link;
+    // the share button (site.js) sends whatever it says
+    $('you-profile-share').setAttribute('data-share-part', link);
+    profileOpen.checked = Boolean(index.profileOpen);
+    profileOpen.disabled = !link;
+    profileStatus.textContent = '';
+  }
+
+  $('you-profile-copy').addEventListener('click', function () {
+    const link = profileLink.href;
+    const done = function () { profileStatus.textContent = 'Copied.'; };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(done, function () { profileStatus.textContent = link; });
+    } else {
+      profileStatus.textContent = link;
+    }
+  });
+
+  profileOpen.addEventListener('change', function () {
+    post('/web/profile', {inbox: session.inbox, token: session.token, open: profileOpen.checked}).then(function (r) {
+      if (r.status === 401) {
+        signedOut('You were signed out.');
+      } else if (r.status === 200) {
+        profileOpen.checked = Boolean(r.data.open);
+      } else {
+        profileOpen.checked = !profileOpen.checked;
+      }
+    }).catch(function () {
+      profileOpen.checked = !profileOpen.checked;
     });
   });
 
@@ -1048,7 +1096,7 @@
     }
   });
 
-  // back from google, microsoft, apple, discord or telegram: a one-time code becomes this browser's sign-in
+  // back from google and the rest: a one-time code becomes this browser's sign-in
   const PROVIDER_SAYS = {
     soon: 'Signing in that way isn\'t ready yet. Use your email for now.',
     email: 'That account has no confirmed email. Sign in with your email instead.',
