@@ -576,6 +576,10 @@
       return;
     }
     tuned = byId[state.station] || null;
+    // a shared station (/radio/#brass): on the dial, ready to play, unless the radio's already on
+    if (page && !(tuned && state.on) && byId[location.hash.slice(1)]) {
+      tuned = byId[location.hash.slice(1)];
+    }
     controls();
     setInterval(tick, 1000);
     // it was on when the last page was left: on again, from wherever the station is now
@@ -748,6 +752,14 @@
     // playing, or between songs: our pages change in place while it is (site.js)
     on: function () {
       return on && !blocked;
+    },
+    // a station and the song on it right now, for sharing it (site.js): the one asked for, or the one tuned in
+    playing: function (id) {
+      var station = id ? byId[id] : tuned;
+      var spot = station ? where(station, now()) : null;
+
+      return station ? {id: station.id, name: station.name, freq: station.freq, line: station.line,
+        title: spot && spot.gap <= 0 ? spot.track.title : '', artist: spot && spot.gap <= 0 ? spot.track.artist : ''} : null;
     },
     mount: mount
   };
