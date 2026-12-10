@@ -45,13 +45,13 @@ How to install it, device by device: https://idealistic.company/idealistic.app/#
 
 ## Club: the plans for doremi.chat
 
-Free: 10 saved discoveries and 20 contacts, 50 AI answers a day about your messages, and messages reach you from 70% close.
+Free: 10 saved discoveries and 20 contacts, and messages reach you from 70% close.
 
 - €4.99 a month: idealistic.plus, the collector. Good at: 50 saved discoveries, 100 contacts, channels shape your discovery too. Gives up: no seat in a full channel, 1 channel at a time.
 - €4.99 a month: idealistic.vip, the guest. Good at: a seat (la) in full channels, 2 channels at once, joins the channel a contact is in, writes to strangers directly. Gives up: only 20 contacts.
 - €4.99 a month: idealistic.red, the explorer. Good at: 4 channels at once, seats la and si in full channels, joins any channel by its name. Gives up: only 10 saved discoveries, messages from 60% close.
 - €4.99 a month: idealistic.navy, the priority. Good at: a seat in every full channel. Gives up: 1 channel at a time.
-- €4.99 a month: idealistic.pro, the thinker. Good at: 30 ibot questions a day, on your own channels too. Gives up: no seat in a full channel.
+- €4.99 a month: idealistic.pro, the thinker. Good at: 100 ibot questions a day, on your own channels too. Gives up: no seat in a full channel.
 - €4.99 a month: idealistic.pink, the open heart. Good at: more people reach you. Gives up: messages from as low as 30% close, 1 channel at a time.
 - €4.99 a month: idealistic.blue, the keeper. Good at: quiet channels stay open 4 weeks, channels shape your discovery too. Gives up: no seat in a full channel, 1 channel at a time.
 
@@ -81,7 +81,7 @@ A link to share, with your doremi.chat name and an Add button anyone can open. Y
 
 ### What are the plans?
 
-doremi.chat is free, with 10 saved discoveries and 20 contacts, 50 AI answers a day about your messages, and messages reach you from 70% close. Club's plans give you more: see the plans.
+doremi.chat is free, with 10 saved discoveries and 20 contacts, and messages reach you from 70% close. Club's plans give you more: see the plans.
 
 ### Does doremi.chat use AI?
 
@@ -263,7 +263,7 @@ We will announce the launch date here soon.
 - [idealistic.vip, the guest | Club](https://idealistic.company/idealistic.vip/): idealistic.vip, the guest: a doremi.chat plan at €4.99 a month + VAT. Good at: a seat (la) in full channels, 2 channels at once, joins the channel a contact is in, writes to strangers directly. Gives up: only 20 contacts.
 - [idealistic.red, the explorer | Club](https://idealistic.company/idealistic.red/): idealistic.red, the explorer: a doremi.chat plan at €4.99 a month + VAT. Good at: 4 channels at once, seats la and si in full channels, joins any channel by its name. Gives up: only 10 saved discoveries, messages from 60% close.
 - [idealistic.navy, the priority | Club](https://idealistic.company/idealistic.navy/): idealistic.navy, the priority: a doremi.chat plan at €4.99 a month + VAT. Good at: a seat in every full channel. Gives up: 1 channel at a time.
-- [idealistic.pro, the thinker | Club](https://idealistic.company/idealistic.pro/): idealistic.pro, the thinker: a doremi.chat plan at €4.99 a month + VAT. Good at: 30 ibot questions a day, on your own channels too. Gives up: no seat in a full channel.
+- [idealistic.pro, the thinker | Club](https://idealistic.company/idealistic.pro/): idealistic.pro, the thinker: a doremi.chat plan at €4.99 a month + VAT. Good at: 100 ibot questions a day, on your own channels too. Gives up: no seat in a full channel.
 - [idealistic.pink, the open heart | Club](https://idealistic.company/idealistic.pink/): idealistic.pink, the open heart: a doremi.chat plan at €4.99 a month + VAT. Good at: more people reach you. Gives up: messages from as low as 30% close, 1 channel at a time.
 - [idealistic.blue, the keeper | Club](https://idealistic.company/idealistic.blue/): idealistic.blue, the keeper: a doremi.chat plan at €4.99 a month + VAT. Good at: quiet channels stay open 4 weeks, channels shape your discovery too. Gives up: no seat in a full channel, 1 channel at a time.
 - [Help](https://idealistic.company/idealistic.help/): Answers to common questions about iDEALISTIC®, doremi.chat and our plans.

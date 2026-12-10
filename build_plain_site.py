@@ -280,7 +280,7 @@ PLAN_CHARACTERS = [
      ["Only 10 saved discoveries", "Messages from 60% close"], ["20 contacts"]),
     ("navy", "the priority", ["A seat in every full channel"], ["1 channel at a time"],
      ["Messages from 80% close", "10 saved discoveries, 20 contacts"]),
-    ("pro", "the thinker", ["30 Ibot questions a day, on your own channels too"], ["No seat in a full channel"], ["Free limits otherwise"]),
+    ("pro", "the thinker", ["100 Ibot questions a day, on your own channels too"], ["No seat in a full channel"], ["Free limits otherwise"]),
     ("pink", "the open heart", ["More people reach you"], ["Messages from as low as 30% close", "1 channel at a time"], ["Free limits otherwise"]),
     ("blue", "the keeper", ["Quiet channels stay open 4 weeks", "Channels shape your discovery too"], ["No seat in a full channel", "1 channel at a time"], ["Free limits otherwise"]),
 ]
@@ -289,12 +289,10 @@ PLAN_CHARACTERS = [
 CHARACTER = {slug: (who, pros, cons, same) for slug, who, pros, cons, same in PLAN_CHARACTERS}
 # seven plans, seven notes: each its own, do to si (FREE has none). only a name: seats in a channel stay as they are
 PLAN_NOTE = {"plus": "do", "vip": "re", "red": "mi", "navy": "fa", "pro": "sol", "pink": "la", "blue": "si"}
-# the ai, per feature, on every plan: a word back on each message (more with any plan), and Ibot (the same for all;
-# pro adds its own 20)
-AI_PLAN = "150 AI answers a day about your messages"
+# the ai, per feature, on every plan: Ibot (the same for all; any plan adds 20 on their own channels, pro 100)
 AI_BOT = "10 Ibot questions a day"
-AI_FULL = "5 Ibot questions a day on your own channels"
-FREE_LIMITS = "10 saved discoveries and 20 contacts, 50 AI answers a day about your messages, and messages reach you from 70% close"
+AI_FULL = "20 Ibot questions a day on your own channels"
+FREE_LIMITS = "10 saved discoveries and 20 contacts, and messages reach you from 70% close"
 # Stripe Payment Links (Stripe Managed Payments is the merchant of record), 4.99 a month each, they load in the
 # whole window (data-top), never in the panel: Stripe's checkout refuses to load in a frame. none yet for the plans
 # as they are now: their buttons say soon
@@ -316,15 +314,12 @@ HINTS = {
     "A seat in every full channel": "When a channel is full, even la and si, navy still gets you in: the member who "
                                     "joined last without a plan gives up their seat for you, and is only told their "
                                     "channel changed.",
-    AI_PLAN: "Outside a channel, each message you write gets a short AI answer about it and a question back, to "
-             "help you say more. Free accounts get 50 a day, every plan 150. When they're used up, your messages go "
-             "on as always, without it. Talking with people is never counted.",
     AI_FULL: "Ibot also answers about your own discoveries, channels and contacts, such as \u201cwhich of my channels "
-             "talks most about jazz?\u201d: 5 a day with any plan, then the helper's 10. pro gives 30.",
+             "talks most about jazz?\u201d: 20 a day with any plan, then the helper's 10. pro gives 100.",
     AI_BOT: "Ibot, the AI helper, answers questions about doremi.chat, only to you. Everyone gets 10 a day, whatever "
             "their plan.",
-    "30 Ibot questions a day, on your own channels too": "Everyone can ask Ibot 10 questions a day, and every plan 5 "
-                                                    "more that know your own channels. With pro, 30 a day, wherever you ask, also answer "
+    "100 Ibot questions a day, on your own channels too": "Everyone can ask Ibot 10 questions a day, and every plan 20 "
+                                                    "more that know your own channels. With pro, 100 a day, wherever you ask, also answer "
                                                     "about your discoveries, channels and contacts, such as \u201cwhich "
                                                     "of my channels fits me best, and why?\u201d.",
     # everyone else joins only the channels their discovery found
@@ -533,11 +528,6 @@ roles = [
 # future products add their own section here
 AI_PRODUCTS = [
     ("doremi-chat", "doremi.chat", "Ask about your own world.", [
-        ("Your message", "A word back, for everyone",
-         "Outside a channel, every message you write gets a short answer about it and one question back, so your next "
-         "message says more and finds people even closer to you. It only talks about that message and the few before "
-         "it today. 50 a day, 150 with any plan; after that, your messages go on without it.",
-         (None, "/#chat")),
         ("Ibot for all", "A helper, for everyone",
          "Write Ibot and a question: what to write to get a conversation going, what's happening in your channel, or "
          "what a command does. It's an AI and says so, it only talks when you write Ibot, only you see its answers, "
@@ -545,8 +535,8 @@ AI_PRODUCTS = [
          (None, "/#chat")),
         ("Ibot for pro", "Questions about your discoveries, channels and contacts",
          "Type Ibot and a question about your own channels, contacts and discoveries, such as “which of my "
-         "channels talks most about jazz?”. Answers come in your messaging app. Every plan gets 5 a day, and pro, the "
-         "thinker, 30, answered by Gemma 4 (Google's open-source model, run by Cloudflare), for bigger "
+         "channels talks most about jazz?”. Answers come in your messaging app. Every plan gets 20 a day, and pro, the "
+         "thinker, 100, answered by Gemma 4 (Google's open-source model, run by Cloudflare), for bigger "
          "questions too, such as “which of my channels fits me best, and why?”.",
          ("pro", "/idealistic.pro/")),
     ], [
@@ -3286,7 +3276,7 @@ def ai_section(slug, product, title, tools, notes):
 # what's the ai and what isn't: the ai writes; an embedding is numbers a model makes; the rest is statistics on them
 AI_APART = [
     ("The AI", "It writes.",
-     "Ibot's answers and the word back to your message are written by language models: Gemma 4, Google's open-source "
+     "Ibot's answers are written by language models: Gemma 4, Google's open-source "
      "model, with Meta's Llama 4 Scout when it's busy, both run by Cloudflare. Writing costs, so they're counted, a few a day."),
     ("Embeddings", "Numbers, not words.",
      f"An embedding is a list of numbers that describes what a message is about, made by {EMBEDDER}. It's made with AI, "
@@ -3589,10 +3579,8 @@ legal("terms_of_use", "/legal/terms_of_use/", "Terms of Use",
           "a person will look at it again.",
       ]),
        ("ai", "AI features", [
-          "Outside a channel, every message gets a short answer about it from an AI, 50 a day, or 150 with any plan; "
-          "after that, messages go on without it. "
-          "Everyone can ask <code>Ibot</code>, the helper, 10 questions a day. Any plan adds 5 a day that also answer about "
-          "your discoveries, channels and contacts; pro gives 30 of those, and only those. "
+          "Everyone can ask <code>Ibot</code>, the helper, 10 questions a day. Any plan adds 20 a day that also answer about "
+          "your discoveries, channels and contacts; pro gives 100 of those, and only those. "
           "The answers are made by AI, so they can be wrong: do not rely on them for important "
           "decisions about a person.",
           "They only use messages posted in channels you share with that person, never those of people "
@@ -3745,21 +3733,14 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
           "to someone else's, either of you may be told, now and then, which channel the other is in: never who they "
           "are, at most a couple of times a day, and never while your notifications are paused. Cloudflare’s terms for "
           "Workers AI say that it does not use what we send it to train AI models.",
-          "Outside a channel, the message you just wrote gets a short answer from Gemma 4, an open-source model made "
-          "by Google, or Llama 4 Scout, made by Meta, when Gemma is busy, both run by Cloudflare (Workers AI): Google "
-          "and Meta do not receive your messages. It gets that message (and any you sent within a few seconds of it), "
-          "the channel it opened and how many people it reached, the topics your discovery is about, and, from the "
-          "last day, your few messages before it, its own questions to them and a short summary it wrote of your talk, "
-          "which we keep at most a day. On the web it also gets your day and time, from the time zone Cloudflare sees "
-          "for your connection.",
           "<code>Ibot</code>, the helper, answers with Gemma 4, or gpt-oss-120b, made by OpenAI, when Gemma is busy, both "
           "run by Cloudflare (Workers AI): Google and OpenAI do not receive your questions or messages. Anyone can ask "
           "it 10 questions a day. "
           "It gets your question and, when you are in a channel, its latest 20 messages (withheld for anyone who "
           "turned this off with <code>Ibot off</code>). Only you see its answers, every one says it comes from an AI, and it never "
           "takes a seat or becomes anyone's contact.",
-          "With any plan, <code>Ibot</code> also answers about the asker's own discoveries, channels and contacts, 5 "
-          "questions a day, or 30 with pro. Then it also gets their discoveries, the usernames of their contacts and the channels they are in, "
+          "With any plan, <code>Ibot</code> also answers about the asker's own discoveries, channels and contacts, 20 "
+          "questions a day, or 100 with pro. Then it also gets their discoveries, the usernames of their contacts and the channels they are in, "
           "and only the messages that person may use: messages posted in channels they share with you, at most the "
           "last 50 of each, and never those of people who turned this off with <code>Ibot off</code>: theirs show as "
           "\u201c[withheld by its author]\u201d.",
@@ -3964,9 +3945,8 @@ LIMITS = [
     ("Seats in a full channel", 0, 0, 1, 2, 2, 0, 0, 0),
     ("Where matching starts (%)", 70, 70, 70, 60, 80, 70, 30, 70),
     ("A seat even when those are taken", False, False, False, False, True, False, False, False),
-    ("AI answers about your messages, a day", 50, 150, 150, 150, 150, 150, 150, 150),
     ("Ibot helper questions, a day", 10, 10, 10, 10, 10, 0, 10, 10),
-    ("Ibot on your own channels too, a day", 0, 5, 5, 5, 5, 30, 5, 5),
+    ("Ibot on your own channels too, a day", 0, 20, 20, 20, 20, 100, 20, 20),
     ("Quiet channels stay open 4 weeks, not 1", False, False, False, False, False, False, False, True),
     ("Join any channel by its name", False, False, False, True, False, False, False, False),
     ("Join the channel a contact is in", False, False, True, False, False, False, False, False),
@@ -3977,8 +3957,8 @@ LIMITS = [
 
 def plan_card(slug, picked):
     who, pros, cons, same = CHARACTER[slug]
-    # the ai on every plan: more answers about your messages than free (green), Ibot as everyone's (gray)
-    pros, same = pros + [AI_PLAN] + ([] if slug == "pro" else [AI_FULL]), ([] if slug == "pro" else [AI_BOT]) + same
+    # the ai on every plan: Ibot on your own channels (green), Ibot as everyone's (gray)
+    pros, same = pros + ([] if slug == "pro" else [AI_FULL]), ([] if slug == "pro" else [AI_BOT]) + same
     # good at in green, gives up in red, as free in gray
     rows = "\n".join(
         [f'<li><span class="tick pro" title="Good at">{icon("check")}</span>{e(x)}{hint(HINTS[x]) if x in HINTS else ""}</li>' for x in pros]
@@ -4018,7 +3998,7 @@ def glance():
 # FREE: no plan at all, not a character, just free. it has its pros and cons too, and costs nothing
 FREE_CHARACTER = (None, ["Costs nothing", "Channels, contacts and notifications, all of it"],
                   ["Only 10 saved discoveries", "Only 20 contacts", "1 channel at a time", "No seat in a full channel",
-                   "Messages from 70% close", "50 AI answers a day about your messages"], [AI_BOT])
+                   "Messages from 70% close"], [AI_BOT])
 
 
 def free_card():
@@ -4085,7 +4065,7 @@ def club_page(path, picked=None):
          hero(None, "Club<br><span>Seven characters. One price, or none.</span>",
               f"Seven plans at {money(PLAN_PRICE)} a month, a note each, do to si, and FREE at nothing. Each has its own "
               "character: what it's great at, and what it gives up. None is perfect, that's why the plans cost the "
-              "same. Every one gives you 150 AI answers a day about your messages, not 50. One at a time: pick the one that "
+              "same. One at a time: pick the one that "
               "fits you now, and switch whenever you like.",
               picker)
          + section("plans", "Plans", "Pick your character.",
