@@ -2,6 +2,10 @@
   "id": "/doremi.chat/",
   "name": "iDEALISTIC®: doremi.chat, sheer.wtf & more!",
   "short_name": "iDEALISTIC®",
+  "description": "doremi.chat: meet people who share your interests. Write in WhatsApp, Telegram, Messenger, Instagram, Discord or on the web, and get replies right there. Made by Idealistic OÜ.",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["social", "communication"],
   "start_url": "/doremi.chat/",
   "scope": "/",
   "display": "standalone",
@@ -18,13 +22,83 @@
       "type": "image/png"
     },
     {
+      "src": "/assets/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
       "src": "/assets/img/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml"
     }
   ],
+  "screenshots": [
+    {
+      "src": "/assets/img/screen-wide.png",
+      "sizes": "1440x900",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "doremi.chat: meet people who love what you love."
+    },
+    {
+      "src": "/assets/img/screen-narrow.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "doremi.chat: meet people who love what you love."
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Chat",
+      "description": "Meet people who love what you love.",
+      "url": "/doremi.chat/",
+      "icons": [{"src": "/assets/img/icon-192.png", "sizes": "192x192", "type": "image/png"}]
+    },
+    {
+      "name": "Club",
+      "description": "Seven characters. One price, or none.",
+      "url": "/idealistic.club/",
+      "icons": [{"src": "/assets/img/icon-192.png", "sizes": "192x192", "type": "image/png"}]
+    },
+    {
+      "name": "Shop",
+      "description": "A name of your own.",
+      "url": "/idealistic.shop/",
+      "icons": [{"src": "/assets/img/icon-192.png", "sizes": "192x192", "type": "image/png"}]
+    },
+    {
+      "name": "Account",
+      "url": "/account/",
+      "icons": [{"src": "/assets/img/icon-192.png", "sizes": "192x192", "type": "image/png"}]
+    }
+  ],
+  "share_target": {
+    "action": "/doremi.chat/",
+    "method": "GET",
+    "enctype": "application/x-www-form-urlencoded",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  },
   "launch_handler": {
     "client_mode": "focus-existing"
+  },
+  "edge_side_panel": {
+    "preferred_width": 420
   },
   "prefer_related_applications": false
 }

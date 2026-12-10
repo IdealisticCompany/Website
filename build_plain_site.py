@@ -708,6 +708,10 @@ html[data-looks] .top .ends #looks {{ display: inline-block; }}
 html[data-looks][data-form="phone"] .top .ends #looks {{ display: none; }}
 @media (max-width: 600px) {{ html[data-looks] .top .ends #looks {{ display: none; }} }}
 .look-panel {{ max-height: 480px; overflow-y: auto; }}
+/* the qr code to open it on a phone: only where there's another screen to point at it */
+.qr-open {{ display: flex; align-items: center; margin: 18px 0 0; }}
+.qr-open .qr {{ display: block; flex: none; width: 132px; height: 132px; margin: 0 16px 0 0; border-radius: 8px; }}
+html[data-form="phone"] .qr-open, html[data-form="tablet"] .qr-open {{ display: none; }}
 .look-group {{ display: block; margin: 14px 0 2px; font-size: 13px; font-weight: 700; color: #343434; }}
 .look-fold > summary {{ cursor: pointer; }}
 .look-row.look-off {{ opacity: 0.45; }}
@@ -2114,6 +2118,7 @@ def head(title: str, description: str, path: str, *, index=True, extra="", look=
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="{BRAND}">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@idealisticHQ">
     <meta name="twitter:image" content="{SITE}/assets/img/share.png">
     <meta name="twitter:title" content="{e(title)}">
     <meta name="twitter:description" content="{e(description)}">
@@ -4034,13 +4039,15 @@ def plan_line(slug):
 
 # the messaging apps doremi.chat is open in now: only these are told to search engines (the rest say "soon")
 LIVE_APPS: list[str] = []
-# for search engines: doremi.chat, where it runs (the web, installed on each device, and the apps it's open in) and
-# its plans, free and the seven, each a month, without vat
+# for search engines: doremi.chat, where it runs (the web, installed on each device, and the apps it's open in), how
+# to install it, what it looks like, and its plans, free and the seven, each a month, without vat
 DOREMI_APP = {"@type": "WebApplication", "@id": SITE + "/#app", "name": "doremi.chat", "url": SITE + "/",
               "description": DOREMI_ABOUT, "applicationCategory": "SocialNetworkingApplication",
               "operatingSystem": ", ".join(["Web"] + [d for _, name, _, _ in INSTALL_DEVICES for d in name.split(" and ")] + LIVE_APPS),
               "browserRequirements": "A current Chrome, Edge, Firefox, Safari or Samsung Internet.",
               "isAccessibleForFree": True, "image": SITE + "/assets/img/icon-600.png", "publisher": PUBLISHER,
+              "installUrl": SITE + "/idealistic.app/#install",
+              "screenshot": [SITE + "/assets/img/screen-wide.png", SITE + "/assets/img/screen-narrow.png"],
               "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "EUR", "description": FREE_LIMITS[0].upper() + FREE_LIMITS[1:] + "."}]
               + [{"@type": "Offer", "name": f"idealistic.{s}", "url": f"{SITE}/idealistic.{s}/", "description": plan_line(s),
                   "price": PLAN_PRICE, "priceCurrency": "EUR",
@@ -4189,6 +4196,178 @@ diag_cards = [f"""<span class="title">{e(name)}</span>
 <ul class="status-list">{"".join(f'<li data-diag="{k}"><span>{e(label_)}</span> <span class="status-state">Checking…</span> '
                                  f'<a class="small" href="#fix-{k}" hidden>How to fix</a></li>' for k, label_ in rows)}</ul>"""
               for name, lead, rows in DIAG_GROUPS]
+# ---------- a qr code, drawn here (no libraries): byte mode, error correction M, versions 1 to 9 ----------
+# for opening the app on a phone from a computer: point its camera at the page. made the way the standard says
+# (iso 18004): the data and its reed-solomon blocks, laid out around the fixed patterns, with the mask that reads best
+_QR_ALIGN = {2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30], 6: [6, 34], 7: [6, 22, 38], 8: [6, 24, 42], 9: [6, 26, 46]}
+_QR_EC = {1: (10, 1), 2: (16, 1), 3: (26, 1), 4: (18, 2), 5: (24, 2), 6: (16, 4), 7: (18, 4), 8: (22, 4), 9: (22, 5)}
+
+
+def _qr_raw(ver):
+    n = (16 * ver + 128) * ver + 64
+    if ver >= 2:
+        align = ver // 7 + 2
+        n -= (25 * align - 10) * align - 55
+        if ver >= 7:
+            n -= 36
+    return n // 8
+
+
+def _qr_rs(data, degree):
+    # gf(256) over 0x11d: the remainder of the data by the generator of this degree
+    exp, log = [0] * 512, [0] * 256
+    x = 1
+    for i in range(255):
+        exp[i], log[x] = x, i
+        x = (x << 1) ^ (0x11D if x & 0x80 else 0)
+    for i in range(255, 512):
+        exp[i] = exp[i - 255]
+    gen = [1]
+    for i in range(degree):
+        gen = [a ^ (exp[log[b] + i] if b else 0) for a, b in zip(gen + [0], [0] + gen)]
+    rem = [0] * degree
+    for byte in data:
+        f = byte ^ rem[0]
+        rem = rem[1:] + [0]
+        if f:
+            rem = [r ^ exp[log[g] + log[f]] if g else r for r, g in zip(rem, gen[1:])]
+    return rem
+
+
+def qr_matrix(text):
+    data = text.encode("utf-8")
+    ver = next(v for v in _QR_EC if 4 + 8 + 8 * len(data) <= 8 * (_qr_raw(v) - _QR_EC[v][0] * _QR_EC[v][1]))
+    ecc, blocks = _QR_EC[ver]
+    raw = _qr_raw(ver)
+    room = raw - ecc * blocks
+    bits = "0100" + format(len(data), "08b") + "".join(format(b, "08b") for b in data)
+    bits += "0" * min(4, room * 8 - len(bits))
+    bits += "0" * (-len(bits) % 8)
+    words = [int(bits[i:i + 8], 2) for i in range(0, len(bits), 8)]
+    words += [(0xEC, 0x11)[i % 2] for i in range(room - len(words))]
+    # the blocks, short ones first, then read across them
+    short = blocks - raw % blocks
+    short_len = raw // blocks
+    split, k = [], 0
+    for i in range(blocks):
+        size = short_len - ecc + (0 if i < short else 1)
+        part = words[k:k + size]
+        k += size
+        split.append(part + ([0] if i < short else []) + _qr_rs(part, ecc))
+    stream = [b[i] for i in range(len(split[0])) for j, b in enumerate(split) if i != short_len - ecc or j >= short]
+    n = 17 + 4 * ver
+    m = [[False] * n for _ in range(n)]
+    fixed = [[False] * n for _ in range(n)]
+
+    def put(x, y, dark):
+        m[y][x] = dark
+        fixed[y][x] = True
+    for i in range(n):
+        put(6, i, i % 2 == 0)
+        put(i, 6, i % 2 == 0)
+    for cx, cy in ((3, 3), (n - 4, 3), (3, n - 4)):
+        for dy in range(-4, 5):
+            for dx in range(-4, 5):
+                if 0 <= cx + dx < n and 0 <= cy + dy < n:
+                    put(cx + dx, cy + dy, max(abs(dx), abs(dy)) not in (2, 4))
+    if ver > 1:
+        spots = _QR_ALIGN[ver]
+        last = len(spots) - 1
+        for i, ax in enumerate(spots):
+            for j, ay in enumerate(spots):
+                if (i, j) in ((0, 0), (0, last), (last, 0)):
+                    continue
+                for dy in range(-2, 3):
+                    for dx in range(-2, 3):
+                        put(ax + dx, ay + dy, max(abs(dx), abs(dy)) != 1)
+
+    def format_bits(mask):
+        # M is 00, then the mask
+        word = mask
+        rem = word
+        for _ in range(10):
+            rem = (rem << 1) ^ ((rem >> 9) * 0x537)
+        f = ((word << 10) | rem) ^ 0x5412
+        b = [(f >> i) & 1 == 1 for i in range(15)]
+        for i in range(6):
+            put(8, i, b[i])
+        put(8, 7, b[6])
+        put(8, 8, b[7])
+        put(7, 8, b[8])
+        for i in range(9, 15):
+            put(14 - i, 8, b[i])
+        for i in range(8):
+            put(n - 1 - i, 8, b[i])
+        for i in range(8, 15):
+            put(8, n - 15 + i, b[i])
+        put(8, n - 8, True)
+    format_bits(0)
+    if ver >= 7:
+        rem = ver
+        for _ in range(12):
+            rem = (rem << 1) ^ ((rem >> 11) * 0x1F25)
+        v = (ver << 12) | rem
+        for i in range(18):
+            dark = (v >> i) & 1 == 1
+            put(n - 11 + i % 3, i // 3, dark)
+            put(i // 3, n - 11 + i % 3, dark)
+    # the data, two columns at a time, up and down from the bottom right
+    i, right = 0, n - 1
+    while right >= 1:
+        if right == 6:
+            right = 5
+        for vert in range(n):
+            for j in range(2):
+                x = right - j
+                y = n - 1 - vert if ((right + 1) & 2) == 0 else vert
+                if not fixed[y][x] and i < len(stream) * 8:
+                    m[y][x] = (stream[i >> 3] >> (7 - (i & 7))) & 1 == 1
+                    i += 1
+        right -= 2
+    masks = [lambda x, y: (x + y) % 2 == 0, lambda x, y: y % 2 == 0, lambda x, y: x % 3 == 0,
+             lambda x, y: (x + y) % 3 == 0, lambda x, y: (x // 3 + y // 2) % 2 == 0,
+             lambda x, y: x * y % 2 + x * y % 3 == 0, lambda x, y: (x * y % 2 + x * y % 3) % 2 == 0,
+             lambda x, y: ((x + y) % 2 + x * y % 3) % 2 == 0]
+
+    def masked(k):
+        return [[m[y][x] ^ (not fixed[y][x] and masks[k](x, y)) for x in range(n)] for y in range(n)]
+
+    def penalty(g):
+        score = 0
+        lines = g + [list(col) for col in zip(*g)]
+        for line in lines:
+            run = 1
+            for a, b in zip(line, line[1:]):
+                run = run + 1 if a == b else 1
+                if run == 5:
+                    score += 3
+                elif run > 5:
+                    score += 1
+            s = "".join("1" if c else "0" for c in line)
+            score += 40 * (s.count("10111010000") + s.count("00001011101"))
+        score += 3 * sum(g[y][x] == g[y][x + 1] == g[y + 1][x] == g[y + 1][x + 1] for y in range(n - 1) for x in range(n - 1))
+        dark = sum(map(sum, g))
+        score += 10 * ((abs(dark * 20 - n * n * 10) + n * n - 1) // (n * n) - 1)
+        return score
+    best = None
+    for k in range(8):
+        format_bits(k)
+        g = masked(k)
+        p = penalty(g)
+        if best is None or p < best[0]:
+            best = (p, k, g)
+    format_bits(best[1])
+    return masked(best[1])
+
+
+def qr_svg(text, label):
+    g = qr_matrix(text)
+    n = len(g)
+    path = "".join(f"M{x + 4} {y + 4}h1v1h-1z" for y in range(n) for x in range(n) if g[y][x])
+    return (f'<svg class="qr" viewBox="0 0 {n + 8} {n + 8}" role="img" aria-label="{e(label)}" shape-rendering="crispEdges">'
+            f'<rect width="{n + 8}" height="{n + 8}" fill="#f4f4f4"/><path fill="#111" d="{path}"/></svg>')
+
+
 APP_INSTALL = [
     ("iphone", "iPhone and iPad", ["Open doremi.chat in Safari (or Chrome, Edge or Firefox, from iOS 17).",
                                    "Tap Share, then Add to Home Screen, then Add.",
@@ -4204,6 +4383,9 @@ install_cards = [f"""<span class="title" data-device="{d}">{e(name)}</span> <spa
 <ol>
 {NL.join(f"<li>{e(step)}</li>" for step in steps)}
 </ol>""" for d, name, steps in APP_INSTALL]
+# on a computer: the phone's camera opens doremi.chat there (hidden on phones and tablets, they're already there)
+QR_OPEN = ('<div class="qr-open">' + qr_svg(SITE + "/", "QR code for doremi.chat")
+           + '<p class="muted small">Point your phone\'s camera here: doremi.chat opens on it.</p></div>')
 NOTES = "/doremi.chat/notifications/"
 # each problem a check can find: what it means, and the steps. (fixed by itself) marks the ones Fix it does alone
 APP_FIXES = [
@@ -4267,7 +4449,7 @@ page("/idealistic.app/", f"idealistic.app | {BRAND}",
                + cards(diag_cards, 340) + gap(8)
                + '<p class="muted small" id="diag-said" role="status"></p></div>')
      + section("install", "Install", "On your Home Screen, or in your Dock.",
-               '<p data-install hidden><button type="button" class="btn m solid">Install the app</button></p>' + cards(install_cards, 260))
+               '<p data-install hidden><button type="button" class="btn m solid">Install the app</button></p>' + cards(install_cards, 260) + QR_OPEN)
      + section("fixes", "Fixes", "Step by step.", fix_rows
                + f'<p class="muted small">Still stuck? <a href="/idealistic.help/?subject={quote("The app")}">Write to us</a> with your device and browser: we answer.</p>'),
      scripts=("status", "app"))

@@ -31,6 +31,10 @@ html[data-looks] .top .ends #looks { display: inline-block; }
 html[data-looks][data-form="phone"] .top .ends #looks { display: none; }
 @media (max-width: 600px) { html[data-looks] .top .ends #looks { display: none; } }
 .look-panel { max-height: 480px; overflow-y: auto; }
+/* the qr code to open it on a phone: only where there's another screen to point at it */
+.qr-open { display: flex; align-items: center; margin: 18px 0 0; }
+.qr-open .qr { display: block; flex: none; width: 132px; height: 132px; margin: 0 16px 0 0; border-radius: 8px; }
+html[data-form="phone"] .qr-open, html[data-form="tablet"] .qr-open { display: none; }
 .look-group { display: block; margin: 14px 0 2px; font-size: 13px; font-weight: 700; color: #343434; }
 .look-fold > summary { cursor: pointer; }
 .look-row.look-off { opacity: 0.45; }
