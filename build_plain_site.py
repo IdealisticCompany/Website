@@ -1270,10 +1270,58 @@ html .status-warn a, html .status-warn a:visited, html[data-os] .status-warn a {
 .room .msg.mine .bubble {{ box-shadow: none; }}
 .room .card.plain.note {{ border: 1px solid #a5b4fc; border-left: 4px solid #4f46e5; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }}
 .room .composer {{ background: #dbdbdb; border: 1px solid #6d7693; }}
-/* replying: a quiet button under a group's message, and what it answers said above the box */
-.msg .reply-to {{ display: inline-block; margin: 2px 0 0 4px; padding: 0; border: 0; background: none; color: #1f4fd1; font: inherit; font-size: 13px; cursor: pointer; }}
-.replying {{ margin: 0 0 6px; padding: 6px 10px; border-left: 3px solid #4f46e5; background: #e8e8ff; font-size: 14px; }}
-.replying-off {{ margin-left: 6px; padding: 0 6px; border: 0; background: none; color: inherit; font-size: 16px; line-height: 1; cursor: pointer; }}
+/* replying: a plain button under a channel's message (yours too), beside its share */
+.msg .reply-to {{ display: inline-block; margin: 4px 0 0 6px; padding: 3px 10px; border: 0; border-radius: 999px; background: #e0e3f5; color: #1e2a8a; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }}
+.msg .reply-to:hover, .msg .reply-to:focus {{ background: #c7d2fe; }}
+.msg.mine .share-line {{ text-align: right; }}
+/* who wrote it: their name a button, it opens what you can do with them */
+.who-btn {{ display: inline-block; margin: 0 1px 0 0; padding: 0 6px; border: 0; border-radius: {R_S}px; background: #c7d2fe; color: #1e1b4b; font: inherit; font-weight: 700; cursor: pointer; }}
+.who-btn:hover, .who-btn:focus {{ background: #a5b4fc; }}
+.who-btn.contact {{ background: #bfe3c8; color: #14532d; }}
+.who-btn.muted {{ opacity: 0.6; }}
+/* a tap on the controls, said in words: a small line on your side, not a bubble */
+.msg.action .bubble {{ padding: 4px 12px; border-radius: 999px; background: #d9dcec; color: #2b2f45; font-size: 13px; box-shadow: none; }}
+.room .msg.mine.action .bubble {{ background: #d9dcec; color: #2b2f45; }}
+.msg.to-ai .meta, .msg.to-one .meta {{ font-weight: 600; }}
+/* where your message goes, above the box: a tap changes it */
+.send-to {{ display: flex; align-items: center; margin: 0 0 6px; font-size: 13px; color: #3b4160; }}
+.send-to span {{ flex: 1 1 auto; min-width: 0; padding: 4px 10px; border-left: 3px solid #4f46e5; background: #e8e8ff; }}
+.send-to.ai span {{ border-left-color: #0f766e; background: #d5efe9; }}
+.send-to-pick {{ max-width: 100%; overflow: hidden; padding: 3px 10px; border: 0; border-radius: 999px; background: transparent; color: #1e2a8a; font: inherit; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; cursor: pointer; }}
+.send-to-pick:hover, .send-to-pick:focus {{ background: #e0e3f5; }}
+.send-to-off {{ flex: none; margin-left: 6px; padding: 2px 8px; border: 0; border-radius: 999px; background: none; color: inherit; font-size: 16px; line-height: 1; cursor: pointer; }}
+.send-to-off:hover, .send-to-off:focus {{ background: #d9dcec; }}
+.where {{ max-height: 260px; overflow-y: auto; margin: 0 0 8px; padding: 10px 12px; border-radius: {R_L}px; background: #dbdbdb; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }}
+.where .ctl-head {{ margin: 0 0 6px; }}
+.where-row {{ display: block; width: 100%; padding: 7px 8px; border: 0; border-top: 1px solid #c2c2c2; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }}
+.where-row:first-child {{ border-top: 0; }}
+.where-row b, .where-row .muted {{ display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }}
+.where-row.on {{ background: #c7d2fe; border-radius: {R_S}px; }}
+.where-own {{ display: flex; margin: 8px 0 0; }}
+.where-own .field {{ flex: 1 1 auto; min-width: 0; margin: 0 6px 0 0; padding: 5px 8px; border: 1px solid #6d7693; border-radius: {R_S}px; background: #e6e6e6; color: inherit; font: inherit; font-size: 14px; }}
+/* someone, tapped: who they are to you, and what you can do */
+.person {{ margin: -6px 0 14px; padding: 10px 12px; border-radius: {R_L}px; background: #dbdbdb; box-shadow: 0 1px 3px rgba(0, 0, 80, 0.18); font-size: 14px; text-align: left; }}
+.person-head {{ display: flex; align-items: flex-start; }}
+.person .ctl-do {{ margin: 4px 0 0 -6px; }}
+.person .ctl-said {{ margin: 8px 0 0; }}
+.person .ctl-do .btn, .ask-card .btn, .chan-bar .btn {{ margin: 3px 0 3px 6px; }}
+.person select, .ask-card select {{ padding: 5px 8px; border: 1px solid #6d7693; border-radius: {R_S}px; background: #e6e6e6; color: inherit; font: inherit; font-size: 14px; vertical-align: middle; }}
+/* a contact request, in the chat: how close, accept, decline, mute */
+.ask-card {{ margin: 6px 0 0 2px; }}
+.ask-card select {{ margin: 3px 0; }}
+/* the channel you talk in, on top: its name, who's here, mute */
+.chan-bar {{ display: flex; flex-wrap: wrap; align-items: center; margin: 0 0 8px; padding: 6px 10px; border-radius: {R_L}px; background: #dbdbdb; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }}
+.chan-name {{ flex: 1 1 120px; min-width: 0; margin: 0 8px 0 0; }}
+.chan-name b {{ display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }}
+.chan-seats {{ flex: 0 1 auto; }}
+.chan-seats .who-btn {{ margin: 2px 4px 2px 0; padding: 2px 8px; }}
+.room.ctl-open > .chan-bar {{ display: none; }}
+/* help: the helper's answer, the apps' commands folded */
+.help-said {{ margin: 0 0 16px; line-height: 1.45; }}
+.help-said details, .bubble details {{ margin: 8px 0 0; }}
+.help-said summary, .bubble summary {{ font-weight: 700; cursor: pointer; }}
+.help-said summary:before, .bubble summary:before {{ content: "\\25b8\\00a0"; }}
+.help-said details[open] > summary:before, .bubble details[open] > summary:before {{ content: "\\25be\\00a0"; }}
 .room .divider, .room .msg .meta {{ color: #4b5170; }}
 .composer .compose-input {{ flex: 1 1 auto; display: block; min-width: 0; padding: 8px 12px; margin: 0; border: 0; background: transparent; color: inherit; font-size: 16px; line-height: 24px; outline: 0; }}
 
@@ -1291,8 +1339,19 @@ html .status-warn a, html .status-warn a:visited, html[data-os] .status-warn a {
 /* your message on its topics: grey squares under it, the biggest under the bubble's tail, each smaller as its % is.
    the bubble sits over their tops, their words at their feet */
 #chat-log .squared .bubble {{ position: relative; z-index: 1; }}
-/* a discovery or a channel as a whole: its topics in squares, each with what the last message moved */
-.drift {{ flex: none; margin: 0 0 8px; }}
+/* a discovery as a whole: a wave of boxes, each as tall as its topic's %, the strongest in the middle. it slides
+   away while older messages are read (chat.js), and back toward the newest */
+.drift {{ flex: none; margin: 0 0 8px; overflow: hidden; transition: max-height 0.3s ease, opacity 0.25s ease, margin 0.3s ease; }}
+.drift.tucked {{ opacity: 0; margin-bottom: 0; }}
+.drift-row.wave {{ display: flex; align-items: stretch; justify-content: center; height: 104px; }}
+.wave-col {{ position: relative; display: flex; flex-direction: column; justify-content: flex-end; flex: 1 1 0; min-width: 0; max-width: 88px; box-sizing: border-box; height: 100%; margin: 0 2px; padding: 16px 0 16px; text-align: center; }}
+.wave-pct {{ display: block; font-size: 11px; line-height: 14px; white-space: nowrap; }}
+.wave-pct b {{ font-weight: 700; }}
+.wave-pct i {{ margin-left: 3px; font-style: normal; font-weight: 700; }}
+.wave-box {{ display: block; flex: none; border-radius: 10px 10px 3px 3px; background: #c2c2c2; transition: height 0.6s ease; }}
+.wave-name {{ position: absolute; left: 0; right: 0; bottom: 0; overflow: hidden; font-size: 10px; font-weight: 600; line-height: 14px; white-space: nowrap; text-overflow: ellipsis; }}
+.wave-pct .up {{ color: #1f6b3a; }}
+.wave-pct .down {{ color: #a3261e; }}
 .drift-head {{ margin: 0 0 6px; font-size: 12px; font-weight: 600; color: #556173; }}
 /* one row: the squares that don't fit stay out (chat.js), never a second line */
 .drift-row {{ display: flex; flex-wrap: nowrap; align-items: flex-end; overflow: hidden; }}
@@ -4749,27 +4808,31 @@ signed_out = (welcome_bubble + example_bubble + release_bubble + connected_bubbl
 # ---------- the tutorial, once you've started: every command, practised on your own account ----------
 # the backend says which step they're on (the hints, src/tour.ts has the same steps); here each is a card above the
 # box you write in, with a picture where the apps get an emoji. the commands in it are tapped into the box
-CH = '<span data-ch>jazz42</span>'
+CH = '<span data-ch>#jazz42</span>'
 NOTE_ART = (f'<div class="card plain note tour-note-art">{tile("doremi", "doremi", 28)}'
             f'<span><b>film-cameras · 82%</b><br>re: welcome! what camera do you use?</span></div>')
 SEATS_SMALL = seats_piece(0, 5, "Five seats: do, re, mi, fa and sol")
+# the web's cards teach taps, not commands (the apps' messages keep the commands): a button in a card goes where
+# the step is (data-open: a list; data-do="ai": the helper beside the box)
+OPEN_SETTINGS = action("Open Settings", "soft", "s", "tune", ' data-open="settings"')
 TOUR_CARDS = [
     ("write", False, SEATS_SMALL, "Write what you love, in a few words, like <i>film cameras and long walks</i>. It opens a channel, and reaches people who love it too."),
-    ("reply", False, tile("join", "doc", 40), f"Reply to a message from {CH}, your own works too: a reply goes to its message's channel, and that's where you talk then. Nearby channels' messages come too: reply to one to join in. Done with a channel? Just move on."),
-    ("connect", False, SEATS_SMALL, f"Send <code>Iconnect re</code>: in {CH} everyone's a seat (do, re, mi, fa, sol), and it asks re to be your contact. Say how close too, like <code>Iconnect re friend</code>."),
-    ("bot", False, tile("bot", "brand", 40), "Send <code>Ibot hi</code>: bot, the helper, answers. It's an AI, always here, it only talks when you write <code>Ibot</code>, and only you see it."),
-    ("how", False, NOTE_ART, "Send <code>%</code>: how close a message must be to reach you (your plan sets it). Notifications look like this: "
-     + action("Send me a test notification", "soft", "s", "bell", ' id="tour-test"')),
-    ("pause", False, NOTE_ART, "Send <code>0%</code>: notifications pause, everywhere."),
-    ("resume", False, NOTE_ART, "Send <code>100%</code>: back on, all of them. <code>50%</code> gets you the closest half."),
-    ("nobody", False, tile("t-*", "doc", 40), "Send <code>*nobody</code>: strangers can't ask to be your contact."),
-    ("all", False, tile("t-*", "doc", 40), "Send <code>*all</code>: they can again."),
-    ("mute", False, tile("t-I", "doc", 40), f"Send <code>Imute</code>: who you muted or blocked. In a channel, <code>Imute re</code> mutes re and they never know; <code>Imute re block</code> blocks them everywhere, contacts too. <code>Imute #{CH}</code> stops a channel's messages. The same again undoes either."),
-    ("save", False, tile("t-I", "doc", 40), "Send <code>Idiscover save</code>: your discovery is saved as it is. Keep writing: <code>Idiscover back</code> comes back to this save, <code>Idiscover reset</code> empties it."),
-    ("discoveries", False, tile("t-I", "doc", 40), "Send <code>Idiscover</code>: your discoveries. <code>Idiscover new</code> starts another, <code>Idiscover 1</code> goes back to one."),
-    ("ai-off", False, tile("ai", "doc", 40), "Send <code>Ibot off</code>: others' AI can't read your messages."),
-    ("ai-on", False, tile("ai", "doc", 40), "Send <code>Ibot on</code>: it can, again. With pro, <code>Ibot</code> and a question also asks about your own channels, contacts and discoveries."),
-    ("help", False, tile("doremi", "doremi", 40), "Last one: send <code>Ihelp</code>, every command in one place."),
+    ("reply", False, tile("join", "doc", 40), f"Tap <b>Reply</b> under a message from {CH}, your own works too: yours goes to its channel, and that's where you talk then. Nearby channels' messages come too: reply to one to join in. Done with a channel? Just move on."),
+    ("connect", False, SEATS_SMALL, f"Tap a name on a message from {CH}, or up top, then <b>Connect</b>: in {CH} everyone's a seat (do, re, mi, fa, sol), and it asks them to be your contact. Say how close too: contact, friend, close friend, family, trusted or work."),
+    ("bot", False, tile("bot", "brand", 40), "Tap the AI helper beside the box and ask it anything, like <i>hi</i>. It's an AI, always here, it only answers when you ask it, and only you see it. "
+     + action("Ask the AI helper", "soft", "s", "bot", ' data-do="ai"')),
+    ("how", False, NOTE_ART, "In Settings, slide <b>Notifications</b>: how many of the messages close to you reach you, the closest first. 50% gets you the closest half. Notifications look like this: "
+     + action("Send me a test notification", "soft", "s", "bell", ' id="tour-test"') + " " + OPEN_SETTINGS),
+    ("pause", False, NOTE_ART, "Turn <b>Notifications</b> off in Settings: they pause, everywhere. " + OPEN_SETTINGS),
+    ("resume", False, NOTE_ART, "Turn them back on: they come again, as many as you slid. " + OPEN_SETTINGS),
+    ("nobody", False, tile("t-*", "doc", 40), "In Settings, turn off <b>Strangers can ask to be your contact</b>: they can't. " + OPEN_SETTINGS),
+    ("all", False, tile("t-*", "doc", 40), "Turn it back on: they can again. " + OPEN_SETTINGS),
+    ("mute", False, tile("t-I", "doc", 40), f"Tap a name, then <b>Mute</b>: they're muted and never know, and Undo brings them back. <b>Block</b> is there too, for everywhere, contacts too. <b>Mute</b> up top stops a channel's messages."),
+    ("save", False, tile("t-I", "doc", 40), "In Settings, tap <b>Save</b> under your discovery: it's saved as it is. Keep writing: Back comes back to this save, Reset empties it. " + OPEN_SETTINGS),
+    ("discoveries", False, tile("t-I", "doc", 40), "Now tap <b>Back</b>: your discovery comes back to the save. New starts another, Use goes back to one. " + OPEN_SETTINGS),
+    ("ai-off", False, tile("ai", "doc", 40), "In Settings, turn off <b>Others' AI can read your messages</b>: it can't. " + OPEN_SETTINGS),
+    ("ai-on", False, tile("ai", "doc", 40), "Turn it back on: it can, again. With pro, the AI helper also answers about your own channels, contacts and discoveries. " + OPEN_SETTINGS),
+    ("help", False, tile("doremi", "doremi", 40), "Last one: tap <b>Help</b>, up top, everything in one place. " + action("Open Help", "soft", "s", "faq", ' data-open="help"')),
 ]
 tour_card = (f'''<div id="tour-card" class="tour-card" aria-live="polite" hidden>
 <div class="tour-top"><span class="tour-notes" aria-hidden="true">{"".join(f'<span class="tour-note" data-note="{n}">{n}</span>' for n in STEP_NOTES)}</span>
@@ -4833,10 +4896,11 @@ keep_with = ('<div class="sign-with"><span class="muted small">Or keep it with</
                        f'title="Keep it with {name}">{icon("b-" + logo)}</button>' for p, name, logo in SIGN_WITH_ALL if p not in SIGN_NO_EMAIL)
              + "</span></div>")
 
-# signed in, the chat's lists, a tap away instead of typing: your channels, contacts, discoveries and settings (chat.js
-# draws each, and every change is the command it stands for, sent as your message)
-CONTROLS = [("channels", "join", "Channels"), ("contacts", "user", "Contacts"), ("discoveries", "compass", "Discoveries"),
-            ("settings", "tune", "Settings")]
+# signed in, the chat's lists, a tap away instead of typing: your channels, contacts, settings (your discoveries in
+# them) and help (chat.js draws each, and every change is the command it stands for, sent as your message and said in
+# words)
+CONTROLS = [("channels", "join", "Channels"), ("contacts", "user", "Contacts"), ("settings", "tune", "Settings"),
+            ("help", "faq", "Help")]
 
 # signed out, the welcome message says who it is (no header saying it again above); signed in, the header says who you
 # are, and holds the bell. no name or tile there: the page already says doremi.chat, and a phone needs the room
@@ -4854,7 +4918,7 @@ chat = f"""<div id="chat" data-api="{API}" data-live>
 </div>
 <div id="chat-tools" class="room-tools" role="toolbar" aria-label="Your lists" data-signed-in hidden>{"".join(f'<button type="button" class="btn s soft" data-ctl="{k}" aria-pressed="false" aria-controls="chat-panel">{icon(i)}{w}</button> ' for k, i, w in CONTROLS)}</div>
 <div id="chat-drift" class="drift" aria-live="off" hidden></div>
-<div id="chat-log" aria-live="polite" data-signed-in hidden><div class="empty" data-empty>{tile("talk", "doremi", 56)}<div class="sp-12"></div><span class="title">Say what you love.</span><span class="muted">Each message reaches people into it. <code>Ihelp</code> lists every command.</span></div></div>
+<div id="chat-log" aria-live="polite" data-signed-in hidden><div class="empty" data-empty>{tile("talk", "doremi", 56)}<div class="sp-12"></div><span class="title">Say what you love.</span><span class="muted">Each message reaches people into it. Help, above, shows how it all works.</span></div></div>
 <div id="chat-panel" class="ctl" role="region" aria-labelledby="ctl-title" hidden></div>
 {radio_mini(True)}
 {under_maintenance("/")}<div data-signed-in hidden>
@@ -4869,12 +4933,13 @@ chat = f"""<div id="chat" data-api="{API}" data-live>
 <textarea id="chat-text" rows="1" maxlength="4096" enterkeyhint="send"{QUIET_FIELD} placeholder="Write about what you love…"></textarea>
 {round_button("mic", "Dictate", ' id="chat-mic" hidden', "page")}
 {round_button("smile", "Emoji", ' id="chat-emoji" aria-expanded="false" aria-controls="chat-emojis"', "page")}
+{round_button("bot", "Ask the AI helper", ' id="chat-ai" aria-pressed="false" title="Ask the AI helper: only you see its answers"', "page")}
 {round_button("send", "Send", ' id="chat-send" data-submit', "solid")}
 </div>
 <input type="file" id="chat-files" accept="image/jpeg,image/png,image/webp" multiple hidden>
 </form>
 <p class="muted small"><span id="chat-status" role="status" aria-live="polite"></span><span class="keys" id="chat-keys"><br>
-<kbd>Enter</kbd> sends, <kbd>Shift</kbd> + <kbd>Enter</kbd> starts a new line, <kbd>&uarr;</kbd> <kbd>&darr;</kbd> and <kbd>Tab</kbd> pick a suggestion.</span></p>
+<kbd>Enter</kbd> sends, <kbd>Shift</kbd> + <kbd>Enter</kbd> starts a new line.</span></p>
 </div>
 <form id="chat-sign" data-signed-out novalidate>
 <div class="composer" id="sign-in">

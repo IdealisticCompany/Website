@@ -59,3 +59,24 @@ html[data-os] .ctl-do select { padding: 4px 8px; }
 html[data-os] .ctl-row .field { padding: 6px 10px; }
 html[data-os="ios"] .ctl-group > .label, html[data-os="mac"] .ctl-group > .label { text-transform: uppercase; font-size: 13px; font-weight: 400; }
 html[data-os="windows"] .ctl-list { padding: 0 14px; }
+
+/* the web app's own controls, in the system's colours: who wrote it, reply, where it goes, someone tapped, the
+   channel's bar, the discovery's wave */
+html[data-os] .msg .reply-to { background: var(--tonal); color: var(--on-tonal); }
+html[data-os] .who-btn { background: var(--tonal); color: var(--on-tonal); }
+html[data-os] .who-btn.contact { background: var(--fill); color: var(--label); box-shadow: inset 0 0 0 1px var(--accent); }
+html[data-os] .msg.action .bubble, html[data-os] .room .msg.mine.action .bubble { background: var(--fill); color: var(--label2); }
+html[data-os] .send-to { color: var(--label2); }
+html[data-os] .send-to span { background: var(--surface); border-left-color: var(--accent); color: var(--label); }
+html[data-os] .send-to-pick { color: var(--accent); }
+html[data-os] .send-to-pick:hover, html[data-os] .send-to-off:hover { background: var(--fill); }
+html[data-os] .where, html[data-os] .person, html[data-os] .chan-bar { background: var(--surface); border-radius: var(--r-card); box-shadow: var(--card-line), var(--card-shadow); color: var(--label); }
+html[data-os] .where-row { border-top: 0.5px solid var(--sep); }
+html[data-os] .where-row.on { background: var(--tonal); color: var(--on-tonal); }
+html[data-os] .where-own .field, html[data-os] .person select, html[data-os] .ask-card select { background: var(--fill); border-color: var(--sep); color: var(--label); }
+html[data-os] .wave-box { background: var(--tonal) !important; }
+html[data-os] .wave-col { color: var(--label); }
+html[data-os] .wave-pct .up { color: var(--green, #1f8a4c); }
+html[data-os] .wave-pct .down { color: var(--red, #c62828); }
+/* less motion asked for: the discovery just shows or hides, its boxes just change */
+@media (prefers-reduced-motion: reduce) { .drift, .wave-box { transition: none; } }
