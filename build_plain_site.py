@@ -2234,6 +2234,11 @@ LOOKS = [("Automatic", [("", "Automatic", "This device's own.")]),
                     ("html", "Plain HTML", "No style at all, in memory of Warren Buffett: his website was always plain HTML.")])]
 
 
+# said to crawlers: the apps' group is looks like those apps, not where doremi.chat runs
+def look_heading(system):
+    return "Looks like these apps" if system == "Apps" else system
+
+
 def look_row(key, name, says, group="look"):
     more = f'<span class="muted small look-says">{e(says)}</span>' if says else ""
     return (f'<label class="look-row"><input type="radio" name="{group}" value="{key}" data-look>'
@@ -3498,7 +3503,7 @@ WEBSITE_MORE = ("Any of them can be picked under Look, in your account. It insta
 
 
 def website_section():
-    systems = "\n".join(f"<li><b>{e(system)}</b>: {e(', '.join(name for _, name, _ in looks))}</li>"
+    systems = "\n".join(f"<li><b>{e(look_heading(system))}</b>: {e(', '.join(name for _, name, _ in looks))}</li>"
                         for system, looks in LOOKS if system != "Automatic")
     return section("website", "This website", "Each device's own look.", card(f"""<p>{e(WEBSITE_LINE)}</p>
 <ul>
@@ -3633,11 +3638,13 @@ def plan_line(slug):
     return f"idealistic.{slug}, {who}. Good at: " + ", ".join(x.lower() for x in pros) + ". Gives up: " + ", ".join(x.lower() for x in cons) + "."
 
 
-# for search engines: doremi.chat, where it runs (the web, installed on each device, and the messaging apps) and its
-# plans, free and the seven, each a month, without vat
+# the messaging apps doremi.chat is open in now: only these are told to search engines (the rest say "soon")
+LIVE_APPS: list[str] = []
+# for search engines: doremi.chat, where it runs (the web, installed on each device, and the apps it's open in) and
+# its plans, free and the seven, each a month, without vat
 DOREMI_APP = {"@type": "WebApplication", "@id": SITE + "/#app", "name": "doremi.chat", "url": SITE + "/",
               "description": DOREMI_ABOUT, "applicationCategory": "SocialNetworkingApplication",
-              "operatingSystem": ", ".join(["Web"] + [d for _, name, _, _ in INSTALL_DEVICES for d in name.split(" and ")] + list(APP_BRANDS)),
+              "operatingSystem": ", ".join(["Web"] + [d for _, name, _, _ in INSTALL_DEVICES for d in name.split(" and ")] + LIVE_APPS),
               "browserRequirements": "A current Chrome, Edge, Firefox, Safari or Samsung Internet.",
               "isAccessibleForFree": True, "image": SITE + "/assets/img/icon-600.png", "publisher": PUBLISHER,
               "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "EUR", "description": FREE_LIMITS[0].upper() + FREE_LIMITS[1:] + "."}]
@@ -4453,7 +4460,7 @@ llms = [f"# {BRAND}", "", f"> {plain_text(FAQ[0][1])}", "",
         f"no. {TRADEMARK_NUMBER}. Our address is {SITE}.", "",
         "## Products and places", ""] + [md_page(p) for p in NAV_PATHS] + [
         "", "## This website", "", WEBSITE_LINE, ""] + [
-        f"- {system}: {', '.join(name for _, name, _ in looks)}" for system, looks in LOOKS if system != "Automatic"] + [
+        f"- {look_heading(system)}: {', '.join(name for _, name, _ in looks)}" for system, looks in LOOKS if system != "Automatic"] + [
         "", WEBSITE_MORE, f"How to install it, device by device: {md_link('/idealistic.app/#install')}",
         "", "## Contact", "",
         f"- Email: {SEND_EMAIL}. We always reply from {REPLY_EMAIL}. {SUPPORT_NOTE}",
