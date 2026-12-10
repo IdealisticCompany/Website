@@ -3,6 +3,8 @@
 DirectoryIndex index.html
 # doremi.chat's manifest (installing it on phones)
 AddType application/manifest+json .webmanifest
+# llms.txt and robots.txt are utf-8 (the ® and the Ü)
+AddCharset UTF-8 .txt
 Options -Indexes
 
 # the host's PageSpeed module rewrites and combines our CSS and JS (new file names, merged files), which can serve
