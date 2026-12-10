@@ -37,7 +37,7 @@
     <style data-keep>[hidden], .sys-side, .sys-tabs, .sys-window, .sys-home, #looks { display: none; }</style>
     <link rel="stylesheet" href="/assets/css/plain-html.css?v=7a5a701518" media="only all" data-keep>
     <link rel="stylesheet" href="/assets/css/site.css?v=eb56ac6e04" media="only all">
-    <script data-cfasync="false" src="/assets/js/speech.js?v=0b5cc61060" defer></script>
+    <script data-cfasync="false" src="/assets/js/speech.js?v=5ca1a764df" defer></script>
     <script data-cfasync="false">(function () {
   var d = document.documentElement, u = navigator.userAgent, uad = navigator.userAgentData;
   var p = (uad && uad.platform) || navigator.platform || '', touch = navigator.maxTouchPoints || 0;
@@ -325,6 +325,7 @@
 <span class="label">Listen</span>
 <p class="muted small">This page, read aloud. Tap any paragraph to start there.</p>
 <div class="listen-voices" id="listen-voices" role="radiogroup" aria-label="Voice"><button type="button" class="btn s soft" role="radio" aria-checked="false" data-voice="thalia">Thalia</button><button type="button" class="btn s soft" role="radio" aria-checked="false" data-voice="luna">Luna</button><button type="button" class="btn s soft" role="radio" aria-checked="false" data-voice="helena">Helena</button><button type="button" class="btn s soft" role="radio" aria-checked="false" data-voice="apollo">Apollo</button><button type="button" class="btn s soft" role="radio" aria-checked="false" data-voice="arcas">Arcas</button><button type="button" class="btn s soft" role="radio" aria-checked="false" data-voice="orion">Orion</button></div>
+<div class="listen-voices" id="listen-speeds" role="radiogroup" aria-label="Speed"><button type="button" class="btn s soft" role="radio" aria-checked="false" data-speed="1">1×</button><button type="button" class="btn s soft" role="radio" aria-checked="false" data-speed="1.2">1.2×</button><button type="button" class="btn s soft" role="radio" aria-checked="false" data-speed="1.4">1.4×</button></div>
 <div class="sp-8"></div>
 <button type="button" class="btn s" id="listen-play">Play</button> <button type="button" class="btn s soft" id="listen-stop" hidden>Stop</button>
 <p class="muted small" id="listen-status" role="status"></p>
@@ -340,12 +341,12 @@
 <div class="hero-art"><span class="tile tile-88 bg-keeper" aria-hidden="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-keeper"/></svg></span></div>
 <a class="by" href="/about/">by <b>iDEALISTIC®</b></a>
 <hgroup>
-<h1 class="display" data-say="b037de09c9e01d72"><b class="h-title">idealistic.chat</b><br><span class="accent">Keeps your groups on their topic.</span></h1>
+<h1 class="display" data-say="5d32453f5d27dd7d"><b class="h-title">idealistic.chat</b><br><span class="accent">Keeps your groups on their topic.</span></h1>
 <p class="lead" data-say="2fc74d4f9a9ecc8d">For owners and admins of Telegram groups and Discord servers. Free for 5,000 messages a day. <a class="click-spot" href="/idealistic.click/" aria-label="Think it over by the water, on Click" title="Think it over by the water"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-click"/></svg></a></p>
 </hgroup>
 <div class="sp-8"></div>
 <a class="btn" href="https://t.me/IdealisticBot?startgroup=true&amp;admin=delete_messages">Add to Telegram</a> <a class="btn soft" href="https://discord.com/oauth2/authorize?client_id=1326362116747169792&amp;scope=bot%20applications.commands&amp;permissions=274878000128">Add to Discord</a>
-</div><p class="muted small" data-say="1a03e458b09335d9">Not to be confused with <a href="/">doremi.chat</a>, for everyone: where you meet people who love what you love.</p>
+</div><p class="muted small" data-say="4c177b825fe6c15c">Not to be confused with <a href="/">doremi.chat</a>, for everyone: where you meet people who love what you love.</p>
 
 <section class="section" id="how">
 <button type="button" class="share-part" data-share-part="/idealistic.chat/#how" data-share-line="idealistic.chat keeps your groups on their topic: Telegram groups and Discord servers." aria-label="Share idealistic.chat" title="Share"><svg class="i share-apple" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-apple"/></svg><svg class="i share-android" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-android"/></svg><svg class="i share-windows" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-windows"/></svg><span class="share-word">Share</span></button>
@@ -355,7 +356,7 @@
 <div class="cell"><div class="card">
 <span class="typer ink-seat">/topic</span>
 <span class="title" data-say="125a68d351fa4744">Set the topic.</span>
-<p class="muted" data-say="ec9fc90c549749f9">An admin writes /topic and a few words, like /topic jazz guitar.</p>
+<p class="muted" data-say="d1167d927cee65b0">An admin writes /topic and a few words, like /topic jazz guitar.</p>
 </div></div>
 <div class="cell"><div class="card">
 <span class="typer ink-seat">/topic nudge</span>
@@ -365,9 +366,9 @@
 <div class="cell"><div class="card">
 <span class="typer ink-seat">/topic list</span>
 <span class="title" data-say="fe23ba85ae3b170f">Be found.</span>
-<p class="muted" data-say="cdce0f254af5a9b6">People on doremi.chat whose interests are close to your topic can find your group.</p>
+<p class="muted" data-say="e30e33d99d150dbb">People on doremi.chat whose interests are close to your topic can find your group.</p>
 </div></div>
-</div><div class="sp-16"></div><p class="muted small" id="packs" data-say="59352c8f15915784">It keeps none of your messages. Past 5,000 a day: 1 million a month with a <a href="/idealistic.club/">Club</a> plan, then $10 per million. <a href="/legal/privacy_policy/#groups">Privacy Policy</a> · <a href="/idealistic.ai/#ai-and-statistics">AI and statistics</a></p>
+</div><div class="sp-16"></div><p class="muted small" id="packs" data-say="5dc8eb2ed3a340df">It keeps none of your messages. Past 5,000 a day: 1 million a month with a <a href="/idealistic.club/">Club</a> plan, then $10 per million. <a href="/legal/privacy_policy/#groups">Privacy Policy</a> · <a href="/idealistic.ai/#ai-and-statistics">AI and statistics</a></p>
 </section>
 
 <section class="section" id="commands">
@@ -378,70 +379,70 @@
 <span class="typer ink-seat">/topic</span>
 <span class="title" data-say="49df295b53e43676">See how it&#x27;s set.</span>
 <p class="muted" data-say="08c874430429d27d">The topic, how strict, what happens to messages off it, whether reports are on, today&#x27;s messages and the free ones left, and whether it&#x27;s still learning. With no topic yet, the room&#x27;s own name is taken as its topic, when it has one (a forum topic&#x27;s name, a Discord channel&#x27;s topic).</p>
-<p class="muted small" data-say="98c25a5e8abdab6c">On Discord: <code>/topic show</code></p>
+<p class="muted small" data-say="2a78ca5b92af4936">On Discord: <code>/topic show</code></p>
 </div></div>
 <div class="cell"><div class="card" id="set-the-topic"><button type="button" class="share-part corner" data-share-part="/idealistic.chat/#set-the-topic" data-share-line="Set the topic: itar Set the topic." aria-label="Share Set the topic" title="Share"><svg class="i share-apple" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-apple"/></svg><svg class="i share-android" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-android"/></svg><svg class="i share-windows" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-windows"/></svg><span class="share-word">Share</span></button>
 <span class="typer ink-seat">/topic jazz guitar</span>
 <span class="title" data-say="125a68d351fa4744">Set the topic.</span>
-<p class="muted" data-say="2d82041c852a7c2f">A few words, up to 300 characters: what the room is about, like /topic jazz guitar: gear, practice, gigs. It then learns how the room usually talks over its next 50 messages, and nudges nothing until then. Setting a new topic starts the learning again.</p>
-<p class="muted small" data-say="3e30274b6b00ff46">On Discord: <code>/topic set words:</code></p>
+<p class="muted" data-say="5c45350820272d00">A few words, up to 300 characters: what the room is about, like /topic jazz guitar: gear, practice, gigs. It then learns how the room usually talks over its next 50 messages, and nudges nothing until then. Setting a new topic starts the learning again.</p>
+<p class="muted small" data-say="c56ca5de8dbb87c3">On Discord: <code>/topic set words:</code></p>
 </div></div>
 <div class="cell"><div class="card" id="how-strict-0-to-100"><button type="button" class="share-part corner" data-share-part="/idealistic.chat/#how-strict-0-to-100" data-share-line="How strict, 0 to 100%: 0 to 100%." aria-label="Share How strict, 0 to 100%" title="Share"><svg class="i share-apple" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-apple"/></svg><svg class="i share-android" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-android"/></svg><svg class="i share-windows" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-windows"/></svg><span class="share-word">Share</span></button>
 <span class="typer ink-seat">/topic 80%</span>
 <span class="title" data-say="6a17107865d18dd4">How strict, 0 to 100%.</span>
 <p class="muted" data-say="1f64852898627a1e">70% to start. Higher leaves only messages close to the topic alone; 40% and lower acts only on ones far from it. 0% acts on nothing for the topic: only what&#x27;s never allowed goes.</p>
-<p class="muted small" data-say="6a7d39df01c3f08c">On Discord: <code>/topic strict percent:</code></p>
+<p class="muted small" data-say="f908e4d4994e3aaf">On Discord: <code>/topic strict percent:</code></p>
 </div></div>
 <div class="cell"><div class="card">
 <span class="typer ink-seat">/topic nudge</span>
 <span class="title" data-say="7ed84bbe65ff3b86">Off the topic: a nudge.</span>
 <p class="muted" data-say="7420c8b25db50b06">To start with. A short reply to the message, gone after 30 seconds, saying where it would fit better.</p>
-<p class="muted small" data-say="2183543b72ee9064">On Discord: <code>/topic mode mode:nudge</code></p>
+<p class="muted small" data-say="e4fd660d037f2cbc">On Discord: <code>/topic mode mode:nudge</code></p>
 </div></div>
 <div class="cell"><div class="card" id="off-the-topic-moved-out"><button type="button" class="share-part corner" data-share-part="/idealistic.chat/#off-the-topic-moved-out" data-share-line="Off the topic: moved out: : moved out." aria-label="Share Off the topic: moved out" title="Share"><svg class="i share-apple" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-apple"/></svg><svg class="i share-android" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-android"/></svg><svg class="i share-windows" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-windows"/></svg><span class="share-word">Share</span></button>
 <span class="typer ink-seat">/topic move</span>
 <span class="title" data-say="bdac358f408b3873">Off the topic: moved out.</span>
-<p class="muted" data-say="2b5338e47b87ab16">The message is taken out of the room, and its writer is told privately what it said and where it fits, often a doremi.chat group about exactly that. On Telegram, make idealistic.chat an admin that can delete messages.</p>
-<p class="muted small" data-say="7c4be2302fd39a87">On Discord: <code>/topic mode mode:move</code></p>
+<p class="muted" data-say="16fb6d90e747fd18">The message is taken out of the room, and its writer is told privately what it said and where it fits, often a doremi.chat group about exactly that. On Telegram, make idealistic.chat an admin that can delete messages.</p>
+<p class="muted small" data-say="26f36ea625d06258">On Discord: <code>/topic mode mode:move</code></p>
 </div></div>
 <div class="cell"><div class="card">
 <span class="typer ink-seat">/topic off</span>
 <span class="title" data-say="fa98ee6761070664">Off the topic: left alone.</span>
 <p class="muted" data-say="5a3f21a1d0d17b74">Messages stay as they are. What&#x27;s never allowed is still taken out. With reports on, you decide yourself.</p>
-<p class="muted small" data-say="4ad8e31c9a05115d">On Discord: <code>/topic mode mode:off</code></p>
+<p class="muted small" data-say="63077933f096f60d">On Discord: <code>/topic mode mode:off</code></p>
 </div></div>
 <div class="cell"><div class="card" id="reports-to-you"><button type="button" class="share-part corner" data-share-part="/idealistic.chat/#reports-to-you" data-share-line="Reports to you: n Reports to you." aria-label="Share Reports to you" title="Share"><svg class="i share-apple" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-apple"/></svg><svg class="i share-android" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-android"/></svg><svg class="i share-windows" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-windows"/></svg><span class="share-word">Share</span></button>
 <span class="typer ink-seat">/topic report on</span>
 <span class="title" data-say="9611248134b0a543">Reports to you.</span>
 <p class="muted" data-say="8b8b73577d7e085f">Whoever turns them on hears privately about each message off the topic: who wrote it, how many times so far, and what it said. On Telegram, press Start with the bot in private first; on Discord, allow direct messages from the server&#x27;s members.</p>
-<p class="muted small" data-say="16495684d4ee7363">On Discord: <code>/topic report state:on</code></p>
+<p class="muted small" data-say="16c11c829cf7b922">On Discord: <code>/topic report state:on</code></p>
 </div></div>
 <div class="cell"><div class="card">
 <span class="typer ink-seat">/topic report off</span>
 <span class="title" data-say="ff4f3da829c0aaaa">No more reports.</span>
 <p class="muted" data-say="29631c927c39e9f2">The private reports stop.</p>
-<p class="muted small" data-say="def73a406a667246">On Discord: <code>/topic report state:off</code></p>
+<p class="muted small" data-say="114cc9f2b7f26504">On Discord: <code>/topic report state:off</code></p>
 </div></div>
 <div class="cell"><div class="card">
 <span class="typer ink-seat">/topic reset</span>
 <span class="title" data-say="4c197a41299d2a0d">Learn again.</span>
 <p class="muted" data-say="c13ead46d7cd8b4a">Back to the topic as it was set: what it learned about how the room talks is forgotten, and it learns again over the next 50 messages.</p>
-<p class="muted small" data-say="d7594b4b3e23473b">On Discord: <code>/topic reset</code></p>
+<p class="muted small" data-say="8609f8528033290b">On Discord: <code>/topic reset</code></p>
 </div></div>
 <div class="cell"><div class="card">
 <span class="typer ink-seat">/topic list t.me/…</span>
-<span class="title" data-say="61c4476d4b0b930e">Be found on doremi.chat.</span>
-<p class="muted" data-say="befc37ea355b0a9c">With an invite link (t.me/… or discord.gg/…), people on doremi.chat whose interests are close to your topic can find the room and join.</p>
-<p class="muted small" data-say="cc7f81f0c1ff9b00">On Discord: <code>/topic list link:</code></p>
+<span class="title" data-say="5b97445d05bdc69f">Be found on doremi.chat.</span>
+<p class="muted" data-say="6fe83a36ed2c763c">With an invite link (t.me/… or discord.gg/…), people on doremi.chat whose interests are close to your topic can find the room and join.</p>
+<p class="muted small" data-say="73649accd74aa6af">On Discord: <code>/topic list link:</code></p>
 </div></div>
 <div class="cell"><div class="card">
 <span class="typer ink-seat">/topic unlist</span>
 <span class="title" data-say="1abe5498f09dd445">Not found any more.</span>
-<p class="muted" data-say="8ae537d46ef8ef75">doremi.chat stops pointing anyone to the room.</p>
-<p class="muted small" data-say="dc4321d38a8ac334">On Discord: <code>/topic unlist</code></p>
+<p class="muted" data-say="607fb25947e31b80">doremi.chat stops pointing anyone to the room.</p>
+<p class="muted small" data-say="53366637994634ac">On Discord: <code>/topic unlist</code></p>
 </div></div>
 </div><div class="sp-16"></div><div class="card" id="for-every-command"><button type="button" class="share-part corner" data-share-part="/idealistic.chat/#for-every-command" data-share-line="For every command: Only admins can use them; anyone else is told so.Each room keeps its own: a Telegram group, each of its forum topics, a Discord channel or a" aria-label="Share For every command" title="Share"><svg class="i share-apple" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-apple"/></svg><svg class="i share-android" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-android"/></svg><svg class="i share-windows" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-windows"/></svg><span class="share-word">Share</span></button>
-<span class="title" data-say="b1aed88c122c293a">For every command</span><ul><li data-say="e7da979bdc4bf250">Only admins can use them; anyone else is told so.</li><li data-say="edaa2450363650c3">Each room keeps its own: a Telegram group, each of its forum topics, a Discord channel or a thread.</li><li data-say="6d9b7095de52c0b9">Short messages (under 4 words) and replies to someone are never counted: that&#x27;s how people talk.</li><li data-say="1822a61cfcdcbb8f">What&#x27;s never allowed is taken out wherever idealistic.chat is, topic or not.</li><li data-say="22a4b9822fb58906">It keeps none of your messages: only the topic, how close recent messages were (numbers), and how often each person was off it.</li></ul>
+<span class="title" data-say="afede00d169ce200">For every command</span><ul><li data-say="e7da979bdc4bf250">Only admins can use them; anyone else is told so.</li><li data-say="edaa2450363650c3">Each room keeps its own: a Telegram group, each of its forum topics, a Discord channel or a thread.</li><li data-say="6d9b7095de52c0b9">Short messages (under 4 words) and replies to someone are never counted: that&#x27;s how people talk.</li><li data-say="65b855ad39a865fd">What&#x27;s never allowed is taken out wherever idealistic.chat is, topic or not.</li><li data-say="22a4b9822fb58906">It keeps none of your messages: only the topic, how close recent messages were (numbers), and how often each person was off it.</li></ul>
 </div>
 </section>
 

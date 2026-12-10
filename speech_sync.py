@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 # read aloud, after a build: the paragraphs the backend doesn't have yet are sent to it (the admin token, from
-# ~/.idealistic-admin-token, never printed), then each is made in every voice now, so nobody waits for it. what's
-# done is kept in speech_sent.json: the next build counts only what's new, and says what it costs
-#   python3 speech_sync.py            send and make the new ones
+# ~/.idealistic-admin-token, never printed), and its scheduler is told to make what the site has now, in every voice. what's sent is kept in
+# speech_sent.json: the next build counts only what's new, and says what it costs
+#   python3 speech_sync.py            send the new ones
 #   python3 speech_sync.py --dry      only say how many, and what it would cost
-import json, sys, time, urllib.request, urllib.error
-from concurrent.futures import ThreadPoolExecutor
+import json, sys, urllib.request
 from pathlib import Path
 
 API = "https://api.doremi.chat"
@@ -32,32 +31,12 @@ for i in range(0, len(items), 100):
     with urllib.request.urlopen(req, timeout=120) as r:
         print("sent", json.loads(r.read()))
 
+# the scheduler's list becomes just what the website has now, in the build's order (older wording isn't made)
+req = urllib.request.Request(API + "/admin/speech/queue", method="POST", data=json.dumps({"hashes": list(texts)}).encode(),
+                             headers={"authorization": "Bearer " + token, "content-type": "application/json", **UA})
+with urllib.request.urlopen(req, timeout=120) as r:
+    print("waiting to be made", json.loads(r.read())["waiting"])
 
-def make(job):
-    voice, h = job
-    for attempt in range(4):
-        try:
-            with urllib.request.urlopen(urllib.request.Request(f"{API}/speech/{voice}/{h}.mp3", headers=UA), timeout=120) as r:
-                r.read()
-                return h, True
-        except urllib.error.HTTPError as e:
-            if e.code == 404:
-                return h, False
-        except Exception:
-            pass
-        time.sleep(2 + attempt * 3)
-    return h, False
-
-
-jobs = [(v, h) for h in new for v in VOICES]
-ok = {}
-done = 0
-with ThreadPoolExecutor(6) as pool:
-    for h, good in pool.map(make, jobs):
-        ok[h] = ok.get(h, 0) + (1 if good else 0)
-        done += 1
-        if done % 300 == 0:
-            print(f"{done} of {len(jobs)}", flush=True)
-finished = {h for h, n in ok.items() if n == len(VOICES)}
-sent_file.write_text(json.dumps(sorted(sent | finished)), encoding="utf-8")
-print(f"made: {len(finished)} of {len(new)} paragraphs in every voice; the rest go again next time")
+# made by the backend's scheduler from here (every 15 minutes), and on the spot when someone listens first
+sent_file.write_text(json.dumps(sorted(sent | set(new))), encoding="utf-8")
+print("sent: the scheduler makes them in every voice, within a few hours")

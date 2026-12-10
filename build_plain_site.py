@@ -2355,6 +2355,7 @@ def nav(current: str = "", path: str = "") -> str:
 <span class="label">Listen</span>
 <p class="muted small">This page, read aloud. Tap any paragraph to start there.</p>
 <div class="listen-voices" id="listen-voices" role="radiogroup" aria-label="Voice">{"".join(f'<button type="button" class="btn s soft" role="radio" aria-checked="false" data-voice="{v}">{n}</button>' for v, n in SPEECH_VOICES)}</div>
+<div class="listen-voices" id="listen-speeds" role="radiogroup" aria-label="Speed">{"".join(f'<button type="button" class="btn s soft" role="radio" aria-checked="false" data-speed="{s}">{s}×</button>' for s in SPEECH_SPEEDS)}</div>
 <div class="sp-8"></div>
 {action("Play", "solid", "s", None, ' id="listen-play"')} {action("Stop", "soft", "s", None, ' id="listen-stop" hidden')}
 <p class="muted small" id="listen-status" role="status"></p>
@@ -2425,17 +2426,69 @@ def _reveal(m) -> str:
 # in every voice once, from the texts sent after a build (speech.json, sent by speech_sync.py), and keeps it. a changed
 # paragraph is a new hash; the rest are never made again
 SPEECH_VOICES = [("thalia", "Thalia"), ("luna", "Luna"), ("helena", "Helena"), ("apollo", "Apollo"), ("arcas", "Arcas"), ("orion", "Orion")]
+SPEECH_SPEEDS = ["1", "1.2", "1.4"]  # how fast it's played; 1.2 unless someone picks (the voices pause a lot at 1)
 SPEECH_PRICE = 0.03  # dollars per 1,000 characters (aura 2 on workers ai)
 SPEECH = {}
 _SAY_BLOCK = re.compile(r'<(p|h1|h2|h3|li|summary|cite)\b([^>]*)>((?:(?!<(?:p|h1|h2|h3|li|ul|ol|div|form|section|details|summary)\b)[\s\S])*?)</\1>')
 
 
-def speech_text(inner):
+def speech_text(inner, said=False):
     inner = re.sub(r'<(button|svg|script|style)\b[\s\S]*?</\1>', " ", inner)
     inner = re.sub(r'<span class="more-text"[^>]*>[\s\S]*?</span>', " ", inner)
+    if said:
+        # where the page lays two things side by side (a name, then its number) the eye sees a break, a voice
+        # doesn't: a mark there, made a comma or a stop below
+        inner = re.sub(r"<br\s*/?>", "\x00", inner)
+        inner = re.sub(r"(</(?:span|b|strong|code|em|i|a|small|time|cite|label|kbd)>)(?=\s*\S)", "\\1\x00", inner)
     inner = re.sub(r"<br\s*/?>", " ", inner)
     text = unescape(re.sub(r"<[^>]+>", "", inner))
-    return re.sub(r"\s+", " ", text).strip()
+    text = re.sub(r"\s+", " ", text).strip()
+    return spoken(text) if said else text
+
+
+# what the voice is given, not what the page shows: made easy to say. names said as they're meant, addresses with
+# their dots said, signs in words, and a stop where the page has a break but no punctuation (a heading, a label)
+_I_WORDS = r"bot|profile|name|join|mute|leave|help|topic|block|report|invite|find|stop|delete|email|plan|link|post|card|off|on"
+
+
+def _seam(m):
+    left, right = m.group(1), m.group(2)
+    if re.match(r"[.,:;!?…)\]”’]", right):
+        return left + right
+    if re.match(r"[\-–—]", right) or re.search(r"[.,:;!?…(\[“‘\-–—]$", left):
+        return left + " " + right
+    if re.match(r"[A-Z0-9€$]", right):
+        return left + (", " if re.match(r"[0-9€$]", right) or re.search(r"[0-9]$", left) else ". ") + right
+    return left + " " + right
+
+
+def spoken(text):
+    t = re.sub(r"^\x00+|\x00+$", "", text)
+    t = re.sub(r"(\S?)\s*\x00+\s*(\S?)", _seam, t)
+    t = t.replace("iDEALISTIC", "Idealistic").replace("®", "").replace("©", "")
+    t = re.sub(r"^[−·•+]\s*", "", t)
+    t = re.sub(r"\s*·\s*", ", ", t)
+    t = re.sub(r"\bCC BY(?:-SA)? ([\d.]+)", r"Creative Commons attribution \1", t)
+    t = re.sub(r"\bCC0 [\d.]+", "Creative Commons zero", t)
+    t = re.sub(r",? source\.$", ".", t)
+    t = t.replace("(@ and", "(at, and").replace("(@)", "(at)").replace("(* ", "(star, ")
+    t = t.replace("($)", "(paid)").replace("⋮", "the three dots").replace("⋯", "the three dots").replace("≡", "the menu")
+    t = re.sub(r"↑\s*↓", "the up and down arrows", t)
+    t = t.replace(" & ", " and ").replace("&", " and ").replace(" + ", " plus ").replace("[", "").replace("]", "")
+    t = re.sub(r"\bFREE\b", "free", t)
+    t = re.sub(r"(?<!\w)/([a-z]+)", r"slash \1", t)
+    t = re.sub(rf"\bI(?=(?:{_I_WORDS})\b)", "I ", t)
+    # @ handles: at, then the name in its words (idealisticHQ: idealistic HQ)
+    t = re.sub(r"(?<!\w)@(\w+)", lambda m: "at " + re.sub(r"(?<=[a-z])(?=[A-Z])", " ", m.group(1)), t)
+    t = re.sub(r"(?<=\w)@(?=\w)", " at ", t)
+    # addresses: doremi.chat is doremi dot chat
+    t = re.sub(r"(?<![\w.])([a-z0-9][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)+)(?![\w])",
+               lambda m: " dot ".join(m.group(1).split(".")), t)
+    t = re.sub(r"\byourname\b", "your name", t)
+    t = re.sub(r"\s+", " ", t).strip()
+    if t and re.search(r"[\w)”’\"%]$", t):
+        t += "."
+    return t
 
 
 # big cards are the ones worth sending: any card with a title and a good deal to read (SHARE_BIG characters) gets the
@@ -2497,7 +2550,7 @@ def mark_speech(html):
     def mark(m):
         if "data-say=" in m.group(2) or " hidden" in m.group(2):
             return m.group(0)
-        text = speech_text(m.group(3))
+        text = speech_text(m.group(3), said=True)
         if len(re.findall(r"[A-Za-z]", text)) < 3 or len(text) > 4000:
             return m.group(0)
         h = __import__("hashlib").sha256(text.encode("utf-8")).hexdigest()[:16]

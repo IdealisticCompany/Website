@@ -40,6 +40,36 @@
     return 'luna';
   }
 
+  // how fast: 1.2 unless picked (at 1, the voices' pauses lose people)
+  function speed() {
+    var s = 1.2;
+
+    try {
+      s = parseFloat(localStorage.getItem(KEY + '-speed')) || 1.2;
+    } catch (error) {}
+    return s >= 0.8 && s <= 2 ? s : 1.2;
+  }
+
+  function showSpeed() {
+    var all = panel.querySelectorAll('[data-speed]');
+
+    for (var i = 0; i < all.length; i++) {
+      var on = parseFloat(all[i].getAttribute('data-speed')) === speed();
+
+      all[i].setAttribute('aria-checked', on ? 'true' : 'false');
+      all[i].className = all[i].className.replace(/\s*\b(solid|soft)\b/g, '') + (on ? ' solid' : ' soft');
+    }
+    audio.defaultPlaybackRate = speed();
+    audio.playbackRate = speed();
+  }
+
+  function pickSpeed() {
+    try {
+      localStorage.setItem(KEY + '-speed', this.getAttribute('data-speed'));
+    } catch (error) {}
+    showSpeed();
+  }
+
   function showVoice() {
     var v = voice();
 
@@ -119,16 +149,61 @@
     root[reading && !paused ? 'setAttribute' : 'removeAttribute']('data-listening', '');
   }
 
-  function next() {
-    at++;
-    if (at >= queue.length) {
-      stop('Read to the end.');
-      return;
-    }
-    var item = queue[at];
+  // ---------- one player; the next three paragraphs fetched while this one reads (made then, if no one has yet),
+  // so each starts the moment the last ends. the first comes straight from the tap, so phones let it play ----------
+  var clips = {}; // address -> a copy here (a promise of it)
+  var ready = {}; // address -> the copy, once it's come
+  var slow = null;
 
-    mark(item.el);
-    audio.src = API + '/speech/' + voice() + '/' + item.hash + '.mp3';
+  function url(i) {
+    return API + '/speech/' + voice() + '/' + queue[i].hash + '.mp3';
+  }
+
+  function voiceName() {
+    for (var i = 0; i < voices.length; i++) {
+      if (voices[i].getAttribute('data-voice') === voice()) {
+        return voices[i].textContent;
+      }
+    }
+    return 'this';
+  }
+
+  function fetchClip(i) {
+    var u;
+
+    if (i >= queue.length || !window.fetch || !window.URL || !URL.createObjectURL) {
+      return null;
+    }
+    u = url(i);
+    if (!clips[u]) {
+      clips[u] = window.fetch(u).then(function (r) {
+        if (!r.ok) {
+          throw new Error(r.status);
+        }
+        return r.blob();
+      }).then(function (b) {
+        ready[u] = URL.createObjectURL(b);
+        return ready[u];
+      });
+      // one that didn't come: asked again when its turn comes
+      clips[u].then(null, function () {
+        delete clips[u];
+      });
+    }
+    return clips[u];
+  }
+
+  function forget() {
+    for (var u in ready) {
+      if (ready.hasOwnProperty(u)) {
+        URL.revokeObjectURL(ready[u]);
+      }
+    }
+    clips = {};
+    ready = {};
+  }
+
+  function playIt() {
     var p = audio.play();
 
     if (p && p.then) {
@@ -140,7 +215,55 @@
         }
       });
     }
+  }
+
+  // tapped: straight from the address, in the tap. otherwise the copy here, or the address while it's coming
+  function next(tapped) {
+    var mine;
+    var u;
+    var got;
+    var put = function (src) {
+      if (!reading || mine !== at) {
+        return;
+      }
+      audio.src = src;
+      audio.playbackRate = speed();
+      if (!paused) {
+        playIt();
+      }
+      // the next three, while this one reads (a long one after short ones has the time to be made)
+      fetchClip(at + 1);
+      fetchClip(at + 2);
+      fetchClip(at + 3);
+    };
+
+    at++;
+    mine = at;
+    if (at >= queue.length) {
+      stop('Read to the end.');
+      return;
+    }
+    u = url(at);
+    mark(queue[at].el);
     words(status, (at + 1) + ' of ' + queue.length);
+    // not there yet: it's being made, a few seconds
+    clearTimeout(slow);
+    slow = setTimeout(function () {
+      if (reading && !paused && mine === at && (audio.paused || audio.readyState < 3)) {
+        words(status, 'Making it in ' + voiceName() + '\'s voice, a few seconds…');
+      }
+    }, 900);
+    got = ready[u] ? null : tapped ? null : fetchClip(at);
+    if (ready[u]) {
+      put(ready[u]);
+    } else if (got) {
+      audio.pause();
+      got.then(put, function () {
+        put(u);
+      });
+    } else {
+      put(u);
+    }
   }
 
   function start(fromEl) {
@@ -164,25 +287,43 @@
     paused = false;
     radio(true);
     show();
-    next();
+    next(true);
   }
 
   function stop(said) {
     reading = false;
     paused = false;
+    clearTimeout(slow);
     audio.pause();
     audio.removeAttribute('src');
+    forget();
     mark(null);
     words(status, said || '');
     show();
     radio(false);
   }
 
-  audio.addEventListener('ended', next);
-  // one that won't come (not made yet, the connection): the next one
+  audio.addEventListener('ended', function () {
+    if (reading) {
+      next(false);
+    }
+  });
+  audio.addEventListener('playing', function () {
+    if (reading) {
+      clearTimeout(slow);
+      words(status, (at + 1) + ' of ' + queue.length);
+    }
+  });
+  // a new clip starts at the speed picked
+  audio.addEventListener('loadedmetadata', function () {
+    audio.playbackRate = speed();
+  });
+  // one that won't come (the connection, or it couldn't be made): the next one
   audio.addEventListener('error', function () {
     if (reading && audio.getAttribute('src')) {
-      setTimeout(next, 300);
+      setTimeout(function () {
+        next(false);
+      }, 300);
     }
   });
 
@@ -200,7 +341,7 @@
     // reading: the same paragraph again, in the new voice
     if (reading && !paused) {
       at--;
-      next();
+      next(true);
     }
   }
 
@@ -225,7 +366,13 @@
     for (var i = 0; i < voices.length; i++) {
       voices[i].addEventListener('click', pickVoice);
     }
+    var speeds = panel.querySelectorAll('[data-speed]');
+
+    for (i = 0; i < speeds.length; i++) {
+      speeds[i].addEventListener('click', pickSpeed);
+    }
     showVoice();
+    showSpeed();
     show();
     button.hidden = !gather().length;
   }
@@ -236,7 +383,12 @@
     } else if (paused) {
       paused = false;
       radio(true);
-      audio.play();
+      if (audio.getAttribute('src')) {
+        playIt();
+      } else {
+        at--;
+        next(true);
+      }
       show();
     } else {
       paused = true;

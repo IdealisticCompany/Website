@@ -36,7 +36,7 @@
     <style data-keep>[hidden], .sys-side, .sys-tabs, .sys-window, .sys-home, #looks { display: none; }</style>
     <link rel="stylesheet" href="/assets/css/plain-html.css?v=7a5a701518" media="only all" data-keep>
     <link rel="stylesheet" href="/assets/css/site.css?v=eb56ac6e04" media="only all">
-    <script data-cfasync="false" src="/assets/js/speech.js?v=0b5cc61060" defer></script>
+    <script data-cfasync="false" src="/assets/js/speech.js?v=5ca1a764df" defer></script>
     <script data-cfasync="false">(function () {
   var d = document.documentElement, u = navigator.userAgent, uad = navigator.userAgentData;
   var p = (uad && uad.platform) || navigator.platform || '', touch = navigator.maxTouchPoints || 0;
@@ -326,6 +326,7 @@
 <span class="label">Listen</span>
 <p class="muted small">This page, read aloud. Tap any paragraph to start there.</p>
 <div class="listen-voices" id="listen-voices" role="radiogroup" aria-label="Voice"><button type="button" class="btn s soft" role="radio" aria-checked="false" data-voice="thalia">Thalia</button><button type="button" class="btn s soft" role="radio" aria-checked="false" data-voice="luna">Luna</button><button type="button" class="btn s soft" role="radio" aria-checked="false" data-voice="helena">Helena</button><button type="button" class="btn s soft" role="radio" aria-checked="false" data-voice="apollo">Apollo</button><button type="button" class="btn s soft" role="radio" aria-checked="false" data-voice="arcas">Arcas</button><button type="button" class="btn s soft" role="radio" aria-checked="false" data-voice="orion">Orion</button></div>
+<div class="listen-voices" id="listen-speeds" role="radiogroup" aria-label="Speed"><button type="button" class="btn s soft" role="radio" aria-checked="false" data-speed="1">1×</button><button type="button" class="btn s soft" role="radio" aria-checked="false" data-speed="1.2">1.2×</button><button type="button" class="btn s soft" role="radio" aria-checked="false" data-speed="1.4">1.4×</button></div>
 <div class="sp-8"></div>
 <button type="button" class="btn s" id="listen-play">Play</button> <button type="button" class="btn s soft" id="listen-stop" hidden>Stop</button>
 <p class="muted small" id="listen-status" role="status"></p>
@@ -341,8 +342,8 @@
 <a class="by" href="/about/">by <b>iDEALISTIC®</b></a>
 <span class="label">Shop</span>
 <hgroup>
-<h1 class="display" data-say="2b5d1f78e1339eda"><b class="h-title"><span id="rent-top">needs<wbr>.mom</span></b><br><span class="accent">A name of your own.</span></h1>
-<p class="lead" data-say="49fe14bbc0de14e8">Pick a name: it's yours on needs.mom three ways. It leads to your profile or your group, and you change where whenever you like. <a class="click-spot" href="/idealistic.click/" aria-label="Think it over by the water, on Click" title="Think it over by the water"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-click"/></svg></a></p>
+<h1 class="display" data-say="b59262f40d722945"><b class="h-title"><span id="rent-top">needs<wbr>.mom</span></b><br><span class="accent">A name of your own.</span></h1>
+<p class="lead" data-say="0a1ed9d86313a788">Pick a name: it's yours on needs.mom three ways. It leads to your profile or your group, and you change where whenever you like. <a class="click-spot" href="/idealistic.click/" aria-label="Think it over by the water, on Click" title="Think it over by the water"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-click"/></svg></a></p>
 </hgroup>
 <div class="sp-8"></div>
 <button type="button" class="share-part" data-share-part="/shop/needs.mom/" data-share-line="needs.mom: a name of your own, leading to your profile or your group." aria-label="Share needs.mom" title="Share"><svg class="i share-apple" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-apple"/></svg><svg class="i share-android" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-android"/></svg><svg class="i share-windows" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-windows"/></svg><span class="share-word">Share</span></button>
@@ -355,9 +356,9 @@
 <p class="big" id="rent-there" hidden></p>
 <div id="rent-free">
 <ul class="ticks forms">
-<li data-say="53d6494458741c56"><span class="tick bg-shop"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span><code><span data-name>yourname</span>.needs.mom</code><br><span class="muted small">Your subdomain: it takes people to a link you pick, your profile or your group</span></li>
-<li data-say="b61ea829d65c9015"><span class="tick bg-shop"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span><code>needs.mom/<span data-name>yourname</span></code><br><span class="muted small">Your short address: the same link</span></li>
-<li data-say="c11b8a0b11d05988"><span class="tick bg-shop"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span><code><span data-name>yourname</span>@needs.mom</code><br><span class="muted small">Forwarded to your own email, for receiving only, if you want it</span></li>
+<li data-say="aa6c520b7fffced3"><span class="tick bg-shop"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span><code><span data-name>yourname</span>.needs.mom</code><br><span class="muted small">Your subdomain: it takes people to a link you pick, your profile or your group</span></li>
+<li data-say="d5904882b7fd5721"><span class="tick bg-shop"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span><code>needs.mom/<span data-name>yourname</span></code><br><span class="muted small">Your short address: the same link</span></li>
+<li data-say="31d4e0b95c06d137"><span class="tick bg-shop"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span><code><span data-name>yourname</span>@needs.mom</code><br><span class="muted small">Forwarded to your own email, for receiving only, if you want it</span></li>
 </ul>
 <span class="btn l soft" aria-disabled="true">Renting soon</span>
 </div>
@@ -368,12 +369,12 @@
 <span class="price">&euro;1.99</span> <span class="muted">a month + VAT</span>
 <p class="muted" data-say="93406d3abe513df6">For one name, all three ways. The same for everyone.</p>
 <span class="label">How many</span>
-<p class="big" data-say="0ba60e3d3a7ccb05"><b>Up to 3,400 names</b> on needs.mom, first come.</p>
+<p class="big" data-say="5add3aeac8710a41"><b>Up to 3,400 names</b> on needs.mom, first come.</p>
 <span class="label">Then</span>
-<p class="muted" data-say="9d95780034953761">Renting opens soon. Once a name is yours, you pick where it leads, on <a href="/account/">your account page</a> or with <code>Iname</code> in doremi.chat, and change it whenever you like: we check it each time.</p>
+<p class="muted" data-say="d442f0fa0f83f0c8">Renting opens soon. Once a name is yours, you pick where it leads, on <a href="/account/">your account page</a> or with <code>Iname</code> in doremi.chat, and change it whenever you like: we check it each time.</p>
 <span class="label">Rules</span>
 <p class="muted" data-say="cf1c29e591e1f7d9">Names of brands, official bodies and ours aren't for rent, nor ones made to look like a sign-in. A name that misleads or harms anyone is taken down.</p>
-<p class="muted" data-say="d777e34234d8cbae">See a name on needs.mom misused? <a href="/idealistic.help/?subject=Report%20a%20name%20on%20needs.mom">Report it</a>: we look at every report within 24 hours.</p>
+<p class="muted" data-say="db255293ce59315d">See a name on needs.mom misused? <a href="/idealistic.help/?subject=Report%20a%20name%20on%20needs.mom">Report it</a>: we look at every report within 24 hours.</p>
 </div></div>
 </div>
 <section class="section" id="leads">
@@ -381,13 +382,13 @@
 <h2 data-say="5ce1416517533f3d">Your profile, your group, or one of our places. <a class="click-spot" href="/idealistic.click/" aria-label="Think it over by the water, on Click" title="Think it over by the water"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-click"/></svg></a></h2>
 <div class="grid g3">
 <div class="cell"><div class="card">
-<span class="title" data-say="535e52e4a2616ebe">Profiles</span><p class="muted small" data-say="cb4a443bec5bf49a">Your profile, or your page's.</p><div class="platform-list"><span><img src="/assets/img/platforms/instagram.svg" width="18" height="18" alt="">Instagram</span><span><img src="/assets/img/platforms/tiktok.svg" width="18" height="18" alt="">TikTok</span><span><img src="/assets/img/platforms/x.svg" width="18" height="18" alt="">X</span><span><img src="/assets/img/platforms/youtube.svg" width="18" height="18" alt="">YouTube</span><span><img src="/assets/img/platforms/twitch.svg" width="18" height="18" alt="">Twitch</span><span><img src="/assets/img/platforms/bluesky.svg" width="18" height="18" alt="">Bluesky</span><span><img src="/assets/img/platforms/threads.svg" width="18" height="18" alt="">Threads</span><span><img src="/assets/img/platforms/mastodon.svg" width="18" height="18" alt="">Mastodon</span><span><img src="/assets/img/platforms/reddit.svg" width="18" height="18" alt="">Reddit</span><span><img src="/assets/img/platforms/github.svg" width="18" height="18" alt="">GitHub</span><span><img src="/assets/img/platforms/pinterest.svg" width="18" height="18" alt="">Pinterest</span><span><img src="/assets/img/platforms/snapchat.svg" width="18" height="18" alt="">Snapchat</span><span><img src="/assets/img/platforms/soundcloud.svg" width="18" height="18" alt="">SoundCloud</span><span><img src="/assets/img/platforms/bandcamp.svg" width="18" height="18" alt="">Bandcamp</span><span><img src="/assets/img/platforms/patreon.svg" width="18" height="18" alt="">Patreon</span><span><img src="/assets/img/platforms/facebook.svg" width="18" height="18" alt="">Facebook</span><span>LinkedIn</span></div>
+<span class="title" data-say="2ab90af5a12b089a">Profiles</span><p class="muted small" data-say="cb4a443bec5bf49a">Your profile, or your page's.</p><div class="platform-list"><span><img src="/assets/img/platforms/instagram.svg" width="18" height="18" alt="">Instagram</span><span><img src="/assets/img/platforms/tiktok.svg" width="18" height="18" alt="">TikTok</span><span><img src="/assets/img/platforms/x.svg" width="18" height="18" alt="">X</span><span><img src="/assets/img/platforms/youtube.svg" width="18" height="18" alt="">YouTube</span><span><img src="/assets/img/platforms/twitch.svg" width="18" height="18" alt="">Twitch</span><span><img src="/assets/img/platforms/bluesky.svg" width="18" height="18" alt="">Bluesky</span><span><img src="/assets/img/platforms/threads.svg" width="18" height="18" alt="">Threads</span><span><img src="/assets/img/platforms/mastodon.svg" width="18" height="18" alt="">Mastodon</span><span><img src="/assets/img/platforms/reddit.svg" width="18" height="18" alt="">Reddit</span><span><img src="/assets/img/platforms/github.svg" width="18" height="18" alt="">GitHub</span><span><img src="/assets/img/platforms/pinterest.svg" width="18" height="18" alt="">Pinterest</span><span><img src="/assets/img/platforms/snapchat.svg" width="18" height="18" alt="">Snapchat</span><span><img src="/assets/img/platforms/soundcloud.svg" width="18" height="18" alt="">SoundCloud</span><span><img src="/assets/img/platforms/bandcamp.svg" width="18" height="18" alt="">Bandcamp</span><span><img src="/assets/img/platforms/patreon.svg" width="18" height="18" alt="">Patreon</span><span><img src="/assets/img/platforms/facebook.svg" width="18" height="18" alt="">Facebook</span><span>LinkedIn</span></div>
 </div></div>
 <div class="cell"><div class="card">
-<span class="title" data-say="3c8a82e2754497d8">Groups and chats</span><p class="muted small" data-say="49e7181a83837c10">A group or a channel, or a Facebook group.</p><div class="platform-list"><span><img src="/assets/img/platforms/telegram.svg" width="18" height="18" alt="">Telegram</span><span><img src="/assets/img/platforms/discord.svg" width="18" height="18" alt="">Discord</span><span><img src="/assets/img/platforms/whatsapp.svg" width="18" height="18" alt="">WhatsApp</span><span><img src="/assets/img/platforms/signal.svg" width="18" height="18" alt="">Signal</span><span><img src="/assets/img/platforms/facebook.svg" width="18" height="18" alt="">Facebook</span></div>
+<span class="title" data-say="1f5a933105371a73">Groups and chats</span><p class="muted small" data-say="49e7181a83837c10">A group or a channel, or a Facebook group.</p><div class="platform-list"><span><img src="/assets/img/platforms/telegram.svg" width="18" height="18" alt="">Telegram</span><span><img src="/assets/img/platforms/discord.svg" width="18" height="18" alt="">Discord</span><span><img src="/assets/img/platforms/whatsapp.svg" width="18" height="18" alt="">WhatsApp</span><span><img src="/assets/img/platforms/signal.svg" width="18" height="18" alt="">Signal</span><span><img src="/assets/img/platforms/facebook.svg" width="18" height="18" alt="">Facebook</span></div>
 </div></div>
 <div class="cell"><div class="card">
-<span class="title" data-say="5b926d69dafb2073">Our own places</span><p class="muted small" data-say="42bfabdbec342691">A doremi.chat channel or your link to add you, or an idealistic.chat group.</p><span class="title" data-say="6300ef800bb88429">Never</span><p class="muted small" data-say="0aa54cd65d4eb863">Adult content, gambling or crypto, link shorteners, or a page that asks you to sign in or pay.</p>
+<span class="title" data-say="c050c9c4b3dab047">Our own places</span><p class="muted small" data-say="ab8ce81e9bd6d05c">A doremi.chat channel or your link to add you, or an idealistic.chat group.</p><span class="title" data-say="9fe6ad09fa2e3bc2">Never</span><p class="muted small" data-say="0aa54cd65d4eb863">Adult content, gambling or crypto, link shorteners, or a page that asks you to sign in or pay.</p>
 </div></div>
 </div>
 </section>
@@ -398,17 +399,17 @@
 <div class="grid g2">
 <div class="cell"><div class="card ends">
 <div class="card-body"><span class="title"><a href="/shop/dms.exposed/">dms.exposed</a></span>
-<p class="muted small" data-say="d848e6e35a1374cc">yourname.dms.exposed</p></div>
+<p class="muted small" data-say="b79ac5aa80f23d01">yourname.dms.exposed</p></div>
 <div class="card-end"><a class="btn s plain" href="/shop/dms.exposed/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-arrow"/></svg>See dms.exposed</a></div>
 </div></div>
 <div class="cell"><div class="card ends">
 <div class="card-body"><span class="title"><a href="/shop/cringe.rip/">cringe.rip</a></span>
-<p class="muted small" data-say="467923df7bea25fb">yourname.cringe.rip</p></div>
+<p class="muted small" data-say="bd56bcb11b4b142f">yourname.cringe.rip</p></div>
 <div class="card-end"><a class="btn s plain" href="/shop/cringe.rip/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-arrow"/></svg>See cringe.rip</a></div>
 </div></div>
 <div class="cell"><div class="card ends">
 <div class="card-body"><span class="title"><a href="/shop/argument.win/">argument.win</a></span>
-<p class="muted small" data-say="13aca507550f27ce">yourname.argument.win</p></div>
+<p class="muted small" data-say="45061799bb79a2a5">yourname.argument.win</p></div>
 <div class="card-end"><a class="btn s plain" href="/shop/argument.win/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-arrow"/></svg>See argument.win</a></div>
 </div></div>
 </div>

@@ -37,7 +37,7 @@
     <style data-keep>[hidden], .sys-side, .sys-tabs, .sys-window, .sys-home, #looks { display: none; }</style>
     <link rel="stylesheet" href="/assets/css/plain-html.css?v=7a5a701518" media="only all" data-keep>
     <link rel="stylesheet" href="/assets/css/site.css?v=eb56ac6e04" media="only all">
-    <script data-cfasync="false" src="/assets/js/speech.js?v=0b5cc61060" defer></script>
+    <script data-cfasync="false" src="/assets/js/speech.js?v=5ca1a764df" defer></script>
     <script data-cfasync="false">(function () {
   var d = document.documentElement, u = navigator.userAgent, uad = navigator.userAgentData;
   var p = (uad && uad.platform) || navigator.platform || '', touch = navigator.maxTouchPoints || 0;
@@ -326,6 +326,7 @@
 <span class="label">Listen</span>
 <p class="muted small">This page, read aloud. Tap any paragraph to start there.</p>
 <div class="listen-voices" id="listen-voices" role="radiogroup" aria-label="Voice"><button type="button" class="btn s soft" role="radio" aria-checked="false" data-voice="thalia">Thalia</button><button type="button" class="btn s soft" role="radio" aria-checked="false" data-voice="luna">Luna</button><button type="button" class="btn s soft" role="radio" aria-checked="false" data-voice="helena">Helena</button><button type="button" class="btn s soft" role="radio" aria-checked="false" data-voice="apollo">Apollo</button><button type="button" class="btn s soft" role="radio" aria-checked="false" data-voice="arcas">Arcas</button><button type="button" class="btn s soft" role="radio" aria-checked="false" data-voice="orion">Orion</button></div>
+<div class="listen-voices" id="listen-speeds" role="radiogroup" aria-label="Speed"><button type="button" class="btn s soft" role="radio" aria-checked="false" data-speed="1">1×</button><button type="button" class="btn s soft" role="radio" aria-checked="false" data-speed="1.2">1.2×</button><button type="button" class="btn s soft" role="radio" aria-checked="false" data-speed="1.4">1.4×</button></div>
 <div class="sp-8"></div>
 <button type="button" class="btn s" id="listen-play">Play</button> <button type="button" class="btn s soft" id="listen-stop" hidden>Stop</button>
 <p class="muted small" id="listen-status" role="status"></p>
@@ -340,8 +341,8 @@
 <div class="hero">
 <a class="by" href="/about/">by <b>iDEALISTIC®</b></a>
 <hgroup>
-<h1 class="display" data-say="264ec77646536a28"><b class="h-title">Club</b><br><span class="accent">Seven characters. One price, or none.</span></h1>
-<p class="lead" data-say="0ddb3584e68d3766">Seven plans at <span class="money" data-amount="4.99">&euro;4.99</span> a month, a note each, do to si, and FREE at nothing. Each has its own character: what it's great at, and what it gives up. None is perfect, that's why the plans cost the same. Every one gives you 150 AI answers a day about your messages, not 50. One at a time: pick the one that fits you now, and switch whenever you like. <a class="click-spot" href="/idealistic.click/" aria-label="Think it over by the water, on Click" title="Think it over by the water"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-click"/></svg></a></p>
+<h1 class="display" data-say="c3465d9156b00a16"><b class="h-title">Club</b><br><span class="accent">Seven characters. One price, or none.</span></h1>
+<p class="lead" data-say="7d8664c96b006ee3">Seven plans at <span class="money" data-amount="4.99">&euro;4.99</span> a month, a note each, do to si, and FREE at nothing. Each has its own character: what it's great at, and what it gives up. None is perfect, that's why the plans cost the same. Every one gives you 150 AI answers a day about your messages, not 50. One at a time: pick the one that fits you now, and switch whenever you like. <a class="click-spot" href="/idealistic.click/" aria-label="Think it over by the water, on Click" title="Think it over by the water"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-click"/></svg></a></p>
 </hgroup>
 <div class="sp-8"></div>
 <a class="btn s soft" href="/idealistic.plus/">idealistic.plus</a> <a class="btn s soft" href="/idealistic.vip/">idealistic.vip</a> <a class="btn s bg-red" href="/idealistic.red/">idealistic.red</a> <a class="btn s soft" href="/idealistic.navy/">idealistic.navy</a> <a class="btn s soft" href="/idealistic.pro/">idealistic.pro</a> <a class="btn s soft" href="/idealistic.pink/">idealistic.pink</a> <a class="btn s soft" href="/idealistic.blue/">idealistic.blue</a>
@@ -355,14 +356,14 @@
 <span class="plan-name ink-plus"><span class="plan-note bg-plus" title="Its note">do</span>idealistic.plus</span>
 <span class="price"><span class="money" data-amount="4.99">&euro;4.99</span></span> <span class="per"><span class="muted">a month + <span class="tax">VAT</span></span><button type="button" class="more" data-reveal="more133" aria-expanded="false" aria-controls="more133" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more133" hidden>Prices are without VAT or sales tax. Your country&#x27;s is added at checkout; if you buy for a business, enter your VAT number there to remove it.</span></span>
 <ul class="ticks">
-<li data-say="5d1a3632dce726bd"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>50 saved discoveries<button type="button" class="more" data-reveal="more134" aria-expanded="false" aria-controls="more134" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more134" hidden>A discovery is one search for people who share your interests, and the channels it found. Idiscover save saves it as it is, Idiscover back comes back to that save, Idiscover new starts another. Free accounts save 10.</span></li>
-<li data-say="5fe7f783834acc77"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>100 contacts<button type="button" class="more" data-reveal="more135" aria-expanded="false" aria-controls="more135" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more135" hidden>People you add with Iadd re in a channel, or Iadd and their username. You can write to contacts from anywhere, and you both see each other&#x27;s username. Free accounts get 20.</span></li>
-<li data-say="7acab1cf0e990dbe"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>Channels shape your discovery too<button type="button" class="more" data-reveal="more136" aria-expanded="false" aria-controls="more136" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more136" hidden>What you write in channels shapes your own discovery too, so what you find keeps up with what you talk about.</span></li>
-<li data-say="63b368db0b1f0be1"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>150 AI answers a day about your messages<button type="button" class="more" data-reveal="more137" aria-expanded="false" aria-controls="more137" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more137" hidden>Outside a channel, each message you write gets a short AI answer about it and a question back, to help you say more. Free accounts get 50 a day, every plan 150. When they&#x27;re used up, your messages go on as always, without it. Talking with people is never counted.</span></li>
-<li data-say="69990c4fe13ac901"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>5 Ibot questions a day on your own channels<button type="button" class="more" data-reveal="more138" aria-expanded="false" aria-controls="more138" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more138" hidden>Ibot also answers about your own discoveries, channels and contacts, such as “which of my channels talks most about jazz?”: 5 a day with any plan, then the helper&#x27;s 10. pro gives 30.</span></li>
-<li class="con-row" data-say="46f6bc5e1fbecfe8"><span class="tick con" title="Gives up">&minus;</span>No seat in a full channel</li>
-<li class="con-row" data-say="fe5d77107827dfd4"><span class="tick con" title="Gives up">&minus;</span>1 channel at a time</li>
-<li class="same-row" data-say="2261d126a60999bc"><span class="tick same" title="As free">&middot;</span>10 Ibot questions a day<button type="button" class="more" data-reveal="more139" aria-expanded="false" aria-controls="more139" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more139" hidden>Ibot, the AI helper, answers questions about doremi.chat, only to you. Everyone gets 10 a day, whatever their plan.</span></li>
+<li data-say="22180a1666a4e988"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>50 saved discoveries<button type="button" class="more" data-reveal="more134" aria-expanded="false" aria-controls="more134" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more134" hidden>A discovery is one search for people who share your interests, and the channels it found. Idiscover save saves it as it is, Idiscover back comes back to that save, Idiscover new starts another. Free accounts save 10.</span></li>
+<li data-say="8d4bfe8c9cb34810"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>100 contacts<button type="button" class="more" data-reveal="more135" aria-expanded="false" aria-controls="more135" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more135" hidden>People you add with Iadd re in a channel, or Iadd and their username. You can write to contacts from anywhere, and you both see each other&#x27;s username. Free accounts get 20.</span></li>
+<li data-say="76a5aa42a414f6fe"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>Channels shape your discovery too<button type="button" class="more" data-reveal="more136" aria-expanded="false" aria-controls="more136" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more136" hidden>What you write in channels shapes your own discovery too, so what you find keeps up with what you talk about.</span></li>
+<li data-say="b193cc4e7a5e72df"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>150 AI answers a day about your messages<button type="button" class="more" data-reveal="more137" aria-expanded="false" aria-controls="more137" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more137" hidden>Outside a channel, each message you write gets a short AI answer about it and a question back, to help you say more. Free accounts get 50 a day, every plan 150. When they&#x27;re used up, your messages go on as always, without it. Talking with people is never counted.</span></li>
+<li data-say="b54957f2dc227452"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>5 Ibot questions a day on your own channels<button type="button" class="more" data-reveal="more138" aria-expanded="false" aria-controls="more138" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more138" hidden>Ibot also answers about your own discoveries, channels and contacts, such as “which of my channels talks most about jazz?”: 5 a day with any plan, then the helper&#x27;s 10. pro gives 30.</span></li>
+<li class="con-row" data-say="2f31019c2ad02eea"><span class="tick con" title="Gives up">&minus;</span>No seat in a full channel</li>
+<li class="con-row" data-say="32818d6ab780473b"><span class="tick con" title="Gives up">&minus;</span>1 channel at a time</li>
+<li class="same-row" data-say="bed37968b000859d"><span class="tick same" title="As free">&middot;</span>10 Ibot questions a day<button type="button" class="more" data-reveal="more139" aria-expanded="false" aria-controls="more139" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more139" hidden>Ibot, the AI helper, answers questions about doremi.chat, only to you. Everyone gets 10 a day, whatever their plan.</span></li>
 </ul></div>
 <div class="card-end"><span class="btn soon" aria-disabled="true">Soon</span></div>
 </div></div>
@@ -371,15 +372,15 @@
 <span class="plan-name ink-vip"><span class="plan-note bg-vip" title="Its note">re</span>idealistic.vip</span>
 <span class="price"><span class="money" data-amount="4.99">&euro;4.99</span></span> <span class="per"><span class="muted">a month + <span class="tax">VAT</span></span><button type="button" class="more" data-reveal="more140" aria-expanded="false" aria-controls="more140" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more140" hidden>Prices are without VAT or sales tax. Your country&#x27;s is added at checkout; if you buy for a business, enter your VAT number there to remove it.</span></span>
 <ul class="ticks">
-<li data-say="1a3055dd3b417569"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>A seat (la) in full channels<button type="button" class="more" data-reveal="more141" aria-expanded="false" aria-controls="more141" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more141" hidden>A channel holds 5 people, named do, re, mi, fa and sol. When all 5 seats are taken, vip still gets you in, as la, the 6th seat.</span></li>
-<li data-say="28a6722794ea5a02"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>2 channels at once<button type="button" class="more" data-reveal="more142" aria-expanded="false" aria-controls="more142" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more142" hidden>Free accounts are in one channel at a time: joining another leaves the one you&#x27;ve been quiet in the longest. vip keeps you in 2, each its own conversation.</span></li>
-<li data-say="129dc9ca6d8c18f8"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>Joins the channel a contact is in<button type="button" class="more" data-reveal="more143" aria-expanded="false" aria-controls="more143" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more143" hidden>Everyone else joins only the channels their discovery found. vip also joins the channel a contact is in: I shows where each one is.</span></li>
-<li data-say="1a397a59b8c47d65"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>Writes to strangers directly<button type="button" class="more" data-reveal="more144" aria-expanded="false" aria-controls="more144" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more144" hidden>Everyone can write to their contacts alone, with @ and a message. vip also writes to strangers in a channel you share, @re hi: two messages until they answer, and never to someone who said *nobody.</span></li>
-<li data-say="63b368db0b1f0be1"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>150 AI answers a day about your messages<button type="button" class="more" data-reveal="more145" aria-expanded="false" aria-controls="more145" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more145" hidden>Outside a channel, each message you write gets a short AI answer about it and a question back, to help you say more. Free accounts get 50 a day, every plan 150. When they&#x27;re used up, your messages go on as always, without it. Talking with people is never counted.</span></li>
-<li data-say="69990c4fe13ac901"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>5 Ibot questions a day on your own channels<button type="button" class="more" data-reveal="more146" aria-expanded="false" aria-controls="more146" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more146" hidden>Ibot also answers about your own discoveries, channels and contacts, such as “which of my channels talks most about jazz?”: 5 a day with any plan, then the helper&#x27;s 10. pro gives 30.</span></li>
-<li class="con-row" data-say="49861607d70412df"><span class="tick con" title="Gives up">&minus;</span>Only 20 contacts</li>
-<li class="same-row" data-say="2261d126a60999bc"><span class="tick same" title="As free">&middot;</span>10 Ibot questions a day<button type="button" class="more" data-reveal="more147" aria-expanded="false" aria-controls="more147" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more147" hidden>Ibot, the AI helper, answers questions about doremi.chat, only to you. Everyone gets 10 a day, whatever their plan.</span></li>
-<li class="same-row" data-say="ec161dc064314e1e"><span class="tick same" title="As free">&middot;</span>10 saved discoveries</li>
+<li data-say="5a099939270cf7e1"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>A seat (la) in full channels<button type="button" class="more" data-reveal="more141" aria-expanded="false" aria-controls="more141" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more141" hidden>A channel holds 5 people, named do, re, mi, fa and sol. When all 5 seats are taken, vip still gets you in, as la, the 6th seat.</span></li>
+<li data-say="06eefa74d5a938bc"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>2 channels at once<button type="button" class="more" data-reveal="more142" aria-expanded="false" aria-controls="more142" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more142" hidden>Free accounts are in one channel at a time: joining another leaves the one you&#x27;ve been quiet in the longest. vip keeps you in 2, each its own conversation.</span></li>
+<li data-say="fad7429d925f0a25"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>Joins the channel a contact is in<button type="button" class="more" data-reveal="more143" aria-expanded="false" aria-controls="more143" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more143" hidden>Everyone else joins only the channels their discovery found. vip also joins the channel a contact is in: I shows where each one is.</span></li>
+<li data-say="624c563b002fd273"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>Writes to strangers directly<button type="button" class="more" data-reveal="more144" aria-expanded="false" aria-controls="more144" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more144" hidden>Everyone can write to their contacts alone, with @ and a message. vip also writes to strangers in a channel you share, @re hi: two messages until they answer, and never to someone who said *nobody.</span></li>
+<li data-say="b193cc4e7a5e72df"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>150 AI answers a day about your messages<button type="button" class="more" data-reveal="more145" aria-expanded="false" aria-controls="more145" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more145" hidden>Outside a channel, each message you write gets a short AI answer about it and a question back, to help you say more. Free accounts get 50 a day, every plan 150. When they&#x27;re used up, your messages go on as always, without it. Talking with people is never counted.</span></li>
+<li data-say="b54957f2dc227452"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>5 Ibot questions a day on your own channels<button type="button" class="more" data-reveal="more146" aria-expanded="false" aria-controls="more146" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more146" hidden>Ibot also answers about your own discoveries, channels and contacts, such as “which of my channels talks most about jazz?”: 5 a day with any plan, then the helper&#x27;s 10. pro gives 30.</span></li>
+<li class="con-row" data-say="c04e0f922bad22df"><span class="tick con" title="Gives up">&minus;</span>Only 20 contacts</li>
+<li class="same-row" data-say="bed37968b000859d"><span class="tick same" title="As free">&middot;</span>10 Ibot questions a day<button type="button" class="more" data-reveal="more147" aria-expanded="false" aria-controls="more147" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more147" hidden>Ibot, the AI helper, answers questions about doremi.chat, only to you. Everyone gets 10 a day, whatever their plan.</span></li>
+<li class="same-row" data-say="943c195ee062f1f5"><span class="tick same" title="As free">&middot;</span>10 saved discoveries</li>
 </ul></div>
 <div class="card-end"><span class="btn soon" aria-disabled="true">Soon</span></div>
 </div></div>
@@ -388,15 +389,15 @@
 <span class="plan-name ink-red"><span class="plan-note bg-red" title="Its note">mi</span>idealistic.red</span>
 <span class="price"><span class="money" data-amount="4.99">&euro;4.99</span></span> <span class="per"><span class="muted">a month + <span class="tax">VAT</span></span><button type="button" class="more" data-reveal="more148" aria-expanded="false" aria-controls="more148" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more148" hidden>Prices are without VAT or sales tax. Your country&#x27;s is added at checkout; if you buy for a business, enter your VAT number there to remove it.</span></span>
 <ul class="ticks">
-<li data-say="f9c89ae12c0bdf80"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>4 channels at once<button type="button" class="more" data-reveal="more149" aria-expanded="false" aria-controls="more149" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more149" hidden>red keeps you in 4 channels at once, each its own conversation. Channels you opened count once someone joins them.</span></li>
-<li data-say="e5209968e1f74d9a"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>Seats la and si in full channels<button type="button" class="more" data-reveal="more150" aria-expanded="false" aria-controls="more150" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more150" hidden>When all 5 seats are taken, red still gets you in, as la or si, the 6th and 7th seats. No channel holds more than 7.</span></li>
-<li data-say="ec2d6173bd4c6924"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>Joins any channel by its name<button type="button" class="more" data-reveal="more151" aria-expanded="false" aria-controls="more151" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more151" hidden>Everyone else joins only the channels their discovery found. red joins any channel by its name, like Ijoin jazz42, found or not.</span></li>
-<li data-say="63b368db0b1f0be1"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>150 AI answers a day about your messages<button type="button" class="more" data-reveal="more152" aria-expanded="false" aria-controls="more152" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more152" hidden>Outside a channel, each message you write gets a short AI answer about it and a question back, to help you say more. Free accounts get 50 a day, every plan 150. When they&#x27;re used up, your messages go on as always, without it. Talking with people is never counted.</span></li>
-<li data-say="69990c4fe13ac901"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>5 Ibot questions a day on your own channels<button type="button" class="more" data-reveal="more153" aria-expanded="false" aria-controls="more153" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more153" hidden>Ibot also answers about your own discoveries, channels and contacts, such as “which of my channels talks most about jazz?”: 5 a day with any plan, then the helper&#x27;s 10. pro gives 30.</span></li>
-<li class="con-row" data-say="d5fb58eb33d193e3"><span class="tick con" title="Gives up">&minus;</span>Only 10 saved discoveries</li>
-<li class="con-row" data-say="ea203108d4ea9875"><span class="tick con" title="Gives up">&minus;</span>Messages from 60% close<button type="button" class="more" data-reveal="more154" aria-expanded="false" aria-controls="more154" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more154" hidden>How close a message must be comes with your plan: 70% for most. At 60%, a few more reach you, a little further from you.</span></li>
-<li class="same-row" data-say="2261d126a60999bc"><span class="tick same" title="As free">&middot;</span>10 Ibot questions a day<button type="button" class="more" data-reveal="more155" aria-expanded="false" aria-controls="more155" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more155" hidden>Ibot, the AI helper, answers questions about doremi.chat, only to you. Everyone gets 10 a day, whatever their plan.</span></li>
-<li class="same-row" data-say="ce53127daed296eb"><span class="tick same" title="As free">&middot;</span>20 contacts</li>
+<li data-say="5517df816718e25f"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>4 channels at once<button type="button" class="more" data-reveal="more149" aria-expanded="false" aria-controls="more149" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more149" hidden>red keeps you in 4 channels at once, each its own conversation. Channels you opened count once someone joins them.</span></li>
+<li data-say="e5b68fd0dbe85178"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>Seats la and si in full channels<button type="button" class="more" data-reveal="more150" aria-expanded="false" aria-controls="more150" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more150" hidden>When all 5 seats are taken, red still gets you in, as la or si, the 6th and 7th seats. No channel holds more than 7.</span></li>
+<li data-say="e875812c9594e5cd"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>Joins any channel by its name<button type="button" class="more" data-reveal="more151" aria-expanded="false" aria-controls="more151" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more151" hidden>Everyone else joins only the channels their discovery found. red joins any channel by its name, like Ijoin jazz42, found or not.</span></li>
+<li data-say="b193cc4e7a5e72df"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>150 AI answers a day about your messages<button type="button" class="more" data-reveal="more152" aria-expanded="false" aria-controls="more152" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more152" hidden>Outside a channel, each message you write gets a short AI answer about it and a question back, to help you say more. Free accounts get 50 a day, every plan 150. When they&#x27;re used up, your messages go on as always, without it. Talking with people is never counted.</span></li>
+<li data-say="b54957f2dc227452"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>5 Ibot questions a day on your own channels<button type="button" class="more" data-reveal="more153" aria-expanded="false" aria-controls="more153" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more153" hidden>Ibot also answers about your own discoveries, channels and contacts, such as “which of my channels talks most about jazz?”: 5 a day with any plan, then the helper&#x27;s 10. pro gives 30.</span></li>
+<li class="con-row" data-say="1f29ce3382560f6e"><span class="tick con" title="Gives up">&minus;</span>Only 10 saved discoveries</li>
+<li class="con-row" data-say="b636207f21e2c877"><span class="tick con" title="Gives up">&minus;</span>Messages from 60% close<button type="button" class="more" data-reveal="more154" aria-expanded="false" aria-controls="more154" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more154" hidden>How close a message must be comes with your plan: 70% for most. At 60%, a few more reach you, a little further from you.</span></li>
+<li class="same-row" data-say="bed37968b000859d"><span class="tick same" title="As free">&middot;</span>10 Ibot questions a day<button type="button" class="more" data-reveal="more155" aria-expanded="false" aria-controls="more155" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more155" hidden>Ibot, the AI helper, answers questions about doremi.chat, only to you. Everyone gets 10 a day, whatever their plan.</span></li>
+<li class="same-row" data-say="f32eda4ce66b9285"><span class="tick same" title="As free">&middot;</span>20 contacts</li>
 </ul></div>
 <div class="card-end"><span class="btn soon" aria-disabled="true">Soon</span></div>
 </div></div>
@@ -405,13 +406,13 @@
 <span class="plan-name ink-navy"><span class="plan-note bg-navy" title="Its note">fa</span>idealistic.navy</span>
 <span class="price"><span class="money" data-amount="4.99">&euro;4.99</span></span> <span class="per"><span class="muted">a month + <span class="tax">VAT</span></span><button type="button" class="more" data-reveal="more156" aria-expanded="false" aria-controls="more156" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more156" hidden>Prices are without VAT or sales tax. Your country&#x27;s is added at checkout; if you buy for a business, enter your VAT number there to remove it.</span></span>
 <ul class="ticks">
-<li data-say="b566980cf40aacbf"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>A seat in every full channel<button type="button" class="more" data-reveal="more157" aria-expanded="false" aria-controls="more157" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more157" hidden>When a channel is full, even la and si, navy still gets you in: the member who joined last without a plan gives up their seat for you, and is only told their channel changed.</span></li>
-<li data-say="63b368db0b1f0be1"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>150 AI answers a day about your messages<button type="button" class="more" data-reveal="more158" aria-expanded="false" aria-controls="more158" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more158" hidden>Outside a channel, each message you write gets a short AI answer about it and a question back, to help you say more. Free accounts get 50 a day, every plan 150. When they&#x27;re used up, your messages go on as always, without it. Talking with people is never counted.</span></li>
-<li data-say="69990c4fe13ac901"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>5 Ibot questions a day on your own channels<button type="button" class="more" data-reveal="more159" aria-expanded="false" aria-controls="more159" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more159" hidden>Ibot also answers about your own discoveries, channels and contacts, such as “which of my channels talks most about jazz?”: 5 a day with any plan, then the helper&#x27;s 10. pro gives 30.</span></li>
-<li class="con-row" data-say="fe5d77107827dfd4"><span class="tick con" title="Gives up">&minus;</span>1 channel at a time</li>
-<li class="same-row" data-say="2261d126a60999bc"><span class="tick same" title="As free">&middot;</span>10 Ibot questions a day<button type="button" class="more" data-reveal="more160" aria-expanded="false" aria-controls="more160" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more160" hidden>Ibot, the AI helper, answers questions about doremi.chat, only to you. Everyone gets 10 a day, whatever their plan.</span></li>
-<li class="same-row" data-say="908c86c90b9ac0b1"><span class="tick same" title="As free">&middot;</span>Messages from 80% close<button type="button" class="more" data-reveal="more161" aria-expanded="false" aria-controls="more161" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more161" hidden>navy lets fewer reach you, from 80%: nearer to you.</span></li>
-<li class="same-row" data-say="b7cf98487d65cce9"><span class="tick same" title="As free">&middot;</span>10 saved discoveries, 20 contacts</li>
+<li data-say="b1a507704839d6b6"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>A seat in every full channel<button type="button" class="more" data-reveal="more157" aria-expanded="false" aria-controls="more157" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more157" hidden>When a channel is full, even la and si, navy still gets you in: the member who joined last without a plan gives up their seat for you, and is only told their channel changed.</span></li>
+<li data-say="b193cc4e7a5e72df"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>150 AI answers a day about your messages<button type="button" class="more" data-reveal="more158" aria-expanded="false" aria-controls="more158" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more158" hidden>Outside a channel, each message you write gets a short AI answer about it and a question back, to help you say more. Free accounts get 50 a day, every plan 150. When they&#x27;re used up, your messages go on as always, without it. Talking with people is never counted.</span></li>
+<li data-say="b54957f2dc227452"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>5 Ibot questions a day on your own channels<button type="button" class="more" data-reveal="more159" aria-expanded="false" aria-controls="more159" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more159" hidden>Ibot also answers about your own discoveries, channels and contacts, such as “which of my channels talks most about jazz?”: 5 a day with any plan, then the helper&#x27;s 10. pro gives 30.</span></li>
+<li class="con-row" data-say="32818d6ab780473b"><span class="tick con" title="Gives up">&minus;</span>1 channel at a time</li>
+<li class="same-row" data-say="bed37968b000859d"><span class="tick same" title="As free">&middot;</span>10 Ibot questions a day<button type="button" class="more" data-reveal="more160" aria-expanded="false" aria-controls="more160" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more160" hidden>Ibot, the AI helper, answers questions about doremi.chat, only to you. Everyone gets 10 a day, whatever their plan.</span></li>
+<li class="same-row" data-say="d6fff1747e76256f"><span class="tick same" title="As free">&middot;</span>Messages from 80% close<button type="button" class="more" data-reveal="more161" aria-expanded="false" aria-controls="more161" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more161" hidden>navy lets fewer reach you, from 80%: nearer to you.</span></li>
+<li class="same-row" data-say="239fe377773e0cf0"><span class="tick same" title="As free">&middot;</span>10 saved discoveries, 20 contacts</li>
 </ul></div>
 <div class="card-end"><span class="btn soon" aria-disabled="true">Soon</span></div>
 </div></div>
@@ -420,10 +421,10 @@
 <span class="plan-name ink-pro"><span class="plan-note bg-pro" title="Its note">sol</span>idealistic.pro</span>
 <span class="price"><span class="money" data-amount="4.99">&euro;4.99</span></span> <span class="per"><span class="muted">a month + <span class="tax">VAT</span></span><button type="button" class="more" data-reveal="more162" aria-expanded="false" aria-controls="more162" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more162" hidden>Prices are without VAT or sales tax. Your country&#x27;s is added at checkout; if you buy for a business, enter your VAT number there to remove it.</span></span>
 <ul class="ticks">
-<li data-say="7379503b4e7a0218"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>30 Ibot questions a day, on your own channels too<button type="button" class="more" data-reveal="more163" aria-expanded="false" aria-controls="more163" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more163" hidden>Everyone can ask Ibot 10 questions a day, and every plan 5 more that know your own channels. With pro, 30 a day, wherever you ask, also answer about your discoveries, channels and contacts, such as “which of my channels fits me best, and why?”.</span></li>
-<li data-say="63b368db0b1f0be1"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>150 AI answers a day about your messages<button type="button" class="more" data-reveal="more164" aria-expanded="false" aria-controls="more164" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more164" hidden>Outside a channel, each message you write gets a short AI answer about it and a question back, to help you say more. Free accounts get 50 a day, every plan 150. When they&#x27;re used up, your messages go on as always, without it. Talking with people is never counted.</span></li>
-<li class="con-row" data-say="46f6bc5e1fbecfe8"><span class="tick con" title="Gives up">&minus;</span>No seat in a full channel</li>
-<li class="same-row" data-say="8515030078d486fd"><span class="tick same" title="As free">&middot;</span>Free limits otherwise</li>
+<li data-say="b5d38f1c97a3c0e9"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>30 Ibot questions a day, on your own channels too<button type="button" class="more" data-reveal="more163" aria-expanded="false" aria-controls="more163" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more163" hidden>Everyone can ask Ibot 10 questions a day, and every plan 5 more that know your own channels. With pro, 30 a day, wherever you ask, also answer about your discoveries, channels and contacts, such as “which of my channels fits me best, and why?”.</span></li>
+<li data-say="b193cc4e7a5e72df"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>150 AI answers a day about your messages<button type="button" class="more" data-reveal="more164" aria-expanded="false" aria-controls="more164" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more164" hidden>Outside a channel, each message you write gets a short AI answer about it and a question back, to help you say more. Free accounts get 50 a day, every plan 150. When they&#x27;re used up, your messages go on as always, without it. Talking with people is never counted.</span></li>
+<li class="con-row" data-say="2f31019c2ad02eea"><span class="tick con" title="Gives up">&minus;</span>No seat in a full channel</li>
+<li class="same-row" data-say="5167ce480957d967"><span class="tick same" title="As free">&middot;</span>Free limits otherwise</li>
 </ul></div>
 <div class="card-end"><span class="btn soon" aria-disabled="true">Soon</span></div>
 </div></div>
@@ -432,13 +433,13 @@
 <span class="plan-name ink-pink"><span class="plan-note bg-pink" title="Its note">la</span>idealistic.pink</span>
 <span class="price"><span class="money" data-amount="4.99">&euro;4.99</span></span> <span class="per"><span class="muted">a month + <span class="tax">VAT</span></span><button type="button" class="more" data-reveal="more165" aria-expanded="false" aria-controls="more165" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more165" hidden>Prices are without VAT or sales tax. Your country&#x27;s is added at checkout; if you buy for a business, enter your VAT number there to remove it.</span></span>
 <ul class="ticks">
-<li data-say="6f700f55a7f8d798"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>More people reach you<button type="button" class="more" data-reveal="more166" aria-expanded="false" aria-controls="more166" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more166" hidden>pink lets messages from as low as 30% close reach you: more people, more surprises.</span></li>
-<li data-say="63b368db0b1f0be1"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>150 AI answers a day about your messages<button type="button" class="more" data-reveal="more167" aria-expanded="false" aria-controls="more167" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more167" hidden>Outside a channel, each message you write gets a short AI answer about it and a question back, to help you say more. Free accounts get 50 a day, every plan 150. When they&#x27;re used up, your messages go on as always, without it. Talking with people is never counted.</span></li>
-<li data-say="69990c4fe13ac901"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>5 Ibot questions a day on your own channels<button type="button" class="more" data-reveal="more168" aria-expanded="false" aria-controls="more168" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more168" hidden>Ibot also answers about your own discoveries, channels and contacts, such as “which of my channels talks most about jazz?”: 5 a day with any plan, then the helper&#x27;s 10. pro gives 30.</span></li>
-<li class="con-row" data-say="691cc4bff4a4c861"><span class="tick con" title="Gives up">&minus;</span>Messages from as low as 30% close<button type="button" class="more" data-reveal="more169" aria-expanded="false" aria-controls="more169" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more169" hidden>How close a message must be comes with your plan: 70% for most. At 30%, more of what reaches you isn&#x27;t quite you.</span></li>
-<li class="con-row" data-say="fe5d77107827dfd4"><span class="tick con" title="Gives up">&minus;</span>1 channel at a time</li>
-<li class="same-row" data-say="2261d126a60999bc"><span class="tick same" title="As free">&middot;</span>10 Ibot questions a day<button type="button" class="more" data-reveal="more170" aria-expanded="false" aria-controls="more170" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more170" hidden>Ibot, the AI helper, answers questions about doremi.chat, only to you. Everyone gets 10 a day, whatever their plan.</span></li>
-<li class="same-row" data-say="8515030078d486fd"><span class="tick same" title="As free">&middot;</span>Free limits otherwise</li>
+<li data-say="5b7105080ee8d32e"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>More people reach you<button type="button" class="more" data-reveal="more166" aria-expanded="false" aria-controls="more166" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more166" hidden>pink lets messages from as low as 30% close reach you: more people, more surprises.</span></li>
+<li data-say="b193cc4e7a5e72df"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>150 AI answers a day about your messages<button type="button" class="more" data-reveal="more167" aria-expanded="false" aria-controls="more167" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more167" hidden>Outside a channel, each message you write gets a short AI answer about it and a question back, to help you say more. Free accounts get 50 a day, every plan 150. When they&#x27;re used up, your messages go on as always, without it. Talking with people is never counted.</span></li>
+<li data-say="b54957f2dc227452"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>5 Ibot questions a day on your own channels<button type="button" class="more" data-reveal="more168" aria-expanded="false" aria-controls="more168" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more168" hidden>Ibot also answers about your own discoveries, channels and contacts, such as “which of my channels talks most about jazz?”: 5 a day with any plan, then the helper&#x27;s 10. pro gives 30.</span></li>
+<li class="con-row" data-say="736165947e4531a8"><span class="tick con" title="Gives up">&minus;</span>Messages from as low as 30% close<button type="button" class="more" data-reveal="more169" aria-expanded="false" aria-controls="more169" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more169" hidden>How close a message must be comes with your plan: 70% for most. At 30%, more of what reaches you isn&#x27;t quite you.</span></li>
+<li class="con-row" data-say="32818d6ab780473b"><span class="tick con" title="Gives up">&minus;</span>1 channel at a time</li>
+<li class="same-row" data-say="bed37968b000859d"><span class="tick same" title="As free">&middot;</span>10 Ibot questions a day<button type="button" class="more" data-reveal="more170" aria-expanded="false" aria-controls="more170" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more170" hidden>Ibot, the AI helper, answers questions about doremi.chat, only to you. Everyone gets 10 a day, whatever their plan.</span></li>
+<li class="same-row" data-say="5167ce480957d967"><span class="tick same" title="As free">&middot;</span>Free limits otherwise</li>
 </ul></div>
 <div class="card-end"><span class="btn soon" aria-disabled="true">Soon</span></div>
 </div></div>
@@ -447,14 +448,14 @@
 <span class="plan-name ink-blue"><span class="plan-note bg-blue" title="Its note">si</span>idealistic.blue</span>
 <span class="price"><span class="money" data-amount="4.99">&euro;4.99</span></span> <span class="per"><span class="muted">a month + <span class="tax">VAT</span></span><button type="button" class="more" data-reveal="more171" aria-expanded="false" aria-controls="more171" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more171" hidden>Prices are without VAT or sales tax. Your country&#x27;s is added at checkout; if you buy for a business, enter your VAT number there to remove it.</span></span>
 <ul class="ticks">
-<li data-say="704702fa7f4075df"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>Quiet channels stay open 4 weeks<button type="button" class="more" data-reveal="more172" aria-expanded="false" aria-controls="more172" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more172" hidden>A channel closes after a week without a message. With blue in it, it stays open through four, for everyone in it.</span></li>
-<li data-say="7acab1cf0e990dbe"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>Channels shape your discovery too<button type="button" class="more" data-reveal="more173" aria-expanded="false" aria-controls="more173" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more173" hidden>What you write in channels shapes your own discovery too, so what you find keeps up with what you talk about.</span></li>
-<li data-say="63b368db0b1f0be1"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>150 AI answers a day about your messages<button type="button" class="more" data-reveal="more174" aria-expanded="false" aria-controls="more174" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more174" hidden>Outside a channel, each message you write gets a short AI answer about it and a question back, to help you say more. Free accounts get 50 a day, every plan 150. When they&#x27;re used up, your messages go on as always, without it. Talking with people is never counted.</span></li>
-<li data-say="69990c4fe13ac901"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>5 Ibot questions a day on your own channels<button type="button" class="more" data-reveal="more175" aria-expanded="false" aria-controls="more175" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more175" hidden>Ibot also answers about your own discoveries, channels and contacts, such as “which of my channels talks most about jazz?”: 5 a day with any plan, then the helper&#x27;s 10. pro gives 30.</span></li>
-<li class="con-row" data-say="46f6bc5e1fbecfe8"><span class="tick con" title="Gives up">&minus;</span>No seat in a full channel</li>
-<li class="con-row" data-say="fe5d77107827dfd4"><span class="tick con" title="Gives up">&minus;</span>1 channel at a time</li>
-<li class="same-row" data-say="2261d126a60999bc"><span class="tick same" title="As free">&middot;</span>10 Ibot questions a day<button type="button" class="more" data-reveal="more176" aria-expanded="false" aria-controls="more176" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more176" hidden>Ibot, the AI helper, answers questions about doremi.chat, only to you. Everyone gets 10 a day, whatever their plan.</span></li>
-<li class="same-row" data-say="8515030078d486fd"><span class="tick same" title="As free">&middot;</span>Free limits otherwise</li>
+<li data-say="92cda0cff38dca7e"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>Quiet channels stay open 4 weeks<button type="button" class="more" data-reveal="more172" aria-expanded="false" aria-controls="more172" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more172" hidden>A channel closes after a week without a message. With blue in it, it stays open through four, for everyone in it.</span></li>
+<li data-say="76a5aa42a414f6fe"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>Channels shape your discovery too<button type="button" class="more" data-reveal="more173" aria-expanded="false" aria-controls="more173" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more173" hidden>What you write in channels shapes your own discovery too, so what you find keeps up with what you talk about.</span></li>
+<li data-say="b193cc4e7a5e72df"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>150 AI answers a day about your messages<button type="button" class="more" data-reveal="more174" aria-expanded="false" aria-controls="more174" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more174" hidden>Outside a channel, each message you write gets a short AI answer about it and a question back, to help you say more. Free accounts get 50 a day, every plan 150. When they&#x27;re used up, your messages go on as always, without it. Talking with people is never counted.</span></li>
+<li data-say="b54957f2dc227452"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>5 Ibot questions a day on your own channels<button type="button" class="more" data-reveal="more175" aria-expanded="false" aria-controls="more175" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more175" hidden>Ibot also answers about your own discoveries, channels and contacts, such as “which of my channels talks most about jazz?”: 5 a day with any plan, then the helper&#x27;s 10. pro gives 30.</span></li>
+<li class="con-row" data-say="2f31019c2ad02eea"><span class="tick con" title="Gives up">&minus;</span>No seat in a full channel</li>
+<li class="con-row" data-say="32818d6ab780473b"><span class="tick con" title="Gives up">&minus;</span>1 channel at a time</li>
+<li class="same-row" data-say="bed37968b000859d"><span class="tick same" title="As free">&middot;</span>10 Ibot questions a day<button type="button" class="more" data-reveal="more176" aria-expanded="false" aria-controls="more176" aria-label="What does this mean?" title="What does this mean?">i</button><span class="more-text" id="more176" hidden>Ibot, the AI helper, answers questions about doremi.chat, only to you. Everyone gets 10 a day, whatever their plan.</span></li>
+<li class="same-row" data-say="5167ce480957d967"><span class="tick same" title="As free">&middot;</span>Free limits otherwise</li>
 </ul></div>
 <div class="card-end"><span class="btn soon" aria-disabled="true">Soon</span></div>
 </div></div>
@@ -463,15 +464,15 @@
 <span class="plan-name ink-free">FREE</span>
 <span class="price"><span class="money" data-amount="0">&euro;0</span></span> <span class="muted">always</span>
 <ul class="ticks">
-<li data-say="37d844b5ad598fd6"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>Costs nothing</li>
-<li data-say="8c3beed609202cbb"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>Channels, contacts and notifications, all of it</li>
-<li class="con-row" data-say="d5fb58eb33d193e3"><span class="tick con" title="Gives up">&minus;</span>Only 10 saved discoveries</li>
-<li class="con-row" data-say="49861607d70412df"><span class="tick con" title="Gives up">&minus;</span>Only 20 contacts</li>
-<li class="con-row" data-say="fe5d77107827dfd4"><span class="tick con" title="Gives up">&minus;</span>1 channel at a time</li>
-<li class="con-row" data-say="46f6bc5e1fbecfe8"><span class="tick con" title="Gives up">&minus;</span>No seat in a full channel</li>
-<li class="con-row" data-say="e948ea72ee294af5"><span class="tick con" title="Gives up">&minus;</span>Messages from 70% close</li>
-<li class="con-row" data-say="64455deb876c6190"><span class="tick con" title="Gives up">&minus;</span>50 AI answers a day about your messages</li>
-<li class="same-row" data-say="2261d126a60999bc"><span class="tick same" title="As free">&middot;</span>10 Ibot questions a day</li>
+<li data-say="5a2afe073ec74ec3"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>Costs nothing</li>
+<li data-say="3ff8b80caa2ede84"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>Channels, contacts and notifications, all of it</li>
+<li class="con-row" data-say="1f29ce3382560f6e"><span class="tick con" title="Gives up">&minus;</span>Only 10 saved discoveries</li>
+<li class="con-row" data-say="c04e0f922bad22df"><span class="tick con" title="Gives up">&minus;</span>Only 20 contacts</li>
+<li class="con-row" data-say="32818d6ab780473b"><span class="tick con" title="Gives up">&minus;</span>1 channel at a time</li>
+<li class="con-row" data-say="2f31019c2ad02eea"><span class="tick con" title="Gives up">&minus;</span>No seat in a full channel</li>
+<li class="con-row" data-say="3a26e4c427146c4b"><span class="tick con" title="Gives up">&minus;</span>Messages from 70% close</li>
+<li class="con-row" data-say="60af841e2c6bf211"><span class="tick con" title="Gives up">&minus;</span>50 AI answers a day about your messages</li>
+<li class="same-row" data-say="bed37968b000859d"><span class="tick same" title="As free">&middot;</span>10 Ibot questions a day</li>
 </ul></div>
 <div class="card-end"><a class="btn soft" href="/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-doremi"/></svg>Start free</a></div>
 </div></div>
@@ -483,7 +484,7 @@
 <h2 data-say="830721b1bf1b111f">Every limit, side by side. <a class="click-spot" href="/idealistic.click/" aria-label="Think it over by the water, on Click" title="Think it over by the water"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-click"/></svg></a></h2>
 <div class="grid g4">
 <div class="cell"><div class="card">
-<span class="title" data-say="8fbec20fa5dac335">Saved discoveries</span>
+<span class="title" data-say="8419330b2172e009">Saved discoveries</span>
 <table class="bars">
 <tr><td class="name ink-free">&mdash; · free</td><td><div class="bar"><span class="bg-free" style="width: 20.0%"></span></div></td><td class="value">10</td></tr>
 <tr><td class="name ink-plus">do · plus</td><td><div class="bar"><span class="bg-plus" style="width: 100.0%"></span></div></td><td class="value">50</td></tr>
@@ -496,7 +497,7 @@
 </table>
 </div></div>
 <div class="cell"><div class="card">
-<span class="title" data-say="b450645debe2cf0a">Contacts</span>
+<span class="title" data-say="41caf900c3c4f550">Contacts</span>
 <table class="bars">
 <tr><td class="name ink-free">&mdash; · free</td><td><div class="bar"><span class="bg-free" style="width: 20.0%"></span></div></td><td class="value">20</td></tr>
 <tr><td class="name ink-plus">do · plus</td><td><div class="bar"><span class="bg-plus" style="width: 100.0%"></span></div></td><td class="value">100</td></tr>
@@ -509,7 +510,7 @@
 </table>
 </div></div>
 <div class="cell"><div class="card">
-<span class="title" data-say="e08026b65a0eb800">Channels at once</span>
+<span class="title" data-say="57d48ea9c00307b9">Channels at once</span>
 <table class="bars">
 <tr><td class="name ink-free">&mdash; · free</td><td><div class="bar"><span class="bg-free" style="width: 25.0%"></span></div></td><td class="value">1</td></tr>
 <tr><td class="name ink-plus">do · plus</td><td><div class="bar"><span class="bg-plus" style="width: 25.0%"></span></div></td><td class="value">1</td></tr>
@@ -522,7 +523,7 @@
 </table>
 </div></div>
 <div class="cell"><div class="card">
-<span class="title" data-say="5810a61bbff14b7c">Seats in a full channel</span>
+<span class="title" data-say="a67dfebb164c9018">Seats in a full channel</span>
 <table class="bars">
 <tr><td class="name ink-free">&mdash; · free</td><td><div class="bar"></div></td><td class="value">&mdash;</td></tr>
 <tr><td class="name ink-plus">do · plus</td><td><div class="bar"></div></td><td class="value">&mdash;</td></tr>
@@ -535,7 +536,7 @@
 </table>
 </div></div>
 <div class="cell"><div class="card">
-<span class="title" data-say="453e0d7366cc0687">Where matching starts</span>
+<span class="title" data-say="1a553f151cbc6dc9">Where matching starts</span>
 <table class="bars">
 <tr><td class="name ink-free">&mdash; · free</td><td><div class="bar"><span class="bg-free" style="width: 87.5%"></span></div></td><td class="value">70%</td></tr>
 <tr><td class="name ink-plus">do · plus</td><td><div class="bar"><span class="bg-plus" style="width: 87.5%"></span></div></td><td class="value">70%</td></tr>
@@ -548,7 +549,7 @@
 </table>
 </div></div>
 <div class="cell"><div class="card">
-<span class="title" data-say="971091a8ad85ec35">A seat even when those are taken</span>
+<span class="title" data-say="3b7c9e5b450aadd6">A seat even when those are taken</span>
 <table class="bars">
 <tr><td class="name ink-free">&mdash; · free</td><td><div class="bar"></div></td><td class="value">&mdash;</td></tr>
 <tr><td class="name ink-plus">do · plus</td><td><div class="bar"></div></td><td class="value">&mdash;</td></tr>
@@ -561,7 +562,7 @@
 </table>
 </div></div>
 <div class="cell"><div class="card">
-<span class="title" data-say="2f0b117b3c062e5a">AI answers about your messages, a day</span>
+<span class="title" data-say="e4b94ce799451ff4">AI answers about your messages, a day</span>
 <table class="bars">
 <tr><td class="name ink-free">&mdash; · free</td><td><div class="bar"><span class="bg-free" style="width: 33.3%"></span></div></td><td class="value">50</td></tr>
 <tr><td class="name ink-plus">do · plus</td><td><div class="bar"><span class="bg-plus" style="width: 100.0%"></span></div></td><td class="value">150</td></tr>
@@ -574,7 +575,7 @@
 </table>
 </div></div>
 <div class="cell"><div class="card">
-<span class="title" data-say="0626e70c0482723d">Ibot helper questions, a day</span>
+<span class="title" data-say="c701cff0c8eb78e9">Ibot helper questions, a day</span>
 <table class="bars">
 <tr><td class="name ink-free">&mdash; · free</td><td><div class="bar"><span class="bg-free" style="width: 100.0%"></span></div></td><td class="value">10</td></tr>
 <tr><td class="name ink-plus">do · plus</td><td><div class="bar"><span class="bg-plus" style="width: 100.0%"></span></div></td><td class="value">10</td></tr>
@@ -587,7 +588,7 @@
 </table>
 </div></div>
 <div class="cell"><div class="card">
-<span class="title" data-say="cd0e1c1bb6107cd4">Ibot on your own channels too, a day</span>
+<span class="title" data-say="867e7981e61a1483">Ibot on your own channels too, a day</span>
 <table class="bars">
 <tr><td class="name ink-free">&mdash; · free</td><td><div class="bar"></div></td><td class="value">&mdash;</td></tr>
 <tr><td class="name ink-plus">do · plus</td><td><div class="bar"><span class="bg-plus" style="width: 16.7%"></span></div></td><td class="value">5</td></tr>
@@ -600,7 +601,7 @@
 </table>
 </div></div>
 <div class="cell"><div class="card">
-<span class="title" data-say="85b352fe89789a61">Quiet channels stay open 4 weeks, not 1</span>
+<span class="title" data-say="5efb2a59182472d0">Quiet channels stay open 4 weeks, not 1</span>
 <table class="bars">
 <tr><td class="name ink-free">&mdash; · free</td><td><div class="bar"></div></td><td class="value">&mdash;</td></tr>
 <tr><td class="name ink-plus">do · plus</td><td><div class="bar"></div></td><td class="value">&mdash;</td></tr>
@@ -613,7 +614,7 @@
 </table>
 </div></div>
 <div class="cell"><div class="card">
-<span class="title" data-say="ff76cef13d81a0ac">Join any channel by its name</span>
+<span class="title" data-say="b4d040026e2c098e">Join any channel by its name</span>
 <table class="bars">
 <tr><td class="name ink-free">&mdash; · free</td><td><div class="bar"></div></td><td class="value">&mdash;</td></tr>
 <tr><td class="name ink-plus">do · plus</td><td><div class="bar"></div></td><td class="value">&mdash;</td></tr>
@@ -626,7 +627,7 @@
 </table>
 </div></div>
 <div class="cell"><div class="card">
-<span class="title" data-say="0a25351739dc6fee">Join the channel a contact is in</span>
+<span class="title" data-say="83b6e17112f84c67">Join the channel a contact is in</span>
 <table class="bars">
 <tr><td class="name ink-free">&mdash; · free</td><td><div class="bar"></div></td><td class="value">&mdash;</td></tr>
 <tr><td class="name ink-plus">do · plus</td><td><div class="bar"></div></td><td class="value">&mdash;</td></tr>
@@ -639,7 +640,7 @@
 </table>
 </div></div>
 <div class="cell"><div class="card">
-<span class="title" data-say="ddb2511e89a0547f">Write to strangers directly</span>
+<span class="title" data-say="99e5d123919b0b90">Write to strangers directly</span>
 <table class="bars">
 <tr><td class="name ink-free">&mdash; · free</td><td><div class="bar"></div></td><td class="value">&mdash;</td></tr>
 <tr><td class="name ink-plus">do · plus</td><td><div class="bar"></div></td><td class="value">&mdash;</td></tr>
@@ -652,7 +653,7 @@
 </table>
 </div></div>
 <div class="cell"><div class="card">
-<span class="title" data-say="7acab1cf0e990dbe">Channels shape your discovery too</span>
+<span class="title" data-say="76a5aa42a414f6fe">Channels shape your discovery too</span>
 <table class="bars">
 <tr><td class="name ink-free">&mdash; · free</td><td><div class="bar"></div></td><td class="value">&mdash;</td></tr>
 <tr><td class="name ink-plus">do · plus</td><td><div class="bar"><span class="bg-plus" style="width: 100.0%"></span></div></td><td class="value">yes</td></tr>
@@ -674,75 +675,75 @@
 <p class="intro" data-say="f2ca918a26a5148f">If one of these is you, take its code and enter it at checkout, on any plan. We don't ask for proof: checking would take far too long, and we trust you to tell the truth.</p>
 <div class="grid g4">
 <div class="cell"><div class="card">
-<span class="title" data-say="2a164d5415787b6e">Student</span>
-<p class="muted small" data-say="c07376573e96efc7">School or university</p>
-<p data-say="eeac4211e8f0f2de"><span class="label">Your code</span> <code class="promo">STUDENT30</code></p>
-<p data-say="de1c9aabb3df00bc"><span class="price"><span class="money" data-amount="3.49">&euro;3.49</span></span> <span class="muted">a month + <span class="tax">VAT</span>, not <span class="money" data-amount="4.99">&euro;4.99</span></span></p>
+<span class="title" data-say="f153cb96af0e37b0">Student</span>
+<p class="muted small" data-say="24a9a1a4ea9081d4">School or university</p>
+<p data-say="6f09438b10b48ac3"><span class="label">Your code</span> <code class="promo">STUDENT30</code></p>
+<p data-say="de505140eae613a0"><span class="price"><span class="money" data-amount="3.49">&euro;3.49</span></span> <span class="muted">a month + <span class="tax">VAT</span>, not <span class="money" data-amount="4.99">&euro;4.99</span></span></p>
 <ul class="ticks">
-<li data-say="64d10226ba8ebc57"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>30% off, every month</li>
+<li data-say="9740df83b500cfb5"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>30% off, every month</li>
 
-<li data-say="57455ea40ef8747f"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span><span class="money" data-amount="18.00">&euro;18.00</span> saved in a year</li>
-<li data-say="c3aa3f0a6451e53b"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>On every plan, no proof asked</li>
+<li data-say="23c4ca08081a3e91"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span><span class="money" data-amount="18.00">&euro;18.00</span> saved in a year</li>
+<li data-say="25a1d5c307233616"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>On every plan, no proof asked</li>
 </ul>
 </div></div>
 <div class="cell"><div class="card">
-<span class="title" data-say="8e1bf8bfe7e22314">Teacher or school</span>
-<p class="muted small" data-say="5637c5379e8f91b8">Teaching and classrooms</p>
-<p data-say="2d4915500103a3d7"><span class="label">Your code</span> <code class="promo">TEACHER30</code></p>
-<p data-say="de1c9aabb3df00bc"><span class="price"><span class="money" data-amount="3.49">&euro;3.49</span></span> <span class="muted">a month + <span class="tax">VAT</span>, not <span class="money" data-amount="4.99">&euro;4.99</span></span></p>
+<span class="title" data-say="3bff535460eb2ec3">Teacher or school</span>
+<p class="muted small" data-say="1c96a8e814750f9b">Teaching and classrooms</p>
+<p data-say="fff01b16bdad6c64"><span class="label">Your code</span> <code class="promo">TEACHER30</code></p>
+<p data-say="de505140eae613a0"><span class="price"><span class="money" data-amount="3.49">&euro;3.49</span></span> <span class="muted">a month + <span class="tax">VAT</span>, not <span class="money" data-amount="4.99">&euro;4.99</span></span></p>
 <ul class="ticks">
-<li data-say="64d10226ba8ebc57"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>30% off, every month</li>
+<li data-say="9740df83b500cfb5"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>30% off, every month</li>
 
-<li data-say="57455ea40ef8747f"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span><span class="money" data-amount="18.00">&euro;18.00</span> saved in a year</li>
-<li data-say="c3aa3f0a6451e53b"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>On every plan, no proof asked</li>
+<li data-say="23c4ca08081a3e91"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span><span class="money" data-amount="18.00">&euro;18.00</span> saved in a year</li>
+<li data-say="25a1d5c307233616"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>On every plan, no proof asked</li>
 </ul>
 </div></div>
 <div class="cell"><div class="card">
-<span class="title" data-say="3c696a6651e6041e">Non-profit organisation</span>
-<p class="muted small" data-say="b25ed93a3f34c3df">Charities and causes</p>
-<p data-say="ed721b01f73d2c4a"><span class="label">Your code</span> <code class="promo">NONPROFIT30</code></p>
-<p data-say="de1c9aabb3df00bc"><span class="price"><span class="money" data-amount="3.49">&euro;3.49</span></span> <span class="muted">a month + <span class="tax">VAT</span>, not <span class="money" data-amount="4.99">&euro;4.99</span></span></p>
+<span class="title" data-say="ab404e9087c2138e">Non-profit organisation</span>
+<p class="muted small" data-say="ec47857596bf98b6">Charities and causes</p>
+<p data-say="ffa96aca67875822"><span class="label">Your code</span> <code class="promo">NONPROFIT30</code></p>
+<p data-say="de505140eae613a0"><span class="price"><span class="money" data-amount="3.49">&euro;3.49</span></span> <span class="muted">a month + <span class="tax">VAT</span>, not <span class="money" data-amount="4.99">&euro;4.99</span></span></p>
 <ul class="ticks">
-<li data-say="64d10226ba8ebc57"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>30% off, every month</li>
+<li data-say="9740df83b500cfb5"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>30% off, every month</li>
 
-<li data-say="57455ea40ef8747f"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span><span class="money" data-amount="18.00">&euro;18.00</span> saved in a year</li>
-<li data-say="c3aa3f0a6451e53b"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>On every plan, no proof asked</li>
+<li data-say="23c4ca08081a3e91"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span><span class="money" data-amount="18.00">&euro;18.00</span> saved in a year</li>
+<li data-say="25a1d5c307233616"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>On every plan, no proof asked</li>
 </ul>
 </div></div>
 <div class="cell"><div class="card">
-<span class="title" data-say="c77978eaeb1d792e">Open-source project</span>
-<p class="muted small" data-say="661f4348a520da60">Free software you maintain</p>
-<p data-say="1e9514af5b6855ec"><span class="label">Your code</span> <code class="promo">OPENSOURCE30</code></p>
-<p data-say="de1c9aabb3df00bc"><span class="price"><span class="money" data-amount="3.49">&euro;3.49</span></span> <span class="muted">a month + <span class="tax">VAT</span>, not <span class="money" data-amount="4.99">&euro;4.99</span></span></p>
+<span class="title" data-say="1da00ccc5dfb1462">Open-source project</span>
+<p class="muted small" data-say="81e5c00cdf4273da">Free software you maintain</p>
+<p data-say="cdf48524cc2b0b36"><span class="label">Your code</span> <code class="promo">OPENSOURCE30</code></p>
+<p data-say="de505140eae613a0"><span class="price"><span class="money" data-amount="3.49">&euro;3.49</span></span> <span class="muted">a month + <span class="tax">VAT</span>, not <span class="money" data-amount="4.99">&euro;4.99</span></span></p>
 <ul class="ticks">
-<li data-say="64d10226ba8ebc57"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>30% off, every month</li>
+<li data-say="9740df83b500cfb5"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>30% off, every month</li>
 
-<li data-say="57455ea40ef8747f"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span><span class="money" data-amount="18.00">&euro;18.00</span> saved in a year</li>
-<li data-say="c3aa3f0a6451e53b"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>On every plan, no proof asked</li>
+<li data-say="23c4ca08081a3e91"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span><span class="money" data-amount="18.00">&euro;18.00</span> saved in a year</li>
+<li data-say="25a1d5c307233616"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>On every plan, no proof asked</li>
 </ul>
 </div></div>
 <div class="cell"><div class="card">
-<span class="title" data-say="624d90c3eb1ee17b">Content creator</span>
-<p class="muted small" data-say="4248b5c09b62bf21">Videos, streams and writing</p>
-<p data-say="cca5cef68923017e"><span class="label">Your code</span> <code class="promo">CREATOR30</code></p>
-<p data-say="de1c9aabb3df00bc"><span class="price"><span class="money" data-amount="3.49">&euro;3.49</span></span> <span class="muted">a month + <span class="tax">VAT</span>, not <span class="money" data-amount="4.99">&euro;4.99</span></span></p>
+<span class="title" data-say="852b5ca457457a72">Content creator</span>
+<p class="muted small" data-say="957dde6a5b89917e">Videos, streams and writing</p>
+<p data-say="49c264214bc7a1db"><span class="label">Your code</span> <code class="promo">CREATOR30</code></p>
+<p data-say="de505140eae613a0"><span class="price"><span class="money" data-amount="3.49">&euro;3.49</span></span> <span class="muted">a month + <span class="tax">VAT</span>, not <span class="money" data-amount="4.99">&euro;4.99</span></span></p>
 <ul class="ticks">
-<li data-say="64d10226ba8ebc57"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>30% off, every month</li>
-<li data-say="b7f71df45e7b9d80"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>Your first month free</li>
-<li data-say="50df5869cc4b450a"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span><span class="money" data-amount="21.49">&euro;21.49</span> saved in a year</li>
-<li data-say="c3aa3f0a6451e53b"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>On every plan, no proof asked</li>
+<li data-say="9740df83b500cfb5"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>30% off, every month</li>
+<li data-say="f0134c70853b2f3f"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>Your first month free</li>
+<li data-say="8453becc6bd9a637"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span><span class="money" data-amount="21.49">&euro;21.49</span> saved in a year</li>
+<li data-say="25a1d5c307233616"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>On every plan, no proof asked</li>
 </ul>
 </div></div>
 <div class="cell"><div class="card">
-<span class="title" data-say="116eb22658f21fd1">Financial hardship</span>
-<p class="muted small" data-say="013567ec5d840d88">When the price is too much</p>
-<p data-say="7bc91ee970fab7b8"><span class="label">Your code</span> <code class="promo">HARDSHIP35</code></p>
-<p data-say="65917ca495790d9b"><span class="price"><span class="money" data-amount="3.24">&euro;3.24</span></span> <span class="muted">a month + <span class="tax">VAT</span>, not <span class="money" data-amount="4.99">&euro;4.99</span></span></p>
+<span class="title" data-say="8ad8b17333959be2">Financial hardship</span>
+<p class="muted small" data-say="b52a1403b089ac02">When the price is too much</p>
+<p data-say="0291cc4911e5d528"><span class="label">Your code</span> <code class="promo">HARDSHIP35</code></p>
+<p data-say="ec04ced2aecff9cd"><span class="price"><span class="money" data-amount="3.24">&euro;3.24</span></span> <span class="muted">a month + <span class="tax">VAT</span>, not <span class="money" data-amount="4.99">&euro;4.99</span></span></p>
 <ul class="ticks">
-<li data-say="66ae789f95567356"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>35% off, every month</li>
+<li data-say="2071c878ed515322"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>35% off, every month</li>
 
-<li data-say="48f84012d9c26d21"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span><span class="money" data-amount="21.00">&euro;21.00</span> saved in a year</li>
-<li data-say="c3aa3f0a6451e53b"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>On every plan, no proof asked</li>
+<li data-say="69e70dd4fec86d03"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span><span class="money" data-amount="21.00">&euro;21.00</span> saved in a year</li>
+<li data-say="25a1d5c307233616"><span class="tick pro" title="Good at"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-check"/></svg></span>On every plan, no proof asked</li>
 </ul>
 </div></div>
 </div>
@@ -753,7 +754,7 @@
 <h2 data-say="618b06684e6ca11a">What each code saves, side by side. <a class="click-spot" href="/idealistic.click/" aria-label="Think it over by the water, on Click" title="Think it over by the water"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-click"/></svg></a></h2>
 <div class="grid g4">
 <div class="cell"><div class="card">
-<span class="title" data-say="c46731afe5d31dd7">A month</span>
+<span class="title" data-say="8491236666e2451a">A month</span>
 <table class="bars">
 <tr><td class="name muted">No code</td><td><div class="bar"><span class="bg-free" style="width: 100.0%"></span></div></td><td class="value"><span class="money" data-amount="4.99">&euro;4.99</span></td></tr>
 <tr><td class="name"><code class="promo">STUDENT30</code></td><td><div class="bar"><span class="bg-doremi" style="width: 69.9%"></span></div></td><td class="value"><span class="money" data-amount="3.49">&euro;3.49</span></td></tr>
@@ -765,7 +766,7 @@
 </table>
 </div></div>
 <div class="cell"><div class="card">
-<span class="title" data-say="9c4ddf0523caf19d">Saved in your first year</span>
+<span class="title" data-say="6106c2baf1ee1bd8">Saved in your first year</span>
 <table class="bars">
 <tr><td class="name muted">No code</td><td><div class="bar"></div></td><td class="value">&mdash;</td></tr>
 <tr><td class="name"><code class="promo">STUDENT30</code></td><td><div class="bar"><span class="bg-doremi" style="width: 83.8%"></span></div></td><td class="value"><span class="money" data-amount="18.00">&euro;18.00</span></td></tr>

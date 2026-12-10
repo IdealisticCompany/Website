@@ -36,7 +36,7 @@
     <style data-keep>[hidden], .sys-side, .sys-tabs, .sys-window, .sys-home, #looks { display: none; }</style>
     <link rel="stylesheet" href="/assets/css/plain-html.css?v=7a5a701518" media="only all" data-keep>
     <link rel="stylesheet" href="/assets/css/site.css?v=eb56ac6e04" media="only all">
-    <script data-cfasync="false" src="/assets/js/speech.js?v=0b5cc61060" defer></script>
+    <script data-cfasync="false" src="/assets/js/speech.js?v=5ca1a764df" defer></script>
     <script data-cfasync="false">(function () {
   var d = document.documentElement, u = navigator.userAgent, uad = navigator.userAgentData;
   var p = (uad && uad.platform) || navigator.platform || '', touch = navigator.maxTouchPoints || 0;
@@ -326,6 +326,7 @@
 <span class="label">Listen</span>
 <p class="muted small">This page, read aloud. Tap any paragraph to start there.</p>
 <div class="listen-voices" id="listen-voices" role="radiogroup" aria-label="Voice"><button type="button" class="btn s soft" role="radio" aria-checked="false" data-voice="thalia">Thalia</button><button type="button" class="btn s soft" role="radio" aria-checked="false" data-voice="luna">Luna</button><button type="button" class="btn s soft" role="radio" aria-checked="false" data-voice="helena">Helena</button><button type="button" class="btn s soft" role="radio" aria-checked="false" data-voice="apollo">Apollo</button><button type="button" class="btn s soft" role="radio" aria-checked="false" data-voice="arcas">Arcas</button><button type="button" class="btn s soft" role="radio" aria-checked="false" data-voice="orion">Orion</button></div>
+<div class="listen-voices" id="listen-speeds" role="radiogroup" aria-label="Speed"><button type="button" class="btn s soft" role="radio" aria-checked="false" data-speed="1">1×</button><button type="button" class="btn s soft" role="radio" aria-checked="false" data-speed="1.2">1.2×</button><button type="button" class="btn s soft" role="radio" aria-checked="false" data-speed="1.4">1.4×</button></div>
 <div class="sp-8"></div>
 <button type="button" class="btn s" id="listen-play">Play</button> <button type="button" class="btn s soft" id="listen-stop" hidden>Stop</button>
 <p class="muted small" id="listen-status" role="status"></p>
@@ -340,7 +341,7 @@
 <div class="hero">
 <a class="by" href="/about/">by <b>iDEALISTIC®</b></a>
 <hgroup>
-<h1 class="display" data-say="61a4cf5532b9dcd7"><b class="h-title">idealistic.app</b><br><span class="accent">Is it working?</span></h1>
+<h1 class="display" data-say="ab18d5979b6f00ce"><b class="h-title">idealistic.app</b><br><span class="accent">Is it working?</span></h1>
 <p class="lead" data-say="635aa5790ee98a44">Everything our products rely on, then this device and browser: checked when you open this page. It fixes what it can, and shows how to fix the rest. <a class="click-spot" href="/idealistic.click/" aria-label="Think it over by the water, on Click" title="Think it over by the water"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-click"/></svg></a></p>
 </hgroup>
 </div><noscript><p class="status-warn" data-say="b44b733cdbfb46c0">JavaScript is off: the checks need it, and so does the app. Turn it on in the browser's settings.</p></noscript>
@@ -351,34 +352,34 @@
 <p class="intro" data-say="5f826b76daa3c47b">Not set up yet means it isn't on yet, so nothing's wrong.</p>
 <div class="grid g3">
 <div class="cell"><div class="card">
-<span class="title" data-say="75304cf77db08b6e">Everything</span>
+<span class="title" data-say="491e7081236265d5">Everything</span>
 <p class="muted small" data-say="b27bd2bcdf5317c2">What all of it runs on.</p>
-<ul class="status-list"><li data-check="api" data-say="745e9b7dc6f5316d"><span>The backend</span> <span class="status-state">Checking…</span></li><li data-check="site" data-say="f9bfe4ea15d43637"><span>Our website</span> <span class="status-state">Checking…</span></li><li data-check="plans" data-say="eefcba79d0708b72"><span>Payments</span> <span class="status-state">Checking…</span></li><li data-check="email" data-say="b8d82ef1ea3e1740"><span>Emails</span> <span class="status-state">Checking…</span></li><li data-check="captcha" data-say="029c68fdfceb978d"><span>The spam check</span> <span class="status-state">Checking…</span></li></ul>
+<ul class="status-list"><li data-check="api" data-say="b8a43b6cd4b94098"><span>The backend</span> <span class="status-state">Checking…</span></li><li data-check="site" data-say="0c5ffd54aa1e452d"><span>Our website</span> <span class="status-state">Checking…</span></li><li data-check="plans" data-say="67f0ac204553e766"><span>Payments</span> <span class="status-state">Checking…</span></li><li data-check="email" data-say="976a20012c581e2f"><span>Emails</span> <span class="status-state">Checking…</span></li><li data-check="captcha" data-say="978a7f711573776a"><span>The spam check</span> <span class="status-state">Checking…</span></li></ul>
 </div></div>
 <div class="cell"><div class="card">
-<span class="title" data-say="89dd748442c19485">Apps</span>
-<p class="muted small" data-say="62249e37fc6c8846">Where doremi.chat and idealistic.chat reach you.</p>
-<ul class="status-list"><li data-check="whatsapp" data-say="8a85918ad9fdfa06"><span>WhatsApp</span> <span class="status-state">Checking…</span></li><li data-check="telegram" data-say="c8d2596fb9144d61"><span>Telegram</span> <span class="status-state">Checking…</span></li><li data-check="messenger" data-say="ce035bf5158f5bfc"><span>Messenger</span> <span class="status-state">Checking…</span></li><li data-check="instagram" data-say="e0ad6b5994885cfe"><span>Instagram</span> <span class="status-state">Checking…</span></li><li data-check="discord" data-say="040d83cde420c703"><span>Discord</span> <span class="status-state">Checking…</span></li></ul>
+<span class="title" data-say="d07e025d1ac5f91c">Apps</span>
+<p class="muted small" data-say="2fefed078bbe653a">Where doremi.chat and idealistic.chat reach you.</p>
+<ul class="status-list"><li data-check="whatsapp" data-say="c33165d5cfe92b43"><span>WhatsApp</span> <span class="status-state">Checking…</span></li><li data-check="telegram" data-say="eac35cbd161cbb2f"><span>Telegram</span> <span class="status-state">Checking…</span></li><li data-check="messenger" data-say="51494a5bd863be6c"><span>Messenger</span> <span class="status-state">Checking…</span></li><li data-check="instagram" data-say="de29c8c56b1abd72"><span>Instagram</span> <span class="status-state">Checking…</span></li><li data-check="discord" data-say="dc3cfaacd18a98b0"><span>Discord</span> <span class="status-state">Checking…</span></li></ul>
 </div></div>
 <div class="cell"><div class="card">
-<span class="title" data-say="613b0f7f8bd3e0dd">doremi.chat</span>
+<span class="title" data-say="239d949bbc263a11">doremi.chat</span>
 <p class="muted small" data-say="8dca9446f4490eee">Meeting people.</p>
-<ul class="status-list"><li data-check="matching" data-say="4003be24c45a8601"><span>Matching people</span> <span class="status-state">Checking…</span></li><li data-check="ai" data-say="35e383610d87845a"><span>Ibot and AI answers</span> <span class="status-state">Checking…</span></li></ul>
+<ul class="status-list"><li data-check="matching" data-say="d96196bc03b3fe4f"><span>Matching people</span> <span class="status-state">Checking…</span></li><li data-check="ai" data-say="b9def74ae0760c74"><span>Ibot and AI answers</span> <span class="status-state">Checking…</span></li></ul>
 </div></div>
 <div class="cell"><div class="card">
-<span class="title" data-say="a44bc85944ab8420">idealistic.chat</span>
+<span class="title" data-say="783c9e3a121c0621">idealistic.chat</span>
 <p class="muted small" data-say="dddb8f8404955396">Keeping groups on their topic.</p>
-<ul class="status-list"><li data-check="telegram" data-say="779eb6c0fba4ea45"><span>Telegram groups</span> <span class="status-state">Checking…</span></li><li data-check="gateway" data-say="f1b254c6d5ac474d"><span>Discord servers</span> <span class="status-state">Checking…</span></li></ul>
+<ul class="status-list"><li data-check="telegram" data-say="6fd2005c1859b208"><span>Telegram groups</span> <span class="status-state">Checking…</span></li><li data-check="gateway" data-say="1058cedbacffa713"><span>Discord servers</span> <span class="status-state">Checking…</span></li></ul>
 </div></div>
 <div class="cell"><div class="card">
-<span class="title" data-say="2a7dfeb2f2b018e5">Radio</span>
+<span class="title" data-say="382f2183fb2d1ad9">Radio</span>
 <p class="muted small" data-say="bc9dcecfe61e9563">Seventeen stations.</p>
-<ul class="status-list"><li data-check="radio" data-say="8ef6633ba78b802f"><span>The music</span> <span class="status-state">Checking…</span></li></ul>
+<ul class="status-list"><li data-check="radio" data-say="af4b1afee489060f"><span>The music</span> <span class="status-state">Checking…</span></li></ul>
 </div></div>
 <div class="cell"><div class="card">
-<span class="title" data-say="824a1d703ce676bb">Signing in</span>
+<span class="title" data-say="8bde6b3b9f77ac20">Signing in</span>
 <p class="muted small" data-say="8e966eefe565a8f8">With another account.</p>
-<ul class="status-list"><li data-check="signin-google" data-say="1696792bdad76196"><span>Google</span> <span class="status-state">Checking…</span></li><li data-check="signin-microsoft" data-say="ebdc1a1db9dd37ed"><span>Microsoft</span> <span class="status-state">Checking…</span></li><li data-check="signin-apple" data-say="c889951a2d7fb13c"><span>Apple</span> <span class="status-state">Checking…</span></li><li data-check="signin-discord" data-say="040d83cde420c703"><span>Discord</span> <span class="status-state">Checking…</span></li><li data-check="signin-telegram" data-say="c8d2596fb9144d61"><span>Telegram</span> <span class="status-state">Checking…</span></li></ul>
+<ul class="status-list"><li data-check="signin-google" data-say="df0064a62f18586a"><span>Google</span> <span class="status-state">Checking…</span></li><li data-check="signin-microsoft" data-say="63457beb535d15b8"><span>Microsoft</span> <span class="status-state">Checking…</span></li><li data-check="signin-apple" data-say="93bc9539748c3a3c"><span>Apple</span> <span class="status-state">Checking…</span></li><li data-check="signin-discord" data-say="dc3cfaacd18a98b0"><span>Discord</span> <span class="status-state">Checking…</span></li><li data-check="signin-telegram" data-say="eac35cbd161cbb2f"><span>Telegram</span> <span class="status-state">Checking…</span></li></ul>
 </div></div>
 </div><div class="sp-8"></div><p class="muted small" id="status-at" role="status"></p>
 </section>
@@ -388,19 +389,19 @@
 <h2 data-say="3660b6b4a7503c14">This device and browser. <a class="click-spot" href="/idealistic.click/" aria-label="Think it over by the water, on Click" title="Think it over by the water"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-click"/></svg></a></h2>
 <div id="diag" data-api="https://api.doremi.chat"><p><button type="button" class="btn m solid" id="diag-fix" hidden>Fix it</button> <button type="button" class="btn m soft" id="diag-again">Check again</button></p><div class="grid g3">
 <div class="cell"><div class="card">
-<span class="title" data-say="101f4d95374ac70f">This browser</span>
+<span class="title" data-say="abf58b59b44861af">This browser</span>
 <p class="muted small" data-say="739ed955467d7ab0">What the app needs from it.</p>
-<ul class="status-list"><li data-diag="browser" data-say="333624cbc1b01d2b"><span>The browser</span> <span class="status-state">Checking…</span> <a class="small" href="#fix-browser" hidden>How to fix</a></li><li data-diag="storage" data-say="d760fdb0b09ad89b"><span>Saving on this device</span> <span class="status-state">Checking…</span> <a class="small" href="#fix-storage" hidden>How to fix</a></li><li data-diag="space" data-say="5482cf9f30d4816a"><span>Space</span> <span class="status-state">Checking…</span> <a class="small" href="#fix-space" hidden>How to fix</a></li><li data-diag="online" data-say="5dac1671c900d493"><span>Internet</span> <span class="status-state">Checking…</span> <a class="small" href="#fix-online" hidden>How to fix</a></li></ul>
+<ul class="status-list"><li data-diag="browser" data-say="5c192492fcbf032c"><span>The browser</span> <span class="status-state">Checking…</span> <a class="small" href="#fix-browser" hidden>How to fix</a></li><li data-diag="storage" data-say="1f94f8d0f0694aea"><span>Saving on this device</span> <span class="status-state">Checking…</span> <a class="small" href="#fix-storage" hidden>How to fix</a></li><li data-diag="space" data-say="552a56c5650c8bd1"><span>Space</span> <span class="status-state">Checking…</span> <a class="small" href="#fix-space" hidden>How to fix</a></li><li data-diag="online" data-say="cafde56d8835d381"><span>Internet</span> <span class="status-state">Checking…</span> <a class="small" href="#fix-online" hidden>How to fix</a></li></ul>
 </div></div>
 <div class="cell"><div class="card">
-<span class="title" data-say="613b0f7f8bd3e0dd">doremi.chat</span>
+<span class="title" data-say="239d949bbc263a11">doremi.chat</span>
 <p class="muted small" data-say="f7c58c569019b86e">Reaching it from here.</p>
-<ul class="status-list"><li data-diag="backend" data-say="5ae41aad10e532f9"><span>The backend</span> <span class="status-state">Checking…</span> <a class="small" href="#fix-backend" hidden>How to fix</a></li><li data-diag="clock" data-say="dff84e6b085eae36"><span>This device&#x27;s clock</span> <span class="status-state">Checking…</span> <a class="small" href="#fix-clock" hidden>How to fix</a></li><li data-diag="session" data-say="35e0db724497a364"><span>Signed in</span> <span class="status-state">Checking…</span> <a class="small" href="#fix-session" hidden>How to fix</a></li><li data-diag="live" data-say="1542c20782eae9b5"><span>Live messages</span> <span class="status-state">Checking…</span> <a class="small" href="#fix-live" hidden>How to fix</a></li><li data-diag="captcha" data-say="850c8a52974b0a38"><span>The spam check</span> <span class="status-state">Checking…</span> <a class="small" href="#fix-captcha" hidden>How to fix</a></li></ul>
+<ul class="status-list"><li data-diag="backend" data-say="a6cfc3579d9f1eb4"><span>The backend</span> <span class="status-state">Checking…</span> <a class="small" href="#fix-backend" hidden>How to fix</a></li><li data-diag="clock" data-say="015be8eb5786cfc4"><span>This device&#x27;s clock</span> <span class="status-state">Checking…</span> <a class="small" href="#fix-clock" hidden>How to fix</a></li><li data-diag="session" data-say="1c9ccd1d019646bc"><span>Signed in</span> <span class="status-state">Checking…</span> <a class="small" href="#fix-session" hidden>How to fix</a></li><li data-diag="live" data-say="77c9ea47cac9399b"><span>Live messages</span> <span class="status-state">Checking…</span> <a class="small" href="#fix-live" hidden>How to fix</a></li><li data-diag="captcha" data-say="5aadada005acc4b6"><span>The spam check</span> <span class="status-state">Checking…</span> <a class="small" href="#fix-captcha" hidden>How to fix</a></li></ul>
 </div></div>
 <div class="cell"><div class="card">
-<span class="title" data-say="788011833a5a0f22">Notifications</span>
+<span class="title" data-say="6d242c6a8318c8e8">Notifications</span>
 <p class="muted small" data-say="93ff299e02c0b0e5">On this device.</p>
-<ul class="status-list"><li data-diag="home" data-say="2b2ccede0b89215b"><span>Installed</span> <span class="status-state">Checking…</span> <a class="small" href="#fix-home" hidden>How to fix</a></li><li data-diag="notify" data-say="886b0bb70e2b7533"><span>Allowed</span> <span class="status-state">Checking…</span> <a class="small" href="#fix-notify" hidden>How to fix</a></li><li data-diag="push" data-say="52df297b5e3d55dd"><span>Connected</span> <span class="status-state">Checking…</span> <a class="small" href="#fix-push" hidden>How to fix</a></li></ul>
+<ul class="status-list"><li data-diag="home" data-say="75c369cea58dadf3"><span>Installed</span> <span class="status-state">Checking…</span> <a class="small" href="#fix-home" hidden>How to fix</a></li><li data-diag="notify" data-say="dc4fb700d59f3730"><span>Allowed</span> <span class="status-state">Checking…</span> <a class="small" href="#fix-notify" hidden>How to fix</a></li><li data-diag="push" data-say="2e834a6fd10e6b95"><span>Connected</span> <span class="status-state">Checking…</span> <a class="small" href="#fix-push" hidden>How to fix</a></li></ul>
 </div></div>
 </div><div class="sp-8"></div><p class="muted small" id="diag-said" role="status"></p></div>
 </section>
@@ -410,32 +411,32 @@
 <h2 data-say="a3d5ce875b46e506">On your Home Screen, or in your Dock. <a class="click-spot" href="/idealistic.click/" aria-label="Think it over by the water, on Click" title="Think it over by the water"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-click"/></svg></a></h2>
 <p data-install hidden><button type="button" class="btn m solid">Install the app</button></p><div class="grid g4">
 <div class="cell"><div class="card" id="iphone-and-ipad"><button type="button" class="share-part corner" data-share-part="/idealistic.app/#iphone-and-ipad" data-share-line="iPhone and iPad: This device Open doremi.chat in Safari (or Chrome, Edge or Firefox, from iOS 17)." aria-label="Share iPhone and iPad" title="Share"><svg class="i share-apple" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-apple"/></svg><svg class="i share-android" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-android"/></svg><svg class="i share-windows" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-windows"/></svg><span class="share-word">Share</span></button>
-<span class="title" data-device="iphone" data-say="0c567ac76e894b48">iPhone and iPad</span> <span class="badge" data-this-device hidden>This device</span>
+<span class="title" data-device="iphone" data-say="5c097af5ad7048b3">iPhone and iPad</span> <span class="badge" data-this-device hidden>This device</span>
 <ol>
-<li data-say="5a38ea58868b11a4">Open doremi.chat in Safari (or Chrome, Edge or Firefox, from iOS 17).</li>
+<li data-say="548efbbd2fcfd7b3">Open doremi.chat in Safari (or Chrome, Edge or Firefox, from iOS 17).</li>
 <li data-say="4baeb97f400ee7c3">Tap Share, then Add to Home Screen, then Add.</li>
-<li data-say="efad3a9ea237ceca">Open iDEALISTIC® from its icon on your Home Screen, and sign in: it&#x27;s separate from the browser.</li>
+<li data-say="93a147c7d0fb13f3">Open iDEALISTIC® from its icon on your Home Screen, and sign in: it&#x27;s separate from the browser.</li>
 </ol>
 </div></div>
 <div class="cell"><div class="card">
-<span class="title" data-device="android" data-say="6d612a86bee4b0a6">Android</span> <span class="badge" data-this-device hidden>This device</span>
+<span class="title" data-device="android" data-say="530528482d1bba34">Android</span> <span class="badge" data-this-device hidden>This device</span>
 <ol>
-<li data-say="61c856629c328c9d">Open doremi.chat in Chrome.</li>
-<li data-say="c07671c6584d496e">Tap ⋮, then Add to Home screen, then Install.</li>
-<li data-say="e7db16bf7585d301">Samsung Internet: tap ≡, then Add page to, then Home screen.</li>
+<li data-say="2b53f56b073cf2d7">Open doremi.chat in Chrome.</li>
+<li data-say="8b1af2383d74af5b">Tap ⋮, then Add to Home screen, then Install.</li>
+<li data-say="29fd967b430da553">Samsung Internet: tap ≡, then Add page to, then Home screen.</li>
 </ol>
 </div></div>
 <div class="cell"><div class="card">
-<span class="title" data-device="mac" data-say="8b3795aa25390811">Mac</span> <span class="badge" data-this-device hidden>This device</span>
+<span class="title" data-device="mac" data-say="609b263bea6c9146">Mac</span> <span class="badge" data-this-device hidden>This device</span>
 <ol>
-<li data-say="4bfd69aec9607ac1">Safari: open doremi.chat, then File, then Add to Dock.</li>
+<li data-say="58707312c13f6ce7">Safari: open doremi.chat, then File, then Add to Dock.</li>
 <li data-say="2ba715e1fd832f5e">Chrome or Edge: the install icon at the end of the address bar, then Install.</li>
 </ol>
 </div></div>
 <div class="cell"><div class="card">
-<span class="title" data-device="windows" data-say="40b15076ac1127c6">Windows, ChromeOS and Linux</span> <span class="badge" data-this-device hidden>This device</span>
+<span class="title" data-device="windows" data-say="15cc4e4533ea9f4c">Windows, ChromeOS and Linux</span> <span class="badge" data-this-device hidden>This device</span>
 <ol>
-<li data-say="8704788f072ee688">Chrome or Edge: open doremi.chat, then the install icon at the end of the address bar, then Install.</li>
+<li data-say="70dd42a29f72839a">Chrome or Edge: open doremi.chat, then the install icon at the end of the address bar, then Install.</li>
 <li data-say="99358550f7b45dc6">Firefox doesn&#x27;t install websites: in a tab, it works just the same.</li>
 </ol>
 </div></div>
@@ -448,33 +449,33 @@
 <div class="grid g3">
 <div class="cell"><div class="card">
 <details data-group="fixes" id="fix-browser">
-<summary data-say="eafdfc22cdb55927">The browser is too old, or inside an app</summary>
+<summary data-say="e9d1a9fcc494025e">The browser is too old, or inside an app</summary>
 <button type="button" class="share-part corner" data-share-part="/idealistic.app/#fix-browser" data-share-line="The browser is too old, or inside an app: how to fix it, step by step." aria-label="Share this fix" title="Share"><svg class="i share-apple" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-apple"/></svg><svg class="i share-android" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-android"/></svg><svg class="i share-windows" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-windows"/></svg><span class="share-word">Share</span></button><ol>
-<li data-say="6c916573999e4f24">Inside Instagram, Facebook, TikTok, Telegram or another app? Tap ⋯ (or Share) and choose Open in Safari, or Open in Chrome.</li>
+<li data-say="4641cc291b96fd19">Inside Instagram, Facebook, TikTok, Telegram or another app? Tap ⋯ (or Share) and choose Open in Safari, or Open in Chrome.</li>
 <li data-say="ccb07ca4f655b867">Update the browser, or use a current Chrome, Edge, Firefox, Safari or Samsung Internet.</li>
 </ol>
 </details>
 </div></div>
 <div class="cell"><div class="card">
 <details data-group="fixes" id="fix-storage">
-<summary data-say="1bd90c8f2bddc1e4">It can&#x27;t save on this device</summary>
+<summary data-say="9dab2e7767a70ee4">It can&#x27;t save on this device</summary>
 <button type="button" class="share-part corner" data-share-part="/idealistic.app/#fix-storage" data-share-line="It can&#x27;t save on this device: how to fix it, step by step." aria-label="Share this fix" title="Share"><svg class="i share-apple" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-apple"/></svg><svg class="i share-android" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-android"/></svg><svg class="i share-windows" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-windows"/></svg><span class="share-word">Share</span></button><ol>
-<li data-say="49dba77b2b3e7151">Private and incognito windows forget everything when they close: open doremi.chat in a normal window.</li>
-<li data-say="99aa2b588c26a7ca">If the browser blocks cookies and site data for every website, allow site data for idealistic.company in its settings.</li>
+<li data-say="38166ea76674e577">Private and incognito windows forget everything when they close: open doremi.chat in a normal window.</li>
+<li data-say="40d7c4d0efcc80c7">If the browser blocks cookies and site data for every website, allow site data for idealistic.company in its settings.</li>
 </ol>
 </details>
 </div></div>
 <div class="cell"><div class="card">
 <details data-group="fixes" id="fix-space">
-<summary data-say="5c04528acfef460b">The device is almost full</summary>
+<summary data-say="5f2c0532a39c1556">The device is almost full</summary>
 <button type="button" class="share-part corner" data-share-part="/idealistic.app/#fix-space" data-share-line="The device is almost full: how to fix it, step by step." aria-label="Share this fix" title="Share"><svg class="i share-apple" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-apple"/></svg><svg class="i share-android" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-android"/></svg><svg class="i share-windows" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-windows"/></svg><span class="share-word">Share</span></button><ol>
-<li data-say="aa3193584b60cf8e">Free some space on it, then open doremi.chat again.</li>
+<li data-say="784ce97b17119732">Free some space on it, then open doremi.chat again.</li>
 </ol>
 </details>
 </div></div>
 <div class="cell"><div class="card">
 <details data-group="fixes" id="fix-online">
-<summary data-say="2a3abd22c2ba13ef">No internet</summary>
+<summary data-say="a40dd1fa1dcfed17">No internet</summary>
 <button type="button" class="share-part corner" data-share-part="/idealistic.app/#fix-online" data-share-line="No internet: how to fix it, step by step." aria-label="Share this fix" title="Share"><svg class="i share-apple" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-apple"/></svg><svg class="i share-android" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-android"/></svg><svg class="i share-windows" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-windows"/></svg><span class="share-word">Share</span></button><ol>
 <li data-say="c1e9fc69644fd7cf">Check Wi-Fi or mobile data, and that airplane mode is off.</li>
 </ol>
@@ -482,54 +483,54 @@
 </div></div>
 <div class="cell"><div class="card">
 <details data-group="fixes" id="fix-backend">
-<summary data-say="50f61e19d59cf95c">The backend can&#x27;t be reached</summary>
+<summary data-say="87b7e072dfa31a1e">The backend can&#x27;t be reached</summary>
 <button type="button" class="share-part corner" data-share-part="/idealistic.app/#fix-backend" data-share-line="The backend can&#x27;t be reached: how to fix it, step by step." aria-label="Share this fix" title="Share"><svg class="i share-apple" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-apple"/></svg><svg class="i share-android" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-android"/></svg><svg class="i share-windows" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-windows"/></svg><span class="share-word">Share</span></button><ol>
 <li data-say="f2e02bb0c8bdf444">See whether it's down for everyone <a href="#status">above</a>.</li>
-<li data-say="9bf8fe68102994b8">If it's only you: a VPN, an ad blocker, or a school or work network may block api.doremi.chat. Allow it, or try another network.</li>
+<li data-say="73ac7256afd33c06">If it's only you: a VPN, an ad blocker, or a school or work network may block api.doremi.chat. Allow it, or try another network.</li>
 </ol>
 </details>
 </div></div>
 <div class="cell"><div class="card">
 <details data-group="fixes" id="fix-clock">
-<summary data-say="f324fe6961698082">This device&#x27;s clock is off</summary>
+<summary data-say="d88ae0bc5c1c4e5b">This device&#x27;s clock is off</summary>
 <button type="button" class="share-part corner" data-share-part="/idealistic.app/#fix-clock" data-share-line="This device&#x27;s clock is off: how to fix it, step by step." aria-label="Share this fix" title="Share"><svg class="i share-apple" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-apple"/></svg><svg class="i share-android" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-android"/></svg><svg class="i share-windows" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-windows"/></svg><span class="share-word">Share</span></button><ol>
 <li data-say="0fff639acb04ca31">Sign-in codes depend on the time. Let the device set it by itself:</li>
-<li data-say="d281fd1781a96ada">iPhone and iPad: Settings, then General, then Date & Time, then Set Automatically.</li>
-<li data-say="dad521a3780597b2">Android: Settings, then System, then Date & time, then Set time automatically.</li>
-<li data-say="478727d59f80a808">Mac: System Settings, then General, then Date & Time, then Set time and date automatically.</li>
-<li data-say="07ff345b9dd05ab1">Windows: Settings, then Time & language, then Date & time, then Set time automatically.</li>
+<li data-say="7393fb5444e25c27">iPhone and iPad: Settings, then General, then Date & Time, then Set Automatically.</li>
+<li data-say="be5a677205f912f9">Android: Settings, then System, then Date & time, then Set time automatically.</li>
+<li data-say="def96f364c104c0f">Mac: System Settings, then General, then Date & Time, then Set time and date automatically.</li>
+<li data-say="506f7de01318ccfe">Windows: Settings, then Time & language, then Date & time, then Set time automatically.</li>
 </ol>
 </details>
 </div></div>
 <div class="cell"><div class="card">
 <details data-group="fixes" id="fix-session">
-<summary data-say="4f380a2d113dd7dd">Signed out (fixed by itself)</summary>
+<summary data-say="89b6f4f067a3a22a">Signed out (fixed by itself)</summary>
 <button type="button" class="share-part corner" data-share-part="/idealistic.app/#fix-session" data-share-line="Signed out (fixed by itself): how to fix it, step by step." aria-label="Share this fix" title="Share"><svg class="i share-apple" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-apple"/></svg><svg class="i share-android" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-android"/></svg><svg class="i share-windows" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-windows"/></svg><span class="share-word">Share</span></button><ol>
-<li data-say="e3d34917369408ed">The sign-in on this device ran out, or was signed out from another one. Fix it clears it, then sign in again on <a href="/">doremi.chat</a>.</li>
+<li data-say="d4474ef019b96bae">The sign-in on this device ran out, or was signed out from another one. Fix it clears it, then sign in again on <a href="/">doremi.chat</a>.</li>
 </ol>
 </details>
 </div></div>
 <div class="cell"><div class="card">
 <details data-group="fixes" id="fix-live">
-<summary data-say="549f11c0fd864136">Live messages are blocked</summary>
+<summary data-say="1e776a64e3cb17e6">Live messages are blocked</summary>
 <button type="button" class="share-part corner" data-share-part="/idealistic.app/#fix-live" data-share-line="Live messages are blocked: how to fix it, step by step." aria-label="Share this fix" title="Share"><svg class="i share-apple" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-apple"/></svg><svg class="i share-android" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-android"/></svg><svg class="i share-windows" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-windows"/></svg><span class="share-word">Share</span></button><ol>
 <li data-say="25d8812af9a058bf">New messages still come when you reload, just not by themselves.</li>
-<li data-say="a03c8e6dc5b3aa48">A VPN, a proxy, antivirus or a work network is blocking live connections to api.doremi.chat: allow it, or try another network.</li>
+<li data-say="a2299b7cc0ad2021">A VPN, a proxy, antivirus or a work network is blocking live connections to api.doremi.chat: allow it, or try another network.</li>
 </ol>
 </details>
 </div></div>
 <div class="cell"><div class="card">
 <details data-group="fixes" id="fix-captcha">
-<summary data-say="53e9e9c9f86d9ad3">The spam check is blocked</summary>
+<summary data-say="514797d4832958cf">The spam check is blocked</summary>
 <button type="button" class="share-part corner" data-share-part="/idealistic.app/#fix-captcha" data-share-line="The spam check is blocked: how to fix it, step by step." aria-label="Share this fix" title="Share"><svg class="i share-apple" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-apple"/></svg><svg class="i share-android" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-android"/></svg><svg class="i share-windows" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-windows"/></svg><span class="share-word">Share</span></button><ol>
-<li data-say="bf01f584a36dc519">An ad blocker or privacy extension is blocking challenges.cloudflare.com: allow it, or pause it for idealistic.company.</li>
+<li data-say="c28891f457bb16a0">An ad blocker or privacy extension is blocking challenges.cloudflare.com: allow it, or pause it for idealistic.company.</li>
 <li data-say="c5d672c2dcc23b34">Or sign in with Google, Microsoft, Apple, Discord or Telegram instead.</li>
 </ol>
 </details>
 </div></div>
 <div class="cell"><div class="card">
 <details data-group="fixes" id="fix-home">
-<summary data-say="6fdf0df7d9815cbd">Not on the Home Screen</summary>
+<summary data-say="8728ea0221538265">Not on the Home Screen</summary>
 <button type="button" class="share-part corner" data-share-part="/idealistic.app/#fix-home" data-share-line="Not on the Home Screen: how to fix it, step by step." aria-label="Share this fix" title="Share"><svg class="i share-apple" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-apple"/></svg><svg class="i share-android" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-android"/></svg><svg class="i share-windows" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-windows"/></svg><span class="share-word">Share</span></button><ol>
 <li data-say="651635237de720d5">On iPhone and iPad, notifications come only from the Home Screen: see Install above, or <a href="/doremi.chat/notifications/iphone/">step by step</a>.</li>
 </ol>
@@ -537,9 +538,9 @@
 </div></div>
 <div class="cell"><div class="card">
 <details data-group="fixes" id="fix-notify">
-<summary data-say="30e27ab0de15c33c">Notifications are blocked here</summary>
+<summary data-say="d4b6225892348330">Notifications are blocked here</summary>
 <button type="button" class="share-part corner" data-share-part="/idealistic.app/#fix-notify" data-share-line="Notifications are blocked here: how to fix it, step by step." aria-label="Share this fix" title="Share"><svg class="i share-apple" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-apple"/></svg><svg class="i share-android" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-android"/></svg><svg class="i share-windows" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-windows"/></svg><span class="share-word">Share</span></button><ol>
-<li data-say="0573ec72d9914878">In a private or incognito window? Notifications don't work there (Chrome turns them down by itself): open doremi.chat in a normal window.</li>
+<li data-say="bffa4826b23be042">In a private or incognito window? Notifications don't work there (Chrome turns them down by itself): open doremi.chat in a normal window.</li>
 <li data-say="5e1b3dc33fabcc77">The browser remembers a no for this website until you allow them again: <a href="/doremi.chat/notifications/blocked/">how, in each browser</a>.</li>
 <li data-say="7776287a3c411fc8">Some browsers and devices can't show them at all: <a href="/doremi.chat/notifications/browser/">which ones</a>.</li>
 </ol>
@@ -547,7 +548,7 @@
 </div></div>
 <div class="cell"><div class="card">
 <details data-group="fixes" id="fix-push">
-<summary data-say="ff2f35e3108681c8">Allowed, but not connected (fixed by itself)</summary>
+<summary data-say="df691a53770d3307">Allowed, but not connected (fixed by itself)</summary>
 <button type="button" class="share-part corner" data-share-part="/idealistic.app/#fix-push" data-share-line="Allowed, but not connected (fixed by itself): how to fix it, step by step." aria-label="Share this fix" title="Share"><svg class="i share-apple" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-apple"/></svg><svg class="i share-android" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-android"/></svg><svg class="i share-windows" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-share-windows"/></svg><span class="share-word">Share</span></button><ol>
 <li data-say="ff39eaa085ba1352">Fix it clears what's left of the old connection. Then tap the bell at the top, then Turn on notifications.</li>
 <li data-say="04dbe1a9d3e5e0c1">Still nothing? <a href="/doremi.chat/notifications/not-showing/">Usually the system</a>.</li>
