@@ -361,6 +361,81 @@
 </div><div class="sp-16"></div><p class="muted small" id="packs">It keeps none of your messages. Past 5,000 a day: 1 million a month with a <a href="/idealistic.club/">Club</a> plan, then $10 per million. <a href="/legal/privacy_policy/#groups">Privacy Policy</a> · <a href="/idealistic.ai/#ai-and-statistics">AI and statistics</a></p>
 </section>
 
+<section class="section" id="commands">
+<span class="label">Commands</span>
+<h2>Every command, on Telegram and Discord. <a class="click-spot" href="/idealistic.click/" aria-label="Think it over by the water, on Click" title="Think it over by the water"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use xlink:href="#i-click"/></svg></a></h2>
+<div class="grid g3">
+<div class="cell"><div class="card">
+<span class="typer ink-seat">/topic</span>
+<span class="title">See how it&#x27;s set.</span>
+<p class="muted">The topic, how strict, what happens to messages off it, whether reports are on, today&#x27;s messages and the free ones left, and whether it&#x27;s still learning. With no topic yet, the room&#x27;s own name is taken as its topic, when it has one (a forum topic&#x27;s name, a Discord channel&#x27;s topic).</p>
+<p class="muted small">On Discord: <code>/topic show</code></p>
+</div></div>
+<div class="cell"><div class="card">
+<span class="typer ink-seat">/topic jazz guitar</span>
+<span class="title">Set the topic.</span>
+<p class="muted">A few words, up to 300 characters: what the room is about, like /topic jazz guitar: gear, practice, gigs. It then learns how the room usually talks over its next 50 messages, and nudges nothing until then. Setting a new topic starts the learning again.</p>
+<p class="muted small">On Discord: <code>/topic set words:</code></p>
+</div></div>
+<div class="cell"><div class="card">
+<span class="typer ink-seat">/topic 80%</span>
+<span class="title">How strict, 0 to 100%.</span>
+<p class="muted">70% to start. Higher leaves only messages close to the topic alone; 40% and lower acts only on ones far from it. 0% acts on nothing for the topic: only what&#x27;s never allowed goes.</p>
+<p class="muted small">On Discord: <code>/topic strict percent:</code></p>
+</div></div>
+<div class="cell"><div class="card">
+<span class="typer ink-seat">/topic nudge</span>
+<span class="title">Off the topic: a nudge.</span>
+<p class="muted">To start with. A short reply to the message, gone after 30 seconds, saying where it would fit better.</p>
+<p class="muted small">On Discord: <code>/topic mode mode:nudge</code></p>
+</div></div>
+<div class="cell"><div class="card">
+<span class="typer ink-seat">/topic move</span>
+<span class="title">Off the topic: moved out.</span>
+<p class="muted">The message is taken out of the room, and its writer is told privately what it said and where it fits, often a doremi.chat group about exactly that. On Telegram, make idealistic.chat an admin that can delete messages.</p>
+<p class="muted small">On Discord: <code>/topic mode mode:move</code></p>
+</div></div>
+<div class="cell"><div class="card">
+<span class="typer ink-seat">/topic off</span>
+<span class="title">Off the topic: left alone.</span>
+<p class="muted">Messages stay as they are. What&#x27;s never allowed is still taken out. With reports on, you decide yourself.</p>
+<p class="muted small">On Discord: <code>/topic mode mode:off</code></p>
+</div></div>
+<div class="cell"><div class="card">
+<span class="typer ink-seat">/topic report on</span>
+<span class="title">Reports to you.</span>
+<p class="muted">Whoever turns them on hears privately about each message off the topic: who wrote it, how many times so far, and what it said. On Telegram, press Start with the bot in private first; on Discord, allow direct messages from the server&#x27;s members.</p>
+<p class="muted small">On Discord: <code>/topic report state:on</code></p>
+</div></div>
+<div class="cell"><div class="card">
+<span class="typer ink-seat">/topic report off</span>
+<span class="title">No more reports.</span>
+<p class="muted">The private reports stop.</p>
+<p class="muted small">On Discord: <code>/topic report state:off</code></p>
+</div></div>
+<div class="cell"><div class="card">
+<span class="typer ink-seat">/topic reset</span>
+<span class="title">Learn again.</span>
+<p class="muted">Back to the topic as it was set: what it learned about how the room talks is forgotten, and it learns again over the next 50 messages.</p>
+<p class="muted small">On Discord: <code>/topic reset</code></p>
+</div></div>
+<div class="cell"><div class="card">
+<span class="typer ink-seat">/topic list t.me/…</span>
+<span class="title">Be found on doremi.chat.</span>
+<p class="muted">With an invite link (t.me/… or discord.gg/…), people on doremi.chat whose interests are close to your topic can find the room and join.</p>
+<p class="muted small">On Discord: <code>/topic list link:</code></p>
+</div></div>
+<div class="cell"><div class="card">
+<span class="typer ink-seat">/topic unlist</span>
+<span class="title">Not found any more.</span>
+<p class="muted">doremi.chat stops pointing anyone to the room.</p>
+<p class="muted small">On Discord: <code>/topic unlist</code></p>
+</div></div>
+</div><div class="sp-16"></div><div class="card">
+<span class="title">For every command</span><ul><li>Only admins can use them; anyone else is told so.</li><li>Each room keeps its own: a Telegram group, each of its forum topics, a Discord channel or a thread.</li><li>Short messages (under 4 words) and replies to someone are never counted: that&#x27;s how people talk.</li><li>What&#x27;s never allowed is taken out wherever idealistic.chat is, topic or not.</li><li>It keeps none of your messages: only the topic, how close recent messages were (numbers), and how often each person was off it.</li></ul>
+</div>
+</section>
+
 </main>
 
 <section class="section" id="latest">

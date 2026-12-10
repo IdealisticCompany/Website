@@ -3002,6 +3002,48 @@ KEEPER_STEPS = [
 ]
 
 
+# every command, as telegram writes it and as discord does (its /topic has a part for each), what it does, and what
+# to know. the same as the bot's own answers (the backend's text.ts)
+KEEPER_COMMANDS = [
+    ("/topic", "/topic show", "See how it's set.",
+     "The topic, how strict, what happens to messages off it, whether reports are on, today's messages and the free "
+     "ones left, and whether it's still learning. With no topic yet, the room's own name is taken as its topic, when "
+     "it has one (a forum topic's name, a Discord channel's topic)."),
+    ("/topic jazz guitar", "/topic set words:", "Set the topic.",
+     "A few words, up to 300 characters: what the room is about, like /topic jazz guitar: gear, practice, gigs. It then learns how the room usually talks over its "
+     "next 50 messages, and nudges nothing until then. Setting a new topic starts the learning again."),
+    ("/topic 80%", "/topic strict percent:", "How strict, 0 to 100%.",
+     "70% to start. Higher leaves only messages close to the topic alone; 40% and lower acts only on ones far from "
+     "it. 0% acts on nothing for the topic: only what's never allowed goes."),
+    ("/topic nudge", "/topic mode mode:nudge", "Off the topic: a nudge.",
+     "To start with. A short reply to the message, gone after 30 seconds, saying where it would fit better."),
+    ("/topic move", "/topic mode mode:move", "Off the topic: moved out.",
+     "The message is taken out of the room, and its writer is told privately what it said and where it fits, often a "
+     "doremi.chat group about exactly that. On Telegram, make idealistic.chat an admin that can delete messages."),
+    ("/topic off", "/topic mode mode:off", "Off the topic: left alone.",
+     "Messages stay as they are. What's never allowed is still taken out. With reports on, you decide yourself."),
+    ("/topic report on", "/topic report state:on", "Reports to you.",
+     "Whoever turns them on hears privately about each message off the topic: who wrote it, how many times so far, and "
+     "what it said. On Telegram, press Start with the bot in private first; on Discord, allow direct messages from the "
+     "server's members."),
+    ("/topic report off", "/topic report state:off", "No more reports.", "The private reports stop."),
+    ("/topic reset", "/topic reset", "Learn again.",
+     "Back to the topic as it was set: what it learned about how the room talks is forgotten, and it learns again over "
+     "the next 50 messages."),
+    ("/topic list t.me/…", "/topic list link:", "Be found on doremi.chat.",
+     "With an invite link (t.me/… or discord.gg/…), people on doremi.chat whose interests are close to your topic can "
+     "find the room and join."),
+    ("/topic unlist", "/topic unlist", "Not found any more.", "doremi.chat stops pointing anyone to the room."),
+]
+# what holds for every command
+KEEPER_RULES = [
+    "Only admins can use them; anyone else is told so.",
+    "Each room keeps its own: a Telegram group, each of its forum topics, a Discord channel or a thread.",
+    "Short messages (under 4 words) and replies to someone are never counted: that's how people talk.",
+    "What's never allowed is taken out wherever idealistic.chat is, topic or not.",
+    "It keeps none of your messages: only the topic, how close recent messages were (numbers), and how often each "
+    "person was off it.",
+]
 KEEPER_FREE = "5,000"
 KEEPER_MILLION = "10"
 KEEPER_ABOUT = ("idealistic.chat, the topic keeper for owners and admins of Telegram groups and Discord servers: set a "
@@ -3033,7 +3075,13 @@ def keeper_page():
          + '<p class="muted small">Not to be confused with <a href="/">doremi.chat</a>, for everyone: where you meet people who love what you love.</p>\n'
          + section("how", "How it works", "Set a topic, and it's kept.", cards(steps, 340) + '<div class="sp-16"></div>' + more,
                    share_=share("idealistic.chat", "idealistic.chat keeps your groups on their topic: Telegram groups and Discord servers.",
-                                "/idealistic.chat/#how", False)),
+                                "/idealistic.chat/#how", False))
+         + section("commands", "Commands", "Every command, on Telegram and Discord.",
+                   cards([f'<span class="typer ink-seat">{e(tg)}</span>\n<span class="title">{e(title)}</span>\n'
+                          f'<p class="muted">{e(text)}</p>\n<p class="muted small">On Discord: <code>{e(dc)}</code></p>'
+                          for tg, dc, title, text in KEEPER_COMMANDS], 340)
+                   + '<div class="sp-16"></div>' + card('<span class="title">For every command</span><ul>'
+                                                       + "".join(f"<li>{e(r)}</li>" for r in KEEPER_RULES) + "</ul>")),
          extra=ld(KEEPER_APP))
 
 
