@@ -612,6 +612,8 @@ ICONS["radio"] = ('<rect x="3.5" y="8.5" width="17" height="11.5" rx="2.5"/><pat
                   '<path d="M7 11.75h3.5M7 14.25h3.5M7 16.75h3.5"/>')
 # the player's own: play, pause, the next station
 ICONS["play"] = '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>'
+# read aloud: a speaker and its sound
+ICONS["listen"] = '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'
 ICONS["pause"] = '<path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z" fill="currentColor"/>'
 ICONS["next"] = '<path d="M6 5.5v13l9-6.5z" fill="currentColor"/><path d="M18 5.5v13"/>'
 ICONS["prev"] = '<path d="M18 5.5v13l-9-6.5z" fill="currentColor"/><path d="M6 5.5v13"/>'
@@ -1556,6 +1558,9 @@ img.vagdedes {{ display: block; width: 120px; height: 120px; margin: 0 auto; bor
 html[data-perk] .credits li[data-track] {{ cursor: pointer; }}
 html[data-perk] .credits li[data-track]:hover cite {{ text-decoration: underline; }}
 .tuner-own {{ display: block; margin: 8px 0 0; }}
+/* read aloud (speech.js): the paragraph it's on, lit; the voices in a row */
+.saying {{ background: rgba(255, 204, 0, 0.28); box-shadow: 0 0 0 4px rgba(255, 204, 0, 0.28); border-radius: 4px; }}
+.listen-voices .btn {{ margin: 0 6px 6px 0; }}
 .credits summary .station-dot, .station-dot {{ display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; }}
 /* the stations' buttons, like a car radio's: its number on its colour, its name under it; the one on, lit. however
    many there are, in even rows: nine to a row on wide screens, six on smaller ones, three on phones */
@@ -2120,6 +2125,7 @@ def head(title: str, description: str, path: str, *, index=True, extra="", look=
     <style data-keep>[hidden], .sys-side, .sys-tabs, .sys-window, .sys-home, #looks {{ display: none; }}</style>
     <link rel="stylesheet" href="/assets/css/plain-html.css" media="only all" data-keep>
     <link rel="stylesheet" href="/assets/css/site.css" media="only all">
+    <script src="/assets/js/speech.js" defer></script>
     {SYSTEM_HEAD.replace('__PLACES__', _json.dumps([place[3] for place in SYS_PLACES]))}
 {app_css(path)}
     <script src="/assets/js/site.js"></script>
@@ -2343,8 +2349,16 @@ def nav(current: str = "", path: str = "") -> str:
         window += f'<a class="sys-home" href="/" aria-label="Back" title="Back" hidden>{icon("back")}<span>Back</span></a>\n'
     return f"""{system_nav(current, path)}{window}<header class="top">
 <nav class="nav" aria-label="Main">{links}</nav>
-<span class="ends"><button type="button" class="round look-only" id="looks" aria-label="Look" title="Look" aria-expanded="false" aria-controls="looks-panel">{icon("look")}</button>{ring}<a class="round" id="help" href="/idealistic.help/" aria-label="Help" title="Help"{CURRENT if current == "faq" else ""}>{icon("faq")}</a><a class="round{" on" if current == "account" else ""}" id="you" href="/account/" aria-label="Your account" title="Your account"{CURRENT if current == "account" else ""}>{icon("user")}</a></span>
+<span class="ends"><button type="button" class="round" id="listen" aria-label="Listen" title="Listen" aria-expanded="false" aria-controls="listen-panel" hidden>{icon("listen")}</button><button type="button" class="round look-only" id="looks" aria-label="Look" title="Look" aria-expanded="false" aria-controls="looks-panel">{icon("look")}</button>{ring}<a class="round" id="help" href="/idealistic.help/" aria-label="Help" title="Help"{CURRENT if current == "faq" else ""}>{icon("faq")}</a><a class="round{" on" if current == "account" else ""}" id="you" href="/account/" aria-label="Your account" title="Your account"{CURRENT if current == "account" else ""}>{icon("user")}</a></span>
 {notes}
+<div class="bell-panel listen-panel" id="listen-panel" role="dialog" aria-label="Listen" hidden>
+<span class="label">Listen</span>
+<p class="muted small">This page, read aloud. Tap any paragraph to start there.</p>
+<div class="listen-voices" id="listen-voices" role="radiogroup" aria-label="Voice">{"".join(f'<button type="button" class="btn s soft" role="radio" aria-checked="false" data-voice="{v}">{n}</button>' for v, n in SPEECH_VOICES)}</div>
+<div class="sp-8"></div>
+{action("Play", "solid", "s", None, ' id="listen-play"')} {action("Stop", "soft", "s", None, ' id="listen-stop" hidden')}
+<p class="muted small" id="listen-status" role="status"></p>
+</div>
 <div class="bell-panel look-panel" id="looks-panel" role="dialog" aria-label="Look" hidden>
 <span class="label">Look</span>
 <p class="muted small">How this website looks on this device. Kept on it.</p>
@@ -2404,6 +2418,96 @@ def _reveal(m) -> str:
     return (f'<button type="button" class="more" data-reveal="{rid}" aria-expanded="false" aria-controls="{rid}" '
             f'aria-label="What does this mean?" title="What does this mean?">i</button>'
             f'<span class="more-text" id="{rid}" hidden>{words}</span>')
+
+
+# ---------- read aloud (speech.js, the backend's src/speech.ts) ----------
+# every paragraph, heading and list item in a page's main part gets its text's hash (data-say): the backend makes each
+# in every voice once, from the texts sent after a build (speech.json, sent by speech_sync.py), and keeps it. a changed
+# paragraph is a new hash; the rest are never made again
+SPEECH_VOICES = [("thalia", "Thalia"), ("luna", "Luna"), ("helena", "Helena"), ("apollo", "Apollo"), ("arcas", "Arcas"), ("orion", "Orion")]
+SPEECH_PRICE = 0.03  # dollars per 1,000 characters (aura 2 on workers ai)
+SPEECH = {}
+_SAY_BLOCK = re.compile(r'<(p|h1|h2|h3|li|summary|cite)\b([^>]*)>((?:(?!<(?:p|h1|h2|h3|li|ul|ol|div|form|section|details|summary)\b)[\s\S])*?)</\1>')
+
+
+def speech_text(inner):
+    inner = re.sub(r'<(button|svg|script|style)\b[\s\S]*?</\1>', " ", inner)
+    inner = re.sub(r'<span class="more-text"[^>]*>[\s\S]*?</span>', " ", inner)
+    inner = re.sub(r"<br\s*/?>", " ", inner)
+    text = unescape(re.sub(r"<[^>]+>", "", inner))
+    return re.sub(r"\s+", " ", text).strip()
+
+
+# big cards are the ones worth sending: any card with a title and a good deal to read (SHARE_BIG characters) gets the
+# share button the stations and plans have, and an #id from its title if it has none. not forms, not ones with one
+SHARE_BIG = 220
+_CARD_OPEN = re.compile(r'<div class="card(?:\s[^"]*)?"([^>]*)>')
+_DIV = re.compile(r"<div\b|</div>")
+
+
+def share_big_cards(html, path):
+    a = html.find('<main id="main">')
+    if a < 0 or path in ("/", "/account/"):
+        return html
+    out = []
+    pos = 0
+    ids = set(re.findall(r'\sid="([^"]+)"', html))
+    for m in _CARD_OPEN.finditer(html, a):
+        if m.start() < pos:
+            continue
+        depth = 0
+        end = None
+        for d in _DIV.finditer(html, m.start()):
+            depth += 1 if d.group(0) == "<div" else -1
+            if depth == 0:
+                end = d.end()
+                break
+        if end is None:
+            continue
+        inner = html[m.end():end - 6]
+        title = re.search(r'<span class="title"[^>]*>([^<]{2,80})</span>|<h3[^>]*>([^<]{2,80})</h3>', inner)
+        words = speech_text(inner)
+        if (not title or "share-part" in inner or re.search(r"<(form|input|textarea|select)\b", inner)
+                or len(words) < SHARE_BIG):
+            continue
+        name = unescape(title.group(1) or title.group(2)).strip().rstrip(".")
+        own = re.search(r'\sid="([^"]+)"', m.group(1))
+        cid = own.group(1) if own else None
+        opening = m.group(0)
+        if not cid:
+            base = slug_of(name) or "part"
+            cid, n = base, 2
+            while cid in ids:
+                cid, n = f"{base}-{n}", n + 1
+            ids.add(cid)
+            opening = opening[:-1] + f' id="{cid}">'
+        rest = words[len(unescape(title.group(1) or title.group(2)).strip()):].strip()
+        line = name + (": " + re.split(r"(?<=[.!?])\s", rest)[0][:140] if rest else "")
+        out.append(html[pos:m.start()] + opening + share(name, line, f"{path}#{cid}"))
+        pos = m.end()
+    return "".join(out) + html[pos:]
+
+
+def mark_speech(html):
+    a = html.find('<main id="main">')
+    z = html.rfind("</main>")
+    if a < 0 or z < a:
+        return html
+
+    def mark(m):
+        if "data-say=" in m.group(2) or " hidden" in m.group(2):
+            return m.group(0)
+        text = speech_text(m.group(3))
+        if len(re.findall(r"[A-Za-z]", text)) < 3 or len(text) > 4000:
+            return m.group(0)
+        h = __import__("hashlib").sha256(text.encode("utf-8")).hexdigest()[:16]
+        SPEECH[h] = text
+        return f'<{m.group(1)}{m.group(2)} data-say="{h}">{m.group(3)}</{m.group(1)}>'
+    middle = _SAY_BLOCK.sub(mark, html[a:z])
+    # a card's title, said before its words
+    middle = re.sub(r'<(span) (class="(?:title)"[^>]*)>([^<]+)</span>',
+                    lambda m: mark(type("M", (), {"group": lambda self, i: (m.group(0), "span", " " + m.group(2), m.group(3))[i]})()), middle)
+    return html[:a] + middle + html[z:]
 
 
 def version_assets(html: str) -> str:
@@ -2522,6 +2626,8 @@ def write(path: str, html: str) -> None:
     if loads:
         html = html.replace('<html lang="en">', f'<html lang="en" data-loads="{" ".join(loads)}">', 1)
     assert "\x00" not in html and "<font" not in html, path
+    html = share_big_cards(html, path)
+    html = mark_speech(html)
     html = version_assets(html)
     target = ROOT / path.strip("/") / "index.html" if path != "/" else ROOT / "index.html"
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -4696,3 +4802,16 @@ for slug, date, title, summary, paragraphs in NEWS:
 full += ["## Pages", ""] + [md_page(p) for p in SITEMAP]
 (ROOT / "llms-full.txt").write_text("\n".join(full) + "\n", encoding="utf-8")
 assert "\x00" not in "".join(full)
+
+
+# ---------- read aloud: what the backend has to make, and what it costs ----------
+# speech.json: every paragraph now, by hash. speech_sent.json: the ones the backend already has (speech_sync.py keeps
+# it). the new ones are what a change costs: once per voice
+(ROOT.parent / "speech.json").write_text(_json.dumps(SPEECH, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8")
+_sent_file = ROOT.parent / "speech_sent.json"
+_sent = set(_json.loads(_sent_file.read_text(encoding="utf-8"))) if _sent_file.exists() else set()
+_new = {h: t for h, t in SPEECH.items() if h not in _sent}
+_chars = sum(len(t) for t in _new.values())
+print(f"read aloud: {len(SPEECH)} paragraphs, {len(_new)} new ({_chars:,} characters): "
+      f"${_chars / 1000 * SPEECH_PRICE:.2f} a voice, ${_chars / 1000 * SPEECH_PRICE * len(SPEECH_VOICES):.2f} for our "
+      f"{len(SPEECH_VOICES)}, ${_chars / 1000 * SPEECH_PRICE * 40:.2f} for all 40")

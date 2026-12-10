@@ -1493,9 +1493,22 @@
         }
       }
     }
+    // and the same words to read aloud there (speech.js): the page's paragraphs from where it was clicked
+    var say = [];
+    var all = document.querySelectorAll('main [data-say]');
+    var after = !heading;
+
+    for (var s = 0; s < all.length && say.length < 400; s++) {
+      if (!after && (all[s] === heading || heading.compareDocumentPosition(all[s]) & 4)) {
+        after = true;
+      }
+      if (after && (all[s].offsetWidth || all[s].offsetHeight)) {
+        say.push(all[s].getAttribute('data-say'));
+      }
+    }
     try {
       sessionStorage.setItem('idealistic-click', JSON.stringify({url: location.href, title: pageName(),
-        parts: parts, start: start}));
+        parts: parts, start: start, say: say}));
     } catch (e) {
       // no storage (a private window, full): the water, without the page
     }

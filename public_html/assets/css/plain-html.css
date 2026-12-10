@@ -54,3 +54,6 @@ html[data-html] button.more { margin-left: .4em; }
 /* the looks: one to a line, what each is under its name */
 html[data-html] .look-row { display: block; margin: .3em 0; }
 html[data-html] .look-says { display: block; font-size: smaller; margin-left: 1.6em; }
+
+/* read aloud: the paragraph it's on */
+.saying { background: #ffff00; }

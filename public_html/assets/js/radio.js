@@ -945,7 +945,29 @@
     }
   }
 
+  // read aloud (speech.js): the radio waits while it reads, then comes back where the station is (not kept: the radio
+  // is still on for the other pages)
+  var held = false;
+
+  function hold(wait) {
+    if (wait && on && !blocked) {
+      held = true;
+      on = false;
+      clearTimeout(waiting);
+      if (audio) {
+        audio.pause();
+      }
+      show(tuned ? 'Back after the reading.' : '');
+    } else if (!wait && held) {
+      held = false;
+      if (tuned) {
+        tune(tuned.id, false);
+      }
+    }
+  }
+
   window.idealisticRadio = {
+    hold: hold,
     // playing, or between songs: our pages change in place while it is (site.js)
     on: function () {
       return on && !blocked;
