@@ -46,3 +46,16 @@ html[data-retro="macaqua"] body { background: #d6d6d6; background-image: linear-
 /* windows 7 and xp: messenger's sky blue */
 html[data-retro="windows7"] body { background: #dbe9f6; background-image: linear-gradient(to bottom, #ffffff 0, #dbe9f6 320px); }
 html[data-retro="windowsxp"] body { background: #e9f1fb; } html[data-retro="windowsxp"] .room { border-color: #7a96df; }
+
+/* the chat's lists (channels, contacts, discoveries, settings): the system's own grouped lists, on its surface, its
+   separators between rows, the list that's open in its tonal fill */
+html[data-os] .room-tools .btn[aria-pressed="true"] { background: var(--tonal); color: var(--on-tonal); box-shadow: none; }
+html[data-os] .ctl-list { background: var(--surface); border-radius: var(--r-card); box-shadow: var(--card-line), var(--card-shadow); padding: 0 16px; }
+html[data-os] .ctl-row { border-top: 0.5px solid var(--sep); padding: 10px 0; }
+html[data-os] .ctl-row:first-child { border-top: 0; }
+html[data-os] .ctl-said { background: var(--surface); border-left-color: var(--accent); border-radius: var(--r-small); color: var(--label); box-shadow: var(--card-line); }
+html[data-os] .ctl-group > .label, html[data-os] .ctl-group > .muted { margin-left: 16px; }
+html[data-os] .ctl-do select { padding: 4px 8px; }
+html[data-os] .ctl-row .field { padding: 6px 10px; }
+html[data-os="ios"] .ctl-group > .label, html[data-os="mac"] .ctl-group > .label { text-transform: uppercase; font-size: 13px; font-weight: 400; }
+html[data-os="windows"] .ctl-list { padding: 0 14px; }

@@ -621,6 +621,32 @@ html .status-warn a, html .status-warn a:visited, html[data-os] .status-warn a {
 .room { box-sizing: border-box; display: flex; flex-direction: column; height: 720px; margin: 16px 0 0; padding: 16px 14px 14px; border: 1px solid #6d7693; border-radius: 28px; background: #c6ccdf; }
 .room > * { flex: none; }
 .room > #intro, .room > #chat-log { flex: 1 1 0%; min-height: 0; overflow-y: auto; margin: 0 -6px 8px; padding: 0 6px; }
+/* the chat's lists (chat.js): a row of them on top, sideways when they don't fit; one open takes the conversation's place */
+.room-tools { margin: 0 -6px 8px; padding: 0 6px 2px; white-space: nowrap; overflow-x: auto; overflow-y: hidden; }
+.room-tools .btn { margin: 0 4px 0 0; }
+.room-tools .btn[aria-pressed="true"] { background: #c7d2fe; color: #1e1b4b; }
+.room.ctl-open > #chat-log, .room.ctl-open > #chat-drift { display: none; }
+.room > .ctl { flex: 1 1 0%; min-height: 0; overflow-y: auto; margin: 0 -6px 8px; padding: 0 6px; }
+.ctl-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 10px; }
+.ctl-head .title { margin: 0; }
+.ctl-said { margin: 0 0 12px; padding: 8px 12px; border-left: 3px solid #4f46e5; border-radius: 8px; background: #dbdbdb; font-size: 14px; }
+.ctl-said code { font-weight: 700; }
+.ctl-group { margin: 0 0 16px; }
+.ctl-group > .label { margin: 0 0 6px 4px; }
+.ctl-group > .muted { margin: 6px 4px 0; }
+.ctl-list { padding: 0 12px; border-radius: 20px; background: #dbdbdb; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }
+.ctl-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 9px 0; border-top: 1px solid #c2c2c2; }
+.ctl-row:first-child { border-top: 0; }
+.ctl-row.inner { margin-left: 16px; padding: 6px 0; }
+.ctl-what { flex: 1 1 160px; min-width: 0; margin: 0 8px 0 0; }
+.ctl-what b, .ctl-what .muted { display: block; }
+.ctl-do { flex: none; }
+.ctl-do .btn, .ctl-do select, .ctl-do input { margin: 3px 0 3px 6px; vertical-align: middle; }
+.ctl .btn[disabled], .ctl select[disabled], .ctl input[disabled] { opacity: 0.45; cursor: default; }
+.ctl-do select, .ctl-row .field { padding: 5px 8px; border: 1px solid #6d7693; border-radius: 8px; background: #e6e6e6; color: inherit; font: inherit; font-size: 14px; }
+.ctl-row .field { flex: 1 1 140px; min-width: 0; margin: 3px 0; }
+.ctl-row .toggle { flex: 1 1 auto; margin: 0; }
+.ctl-range { width: 100%; margin: 4px 0; }
 @media (min-width: 700px) { .room { height: 800px; padding: 22px 22px 18px; } }
 /* signed out, the other ways in and what signing in means come under the chat, so the welcome keeps its height */
 .sign-after { margin: 12px 2px 0; }
