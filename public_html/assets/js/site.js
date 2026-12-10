@@ -353,6 +353,187 @@
     }
   }
 
+  // ---------- sharing a part of a page (a plan, a station, a story, an answer): the device's own share sheet, or the
+  // link copied where there's none (most computers, old browsers). the link ends in the part's #id ----------
+  var shareNote = null;
+
+  // the line that says it's copied: there before it's needed, so it's read out when it changes
+  function shareNoteHere() {
+    if (!shareNote || !shareNote.parentNode) {
+      shareNote = document.createElement('div');
+      shareNote.className = 'share-note';
+      shareNote.setAttribute('role', 'status');
+      document.body.appendChild(shareNote);
+    }
+    return shareNote;
+  }
+
+  function linkCopied() {
+    var box = shareNoteHere();
+
+    box.textContent = 'Link copied';
+    box.className = 'share-note on';
+    clearTimeout(box.timer);
+    box.timer = setTimeout(function () {
+      box.className = 'share-note';
+      box.timer = setTimeout(function () { box.textContent = ''; }, 300);
+    }, 2000);
+  }
+
+  // the old way: picked in a field nobody sees and copied, or internet explorer's own clipboard. when nothing works,
+  // the link to copy by hand
+  function copyOld(url, button) {
+    var field = document.createElement('textarea');
+    var done = false;
+
+    field.value = url;
+    field.setAttribute('readonly', '');
+    field.style.position = 'fixed';
+    field.style.top = '0';
+    field.style.left = '0';
+    field.style.opacity = '0';
+    document.body.appendChild(field);
+    field.select();
+    try {
+      done = document.execCommand('copy');
+    } catch (error) {
+      done = false;
+    }
+    document.body.removeChild(field);
+    if (!done && window.clipboardData) {
+      try {
+        done = window.clipboardData.setData('Text', url) !== false;
+      } catch (error) {
+        done = false;
+      }
+    }
+    if (done) {
+      button.focus();
+      linkCopied();
+    } else {
+      sysAlert({title: 'Copy this link', value: url});
+    }
+  }
+
+  function copyLink(url, button) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(linkCopied, function () { copyOld(url, button); });
+    } else {
+      copyOld(url, button);
+    }
+  }
+
+  document.addEventListener('click', function (event) {
+    var button = up(event.target, function (el) { return el.hasAttribute('data-share-part'); });
+    var station;
+    var radio = null;
+    var a = document.createElement('a');
+    var line;
+    var url;
+
+    if (!button) {
+      return;
+    }
+    event.preventDefault();
+    // a station: what it plays right now goes with it (the radio's own, the one tuned in)
+    station = button.getAttribute('data-share-station');
+    if (station !== null && window.idealisticRadio && window.idealisticRadio.playing) {
+      radio = window.idealisticRadio.playing(station);
+    }
+    a.href = radio ? '/radio/#' + radio.id : button.getAttribute('data-share-part');
+    url = a.href;
+    line = radio ? radio.name + ' ' + radio.freq + ', on Radio: ' + radio.line + (radio.title ? ' Playing now: ' + radio.title + ' by ' + radio.artist + '.' : '')
+      : button.getAttribute('data-share-line');
+    if (navigator.share) {
+      try {
+        navigator.share({title: document.title, text: line, url: url}).then(null, function (error) {
+          // closed without sharing: nothing. not allowed here: the link copied instead
+          if (!error || error.name !== 'AbortError') {
+            copyLink(url, button);
+          }
+        });
+        return;
+      } catch (error) {
+        // no share sheet after all: copied
+      }
+    }
+    copyLink(url, button);
+  });
+
+  // ---------- a link to a part of a page (#id): brought into view, opened if it folds, and lit up for a moment ----------
+  function isCard(el) {
+    return typeof el.className === 'string' && /(^|\s)(card|station-cell)(\s|$)/.test(el.className);
+  }
+
+  // opened and brought into view straight away; lit up once it shows
+  function showPart(light) {
+    var id;
+    var el;
+    var part;
+    var at;
+    var tall;
+
+    try {
+      id = decodeURIComponent(location.hash.slice(1));
+    } catch (error) {
+      return;
+    }
+    // the chat keeps its own (#chat, #install, a sign-in link)
+    if (!id || !/^[\w.-]+$/.test(id) || /\bchat-page\b/.test(document.body.className)) {
+      return;
+    }
+    el = document.getElementById(id);
+    if (!el || el.id === 'main') {
+      return;
+    }
+    // folded (a question, a fix): opened, and whatever it's in
+    for (at = el; at && at.nodeType === 1; at = at.parentNode) {
+      if (at.tagName === 'DETAILS' && !at.open) {
+        at.open = true;
+      }
+    }
+    // a mark with nothing in it (a plan's), or a question: its card
+    part = el.tagName === 'DETAILS' || !el.offsetWidth || !el.offsetHeight ? up(el, isCard) || el : el;
+    // a station: its card, in its own shape
+    part = /\bstation-cell\b/.test(part.className) ? part.querySelector('.station') || part : part;
+    tall = part.getBoundingClientRect().height > (window.innerHeight || 600) * 0.7;
+    try {
+      part.scrollIntoView({block: tall ? 'start' : 'center'});
+    } catch (error) {
+      part.scrollIntoView();
+    }
+    if (light === false) {
+      return;
+    }
+    part.className = part.className.replace(/\s*\bshared-here\b/g, '');
+    // drawn once without it, so it lights up again when it's there already
+    if (part.offsetWidth >= 0) {
+      part.className += ' shared-here';
+    }
+    clearTimeout(part.sharedTimer);
+    part.sharedTimer = setTimeout(function () {
+      part.className = part.className.replace(/\s*\bshared-here\b/g, '');
+    }, 2700);
+  }
+
+  // lit once the page is all there and showing (not still coming in from the gray), brought into view again then
+  function showPartSoon(tries) {
+    if ((document.readyState !== 'complete' || /\barriving\b/.test(root.className)) && tries < 20) {
+      setTimeout(function () { showPartSoon(tries + 1); }, 150);
+      return;
+    }
+    showPart();
+  }
+
+  onPage(function () {
+    shareNoteHere();
+    if (location.hash.length > 1) {
+      showPart(false);
+      showPartSoon(0);
+    }
+  });
+  window.addEventListener('hashchange', function () { showPart(); });
+
   // ---------- the look: beside the bell, and in your account. kept on this device; none picked is always the
   // device's own, said by name. both lists say the same, whichever was used ----------
   // a look's name, as the list says it

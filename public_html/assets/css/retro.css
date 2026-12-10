@@ -1091,3 +1091,30 @@ html[data-retro] .win-close[aria-disabled="true"] { cursor: default; }
 
 /* a section that is gone to stops below the bar */
 html[data-retro] .section { scroll-margin-top: 64px; }
+
+/* ---------- share: apple's older eras draw its glyph, android's its three dots, the rest keep the word. each in
+   its own link colour ---------- */
+html[data-retro="ios7"] .share-part, html[data-retro="ios6"] .share-part, html[data-retro="mac10"] .share-part, html[data-retro="macaqua"] .share-part,
+html[data-retro="android5"] .share-part, html[data-retro="android4"] .share-part { position: relative; width: 32px; height: 32px; padding: 0; border-radius: 50%; line-height: 0; }
+html[data-retro="ios7"] .share-part .share-word, html[data-retro="ios6"] .share-part .share-word, html[data-retro="mac10"] .share-part .share-word, html[data-retro="macaqua"] .share-part .share-word,
+html[data-retro="android5"] .share-part .share-word, html[data-retro="android4"] .share-part .share-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+html[data-retro="ios7"] .share-part .share-apple, html[data-retro="ios6"] .share-part .share-apple, html[data-retro="mac10"] .share-part .share-apple, html[data-retro="macaqua"] .share-part .share-apple,
+html[data-retro="android5"] .share-part .share-android, html[data-retro="android4"] .share-part .share-android { display: block; width: 20px; height: 20px; margin: 6px; }
+html[data-retro] .station-cell > .share-part.corner { margin: 0; }
+html[data-retro] .tuner .share-part { color: inherit; }
+html[data-retro] .share-part:hover, html[data-retro] .share-part:focus { background: transparent; text-decoration: underline; }
+html[data-retro="ios7"] .share-part { color: #007aff; }
+html[data-retro="ios6"] .share-part { color: #385487; }
+html[data-retro="android5"] .share-part { color: #3f51b5; }
+html[data-retro="android4"] .share-part { color: #33b5e5; }
+html[data-retro="mac10"] .share-part { color: #0068da; }
+html[data-retro="macaqua"] .share-part { color: #1d4fb8; }
+html[data-retro="windows7"] .share-part, html[data-retro="vista"] .share-part { color: #0066cc; }
+html[data-retro="windowsxp"] .share-part, html[data-retro="windows98"] .share-part, html[data-retro="windows95"] .share-part { color: #0000ff; }
+html[data-retro="winphone"] .share-part { color: #1ba1e2; }
+html[data-retro="blackberry"] .share-part { color: #00a8df; }
+html[data-retro="symbian"] .share-part { color: #ffffff; }
+html[data-retro="palm"] .share-part { color: #1e6fd1; }
+html[data-retro="mac9"] .share-part { color: #0000cc; }
+html[data-retro="system7"] .share-part, html[data-retro="kindle"] .share-part { color: #000000; text-decoration: underline; }
+html[data-retro="windows8"] .share-part { color: #b9a2ec; }

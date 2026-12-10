@@ -1519,4 +1519,24 @@ html[data-os] .sys-side, html[data-os] .sys-window, html[data-os] svg {
 /* no pull to refresh, no bounce past the ends */
 html[data-os], html[data-os] body { overscroll-behavior: none; }
 
+/* ---------- share: each system's own glyph, small, in the link's colour. the word stays for screen readers ---------- */
+html[data-os] .share-part { position: relative; width: 32px; height: 32px; padding: 0; border-radius: 50%; color: var(--link); line-height: 0; }
+html[data-os] .share-part.corner { margin: -6px -8px 4px 8px; }
+html[data-os] .station-cell > .share-part.corner { margin: 0; }
+/* on the radio's player: in its own colours, whatever each look tints it */
+html[data-os] .tuner .share-part { width: 24px; height: 24px; margin: -4px 0 -4px 2px; color: inherit; vertical-align: middle; }
+html[data-os] .tuner .share-part .i { width: 16px; height: 16px; margin: 4px; }
+html[data-os] .share-part:hover, html[data-os] .share-part:focus-visible { background: var(--fill); }
+html[data-os] .share-part:focus:not(:focus-visible):not(:hover) { background: transparent; }
+html[data-os] .share-part .share-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+html:is([data-os="ios"], [data-os="mac"]) .share-part .share-apple, html:is([data-os="android"], [data-os="gnome"]) .share-part .share-android,
+html[data-os="windows"] .share-part .share-windows { display: block; width: 20px; height: 20px; margin: 6px; }
+/* the computers' smaller: a toolbar button's size */
+html:is([data-os="mac"], [data-os="windows"]) .share-part { width: 28px; height: 28px; border-radius: var(--r-small); }
+html:is([data-os="mac"], [data-os="windows"]) .share-part .i { width: 16px; height: 16px; }
+html[data-os] .share-note { background: var(--label); color: var(--bg); font-family: var(--font); bottom: calc(120px + env(safe-area-inset-bottom)); }
+html[data-os] .shared-here { animation-name: shared-os; }
+html[data-os].calm .shared-here { box-shadow: 0 0 0 3px var(--accent); }
+@keyframes shared-os { 0%, 35% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+
 /* ---------- radio: each system's own music player, in native/radio.css ---------- */
