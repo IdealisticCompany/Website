@@ -25,9 +25,9 @@ if not new or "--dry" in sys.argv:
 
 token = (Path.home() / ".idealistic-admin-token").read_text().strip()
 items = list(new.items())
-for i in range(0, len(items), 500):
+for i in range(0, len(items), 100):
     req = urllib.request.Request(API + "/admin/speech/texts", method="POST",
-                                 data=json.dumps({"texts": dict(items[i:i + 500])}).encode(),
+                                 data=json.dumps({"texts": dict(items[i:i + 100])}).encode(),
                                  headers={"authorization": "Bearer " + token, "content-type": "application/json", **UA})
     with urllib.request.urlopen(req, timeout=120) as r:
         print("sent", json.loads(r.read()))
