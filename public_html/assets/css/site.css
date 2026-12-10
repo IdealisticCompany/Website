@@ -638,6 +638,10 @@ html .status-warn a, html .status-warn a:visited, html[data-os] .status-warn a {
 .room .msg.mine .bubble { box-shadow: none; }
 .room .card.plain.note { border: 1px solid #a5b4fc; border-left: 4px solid #4f46e5; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }
 .room .composer { background: #dbdbdb; border: 1px solid #6d7693; }
+/* replying: a quiet button under a group's message, and what it answers said above the box */
+.msg .reply-to { display: inline-block; margin: 2px 0 0 4px; padding: 0; border: 0; background: none; color: #1f4fd1; font: inherit; font-size: 13px; cursor: pointer; }
+.replying { margin: 0 0 6px; padding: 6px 10px; border-left: 3px solid #4f46e5; background: #e8e8ff; font-size: 14px; }
+.replying-off { margin-left: 6px; padding: 0 6px; border: 0; background: none; color: inherit; font-size: 16px; line-height: 1; cursor: pointer; }
 .room .divider, .room .msg .meta { color: #4b5170; }
 .composer .compose-input { flex: 1 1 auto; display: block; min-width: 0; padding: 8px 12px; margin: 0; border: 0; background: transparent; color: inherit; font-size: 16px; line-height: 24px; outline: 0; }
 

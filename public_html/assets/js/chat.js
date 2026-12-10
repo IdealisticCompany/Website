@@ -781,6 +781,39 @@
     return {tr: wrap, text: text};
   }
 
+  // replying: the message it answers, said above the box until it's sent or let go
+  let replyTo = null;
+  let replyChip = null;
+
+  function replyable(row, m) {
+    const button = make('button', 'reply-to', 'Reply');
+    button.type = 'button';
+    button.setAttribute('aria-label', 'Reply to this, in #' + m.channel);
+    button.addEventListener('click', function () { replying(m); });
+    row.appendChild(button);
+  }
+
+  function replying(m) {
+    replyTo = m ? m.n : null;
+
+    if (replyChip) {
+      replyChip.remove();
+      replyChip = null;
+    }
+    if (!m) {
+      return;
+    }
+    replyChip = make('div', 'replying', 'Replying in #' + m.channel + ' ');
+    const off = make('button', 'replying-off', '×');
+    off.type = 'button';
+    off.setAttribute('aria-label', 'Don\'t reply');
+    off.addEventListener('click', function () { replying(null); });
+    replyChip.appendChild(off);
+    const box = field.closest('.composer') || field;
+    box.parentNode.insertBefore(replyChip, box);
+    field.focus();
+  }
+
   // a reply that's only for now (help, the lists, the helper's answers): it goes once it's been on screen long
   // enough for the slowest readers, counted only while the page is in front and it's in view. then it's gone in
   // every browser of theirs
@@ -871,6 +904,10 @@
       }
       if (m.fleeting && !m.mine) {
         fleeting(row.tr, m);
+      }
+      // a group's message: reply to it and yours goes there (it's your group then), as in the apps
+      if (!m.mine && m.channel) {
+        replyable(row.tr, m);
       }
     });
     choicesNow();
@@ -1159,7 +1196,20 @@
       }
       return post('/web/say', {
         inbox: session.inbox, token: session.token, after: last,
-        texts: batch.map(function (q) { return q.ids && q.ids.length ? {text: q.text, images: q.ids} : q.text; }),
+        texts: batch.map(function (q) {
+          if (!(q.ids && q.ids.length) && !q.replyTo) {
+            return q.text;
+          }
+          const o = {text: q.text};
+
+          if (q.ids && q.ids.length) {
+            o.images = q.ids;
+          }
+          if (q.replyTo) {
+            o.replyTo = q.replyTo;
+          }
+          return o;
+        }),
         captcha: answer || undefined
       });
     }).then(function (r) {
@@ -1285,7 +1335,8 @@
     }
     log.appendChild(row.tr);
     toBottom();
-    queue.push({text: text.slice(0, 4096), files: files.length ? files : null, el: row.tr});
+    queue.push({text: text.slice(0, 4096), files: files.length ? files : null, el: row.tr, replyTo: replyTo});
+    replying(null);
     choicesNow();
     buttons();
     flush('');
