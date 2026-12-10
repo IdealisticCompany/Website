@@ -22,6 +22,17 @@
   var fixes = {}; // what Fix it does: a problem's key, and how
   var round = 0; // each Check again starts a new round: answers from an older one are dropped
 
+  // the install steps for this device get its badge
+  (function () {
+    var mine = ios ? 'iphone' : /Android/.test(ua) ? 'android' : /Macintosh/.test(ua) ? 'mac' : 'windows';
+    var title = document.querySelector('#install .title[data-device="' + mine + '"]');
+    var badge = title && title.parentNode.querySelector('[data-this-device]');
+
+    if (badge) {
+      badge.hidden = false;
+    }
+  })();
+
   // a row: its state (up, down, off, unknown, or warn: it works, but it's worth doing), its words, and the link to
   // its fix when it's a problem (or to how, when it's worth doing)
   function set(key, state, words, fix) {
