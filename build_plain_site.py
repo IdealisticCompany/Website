@@ -2628,7 +2628,7 @@ page("/idealistic.click/", f"Click | {BRAND}",
 # each station's songs in an order of its own, shuffled again every time round, the same for everyone: whoever tunes
 # in hears what everyone on it hears, from where they are in it (radio.js). between songs, the station's few notes.
 # the songs and their credits are in assets/radio.json: only cc0, cc by or public domain, each checked against its
-# licence where it's kept (archive.org), and played from there
+# licence where it's kept (archive.org), and played from our own copy (api.doremi.chat/radio/, r2)
 
 
 def dial_at(freq):
@@ -2692,7 +2692,7 @@ page("/radio/", f"Radio | {BRAND}",
      + grid([station_cell(s) for s in RADIO["stations"]], 340)
      + section("credits", "Credits", "Every song, and whose it is.",
                "".join(credits_list(s) for s in RADIO["stations"]),
-               "Every song here is free to share: CC0, CC BY or public domain. Each plays from where it's kept.")
+               "Every song here is free to share: CC0, CC BY or public domain. Each is credited with where it comes from, and plays from our own storage.")
      + section("creators", "From creators", "Coming soon.",
                card("<p>Streams and podcasts whose makers let them play here, next to the stations.</p>")),
      scripts=("radio",))
