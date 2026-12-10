@@ -567,6 +567,10 @@ html .status-warn a, html .status-warn a:visited, html[data-os] .status-warn a {
 /* where a rented name can lead: each platform's logo in its colour, on a light chip so the black ones show in dark too */
 .platforms { display: block; margin: 8px 0 10px; line-height: 0; }
 .platforms img { display: inline-block; width: 18px; height: 18px; margin: 0 4px 4px 0; padding: 5px; border: 1px solid #e2e2e2; border-radius: 8px; background: #f7f7f7; vertical-align: top; }
+/* the shop's list of where a name can lead: each platform a chip, its logo and its name */
+.platform-list { margin: 10px 0 0; }
+.platform-list span { display: inline-block; margin: 0 6px 6px 0; padding: 5px 11px 5px 7px; border: 1px solid #e2e2e2; border-radius: 16px; background: #f7f7f7; color: #222; font-size: 13px; line-height: 18px; white-space: nowrap; }
+.platform-list img { display: inline-block; width: 18px; height: 18px; margin: 0 6px 0 0; vertical-align: top; }
 /* click's icon, a small circle at the end of a page's introduction and of each heading */
 .click-spot { display: inline-block; width: 30px; height: 30px; margin: 0 0 0 6px; border-radius: 50%; background: #d0d0d0; color: #1e64c8; text-align: center; vertical-align: middle; text-decoration: none; transition: background-color 0.15s ease, transform 0.15s ease; }
 .click-spot svg { display: block; width: 18px; height: 18px; margin: 6px auto; }

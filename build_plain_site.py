@@ -78,7 +78,7 @@ RENT_PRICE = "1.99"
 # never NAME_NEVER. the help answer (NAME_QUESTION) lists both
 NAME_QUESTION = "What can a rented name lead to?"
 # where it can lead, by their logos (simple icons, cc0, each in its colour, in /assets/img/platforms): under each line
-# in help, and the first few in one row on the shop. linkedin isn't in simple icons, so it's words only
+# in help; the shop lists them all (SHOP_LEADS). linkedin isn't in simple icons, so it's words only
 PLATFORMS = {"instagram": "Instagram", "tiktok": "TikTok", "x": "X", "youtube": "YouTube", "twitch": "Twitch",
              "facebook": "Facebook", "bluesky": "Bluesky", "threads": "Threads", "mastodon": "Mastodon", "reddit": "Reddit",
              "github": "GitHub", "pinterest": "Pinterest", "snapchat": "Snapchat", "soundcloud": "SoundCloud",
@@ -92,7 +92,6 @@ NAME_LEADS = [
     ("A group or a channel", "Telegram, Discord, WhatsApp or Signal, or a Facebook group.", NAME_GROUPS),
     ("Our own places", "A doremi.chat channel or your link to add you, or an idealistic.chat group.", []),
 ]
-NAME_SHOP_LOGOS = ["instagram", "tiktok", "x", "youtube", "twitch", "telegram", "discord", "whatsapp"]
 
 
 def platform_logos(slugs):
@@ -101,6 +100,32 @@ def platform_logos(slugs):
             + "".join(f'<img src="/assets/img/platforms/{p}.svg" width="18" height="18" alt="{PLATFORMS[p]}" title="{PLATFORMS[p]}">'
                       for p in slugs) + "</span>")
 NAME_NEVER = "adult content, gambling or crypto, link shorteners, or a page that asks you to sign in or pay"
+
+
+# the shop shows them all, right there: each kind of place with its platforms, logo and name (linkedin by its name)
+SHOP_LEADS = [
+    ("Profiles", "Your profile, or your page's.",
+     [p for p in PLATFORMS if p not in NAME_GROUPS] + ["facebook", "linkedin"]),
+    ("Groups and chats", "A group or a channel, or a Facebook group.", NAME_GROUPS),
+]
+
+
+def platform_chips(slugs):
+    """each platform as a chip: its logo and its name"""
+    def chip(p):
+        name = PLATFORMS.get(p, "LinkedIn")
+        logo = f'<img src="/assets/img/platforms/{p}.svg" width="18" height="18" alt="">' if p in PLATFORMS else ""
+        return f'<span>{logo}{name}</span>'
+    return '<div class="platform-list">' + "".join(chip(p) for p in slugs) + "</div>"
+
+
+def shop_leads():
+    """where a rented name can lead, all of it: profiles, groups, ours, and never"""
+    return grid([card(f'<span class="title">{who}</span><p class="muted small">{what}</p>{platform_chips(slugs)}')
+                 for who, what, slugs in SHOP_LEADS]
+                + [card('<span class="title">Our own places</span><p class="muted small">A doremi.chat channel or your link '
+                        'to add you, or an idealistic.chat group.</p>'
+                        f'<span class="title">Never</span><p class="muted small">{NAME_NEVER[0].upper() + NAME_NEVER[1:]}.</p>')], 340)
 # names no one rents: brands, official bodies, words that pass for us or for a sign-in, and our own. a name that has
 # one of the RESERVED_PARTS in it is out too (paypal-login, apple-support). the worker has the same (Constants.RESERVED)
 RESERVED = ["idealistic", "doremi", "sheer", "admin", "administrator", "root", "www", "mail", "email", "api", "app", "abuse",
@@ -1134,6 +1159,10 @@ html .status-warn a, html .status-warn a:visited, html[data-os] .status-warn a {
 /* where a rented name can lead: each platform's logo in its colour, on a light chip so the black ones show in dark too */
 .platforms {{ display: block; margin: 8px 0 10px; line-height: 0; }}
 .platforms img {{ display: inline-block; width: 18px; height: 18px; margin: 0 4px 4px 0; padding: 5px; border: 1px solid #e2e2e2; border-radius: 8px; background: #f7f7f7; vertical-align: top; }}
+/* the shop's list of where a name can lead: each platform a chip, its logo and its name */
+.platform-list {{ margin: 10px 0 0; }}
+.platform-list span {{ display: inline-block; margin: 0 6px 6px 0; padding: 5px 11px 5px 7px; border: 1px solid #e2e2e2; border-radius: 16px; background: #f7f7f7; color: #222; font-size: 13px; line-height: 18px; white-space: nowrap; }}
+.platform-list img {{ display: inline-block; width: 18px; height: 18px; margin: 0 6px 0 0; vertical-align: top; }}
 /* click's icon, a small circle at the end of a page's introduction and of each heading */
 .click-spot {{ display: inline-block; width: 30px; height: 30px; margin: 0 0 0 6px; border-radius: 50%; background: #d0d0d0; color: #1e64c8; text-align: center; vertical-align: middle; text-decoration: none; transition: background-color 0.15s ease, transform 0.15s ease; }}
 .click-spot svg {{ display: block; width: 18px; height: 18px; margin: 6px auto; }}
@@ -2580,9 +2609,6 @@ def rent_page(domain):
 <p class="big"><b>Up to {RENT_CAP:,} names</b> on {e(domain)}, first come.</p>
 {label("Then")}
 <p class="muted">The button starts an email to us with your name in it. We check it and confirm by email, with how to pay. Then you pick where it leads, on <a href="/account/">your account page</a> or with <code>Iname</code> in doremi.chat, and change it whenever you like: we check it each time.</p>
-{label("Where it can lead")}
-<p class="muted">Your profile on Instagram, TikTok, X and the like, or a group on Telegram, Discord or WhatsApp. <a href="{NAME_HELP}">The full list</a>.</p>
-{platform_logos(NAME_SHOP_LOGOS)}
 {label("Rules")}
 <p class="muted">Names of brands, official bodies and ours aren't for rent, nor ones made to look like a sign-in. A name that misleads or harms anyone is taken down.</p>
 <p class="muted">See a name on {e(domain)} misused? <a href="/idealistic.help/?subject={quote("Report a name on " + domain)}">Report it</a>: we look at every report within 24 hours.</p>"""
@@ -2596,6 +2622,7 @@ def rent_page(domain):
               f"Pick a name: it's yours on {e(domain)} three ways. {NAME_LINE}",
               share(domain, f"{domain}: a name of your own, leading to your profile or your group.", f"/shop/{domain}/", False))
          + gap(8) + grid([card(form), card(price)], 420)
+         + section("leads", "Where it can lead", "Your profile, your group, or one of our places.", shop_leads())
          + section("more", "Also for rent", "Our other domains.", more), scripts=("rent",))
 
 
@@ -2611,9 +2638,9 @@ page("/idealistic.shop/", f"Shop | {BRAND}", f"Rent a name on one of our domains
 {pill("Rent a name", f"/shop/{d}/", icon_name="arrow", label=f"Rent a name on {d}")}""" for d in RENTALS], g="g4w"))
      + section("how", "How it works", "Three ways, one link.", cards([
          f'<span class="title">{EXAMPLE_NAME}.{e(RENTALS[0])}, {e(RENTALS[0])}/{EXAMPLE_NAME} and {EXAMPLE_NAME}@{e(RENTALS[0])}.</span>',
-         f'<span class="title">Your profile or your group, changed whenever you like.</span>'
-         + platform_logos(NAME_SHOP_LOGOS) + gap(8) + pill("What it can lead to", NAME_HELP, "page", "s", "arrow"),
-         f'<span class="title">&euro;{RENT_PRICE} a month + VAT, the same for everyone.</span>'], 340)))
+         f'<span class="title">Your profile or your group, changed whenever you like.</span>',
+         f'<span class="title">&euro;{RENT_PRICE} a month + VAT, the same for everyone.</span>'], 340))
+     + section("leads", "Where it can lead", "Your profile, your group, or one of our places.", shop_leads()))
 
 # ---------- Click: water to make ripples in, for the fun of it ----------
 # it helped our creator with his adhd. a click or a tap drops a stone in, moving across it ripples behind you, carried
@@ -3926,7 +3953,7 @@ profile_box = f"""<span class="title">Your profile</span>
 # the names you rent in the shop: each as all three of its addresses, where it leads (a link to paste, saved and checked
 # by the backend), and what you can ask us for
 names_box = f"""<span class="title">Your names</span>
-<p class="muted small">The names you rent on our domains, on this email. Each leads to a link you pick, your profile or your group, and can forward email to you. <a href="{NAME_HELP}">What it can lead to</a>.</p>
+<p class="muted small">The names you rent on our domains, on this email. Each leads to a link you pick, your profile (Instagram, TikTok, X and the like) or your group (Telegram, Discord, WhatsApp, Signal), and can forward email to you.</p>
 <div id="names-list"><p class="muted small" id="names-none">None yet. A name on {", ".join(RENTALS[:-1])} or {RENTALS[-1]} is &euro;{RENT_PRICE} a month + VAT.</p></div>
 {pill("Rent a name", "/idealistic.shop/", "soft", "s", "arrow")}"""
 data_box = f"""<span class="title">Your data</span>
