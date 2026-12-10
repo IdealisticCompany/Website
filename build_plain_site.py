@@ -2682,8 +2682,13 @@ VAGDEDES = [
         "That's why support here is answered by humans.",
     ]),
     ("hcpvp", "My server.", [
-        "I also ran a Minecraft server, hcpvp.net and hcpvp.eu. It was considered the best Greek KitPvP server.",
-        "I took ideas from MCPVP and old soup PvP, and later added pot PvP, MCSG, Build UHC and more.",
+        Raw(f'I also ran a Minecraft server, HCPVP (HardcorePvP), on <a href="https://hcpvp.net"{NOOPENER}>hcpvp.net</a> '
+            'and hcpvp.eu. It was considered the best Greek KitPvP server.'),
+        "I took ideas from MCPVP and old soup PvP, and later added pot PvP, MCSG, Build UHC and more. It created memories "
+        "that the kid version of many of us will never forget.",
+        Raw(f'hcpvp.net is still mine, and leads to my Discord server today. Its trailers: '
+            f'<a href="https://www.youtube.com/watch?v=2BaHPPuKknM"{NOOPENER}>2015</a> and '
+            f'<a href="https://www.youtube.com/watch?v=1chkPnoqryw"{NOOPENER}>2016</a>.'),
     ]),
     ("adhd", "ADHD.", [
         "I have ADHD. idealistic.click is water you click or tap to make ripples: it helped me deal with it.",
