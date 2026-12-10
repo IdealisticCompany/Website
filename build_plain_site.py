@@ -2681,6 +2681,10 @@ VAGDEDES = [
         "the world, and I answered over 100,000 support messages myself.",
         "That's why support here is answered by humans.",
     ]),
+    ("hcpvp", "My server.", [
+        "I also ran a Minecraft server, hcpvp.net and hcpvp.eu. It was considered the best Greek KitPvP server.",
+        "I took ideas from MCPVP and old soup PvP, and later added pot PvP, MCSG, Build UHC and more.",
+    ]),
     ("adhd", "ADHD.", [
         "I have ADHD. idealistic.click is water you click or tap to make ripples: it helped me deal with it.",
         "I build with it, not against it.",
