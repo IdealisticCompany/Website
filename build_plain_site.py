@@ -2681,7 +2681,7 @@ page(CONNECTED_PATH, f"doremi.chat and sheer.wtf | {BRAND}",
 # his voice: plain, short, honest. his github picture, pixels kept sharp
 VAGDEDES = [
     ("name", "The name.", [
-        "I was always a realist. My idealistic father made me move between two worlds: reality and pure ideas.",
+        "I was always a realist. My idealistic father taught me to move between two worlds: reality and pure ideas.",
         f"That's where the name {BRAND} comes from.",
     ]),
     ("hcpvp", "Where I started.", [
@@ -2710,19 +2710,19 @@ VAGDEDES = [
     ]),
     ("why", f"Why {BRAND}.", [
         "I want people to meet over what they love, and to keep what they write theirs.",
-        "I'm not letting abusers in. They do it, we catch them, and if we don't, the experience is so bad that they "
-        "never come back.",
+        "I don't let abusers in. If they try, we catch them, and if one slips through, we make sure it isn't worth "
+        "coming back.",
     ]),
     ("work", "How I work.", [
         "One person, with AI. Ideas come fast and I work in bursts, but every detail is checked before it goes out.",
         "I review the code. I don't put in anything I don't understand or couldn't write myself.",
-        "The AI learns from me and I learn from it, all the time. It's like a co-developer and a friend to me. I have "
-        "real-life friends too, so I do leave the house once in a while xD",
+        "The AI and I learn from each other, all the time. It's like a co-developer to me. Time with my friends, away "
+        "from the screen, matters to me too.",
     ]),
     ("personality", "My personality.", [
         Raw("<b>MBTI</b>: INTJ.<br><b>Enneagram</b>: 5w6, the Investigator with a 6 wing.<br><b>Big Five</b>: high in openness and "
-            "conscientiousness, lower in extraversion and agreeableness."),
-        "From tests, my own read of myself, and how others see me. Google's AI search called me the same: INTJ and 5w6.",
+            "conscientiousness; reserved and direct, so lower in extraversion and agreeableness."),
+        "From tests, my own read of myself, and how others see me. Google's AI search came to the same: INTJ and 5w6.",
     ]),
     ("never", "What I won't do.", [
         "No ads. No selling your data. No fake people: an AI here is always marked as one. No abusers.",
@@ -2743,7 +2743,7 @@ page("/vagdedes/", f"Vagdedes | {BRAND}",
      + '<div class="sp-16"></div>'
      + card(f'<span class="title">Where to find me</span><p>On <a href="https://idealistic.company/discord"{NOOPENER}>my Discord server</a>.</p>'
             f'<p class="muted small">And <a href="https://www.linkedin.com/in/vagdedes"{NOOPENER}>LinkedIn</a>, if you need it. '
-            "I don't update it often, and most people there feel too fake to me.</p>"))
+            "I don't update it often: I'd rather talk for real.</p>"))
 
 # ---------- sheer.wtf: coming soon, next to doremi.chat ----------
 for key, name, _ in [item for item in NAV if item[1] in COMING_SOON]:
