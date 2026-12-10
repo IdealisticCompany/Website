@@ -668,10 +668,58 @@ html .status-warn a, html .status-warn a:visited, html[data-os] .status-warn a {
 .room .msg.mine .bubble { box-shadow: none; }
 .room .card.plain.note { border: 1px solid #a5b4fc; border-left: 4px solid #4f46e5; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }
 .room .composer { background: #dbdbdb; border: 1px solid #6d7693; }
-/* replying: a quiet button under a group's message, and what it answers said above the box */
-.msg .reply-to { display: inline-block; margin: 2px 0 0 4px; padding: 0; border: 0; background: none; color: #1f4fd1; font: inherit; font-size: 13px; cursor: pointer; }
-.replying { margin: 0 0 6px; padding: 6px 10px; border-left: 3px solid #4f46e5; background: #e8e8ff; font-size: 14px; }
-.replying-off { margin-left: 6px; padding: 0 6px; border: 0; background: none; color: inherit; font-size: 16px; line-height: 1; cursor: pointer; }
+/* replying: a plain button under a channel's message (yours too), beside its share */
+.msg .reply-to { display: inline-block; margin: 4px 0 0 6px; padding: 3px 10px; border: 0; border-radius: 999px; background: #e0e3f5; color: #1e2a8a; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.msg .reply-to:hover, .msg .reply-to:focus { background: #c7d2fe; }
+.msg.mine .share-line { text-align: right; }
+/* who wrote it: their name a button, it opens what you can do with them */
+.who-btn { display: inline-block; margin: 0 1px 0 0; padding: 0 6px; border: 0; border-radius: 8px; background: #c7d2fe; color: #1e1b4b; font: inherit; font-weight: 700; cursor: pointer; }
+.who-btn:hover, .who-btn:focus { background: #a5b4fc; }
+.who-btn.contact { background: #bfe3c8; color: #14532d; }
+.who-btn.muted { opacity: 0.6; }
+/* a tap on the controls, said in words: a small line on your side, not a bubble */
+.msg.action .bubble { padding: 4px 12px; border-radius: 999px; background: #d9dcec; color: #2b2f45; font-size: 13px; box-shadow: none; }
+.room .msg.mine.action .bubble { background: #d9dcec; color: #2b2f45; }
+.msg.to-ai .meta, .msg.to-one .meta { font-weight: 600; }
+/* where your message goes, above the box: a tap changes it */
+.send-to { display: flex; align-items: center; margin: 0 0 6px; font-size: 13px; color: #3b4160; }
+.send-to span { flex: 1 1 auto; min-width: 0; padding: 4px 10px; border-left: 3px solid #4f46e5; background: #e8e8ff; }
+.send-to.ai span { border-left-color: #0f766e; background: #d5efe9; }
+.send-to-pick { max-width: 100%; overflow: hidden; padding: 3px 10px; border: 0; border-radius: 999px; background: transparent; color: #1e2a8a; font: inherit; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; cursor: pointer; }
+.send-to-pick:hover, .send-to-pick:focus { background: #e0e3f5; }
+.send-to-off { flex: none; margin-left: 6px; padding: 2px 8px; border: 0; border-radius: 999px; background: none; color: inherit; font-size: 16px; line-height: 1; cursor: pointer; }
+.send-to-off:hover, .send-to-off:focus { background: #d9dcec; }
+.where { max-height: 260px; overflow-y: auto; margin: 0 0 8px; padding: 10px 12px; border-radius: 20px; background: #dbdbdb; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }
+.where .ctl-head { margin: 0 0 6px; }
+.where-row { display: block; width: 100%; padding: 7px 8px; border: 0; border-top: 1px solid #c2c2c2; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.where-row:first-child { border-top: 0; }
+.where-row b, .where-row .muted { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.where-row.on { background: #c7d2fe; border-radius: 8px; }
+.where-own { display: flex; margin: 8px 0 0; }
+.where-own .field { flex: 1 1 auto; min-width: 0; margin: 0 6px 0 0; padding: 5px 8px; border: 1px solid #6d7693; border-radius: 8px; background: #e6e6e6; color: inherit; font: inherit; font-size: 14px; }
+/* someone, tapped: who they are to you, and what you can do */
+.person { margin: -6px 0 14px; padding: 10px 12px; border-radius: 20px; background: #dbdbdb; box-shadow: 0 1px 3px rgba(0, 0, 80, 0.18); font-size: 14px; text-align: left; }
+.person-head { display: flex; align-items: flex-start; }
+.person .ctl-do { margin: 4px 0 0 -6px; }
+.person .ctl-said { margin: 8px 0 0; }
+.person .ctl-do .btn, .ask-card .btn, .chan-bar .btn { margin: 3px 0 3px 6px; }
+.person select, .ask-card select { padding: 5px 8px; border: 1px solid #6d7693; border-radius: 8px; background: #e6e6e6; color: inherit; font: inherit; font-size: 14px; vertical-align: middle; }
+/* a contact request, in the chat: how close, accept, decline, mute */
+.ask-card { margin: 6px 0 0 2px; }
+.ask-card select { margin: 3px 0; }
+/* the channel you talk in, on top: its name, who's here, mute */
+.chan-bar { display: flex; flex-wrap: wrap; align-items: center; margin: 0 0 8px; padding: 6px 10px; border-radius: 20px; background: #dbdbdb; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }
+.chan-name { flex: 1 1 120px; min-width: 0; margin: 0 8px 0 0; }
+.chan-name b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.chan-seats { flex: 0 1 auto; }
+.chan-seats .who-btn { margin: 2px 4px 2px 0; padding: 2px 8px; }
+.room.ctl-open > .chan-bar { display: none; }
+/* help: the helper's answer, the apps' commands folded */
+.help-said { margin: 0 0 16px; line-height: 1.45; }
+.help-said details, .bubble details { margin: 8px 0 0; }
+.help-said summary, .bubble summary { font-weight: 700; cursor: pointer; }
+.help-said summary:before, .bubble summary:before { content: "\25b8\00a0"; }
+.help-said details[open] > summary:before, .bubble details[open] > summary:before { content: "\25be\00a0"; }
 .room .divider, .room .msg .meta { color: #4b5170; }
 .composer .compose-input { flex: 1 1 auto; display: block; min-width: 0; padding: 8px 12px; margin: 0; border: 0; background: transparent; color: inherit; font-size: 16px; line-height: 24px; outline: 0; }
 
@@ -689,8 +737,19 @@ html .status-warn a, html .status-warn a:visited, html[data-os] .status-warn a {
 /* your message on its topics: grey squares under it, the biggest under the bubble's tail, each smaller as its % is.
    the bubble sits over their tops, their words at their feet */
 #chat-log .squared .bubble { position: relative; z-index: 1; }
-/* a discovery or a channel as a whole: its topics in squares, each with what the last message moved */
-.drift { flex: none; margin: 0 0 8px; }
+/* a discovery as a whole: a wave of boxes, each as tall as its topic's %, the strongest in the middle. it slides
+   away while older messages are read (chat.js), and back toward the newest */
+.drift { flex: none; margin: 0 0 8px; overflow: hidden; transition: max-height 0.3s ease, opacity 0.25s ease, margin 0.3s ease; }
+.drift.tucked { opacity: 0; margin-bottom: 0; }
+.drift-row.wave { display: flex; align-items: stretch; justify-content: center; height: 104px; }
+.wave-col { position: relative; display: flex; flex-direction: column; justify-content: flex-end; flex: 1 1 0; min-width: 0; max-width: 88px; box-sizing: border-box; height: 100%; margin: 0 2px; padding: 16px 0 16px; text-align: center; }
+.wave-pct { display: block; font-size: 11px; line-height: 14px; white-space: nowrap; }
+.wave-pct b { font-weight: 700; }
+.wave-pct i { margin-left: 3px; font-style: normal; font-weight: 700; }
+.wave-box { display: block; flex: none; border-radius: 10px 10px 3px 3px; background: #c2c2c2; transition: height 0.6s ease; }
+.wave-name { position: absolute; left: 0; right: 0; bottom: 0; overflow: hidden; font-size: 10px; font-weight: 600; line-height: 14px; white-space: nowrap; text-overflow: ellipsis; }
+.wave-pct .up { color: #1f6b3a; }
+.wave-pct .down { color: #a3261e; }
 .drift-head { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: #556173; }
 /* one row: the squares that don't fit stay out (chat.js), never a second line */
 .drift-row { display: flex; flex-wrap: nowrap; align-items: flex-end; overflow: hidden; }

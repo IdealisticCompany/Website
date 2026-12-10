@@ -127,6 +127,11 @@
     return el;
   }
 
+  // a channel's name as shown: a path (/music/jazz) as it is, the older names (jazz42) with their #
+  function chName(n) {
+    return /^\//.test(String(n)) ? String(n) : '#' + n;
+  }
+
   // which device and browser this is ("Safari on iPhone"), for %'s list
   function label() {
     const ua = navigator.userAgent;
@@ -626,7 +631,7 @@
         if (tag === 'choice') {
           return;
         }
-        if (tag === 'b' || tag === 'strong' || tag === 'i' || tag === 'em' || tag === 'code') {
+        if (tag === 'b' || tag === 'strong' || tag === 'i' || tag === 'em' || tag === 'code' || tag === 'details' || tag === 'summary') {
           el = document.createElement(tag);
         } else if (tag === 'a' && isCard(node)) {
           // a card (in an answer kept from before): not shown here
@@ -686,13 +691,9 @@
     if (!session) {
       return;
     }
-    const row = line(true, 0);
-    row.tr.setAttribute('data-pending', '');
-    row.tr.className += ' pending';
-    row.text.textContent = text;
-    log.appendChild(row.tr);
+    const row = pendingRow(text, true);
     toBottom();
-    queue.push({text: text, files: null, el: row.tr});
+    queue.push({text: text, files: null, el: row.tr, control: true});
     choicesNow();
     flush('');
   }
@@ -801,37 +802,209 @@
     return {tr: wrap, text: text};
   }
 
-  // replying: the message it answers, said above the box until it's sent or let go
-  let replyTo = null;
-  let replyChip = null;
+  // ---------- your own messages, as they read: a tap on the controls says what it did, in words (Iconnect re
+  // jazz42 friend is "Connect with re in #jazz42, friend"), a question for the helper or a message to one person shows
+  // its words, who it went to above it ----------
+  const SEAT = /^(do|re|mi|fa|sol|la|si)$/;
+  // a slash word that's a command, not a path
+  const SLASH_WORDS = /^\/(help|bot|start|join|topic|tutorial|ai|opt|accept|add|mute|block|leave|stop|lang|strict|off|on)\b/i;
 
-  function replyable(row, m) {
-    const button = make('button', 'reply-to', 'Reply');
-    button.type = 'button';
-    button.setAttribute('aria-label', 'Reply to this, in #' + m.channel);
-    button.addEventListener('click', function () { replying(m); });
-    row.appendChild(button);
+  // re jazz42: "re in #jazz42", a username as it is
+  function whoWords(w) {
+    const m = /^(\S+)\s+#?(\S+)$/.exec(String(w).trim());
+    return m && SEAT.test(m[1]) ? m[1] + ' in ' + chName(m[2]) : String(w).replace(/^@/, '');
   }
 
-  function replying(m) {
-    replyTo = m ? m.n : null;
-
-    if (replyChip) {
-      replyChip.remove();
-      replyChip = null;
+  function describe(t) {
+    t = String(t).trim();
+    let m;
+    if ((m = /^Iconnect\s+-\s*(.+)$/i.exec(t))) {
+      return 'No to ' + whoWords(m[1]) + ', or not a contact any more';
     }
-    if (!m) {
+    if ((m = /^Iconnect\s+(.+?)(?:\s+(contact|friend|close friend|family|trusted|work))?$/i.exec(t))) {
+      return 'Connect with ' + whoWords(m[1]) + (m[2] ? ', ' + m[2].toLowerCase() : '');
+    }
+    if ((m = /^Imute\s+#(\S+)$/i.exec(t))) {
+      return 'Mute ' + chName(m[1]) + ', or let it back';
+    }
+    if ((m = /^Imute\s+(.+?)\s+block$/i.exec(t))) {
+      return 'Block ' + whoWords(m[1]) + ', or unblock';
+    }
+    if ((m = /^Imute\s+(.+)$/i.exec(t))) {
+      return 'Mute ' + whoWords(m[1]) + ', or unmute';
+    }
+    const words = {
+      'idiscover save': 'Save this discovery', 'idiscover back': 'Back to the save', 'idiscover reset': 'Empty this discovery',
+      'idiscover new': 'A new discovery', 'idiscover': 'Your discoveries', 'ibot off': 'Others\' AI: off', 'ibot on': 'Others\' AI: on',
+      '%': 'How notifications are set', '0%': 'Notifications: paused', '*all': 'Strangers can ask: yes', '*nobody': 'Strangers can ask: no',
+      'ihelp': 'Help', 'ihelp tour': 'The tutorial', 'ihelp tour off': 'Skip the tutorial', 'iweb off': 'Sign every browser out',
+      'imute': 'Who\'s muted or blocked', 'i': 'Your contacts'
+    };
+    if (words[t.toLowerCase()]) {
+      return words[t.toLowerCase()];
+    }
+    if ((m = /^Idiscover\s+(\d+)$/i.exec(t))) {
+      return 'Use discovery ' + m[1];
+    }
+    if ((m = /^(\d{1,3})\s*%$/.exec(t))) {
+      return 'Notifications: ' + m[1] + '%';
+    }
+    if ((m = /^Ijoin\s+(\S+)$/i.exec(t))) {
+      return 'Open ' + chName(m[1]);
+    }
+    return t;
+  }
+
+  // what a message of yours shows: its words, and where it went in its line on top
+  function dress(row, raw, control) {
+    const meta = row.tr.querySelector('.meta');
+    const to = function (words) {
+      meta.textContent += ' · ' + words;
+    };
+    let m;
+    if (control) {
+      row.tr.className += ' action';
+      row.text.textContent = describe(raw);
+    } else if ((m = /^Ibot\s+(?!(?:on|off)\s*$)([\s\S]+)$/i.exec(raw))) {
+      row.tr.className += ' to-ai';
+      row.text.textContent = m[1];
+      to('to the AI helper');
+    } else if ((m = /^@((?:do|re|mi|fa|sol|la|si)\s+#\S+|[\w.-]+)\s+([\s\S]+)$/i.exec(raw)) && !/^@bot\b/i.test(raw)) {
+      row.tr.className += ' to-one';
+      row.text.textContent = m[2];
+      to('only to ' + whoWords(m[1].replace('#', '')));
+    } else if ((m = /^(\/[a-z0-9-]+(?:\/[a-z0-9-]+)*)\s+([\s\S]+)$/i.exec(raw)) && !SLASH_WORDS.test(raw)) {
+      row.text.textContent = m[2];
+      to('→ ' + m[1]);
+    } else if ((m = /^Ijoin\s+(\S+)\s+([\s\S]+)$/i.exec(raw))) {
+      row.text.textContent = m[2];
+      to('→ ' + chName(m[1]));
+    }
+  }
+
+  // one of yours, waiting to go: the words as sent kept on it, so its copy from the backend finds it
+  function pendingRow(raw, control) {
+    const row = line(true, 0);
+    row.tr.setAttribute('data-pending', '');
+    row.tr.setAttribute('data-said', raw);
+    row.tr.className += ' pending';
+    row.text.textContent = raw;
+    dress(row, raw, control);
+    log.appendChild(row.tr);
+    return row;
+  }
+
+  // the line under a message: reply, share
+  function actsOf(row) {
+    let acts = row.querySelector('.share-line');
+    if (!acts) {
+      acts = make('div', 'share-line');
+      row.appendChild(acts);
+    }
+    return acts;
+  }
+
+  // a channel's message (or yours that went to one): a Reply under it, plain to see. yours goes there then
+  function replyable(row, m, ch) {
+    if (row.querySelector('.reply-to')) {
       return;
     }
-    replyChip = make('div', 'replying', 'Replying in #' + m.channel + ' ');
-    const off = make('button', 'replying-off', '×');
-    off.type = 'button';
-    off.setAttribute('aria-label', 'Don\'t reply');
-    off.addEventListener('click', function () { replying(null); });
-    replyChip.appendChild(off);
-    const box = field.closest('.composer') || field;
-    box.parentNode.insertBefore(replyChip, box);
-    field.focus();
+    const button = make('button', 'reply-to', '↩ Reply');
+    button.type = 'button';
+    button.setAttribute('aria-label', 'Reply to this, in ' + chName(ch));
+    button.addEventListener('click', function () { replying({n: m.n, channel: ch}); });
+    const acts = actsOf(row);
+    acts.insertBefore(button, acts.firstChild);
+  }
+
+  // a channel's message starts with who wrote it (re: hello): their name is a button, it opens what you can do
+  // with them
+  function seatName(bubble, ch) {
+    for (let i = 0; i < bubble.childNodes.length; i++) {
+      const node = bubble.childNodes[i];
+      const m = node.nodeType === 3 ? /^(do|re|mi|fa|sol|la|si): /.exec(node.textContent) : null;
+      if (!m) {
+        continue;
+      }
+      const b = make('button', 'who-btn', m[1]);
+      b.type = 'button';
+      b.setAttribute('aria-label', m[1] + ': connect, mute, block or write to them');
+      b.addEventListener('click', function () { person(b, {seat: m[1], channel: ch}); });
+      node.textContent = node.textContent.slice(m[1].length);
+      bubble.insertBefore(b, node);
+      return;
+    }
+  }
+
+  // a message only to you: its "(answer: @re #jazz42 and a message)" becomes a button that writes back to them alone
+  function dmReply(row, bubble) {
+    for (let i = 0; i < bubble.childNodes.length; i++) {
+      const node = bubble.childNodes[i];
+      const m = node.nodeType === 3 ? /\s*\(answer: @(.+?) and a message\)\s*$/.exec(node.textContent) : null;
+      if (!m) {
+        continue;
+      }
+      node.textContent = node.textContent.slice(0, m.index);
+      const who = m[1];
+      const b = make('button', 'reply-to', '↩ Reply to them alone');
+      b.type = 'button';
+      b.addEventListener('click', function () { writeAlone(who.replace('#', ''), whoWords(who.replace('#', ''))); });
+      actsOf(row).appendChild(b);
+      return;
+    }
+  }
+
+  // ---------- a contact request, in the chat: how close, accept, decline, mute. once answered, it says so ----------
+  // the request's own buttons (Accept, Decline: Iconnect re jazz42, Iconnect -re jazz42) say who it is
+  function requestOf(choices) {
+    for (let i = 0; i < choices.length; i++) {
+      const m = /^Iconnect\s+-(.+)$/i.exec(choices[i].send);
+      if (m) {
+        return m[1].trim();
+      }
+    }
+    return '';
+  }
+
+  function plainWho(w) {
+    return String(w).replace(/[@#]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+  }
+
+  function requestOpen(who) {
+    return hints.requests.some(function (q) {
+      return plainWho(q.seat + (q.channel ? ' ' + q.channel : '')) === plainWho(who) || plainWho(q.seat) === plainWho(who);
+    });
+  }
+
+  function requestCard(row, who) {
+    const card = make('div', 'ask-card');
+    card.setAttribute('data-ask', who);
+    row.appendChild(card);
+    drawRequest(card);
+  }
+
+  function drawRequest(card) {
+    const who = card.getAttribute('data-ask');
+    card.textContent = '';
+    if (!requestOpen(who)) {
+      card.appendChild(make('span', 'muted small', 'Answered.'));
+      return;
+    }
+    const tier = tierPick('contact', 'What they are to you');
+    tier.disabled = false;
+    card.appendChild(tier);
+    card.appendChild(ctlButton('Accept', 'solid', function () { ctlSend('Iconnect ' + who + tierWords(tier.value)); }));
+    card.appendChild(ctlButton('Decline', 'soft', function () { ctlSend('Iconnect -' + who); }));
+    card.appendChild(ctlButton('Mute', 'plain', function (b) {
+      sure(b, {title: 'Mute ' + whoWords(who) + '?', text: 'Their messages stop coming, and they never know.', yes: 'Mute'}, function () {
+        ctlSend('Imute ' + who);
+      });
+    }));
+  }
+
+  // the requests' cards follow what's waiting (answered here, in another browser or in an app)
+  function requestsNow() {
+    log.querySelectorAll('.ask-card').forEach(drawRequest);
   }
 
   // a reply that's only for now (help, the lists, the helper's answers): it goes once it's been on screen long
@@ -895,15 +1068,32 @@
       const row = line(m.mine, m.at);
       safe(m.html, row.text);
       row.tr._choices = m.mine ? [] : choicesOf(m.html);
+      const raw = row.text.textContent;
+      // a contact request: its own card, not the bot's buttons
+      const ask = m.mine ? '' : requestOf(row.tr._choices);
 
+      if (ask) {
+        row.tr._choices = [];
+      }
+      if (m.mine) {
+        dress(row, raw, m.control);
+      } else if (m.channel && !ask) {
+        seatName(row.text, m.channel);
+      } else if (!m.channel) {
+        dmReply(row.tr, row.text);
+      }
       if (m.images && m.images.length) {
         row.text.appendChild(pictures(m.images));
       }
       // your own message arrived: its waiting copy goes (one written in another browser has none here)
-      const waiting = m.mine ? log.querySelector('[data-pending]') : null;
+      if (m.mine) {
+        const waiting = Array.prototype.filter.call(log.querySelectorAll('[data-pending]'), function (w) {
+          return w.getAttribute('data-said') === raw;
+        })[0];
 
-      if (waiting && waiting.querySelector('[data-text]').textContent === row.text.textContent) {
-        waiting.remove();
+        if (waiting) {
+          waiting.remove();
+        }
       }
       // in order of their numbers, whichever way they came (the socket can bring yours before the answer does)
       row.tr.setAttribute('data-n', m.n);
@@ -917,6 +1107,9 @@
       }
       log.insertBefore(row.tr, before || log.querySelector('[data-pending]'));
       appear(row.tr);
+      if (ask) {
+        requestCard(row.tr, ask);
+      }
       shareable(row.tr, m);
 
       if (m.topics) {
@@ -927,9 +1120,11 @@
       }
       // a list's change answered: the list shows it
       ctlAnswer(m);
-      // a group's message: reply to it and yours goes there (it's your group then), as in the apps
-      if (!m.mine && m.channel) {
-        replyable(row.tr, m);
+      // a group's message (or yours that went to one): reply to it and yours goes there (it's your group then), as
+      // in the apps
+      const ch = m.mine ? (m.channel || m.opened) : m.channel;
+      if (ch && !ask && !/\b(action|to-ai|to-one)\b/.test(row.tr.className)) {
+        replyable(row.tr, m, ch);
       }
     });
     choicesNow();
@@ -1012,19 +1207,21 @@
     const ch = m.mine ? (m.opened || m.channel) : m.channel;
     const said = (row.querySelector('[data-text]') || {}).textContent || '';
 
-    if (!ch || (m.mine && isCommand(said))) {
+    if (!ch || (m.mine && isCommand(said)) || /\b(action|to-ai|to-one)\b/.test(row.className) || row.querySelector('.ask-card')) {
       return;
     }
-    const button = make('button', 'share', m.mine ? 'Share' : 'Invite to #' + ch);
+    const button = make('button', 'share', m.mine ? 'Share' : 'Invite to ' + chName(ch));
     button.type = 'button';
-    button.title = m.mine ? 'Share your message: whoever opens the link can join #' + ch : 'Share #' + ch + ': whoever opens the link can join it';
+    button.title = m.mine ? 'Share your message: whoever opens the link can join ' + chName(ch) : 'Share ' + chName(ch) + ': whoever opens the link can join it';
     button.addEventListener('click', function () {
       share(m.mine ? {n: m.n} : {channel: ch}, button);
     });
-    // on a line of its own under the message (its menu opens under it)
-    const line = make('div', 'share-line');
-    line.appendChild(button);
-    row.appendChild(line);
+    // on a line of its own under the message, with its reply (its menu opens under it)
+    actsOf(row).appendChild(button);
+    // yours that opened a channel (it's known a moment later): a reply goes there too
+    if (m.mine && !row.querySelector('.reply-to')) {
+      replyable(row, m, ch);
+    }
   }
 
   // a command (Iconnect re, Imute #jazz42, I alone, #jazz, @re hi...) isn't something to share
@@ -1150,8 +1347,8 @@
     });
   }
 
-  // ---------- a link with ?add= brought them: Iconnect and that name waits in the box once they're signed in, for them
-  // to send. never sent by itself ----------
+  // ---------- a link with ?add= brought them: Contacts opens with that name waiting in its box, for them to send.
+  // never sent by itself ----------
   const addParam = /[?&]add=([a-z0-9-]{1,63})(?:[&#]|$)/.exec(location.search);
   try {
     if (addParam) {
@@ -1169,12 +1366,13 @@
     } catch (error) {
       // kept for this page only
     }
-    if (!name || !session || field.value) {
+    if (!name || !session) {
       return;
     }
-    field.value = 'Iconnect ' + name;
-    suggest();
-    buttons();
+    addPrefill = name;
+    if (area !== 'contacts') {
+      openArea('contacts');
+    }
   }
 
   // ---------- shared to the installed app from another one (the manifest's share_target sends ?title=&text=&url=):
@@ -1250,7 +1448,7 @@
     if (!invite || !intro || byId('invite-note')) {
       return;
     }
-    const note = make('p', 'invite-note', 'You\'re invited to #' + invite.split('~')[0] + '. Sign in, or start without an email, and you\'re in.');
+    const note = make('p', 'invite-note', 'You\'re invited to ' + chName(invite.split('~')[0]) + '. Sign in, or start without an email, and you\'re in.');
     note.id = 'invite-note';
     intro.insertBefore(note, intro.firstChild);
   }
@@ -1400,6 +1598,203 @@
     });
   }
 
+  // ---------- where your message goes: shown above the box, a tap changes it ----------
+  // a reply goes to its message's channel; otherwise the channel you talk in now, or, outside one, a new place its
+  // meaning picks. a tap opens your channels and the nearby ones, or a path typed (/music/jazz): the message goes with
+  // it in front. the helper (the AI button) and writing to one person go where they say
+  let replyTo = null; // {n, channel}
+  let pathTo = null; // a channel picked, or a path typed
+  let dmTo = null; // {target, label}: only to them
+  let aiOn = false; // to the AI helper
+  const toLine = make('div', 'send-to');
+  toLine.id = 'chat-to';
+  toLine.setAttribute('aria-live', 'polite');
+  const where = make('div', 'where');
+  where.id = 'chat-where';
+  where.hidden = true;
+  const aiButton = byId('chat-ai');
+  const placeholder = field.placeholder;
+
+  function currentChannel() {
+    const c = ((hints && hints.channels) || []).filter(function (x) { return x.current; })[0];
+    return c ? c.name : '';
+  }
+
+  function mode(kind, value) {
+    replyTo = kind === 'reply' ? value : null;
+    pathTo = kind === 'path' ? value : null;
+    dmTo = kind === 'dm' ? value : null;
+    aiOn = kind === 'ai';
+    if (aiButton) {
+      aiButton.setAttribute('aria-pressed', String(aiOn));
+      aiButton.classList.toggle('on', aiOn);
+    }
+    field.placeholder = aiOn ? 'Ask the AI helper…' : dmTo ? 'Only to ' + dmTo.label + '…' : placeholder;
+    drawTo();
+  }
+
+  function drawTo() {
+    toLine.textContent = '';
+    const off = function (label) {
+      const x = make('button', 'send-to-off', '×');
+      x.type = 'button';
+      x.setAttribute('aria-label', label);
+      x.addEventListener('click', function () { mode(''); field.focus({preventScroll: true}); });
+      return x;
+    };
+    toLine.className = 'send-to' + (aiOn ? ' ai' : dmTo ? ' one' : replyTo ? ' reply' : '');
+    if (aiOn) {
+      toLine.appendChild(make('span', null, 'To the AI helper · only you see its answers'));
+      toLine.appendChild(off('Not to the AI helper'));
+      return;
+    }
+    if (dmTo) {
+      toLine.appendChild(make('span', null, 'Only to ' + dmTo.label));
+      toLine.appendChild(off('Not only to them'));
+      return;
+    }
+    if (replyTo) {
+      toLine.appendChild(make('span', null, '↩ Replying in ' + chName(replyTo.channel)));
+      toLine.appendChild(off('Don\'t reply'));
+      return;
+    }
+    const now = pathTo || currentChannel();
+    const pick = make('button', 'send-to-pick', '→ ' + (now ? chName(now) : 'a new place, picked by meaning'));
+    pick.type = 'button';
+    pick.setAttribute('aria-expanded', String(!where.hidden));
+    pick.setAttribute('aria-controls', 'chat-where');
+    pick.title = 'Where it goes: tap to change';
+    pick.addEventListener('click', function () { wherePick(where.hidden); });
+    toLine.appendChild(pick);
+    if (pathTo) {
+      toLine.appendChild(off('Back to where you talk now'));
+    }
+  }
+
+  // the picker: your channels, the ones that reached you, and a path of your own
+  function wherePick(open) {
+    where.hidden = !open;
+    drawTo();
+    if (!open) {
+      return;
+    }
+    drawWhere();
+    if (!ctl) {
+      fetchCtl();
+    }
+  }
+
+  function drawWhere() {
+    if (where.hidden) {
+      return;
+    }
+    where.textContent = '';
+    const head = make('div', 'ctl-head');
+    head.appendChild(make('span', 'label', 'Where it goes'));
+    const done = make('button', 'btn s plain', 'Done');
+    done.type = 'button';
+    done.addEventListener('click', function () { wherePick(false); });
+    head.appendChild(done);
+    where.appendChild(head);
+    const now = currentChannel();
+    const rows = [];
+    const go = function (name) {
+      mode(name && name !== now ? 'path' : '', name && name !== now ? name : null);
+      wherePick(false);
+      field.focus({preventScroll: true});
+    };
+    const option = function (name, sub, on) {
+      const b = make('button', 'where-row' + (on ? ' on' : ''));
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(on));
+      b.appendChild(make('b', null, name ? chName(name) : 'A new place, picked by meaning'));
+      b.appendChild(make('span', 'muted small', sub));
+      b.addEventListener('click', function () { go(name); });
+      rows.push(b);
+    };
+    const chosen = pathTo || now;
+    const seen = {};
+    ((hints && hints.channels) || []).forEach(function (c) {
+      seen[c.name] = true;
+      option(c.name, c.current ? 'where you talk now' : 'yours' + (c.seat ? ', you\'re ' + c.seat : ''), c.name === chosen);
+    });
+    (ctl ? ctl.channels : []).forEach(function (c) {
+      if (!seen[c.name]) {
+        seen[c.name] = true;
+        option(c.name, c.member ? 'yours' : 'nearby, it reached you', c.name === chosen);
+      }
+    });
+    if (pathTo && !seen[pathTo]) {
+      option(pathTo, 'typed', true);
+    }
+    if (!now) {
+      option('', 'what it\'s about finds people who love it', !chosen);
+    }
+    const list = make('div', 'where-list');
+    rows.forEach(function (r) { list.appendChild(r); });
+    where.appendChild(list);
+    // a path of their own: /music/jazz, a new one if nobody's there yet
+    const own = make('form', 'where-own');
+    own.setAttribute('data-no-veil', '');
+    const typed = document.createElement('input');
+    typed.className = 'field';
+    typed.type = 'text';
+    typed.placeholder = 'Or a path, like /music/jazz';
+    typed.setAttribute('aria-label', 'A path, like /music/jazz');
+    typed.maxLength = 120;
+    typed.autocomplete = 'off';
+    typed.setAttribute('autocapitalize', 'none');
+    const ok = make('button', 'btn s soft', 'Go');
+    ok.type = 'submit';
+    own.appendChild(typed);
+    own.appendChild(ok);
+    own.addEventListener('submit', function (event) {
+      event.preventDefault();
+      const p = pathOf(typed.value);
+      if (p) {
+        go(p);
+      } else {
+        typed.focus();
+      }
+    });
+    where.appendChild(own);
+  }
+
+  // what's typed as a path: lowercase words, a slash between them (music jazz, /Music/Jazz, music/jazz sax...)
+  function pathOf(t) {
+    const parts = String(t).toLowerCase().split('/').map(function (w) {
+      return w.trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '').replace(/^-+|-+$/g, '');
+    }).filter(Boolean);
+    return parts.length && parts.length <= 6 ? '/' + parts.join('/') : '';
+  }
+
+  function replying(m) {
+    mode(m ? 'reply' : '', m ? {n: m.n, channel: m.channel} : null);
+    if (m) {
+      field.focus();
+    }
+  }
+
+  // writing to one person: a contact (by username), or a seat in a channel you share
+  function writeAlone(target, label) {
+    mode('dm', {target: target, label: label});
+    field.focus({preventScroll: true});
+  }
+
+  if (aiButton) {
+    aiButton.addEventListener('click', function () {
+      mode(aiOn ? '' : 'ai');
+      field.focus({preventScroll: true});
+    });
+  }
+  // above the box, and its picker above that
+  (function () {
+    const box = write.querySelector('.composer') || field;
+    box.parentNode.insertBefore(where, box);
+    box.parentNode.insertBefore(toLine, box);
+  })();
+  drawTo();
+
   write.addEventListener('submit', function (event) {
     event.preventDefault();
 
@@ -1412,23 +1807,32 @@
     if ((!text && !files.length) || !session) {
       return;
     }
+    // where it goes, in front of it
+    let out = text;
+    if (text && aiOn) {
+      out = 'Ibot ' + text;
+    } else if (text && dmTo) {
+      out = '@' + dmTo.target + ' ' + text;
+    } else if (pathTo && !replyTo) {
+      out = (/^\//.test(pathTo) ? pathTo : 'Ijoin ' + pathTo) + (text ? ' ' + text : '');
+    }
     const urls = attached.map(function (a) { return a.url; });
     attached = [];
     showAttached();
     field.value = '';
     suggest();
-    const row = line(true, 0);
-    row.tr.setAttribute('data-pending', '');
-    row.tr.className += ' pending';
-    row.text.textContent = text;
+    const row = pendingRow(out.slice(0, 4096), false);
 
     if (urls.length) {
       row.text.appendChild(pictures(urls));
     }
-    log.appendChild(row.tr);
     toBottom();
-    queue.push({text: text.slice(0, 4096), files: files.length ? files : null, el: row.tr, replyTo: replyTo});
-    replying(null);
+    queue.push({text: out.slice(0, 4096), files: files.length ? files : null, el: row.tr, replyTo: replyTo ? replyTo.n : null});
+    // a reply or a place picked: sent, it's where you talk now. the helper and one person stay until let go
+    if (replyTo || pathTo) {
+      mode('');
+    }
+    wherePick(false);
     choicesNow();
     buttons();
     flush('');
@@ -1653,7 +2057,8 @@
     ['bot', 'AI helper: ask it anything, only you see it'],
     ['help', 'Every command, or tour to practise them']
   ];
-  let hints = {channels: [], contacts: [], requests: [], discovery: false};
+  // var: what's above the box (where it goes) asks before this line has run
+  var hints = {channels: [], contacts: [], requests: [], discovery: false};
   let quiet = false; // escape: none until the next keystroke
   let shownList = []; // the suggestions showing now
   let picked = -1; // the one the arrows are on
@@ -1701,41 +2106,129 @@
         requests: h.requests || [], discovery: Boolean(h.discovery)
       };
       suggest();
+      requestsNow();
+      drawBar();
+      drawTo();
+      drawWhere();
       // an invite on its way in ends the tutorial (the backend), so its card doesn't show meanwhile
       useTour(inviting || pendingInvite() ? null : h.tour);
       useDrift(h.drift);
     }
   }
 
-  // ---------- their discovery as a whole, above the chat: its topics, what the last message moved, and where it's
-  // heading today. each square keeps its place and grows or shrinks as it moves ----------
+  // ---------- their discovery as a whole, above the chat: a wave of boxes, one a topic, each as tall as its %, the
+  // strongest in the middle and the rest falling away on either side (the next strongest to its right, then left,
+  // right...), so a discovery led by two topics leans and one led by one stands tall. its head says how it leans and
+  // how peaked it is, in words, and where it's heading today. each box keeps its place and grows or shrinks as it
+  // moves ----------
   const driftBox = byId('chat-drift');
+  const WAVE_MAX = 7;
+
+  // the strongest in the middle, the next to its right, the next to its left...
+  function waveOrder(list) {
+    const row = [];
+    list.forEach(function (t, i) {
+      if (i % 2) {
+        row.push(t);
+      } else {
+        row.unshift(t);
+      }
+    });
+    return row;
+  }
+
+  // its shape, from the topics' weights over their places in the row: skewness (which way it leans) and kurtosis
+  // (how peaked, against the same row with every topic equal)
+  function waveShape(row) {
+    const n = row.length;
+    const total = row.reduce(function (a, t) { return a + t[1]; }, 0);
+    if (n < 3 || !total) {
+      return null;
+    }
+    let mean = 0;
+    row.forEach(function (t, i) { mean += i * t[1] / total; });
+    let m2 = 0, m3 = 0, m4 = 0;
+    row.forEach(function (t, i) {
+      const d = i - mean;
+      m2 += d * d * t[1] / total;
+      m3 += d * d * d * t[1] / total;
+      m4 += d * d * d * d * t[1] / total;
+    });
+    if (m2 <= 0) {
+      return null;
+    }
+    const skew = m3 / Math.pow(m2, 1.5);
+    const kurt = m4 / (m2 * m2) - 3;
+    // the flattest it can be: every place the same
+    const flat = -6 * (n * n + 1) / (5 * (n * n - 1));
+    return {skew: skew, kurt: kurt, flat: flat, mean: mean};
+  }
+
+  function waveWords(row, shape) {
+    if (!shape) {
+      return '';
+    }
+    const words = [];
+    // leaning: its weight sits to one side, the long tail on the other (negative skew leans right)
+    if (Math.abs(shape.skew) >= 0.25) {
+      const mid = Math.floor((row.length - 1) / 2);
+      const side = shape.skew < 0 ? row.slice(mid + 1) : row.slice(0, mid);
+      const top = side.slice().sort(function (x, y) { return y[1] - x[1]; })[0];
+      if (top) {
+        words.push('leans to ' + top[0]);
+      }
+    }
+    // more peaked than a bell curve: one topic stands out; about as flat as every topic equal: spread out
+    if (shape.kurt > 0.3) {
+      words.push('peaked');
+    } else if (shape.kurt < shape.flat + 0.45) {
+      words.push('spread out');
+    }
+    return words.length ? words.join(' · ') : 'even';
+  }
 
   function drawDrift(row, list, sinceWord) {
-    const top = (list[0] && list[0][1]) || 1;
+    const top = list.reduce(function (a, t) { return Math.max(a, t[1]); }, 0) || 1;
     const old = {};
     Array.prototype.slice.call(row.children).forEach(function (el) { old[el.getAttribute('data-topic')] = el; });
-    row.textContent = '';
-    const sides = fitSquares(list.map(function (t) { return 40 + 36 * Math.sqrt(t[1] / top); }), Math.max(160, row.clientWidth || driftBox.clientWidth), 8);
-    list = list.slice(0, sides.length);
-    list.forEach(function (t, k) {
-      const box = old[t[0]] || make('span', 'square');
-      const side = sides[k];
-      const grey = Math.round(194 + (212 - 194) * (list.length > 1 ? k / (list.length - 1) : 0));
-      box.setAttribute('data-topic', t[0]);
-      box.style.width = box.style.height = side + 'px';
-      box.style.background = 'rgb(' + grey + ',' + grey + ',' + grey + ')';
-      box.textContent = '';
-      const moved = sinceWord ? t[3] : t[2];
-      box.title = t[1] + '% ' + t[0] + (moved ? (moved > 0 ? ', up ' : ', down ') + Math.abs(moved) + (sinceWord ? ' ' + sinceWord : ' with your last message') : '');
-      const pct = make('b', null, t[1] + '%');
-      pct.style.fontSize = Math.max(12, Math.round(side * 0.22)) + 'px';
-      box.appendChild(pct);
-      box.appendChild(make('span', null, t[0]));
-      if (moved >= 1 || moved <= -1) {
-        box.appendChild(make('i', moved > 0 ? 'up' : 'down', (moved > 0 ? '\u2191' : '\u2193') + Math.abs(moved)));
+    const wave = waveOrder(list);
+    // the ones gone, gone; the rest in their new places
+    Object.keys(old).forEach(function (k) {
+      if (!wave.some(function (t) { return t[0] === k; })) {
+        old[k].remove();
       }
-      row.appendChild(box);
+    });
+    wave.forEach(function (t, k) {
+      let col = old[t[0]];
+      if (!col) {
+        // its %, its box, its name under it
+        col = make('div', 'wave-col');
+        col.setAttribute('data-topic', t[0]);
+        col.appendChild(make('span', 'wave-pct'));
+        const box = make('span', 'wave-box');
+        box.style.height = '0%';
+        col.appendChild(box);
+        col.appendChild(make('span', 'wave-name'));
+      }
+      row.appendChild(col);
+      const pct = col.firstChild;
+      const box = pct.nextSibling;
+      // darker the stronger, the lightest the weakest
+      const grey = Math.round(176 + (212 - 176) * (1 - t[1] / top));
+      box.style.background = 'rgb(' + grey + ',' + grey + ',' + grey + ')';
+      const moved = sinceWord ? t[3] : t[2];
+      col.title = t[1] + '% ' + t[0] + (moved ? (moved > 0 ? ', up ' : ', down ') + Math.abs(moved) + (sinceWord ? ' ' + sinceWord : ' with your last message') : '');
+      pct.textContent = '';
+      pct.appendChild(make('b', null, t[1] + '%'));
+      if (moved >= 1 || moved <= -1) {
+        pct.appendChild(make('i', moved > 0 ? 'up' : 'down', (moved > 0 ? '\u2191' : '\u2193') + Math.abs(moved)));
+      }
+      col.lastChild.textContent = t[0];
+      // its height eases to its % (the stylesheet's transition), from nothing the first time
+      const h = Math.max(8, Math.round(100 * t[1] / top));
+      void box.offsetHeight;
+      box.style.height = h + '%';
+      col.style.zIndex = String(10 - k);
     });
   }
 
@@ -1748,14 +2241,18 @@
     const parts = [];
     if (up) { parts.push('more ' + up[0]); }
     if (down) { parts.push('less ' + down[0]); }
-    return parts.length ? ' \u00b7 today: ' + parts.join(', ') : '';
+    return parts.length ? ' · today: ' + parts.join(', ') : '';
   }
 
   function useDrift(list) {
     if (!driftBox) {
       return;
     }
-    list = (list || []).slice(0, 6);
+    list = (list || []).slice(0, WAVE_MAX);
+    // an odd count, so the strongest stands right in the middle and only the weights make it lean (the weakest goes)
+    if (list.length > 2 && list.length % 2 === 0) {
+      list = list.slice(0, -1);
+    }
     driftBox.hidden = !list.length || !session;
     if (driftBox.hidden) {
       return;
@@ -1764,11 +2261,84 @@
     let row = driftBox.querySelector('.drift-row');
     if (!head) {
       head = driftBox.appendChild(make('div', 'drift-head'));
-      row = driftBox.appendChild(make('div', 'drift-row'));
+      row = driftBox.appendChild(make('div', 'drift-row wave'));
     }
-    head.textContent = 'Your discovery' + heading(list);
+    const shape = waveShape(waveOrder(list));
+    const words = waveWords(waveOrder(list), shape);
+    head.textContent = 'Your discovery' + (words ? ' · ' + words : '') + heading(list);
+    head.title = shape ? 'Skewness ' + shape.skew.toFixed(2) + ', kurtosis ' + (shape.kurt + 3).toFixed(2) +
+      ' (excess ' + shape.kurt.toFixed(2) + ', ' + shape.flat.toFixed(2) + ' if every topic were equal)' : '';
     drawDrift(row, list, '');
+    if (!tucked) {
+      driftBox.style.maxHeight = '';
+    }
   }
+
+  // ---------- reading back: the discovery slides away while the messages go up (older ones), and its room goes to
+  // them; back down toward the newest, it comes back. what's being read stays where it is ----------
+  let tucked = false;
+  let swayed = 0; // how far they've scrolled one way since it last turned
+  let lastTop = 0;
+  let settling = 0; // the frames that keep the messages still while it moves
+
+  // in the page's own pixels, as scrollTop counts them (a look's zoom doesn't change them)
+  function driftRoom() {
+    return driftBox.hidden ? 0 : driftBox.offsetHeight + (parseFloat(getComputedStyle(driftBox).marginBottom) || 0);
+  }
+
+  function tuck(on) {
+    if (!driftBox || driftBox.hidden || tucked === on) {
+      return;
+    }
+    tucked = on;
+    // what it took before it moves (with less motion it moves at once)
+    let was = driftRoom();
+    const before = driftBox.scrollHeight;
+    driftBox.style.maxHeight = (on ? before : 0) + 'px';
+    void driftBox.offsetHeight;
+    driftBox.classList.toggle('tucked', on);
+    driftBox.style.maxHeight = on ? '0px' : before + 'px';
+    driftBox.setAttribute('aria-hidden', String(on));
+    // each frame, the log's scroll moves by what the discovery's room changed: the words on screen don't
+    const until = Date.now() + 450;
+    cancelAnimationFrame(settling);
+    const frame = function () {
+      const now = driftRoom();
+      if (now !== was) {
+        log.scrollTop += now - was;
+        lastTop = log.scrollTop;
+        was = now;
+      }
+      if (Date.now() < until) {
+        settling = requestAnimationFrame(frame);
+      } else {
+        settling = 0;
+        if (!tucked) {
+          driftBox.style.maxHeight = '';
+        }
+      }
+    };
+    frame();
+  }
+
+  log.addEventListener('scroll', function () {
+    const top = log.scrollTop;
+    const delta = top - lastTop;
+    lastTop = top;
+    // its own moves (keeping things still) aren't theirs
+    if (settling || !delta) {
+      return;
+    }
+    swayed = (swayed < 0) === (delta < 0) ? swayed + delta : delta;
+    const fromBottom = log.scrollHeight - log.clientHeight - top;
+    if (fromBottom < 40) {
+      tuck(false);
+    } else if (swayed <= -48 && fromBottom > 150) {
+      tuck(true);
+    } else if (swayed >= 48) {
+      tuck(false);
+    }
+  }, {passive: true});
 
   // ---------- the tutorial: the step they're on (the backend keeps it), as a card above the box ----------
   // each step asks for one command; once it's sent (whatever it answered), the next step comes with the hints
@@ -1800,7 +2370,7 @@
       n.className = 'tour-note' + (i === at ? ' on' : i < at ? ' done' : '');
     });
     byId('tour-count').textContent = t.note + ' · ' + (t.at + 1) + ' of ' + t.of;
-    tourCard.querySelectorAll('[data-ch]').forEach(function (c) { c.textContent = t.channel || 'jazz42'; });
+    tourCard.querySelectorAll('[data-ch]').forEach(function (c) { c.textContent = chName(t.channel || 'jazz42'); });
     const was = tourCard.hidden;
     tourCard.hidden = false;
 
@@ -1811,20 +2381,25 @@
   }
 
   if (tourCard) {
-    // a command in the card, tapped: into the box, ready to send
+    // the card's buttons go where the step is: a list (Settings, Help), or the AI helper beside the box
     tourCard.addEventListener('click', function (event) {
-      const code = event.target.closest('code');
+      const go = event.target.closest('[data-open]');
+      const ai = event.target.closest('[data-do="ai"]');
 
-      if (code) {
-        field.value = code.textContent;
+      if (go) {
+        if (area !== go.getAttribute('data-open')) {
+          openArea(go.getAttribute('data-open'));
+        }
+      } else if (ai) {
+        if (area) {
+          openArea('');
+        }
+        mode('ai');
         field.focus({preventScroll: true});
-        suggest();
-        buttons();
       }
     });
     byId('tour-off').addEventListener('click', function () {
-      field.value = 'Ihelp tour off';
-      window.idealistic.submit(write);
+      ctlSend('Ihelp tour off');
     });
     // notifications: the bell's (site.js), on or a test one, with the bell open to say how it went
     byId('tour-test').addEventListener('click', function (event) {
@@ -1933,9 +2508,11 @@
           if (r.status === 200) {
             useHints(r.data.hints);
           }
-          // a list open, and nobody busy in it: it comes again too (a request, someone joining)
-          if (area && !ctlWait && !panel.contains(document.activeElement)) {
-            loadControls();
+          // a list open (or the card, or the bar), and nobody busy in it: it comes again too (a request, someone
+          // joining), the bar at most every 20 seconds
+          const showing = (area && !panel.contains(document.activeElement)) || personOpen || (!bar.hidden && Date.now() - ctlAt > 20000);
+          if (showing && !ctlWait) {
+            fetchCtl();
           }
         }).catch(function () {});
       }
@@ -2045,19 +2622,11 @@
     return typed.toLowerCase() === 'i' ? all : matches(all, typed, false);
   }
 
-  // nothing typed yet: where to start
-  const STARTERS = [
-    {text: 'Iconnect', about: 'Ask someone to be your contact', open: true},
-    {text: 'I', about: 'Your contacts, and every command', open: true},
-    {text: 'Ibot', about: 'Ask the AI helper', whole: true},
-    {text: 'Ihelp', about: 'Every command', whole: true},
-    {text: '%', about: 'Notifications', open: true},
-    {text: '*', about: 'Who can reach you', open: true}
-  ];
 
   function suggestionsFor(text) {
+    // an empty box: nothing (the buttons around it do the rest). the commands only once someone starts one
     if (text === '') {
-      return STARTERS;
+      return [];
     }
     // one word, or a command and the start of its second
     const m = /^(\S+)(?: (\S*))?$/.exec(text);
@@ -2192,7 +2761,7 @@
   // in a channel). its answer shows on the list too, and the list comes again from the backend (/web/controls)
   const tools = byId('chat-tools');
   const panel = byId('chat-panel');
-  const AREAS = {channels: 'Channels', contacts: 'Contacts', discoveries: 'Discoveries', settings: 'Settings'};
+  const AREAS = {channels: 'Channels', contacts: 'Contacts', settings: 'Settings', help: 'Help'};
   // what someone is to you (Iconnect): a contact unless you say more
   const TIERS = ['Contact', 'Friend', 'Close friend', 'Family', 'Trusted', 'Work'];
   // var: a sign-out or a message may come before this line has run
@@ -2201,9 +2770,12 @@
   var ctlSaid = null; // the answer to the last change, shown on the list
   var ctlWait = null; // a change sent, its answer not here yet: {after, timer}
   var ctlLoading = 0;
+  var ctlAt = 0; // when it came
+  var addPrefill = ''; // a username a link brought, waiting in Contacts' box
 
   function openArea(name) {
     area = name === area ? '' : name;
+    closePerson();
     tools.querySelectorAll('[data-ctl]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.getAttribute('data-ctl') === area));
       // the open one stays in view, on a row that scrolls sideways
@@ -2213,18 +2785,26 @@
     });
     room.classList.toggle('ctl-open', Boolean(area));
     panel.hidden = !area;
+    drawBar();
     ctlSaid = null;
     if (!area) {
       toBottom();
       return;
     }
     panel.scrollTop = 0;
+    // help is the helper's own answer (help on the web: these controls first, the apps' commands folded)
+    if (area === 'help') {
+      drawArea();
+      ctlSend('Ihelp');
+      return;
+    }
     drawArea();
-    loadControls();
+    fetchCtl();
   }
 
-  function loadControls() {
-    if (!session || !area) {
+  // the lists, from the backend: for the open list, the person card, the channel's bar and where a message goes
+  function fetchCtl() {
+    if (!session) {
       return;
     }
     const mine = ++ctlLoading;
@@ -2236,8 +2816,12 @@
         signedOut('You were signed out. Sign in again to carry on.');
         return;
       }
-      ctl = r.status === 200 ? r.data.controls : null;
+      if (r.status === 200) {
+        ctl = r.data.controls;
+        ctlAt = Date.now();
+      }
       drawArea(r.status === 200 ? '' : 'That didn\'t load. Try again in a moment.');
+      ctlDrawn();
     }).catch(function () {
       if (mine === ctlLoading) {
         drawArea('That didn\'t load. Check your connection and try again.');
@@ -2245,16 +2829,23 @@
     });
   }
 
-  // a change: its command goes as your message, the list waits for the answer
+  // the list open (as before), and everything else that shows what the lists know
+  function loadControls() {
+    fetchCtl();
+  }
+
+  function ctlDrawn() {
+    drawBar();
+    drawPerson();
+    drawWhere();
+  }
+
+  // a change: its command goes as your message (said in words in the chat), the lists wait for the answer
   function ctlSend(text) {
     if (!session) {
       return;
     }
-    const row = line(true, 0);
-    row.tr.setAttribute('data-pending', '');
-    row.tr.className += ' pending';
-    row.text.textContent = text;
-    log.appendChild(row.tr);
+    const row = pendingRow(text, true);
     queue.push({text: text, files: null, el: row.tr, control: true});
     choicesNow();
     ctlSaid = {mine: text, html: ''};
@@ -2265,13 +2856,15 @@
       if (ctlSaid && !ctlSaid.html) {
         ctlSaid.html = 'Sent. Its answer comes in the conversation.';
       }
-      loadControls();
+      fetchCtl();
     }, 8000)};
     drawArea();
+    drawPerson();
     flush('');
   }
 
-  // the bot's answer to it (the first of its own after it, not a group's): on the list, then the list again
+  // the bot's answer to it (the first of its own after it, not a group's): on the list and the card, then the lists
+  // again
   function ctlAnswer(m) {
     if (!ctlWait || m.mine || m.channel || m.n <= ctlWait.after) {
       return;
@@ -2281,7 +2874,23 @@
     if (ctlSaid) {
       ctlSaid.html = m.html;
     }
-    loadControls();
+    drawArea();
+    drawPerson();
+    fetchCtl();
+  }
+
+  // what a change said: in words, then its answer
+  function saidBox() {
+    const said = make('div', 'ctl-said');
+    said.setAttribute('role', 'status');
+    said.appendChild(make('b', null, describe(ctlSaid.mine)));
+    said.appendChild(document.createElement('br'));
+    if (ctlSaid.html) {
+      safe(ctlSaid.html, said);
+    } else {
+      said.appendChild(document.createTextNode('Sending…'));
+    }
+    return said;
   }
 
   // some confirm first: the look's own question, or a second tap where there's no look
@@ -2387,17 +2996,13 @@
     done.addEventListener('click', function () { openArea(''); });
     head.appendChild(done);
     panel.appendChild(head);
+    if (area === 'help') {
+      drawHelp(panel);
+      panel.scrollTop = keepScroll;
+      return;
+    }
     if (ctlSaid) {
-      const said = make('div', 'ctl-said');
-      said.setAttribute('role', 'status');
-      said.appendChild(make('code', null, ctlSaid.mine));
-      said.appendChild(document.createElement('br'));
-      if (ctlSaid.html) {
-        safe(ctlSaid.html, said);
-      } else {
-        said.appendChild(document.createTextNode('Sending…'));
-      }
-      panel.appendChild(said);
+      panel.appendChild(saidBox());
     }
     if (trouble) {
       panel.appendChild(make('p', 'muted small', trouble));
@@ -2408,8 +3013,179 @@
       }
       return;
     }
-    ({channels: drawChannels, contacts: drawContacts, discoveries: drawDiscoveries, settings: drawSettings})[area](panel);
+    ({channels: drawChannels, contacts: drawContacts, settings: drawSettings})[area](panel);
     panel.scrollTop = keepScroll;
+  }
+
+  // help: the helper's answer (the controls, then the apps' commands folded), and the tutorial again
+  function drawHelp(into) {
+    const box = make('div', 'help-said');
+    if (ctlSaid && ctlSaid.html) {
+      safe(ctlSaid.html, box);
+    } else {
+      box.appendChild(make('p', 'muted small', 'Loading…'));
+    }
+    into.appendChild(box);
+    group(into, 'The tutorial', [ctlRow('Take the tour', 'Every control, one at a time', [ctlButton('Start', 'soft', function () {
+      openArea('');
+      ctlSend('Ihelp tour');
+    })])]);
+  }
+
+  // ---------- someone, tapped (their name on a message, or up top): connect and how close, mute (with undo), block,
+  // or write to them alone ----------
+  var personOpen = null; // {who: {seat, channel}, box, said}
+
+  function person(anchor, who) {
+    const same = personOpen && personOpen.who.seat === who.seat && personOpen.who.channel === who.channel;
+    closePerson();
+    if (same) {
+      return;
+    }
+    const box = make('div', 'person');
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', who.seat + ' in ' + chName(who.channel));
+    // under the message it was on, or under the bar
+    const row = anchor.closest('.msg') || anchor.closest('.chan-bar');
+    row.parentNode.insertBefore(box, row.nextSibling);
+    personOpen = {who: who, box: box, said: null};
+    drawPerson();
+    // what's known about them comes with the lists (fresh, unless it just came)
+    if (!ctl || Date.now() - ctlAt > 3000) {
+      fetchCtl();
+    }
+    if (box.scrollIntoView) {
+      box.scrollIntoView({block: 'nearest'});
+    }
+  }
+
+  function closePerson() {
+    if (personOpen) {
+      personOpen.box.remove();
+      personOpen = null;
+    }
+  }
+
+  function drawPerson() {
+    if (!personOpen) {
+      return;
+    }
+    const who = personOpen.who;
+    const box = personOpen.box;
+    const arg = who.seat + ' ' + who.channel;
+    box.textContent = '';
+    const head = make('div', 'person-head');
+    const name = make('div', 'ctl-what');
+    name.appendChild(make('b', null, who.seat));
+    const ch = ctl ? ctl.channels.filter(function (c) { return c.name === who.channel; })[0] : null;
+    const p = ch ? ch.people.filter(function (x) { return x.seat === who.seat; })[0] : null;
+    const asked = ctl ? ctl.requests.filter(function (q) { return q.seat === who.seat && q.channel === who.channel; })[0] : null;
+    const waiting = ctl ? ctl.asked.filter(function (q) { return q.seat === who.seat && q.channel === who.channel; })[0] : null;
+    const handle = p && p.contact !== null ? p.contact : null;
+    const contact = handle !== null ? (ctl.contacts.filter(function (c) { return c.handle === handle; })[0] || {handle: handle, tier: null}) : null;
+    const status = !ctl ? 'Loading…' : p && p.you ? 'That\'s you' : contact ? 'your contact' + (contact.tier && contact.tier !== 'contact' ? ', ' + (contact.tier === 'close' ? 'close friend' : contact.tier) : '')
+      : asked ? 'asked to be your contact' : waiting ? 'you asked to be their contact' : 'not a contact';
+    name.appendChild(make('span', 'muted small', 'in ' + chName(who.channel) + ' · ' + status + (p && p.muted ? ' · muted' : '')));
+    head.appendChild(name);
+    const x = make('button', 'send-to-off', '×');
+    x.type = 'button';
+    x.setAttribute('aria-label', 'Close');
+    x.addEventListener('click', closePerson);
+    head.appendChild(x);
+    box.appendChild(head);
+    if (personOpen.said && ctlSaid) {
+      const said = saidBox();
+      // a mute undone with a tap: the same again
+      if (personOpen.undo && ctlSaid.html) {
+        const cmd = personOpen.undo;
+        said.appendChild(document.createTextNode(' '));
+        said.appendChild(ctlButton('Undo', 'soft', function () {
+          personOpen.undo = null;
+          ctlSend(cmd);
+        }));
+      }
+      box.appendChild(said);
+    }
+    if (!ctl || (p && p.you)) {
+      return;
+    }
+    const acts = make('div', 'ctl-do');
+    const send = function (cmd, undo) {
+      personOpen.said = true;
+      personOpen.undo = undo ? cmd : null;
+      ctlSend(cmd);
+    };
+    const tier = tierPick(contact ? contact.tier : 'contact', 'How close');
+    const connect = ctlButton(asked ? 'Say yes' : contact ? 'Change how close' : waiting ? 'Asked' : 'Connect', 'solid', function () {
+      send('Iconnect ' + arg + (contact ? ' ' + tier.value.toLowerCase() : tierWords(tier.value)));
+    });
+    if (waiting && !contact) {
+      connect.disabled = true;
+    }
+    acts.appendChild(tier);
+    acts.appendChild(connect);
+    if (asked) {
+      acts.appendChild(ctlButton('Decline', 'soft', function () { send('Iconnect -' + arg); }));
+    }
+    if (contact) {
+      acts.appendChild(ctlButton('Write to them alone', 'soft', function () {
+        const target = contact.handle ? String(contact.handle).replace(/^@/, '') : who.seat + ' #' + who.channel;
+        closePerson();
+        writeAlone(target, who.seat);
+      }));
+    }
+    acts.appendChild(ctlButton(p && p.muted ? 'Unmute' : 'Mute', 'plain', function () { send('Imute ' + arg, true); }));
+    acts.appendChild(ctlButton('Block', 'plain', function (b) {
+      sure(b, {title: 'Block ' + who.seat + '?', text: 'Everywhere: they can\'t write to you or ask again, and stop being your contact.', yes: 'Block'}, function () {
+        send('Imute ' + arg + ' block');
+      });
+    }));
+    box.appendChild(acts);
+  }
+
+  // ---------- the channel you talk in, on top: its name, who's here (a tap on one opens them), and Mute ----------
+  const bar = make('div', 'chan-bar');
+  bar.hidden = true;
+  let barFor = '';
+
+  function drawBar() {
+    const now = session ? currentChannel() : '';
+    bar.hidden = !now || Boolean(area);
+    if (!now) {
+      barFor = '';
+      return;
+    }
+    // a new one: who's in it comes with the lists
+    if (now !== barFor) {
+      barFor = now;
+      if (!ctl || !ctl.channels.some(function (c) { return c.name === now; })) {
+        fetchCtl();
+      }
+    }
+    bar.textContent = '';
+    const c = ctl ? ctl.channels.filter(function (x) { return x.name === now; })[0] : null;
+    const name = make('div', 'chan-name');
+    name.appendChild(make('b', null, chName(now)));
+    const mine = (hints.channels.filter(function (x) { return x.current; })[0] || {}).seat;
+    name.appendChild(make('span', 'muted small', (mine ? 'you\'re ' + mine : '') + (c ? (mine ? ' · ' : '') + (c.count === 1 ? 'just you' : c.count + ' here') : '')));
+    bar.appendChild(name);
+    const seats = make('div', 'chan-seats');
+    (c ? c.people : []).forEach(function (p) {
+      if (p.you) {
+        return;
+      }
+      const b = make('button', 'who-btn' + (p.contact !== null ? ' contact' : '') + (p.muted ? ' muted' : ''), p.seat);
+      b.type = 'button';
+      b.title = p.seat + (p.contact ? ', ' + p.contact : p.contact !== null ? ', your contact' : '') + (p.muted ? ', muted' : '');
+      b.addEventListener('click', function () { person(b, {seat: p.seat, channel: now}); });
+      seats.appendChild(b);
+    });
+    bar.appendChild(seats);
+    bar.appendChild(ctlButton('Mute', 'plain', function (b) {
+      sure(b, {title: 'Mute ' + chName(now) + '?', text: 'Its messages stop coming, nearby ones too, and you\'re out of it. Muting it again lets them come.', yes: 'Mute'}, function () {
+        ctlSend('Imute #' + now);
+      });
+    }));
   }
 
   // channels: yours (who sits where in each), and the ones that reached you, to join
@@ -2431,9 +3207,9 @@
       }
       // done with a channel? move on, or mute it: its messages stop coming (Imute #name again brings them back)
       acts.push(ctlButton('Mute', 'plain', function (b) {
-        sure(b, {title: 'Mute #' + c.name + '?', text: 'Its messages stop coming. Muting it again brings them back.', yes: 'Mute'}, function () { ctlSend('Imute #' + c.name); });
+        sure(b, {title: 'Mute ' + chName(c.name) + '?', text: 'Its messages stop coming. Muting it again brings them back.', yes: 'Mute'}, function () { ctlSend('Imute #' + c.name); });
       }));
-      rows.push(ctlRow('#' + c.name, people(Object.assign({}, c, {people: c.count})), acts));
+      rows.push(ctlRow(chName(c.name), people(Object.assign({}, c, {people: c.count})), acts));
       if (!showing) {
         return;
       }
@@ -2453,7 +3229,7 @@
     group(into, 'Yours', rows, 'None yet. Write about what you love: a channel opens for it.');
     if (near.length) {
       group(into, 'They reached you', near.map(function (c) {
-        return ctlRow('#' + c.name, c.count + (c.count === 1 ? ' person' : ' people'), [ctlButton('Join', 'soft', function () { ctlSend('Ijoin ' + c.name); })]);
+        return ctlRow(chName(c.name), c.count + (c.count === 1 ? ' person' : ' people'), [ctlButton('Join', 'soft', function () { ctlSend('Ijoin ' + c.name); })]);
       }));
     }
   }
@@ -2461,7 +3237,7 @@
   // contacts: who's asking, who you know (and what they are to you), and someone new by their username
   function drawContacts(into) {
     const seatOf = function (q) { return q.seat ? q.seat + (q.channel ? ' ' + q.channel : '') : String(q.handle || '').replace(/^@/, ''); };
-    const named = function (q) { return q.seat ? q.seat + (q.channel ? ' in #' + q.channel : '') : q.handle || 'someone'; };
+    const named = function (q) { return q.seat ? q.seat + (q.channel ? ' in ' + chName(q.channel) : '') : q.handle || 'someone'; };
     if (ctl.requests.length) {
       group(into, 'Asking you', ctl.requests.map(function (q) {
         const tier = tierPick('contact', 'What they are to you');
@@ -2474,14 +3250,18 @@
       const who = c.handle ? c.handle.replace(/^@/, '') : c.number;
       const tier = tierPick(c.tier, 'What ' + (c.handle || c.number) + ' is to you');
       tier.addEventListener('change', function () { ctlSend('Iconnect ' + who + ' ' + tier.value.toLowerCase()); });
-      return ctlRow(c.handle || '@' + c.number, (c.channel ? 'in #' + c.channel : 'not in a channel') + (c.muted ? ' · muted' : ''), [tier,
+      return ctlRow(c.handle || '@' + c.number, (c.channel ? 'in ' + chName(c.channel) : 'not in a channel') + (c.muted ? ' · muted' : ''), [tier,
+        ctlButton('Write', 'soft', function () {
+          openArea('');
+          writeAlone(who, c.handle || '@' + c.number);
+        }),
         ctlButton(c.muted ? 'Unmute' : 'Mute', 'plain', function () { ctlSend('Imute ' + who); }),
         ctlButton('Remove', 'plain', function (b) {
           sure(b, {title: 'Remove ' + (c.handle || c.number) + '?', text: 'They\'re not your contact any more.', yes: 'Remove'}, function () {
             ctlSend('Iconnect -' + who);
           });
         })]);
-    }), 'None yet. In a channel, Connect beside someone asks them.');
+    }), 'None yet. In a channel, tap someone\'s name, then Connect.');
     if (ctl.asked.length) {
       group(into, 'Waiting for them', ctl.asked.map(function (q) { return ctlRow(named(q), 'you asked to be their contact'); }));
     }
@@ -2495,6 +3275,11 @@
     field.setAttribute('aria-label', 'A username or number');
     field.maxLength = 40;
     field.autocomplete = 'off';
+    // a link brought them (?add=): that name, waiting to be sent
+    if (addPrefill) {
+      field.value = addPrefill;
+      addPrefill = '';
+    }
     const tier = tierPick('contact', 'What they are to you');
     const go = ctlButton('Connect', '', function () {});
     go.type = 'submit';
@@ -2570,12 +3355,14 @@
       ctlSwitch('Strangers can ask to be your contact', ctl.requestsFrom === 'all', function (on) { ctlSend(on ? '*all' : '*nobody'); }),
       ctlSwitch('Others\' AI can read your messages', ctl.bot, function (on) { ctlSend(on ? 'Ibot on' : 'Ibot off'); })
     ]);
+    // discoveries: here with the rest
+    drawDiscoveries(into);
     const muted = ctl.muted.map(function (m) {
       return ctlRow(m.label, 'muted everywhere', [ctlButton('Unmute', 'plain', function () { ctlSend('Imute ' + m.who); })]);
     }).concat(ctl.seats.map(function (s) {
-      return ctlRow(s.seat + ' in #' + s.channel, 'muted in that channel', [ctlButton('Unmute', 'plain', function () { ctlSend('Imute ' + s.seat + ' ' + s.channel); })]);
+      return ctlRow(s.seat + ' in ' + chName(s.channel), 'muted in that channel', [ctlButton('Unmute', 'plain', function () { ctlSend('Imute ' + s.seat + ' ' + s.channel); })]);
     }), ctl.groups.map(function (g) {
-      return ctlRow('#' + g, 'a group, muted', [ctlButton('Unmute', 'plain', function () { ctlSend('Imute #' + g); })]);
+      return ctlRow(chName(g), 'a group, muted', [ctlButton('Unmute', 'plain', function () { ctlSend('Imute #' + g); })]);
     }));
     group(into, 'Muted', muted, 'Nobody. They never know.');
     group(into, 'Blocked', ctl.blocked.map(function (b) {
@@ -2585,6 +3372,8 @@
       sure(b, {title: 'Sign every browser out?', text: 'This one too. Your apps stay as they are.', yes: 'Sign out'}, function () { ctlSend('Iweb off'); });
     })])]);
   }
+
+  room.insertBefore(bar, driftBox || byId('chat-log'));
 
   tools.addEventListener('click', function (event) {
     const b = event.target.closest ? event.target.closest('[data-ctl]') : null;
@@ -2700,10 +3489,17 @@
   function signedOut(text, elsewhere) {
     if (driftBox) {
       driftBox.hidden = true;
+      tucked = false;
+      driftBox.classList.remove('tucked');
+      driftBox.style.maxHeight = '';
     }
     if (area) {
       openArea('');
     }
+    closePerson();
+    mode('');
+    wherePick(false);
+    bar.hidden = true;
     ctl = null;
     if (elsewhere) {
       session = null;
