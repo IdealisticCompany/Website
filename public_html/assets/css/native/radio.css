@@ -240,7 +240,8 @@ html[data-os="mac"] .radio-mini .presets.small .preset[aria-pressed="true"] { ba
    bar along the foot, the art and what's on at the start, the buttons in the middle, play the accent's circle ---------- */
 html[data-os="windows"] .tuner { overflow: hidden; border-radius: 8px; background: var(--surface); box-shadow: var(--card-line); -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); }
 html[data-os="windows"] .tuner .presets { order: 0; margin: 0; padding: 12px 8px 8px; }
-html[data-os="windows"] .tuner-now { order: 1; flex-wrap: nowrap; padding: 30px 16px 14px; background: var(--glass); box-shadow: 0 -1px 0 var(--sep); }
+html[data-os="windows"] .tuner-now { order: 1; flex-wrap: nowrap; padding: 30px 16px 14px; background: var(--w-flyout, var(--glass)); color: inherit; box-shadow: 0 -1px 0 var(--sep); }
+/* the bar's own colour, light or dark with the look: windows 10's glass is its dark taskbar, under black words */
 html[data-os="windows"] .tuner-now:before { width: 52px; height: 52px; margin-right: 12px; border-radius: 4px; }
 html[data-os="windows"] .tuner-now:after { content: ""; flex: 1 1 0px; }
 html[data-os="windows"] .tuner-station { font-size: 12px; color: var(--label2); }
