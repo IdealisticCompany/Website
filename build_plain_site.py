@@ -4903,4 +4903,4 @@ _new = {h: t for h, t in SPEECH.items() if h not in _sent}
 _chars = sum(len(t) for t in _new.values())
 print(f"read aloud: {len(SPEECH)} paragraphs, {len(_new)} new ({_chars:,} characters): "
       f"${_chars / 1000 * SPEECH_PRICE:.2f} a voice, ${_chars / 1000 * SPEECH_PRICE * len(SPEECH_VOICES):.2f} for our "
-      f"{len(SPEECH_VOICES)}, ${_chars / 1000 * SPEECH_PRICE * 40:.2f} for all 40")
+      f"{len(SPEECH_VOICES)}")
