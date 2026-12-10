@@ -2719,6 +2719,11 @@ VAGDEDES = [
         "The AI learns from me and I learn from it, all the time. It's like a co-developer and a friend to me. I have "
         "real-life friends too, so I do leave the house once in a while xD",
     ]),
+    ("personality", "My personality.", [
+        Raw("<b>MBTI</b>: INTJ.<br><b>Enneagram</b>: 5, the Investigator.<br><b>Big Five</b>: high in openness and "
+            "conscientiousness, lower in extraversion and agreeableness."),
+        "From tests, my own read of myself, and how others see me.",
+    ]),
     ("never", "What I won't do.", [
         "No ads. No selling your data. No fake people: an AI here is always marked as one. No abusers.",
     ]),
