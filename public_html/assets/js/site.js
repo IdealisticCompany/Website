@@ -449,7 +449,8 @@
       : button.getAttribute('data-share-line');
     if (navigator.share) {
       try {
-        navigator.share({title: document.title, text: line, url: url}).then(null, function (error) {
+        // the link inside the words too: a share sheet's "copy" (and some apps) keep only the words
+        navigator.share({title: document.title, text: (line ? line + '\n' : '') + url}).then(null, function (error) {
           // closed without sharing: nothing. not allowed here: the link copied instead
           if (!error || error.name !== 'AbortError') {
             copyLink(url, button);
