@@ -40,6 +40,11 @@
     window.dispatchEvent(new Event('idealistic-account'));
   }
 
+  // this browser and device (site.js), with every sign-in: kept as evidence if the rules are broken (see privacy)
+  function device() {
+    return window.idealisticDevice ? window.idealisticDevice() : undefined;
+  }
+
   function post(path, body) {
     return fetch(api + path, {
       method: 'POST',
@@ -158,7 +163,7 @@
       emailInput.focus();
       return;
     }
-    post('/web/code', {email: email, captcha: answer || undefined}).then(function (r) {
+    post('/web/code', {email: email, captcha: answer || undefined, device: device()}).then(function (r) {
       if (r.status === 200) {
         emailInput.hidden = true;
         codeInput.hidden = false;
@@ -195,7 +200,7 @@
     }
     checking = true;
     codeInput.value = '';
-    post('/web/session', {email: email, code: code, label: label(), captcha: answer || undefined}).then(function (r) {
+    post('/web/session', {email: email, code: code, label: label(), captcha: answer || undefined, device: device()}).then(function (r) {
       checking = false;
 
       if (r.status === 200) {
@@ -263,7 +268,7 @@
 
   // no email: an account right away, deleted after 24 hours unless an email comes
   function startGuest(answer) {
-    post('/web/guest', {label: label(), captcha: answer || undefined}).then(function (r) {
+    post('/web/guest', {label: label(), captcha: answer || undefined, device: device()}).then(function (r) {
       if (r.status === 200) {
         keep({inbox: r.data.inbox, token: r.data.token, email: ''});
         signStatus.textContent = '';
@@ -1116,7 +1121,7 @@
       tell(PROVIDER_SAYS[q[2]] || PROVIDER_SAYS.again, q[2]);
       return true;
     }
-    post('/web/oauth', {code: q[2]}).then(function (r) {
+    post('/web/oauth', {code: q[2], device: device()}).then(function (r) {
       if (r.status === 200) {
         keep({inbox: r.data.inbox, token: r.data.token, email: r.data.email});
         enter();
