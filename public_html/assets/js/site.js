@@ -1,3 +1,41 @@
+// opened as the installed app: any of the app's window styles (with our own title bar it isn't "standalone"),
+// or the iphone's home screen. once seen, this browser remembers it has the app (a tab can't tell otherwise)
+window.idealisticApp = function () {
+  var modes = ['standalone', 'window-controls-overlay', 'minimal-ui', 'fullscreen'];
+  for (var i = 0; i < modes.length; i++) {
+    if (window.matchMedia && window.matchMedia('(display-mode: ' + modes[i] + ')').matches) {
+      return true;
+    }
+  }
+  return window.navigator.standalone === true;
+};
+window.idealisticHasApp = function () {
+  try {
+    return window.idealisticApp() || window.localStorage.getItem('idealistic-app') === '1';
+  } catch (e) {
+    return window.idealisticApp();
+  }
+};
+(function () {
+  function mark() {
+    try { window.localStorage.setItem('idealistic-app', '1'); } catch (e) {}
+  }
+  if (window.idealisticApp()) {
+    mark();
+  }
+  if (window.addEventListener) {
+    window.addEventListener('appinstalled', mark);
+  }
+  // chrome and edge can say so from a tab too (the manifest names itself)
+  if (navigator.getInstalledRelatedApps) {
+    navigator.getInstalledRelatedApps().then(function (apps) {
+      if (apps && apps.length) {
+        mark();
+      }
+    }, function () {});
+  }
+})();
+
 // every page: the ⓘ explanations, one faq answer at a time, and the keys that change the page
 // written the old way (var, no arrow functions) so it runs in internet explorer 11 too, like the stylesheet
 (function () {
@@ -2164,8 +2202,7 @@
     // ---------- notifications on this browser, from the bell ----------
     var ua = navigator.userAgent;
     var apple = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-    var homeScreen = window.navigator.standalone === true ||
-      Boolean(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    var homeScreen = window.idealisticApp ? window.idealisticApp() : window.navigator.standalone === true;
     var canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && Boolean(window.fetch);
     var button = document.getElementById('bell-push');
 

@@ -30,7 +30,7 @@
       : /Safari/.test(ua) ? 'Safari' : 'Browser';
   const label = browser + ' on ' + device;
   const apple = device === 'iPhone' || device === 'iPad';
-  const homeScreen = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+  const homeScreen = window.idealisticApp ? window.idealisticApp() : window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
   const canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 
   pair.textContent = label;

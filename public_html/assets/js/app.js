@@ -16,7 +16,10 @@
   var ua = navigator.userAgent;
   var ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   var ios = ipad || /iPhone|iPod/.test(ua);
-  var installed = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  // open as the app now (any of its window styles), or this browser has it installed (site.js remembers, and chrome
+  // and edge can tell from a tab)
+  var appNow = window.idealisticApp ? window.idealisticApp() : (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var installed = window.idealisticHasApp ? window.idealisticHasApp() : appNow;
   var STORE = 'doremi-web';
   var LATEST = 4294967295; // the newest message number there can be: asks for nothing old
   var fixes = {}; // what Fix it does: a problem's key, and how
@@ -265,16 +268,25 @@
   function notifications(mine) {
     var canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 
-    if (installed) {
+    if (ios ? appNow : installed) {
       set('home', 'up', 'Yes');
     } else if (ios) {
       // apple's websites send notifications only from the home screen
       set('home', 'down', 'Not on the Home Screen');
     } else {
       set('home', 'warn', 'Not installed yet');
+      // chrome and edge can tell from a tab, a moment later
+      if (navigator.getInstalledRelatedApps) {
+        navigator.getInstalledRelatedApps().then(function (apps) {
+          if (mine === round && apps && apps.length) {
+            installed = true;
+            set('home', 'up', 'Yes');
+          }
+        }, function () {});
+      }
     }
     if (!('Notification' in window)) {
-      set('notify', ios && !installed ? 'warn' : 'down', ios && !installed ? 'From the Home Screen' : 'Not in this browser');
+      set('notify', ios && !appNow ? 'warn' : 'down', ios && !appNow ? 'From the Home Screen' : 'Not in this browser');
       set('push', 'off', '—');
       return;
     }

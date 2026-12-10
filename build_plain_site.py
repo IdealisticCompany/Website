@@ -1913,7 +1913,8 @@ SYSTEM_DETECT = """(function () {
     era = /Ubuntu/.test(u) ? 'ubuntu' : /Fedora/.test(u) ? 'fedora' : /Mint/.test(u) ? 'mint' : /Konqueror|Falkon/.test(u) ? 'kde' : 'gnome';
   }
   if (store && store.getItem('idealistic-era') && !own && /^(android|oneui|harmony|mac|windows)/.test(era)) era = store.getItem('idealistic-era');
-  app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  // the installed app, in any of its window styles (with our own title bar it isn't "standalone")
+  app = navigator.standalone === true || (!!window.matchMedia && ['standalone', 'window-controls-overlay', 'minimal-ui', 'fullscreen'].some(function (m) { return matchMedia('(display-mode: ' + m + ')').matches; }));
   // foldables: a phone on its cover screen, a tablet open. said again whenever it folds or unfolds. half folded, the
   // browser says where the fold runs: side by side (a book) or one above the other (a laptop on a table)
   var FOLDS = /SM-F[79]\d\d|Fold|Flip|razr|Mate X|Magic V|Find N|CPH2551|CPH2671/i, folding = FOLDS.test(u), fold = '';
