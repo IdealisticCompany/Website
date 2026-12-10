@@ -1070,6 +1070,46 @@
 
   window.idealisticDevice = device;
 
+  // an account without an email, signed out on this browser: remembered here until it's deleted, so whoever signed
+  // out can continue where they left off (the chat's sign-in and the account page offer it). never sent anywhere
+  // until they continue
+  const RESUME = 'doremi-web-resume';
+
+  function resumeGet() {
+    try {
+      const r = JSON.parse(localStorage.getItem(RESUME) || 'null');
+
+      if (r && r.inbox && r.token && r.until > Date.now()) {
+        return r;
+      }
+      localStorage.removeItem(RESUME);
+    } catch (error) {
+      // nothing kept
+    }
+    return null;
+  }
+
+  window.idealisticResume = {
+    get: resumeGet,
+    keep: function (s) {
+      try {
+        localStorage.setItem(RESUME, JSON.stringify({inbox: s.inbox, token: s.token, until: s.expires}));
+      } catch (error) {
+        // not kept: signing out is signing out
+      }
+    },
+    take: function () {
+      const r = resumeGet();
+
+      try {
+        localStorage.removeItem(RESUME);
+      } catch (error) {
+        // gone anyway
+      }
+      return r;
+    }
+  };
+
   window.idealistic = {
     submit: submit,
     alert: sysAlert,

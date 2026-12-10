@@ -3642,7 +3642,8 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
        ("cookies", "Cookies and your browser", [
           "Our websites keep the doremi.chat examples they show in your browser’s storage, and, for one visit, your "
           "country, for prices. That stays on your device. When you sign in to the chat on the web, your browser also keeps your sign-in there (a random key, "
-          "never your email’s code) until you sign out, or for 30 days without use. Signing in with Google, Microsoft, Apple or Discord sets one cookie for 10 minutes, to "
+          "never your email’s code) until you sign out, or for 30 days without use. Signing out of an account without an email "
+          "keeps that key until the account is deleted, so you can continue where you left off; Forget it, on your account page, removes it. Signing in with Google, Microsoft, Apple or Discord sets one cookie for 10 minutes, to "
           "check it’s you coming back from them. We use no tracking or advertising cookies. Cloudflare may set cookies needed for security, and the "
           "spam check on our forms (Cloudflare Turnstile) looks at your browser to tell people from bots.",
       ]),
@@ -4492,6 +4493,8 @@ sign_box = f"""<span class="title">Sign in</span>
 {sign_with}
 <p class="muted small" id="you-sign-status" role="status"></p>"""
 guest_box = f"""<span class="title">Or without an email</span>
+<div id="you-resume" hidden><p><b>Continue where you left off</b><br><span class="muted small" id="you-resume-when"></span></p>
+{action("Continue", "solid", "s", None, ' id="you-resume-go"')} {action("Forget it", "soft", "s", None, ' id="you-resume-forget"')}<div class="sp-16"></div></div>
 <p class="muted small">An account right away, deleted after 24 hours with everything in it. Add your email any time before then to keep it.</p>
 {action("Start without an email", "page", "s", None, ' id="you-guest"')}"""
 email_box = f"""<span class="title">Your email</span>
@@ -4517,7 +4520,7 @@ email_box = f"""<span class="title">Your email</span>
 browser_box = f"""<span class="title">This browser</span>
 <p class="muted small">Signed in here. Your chat is one click away.</p>
 {pill("Open the chat", "/doremi.chat/#chat", "solid", "s", "doremi")} {action("Sign out", "soft", "s", "out", ' id="you-out"')}
-<div id="you-out-confirm" hidden><div class="sp-10"></div><b>Sign out of this browser?</b> <span class="muted small">Your chat stays as it is.</span><div class="sp-8"></div>{action("Sign out", "solid", "s", None, ' id="you-out-yes"')} {action("Stay", "page", "s", None, ' id="you-out-no"')}</div>"""
+<div id="you-out-confirm" hidden><div class="sp-10"></div><b>Sign out of this browser?</b> <span class="muted small" id="you-out-note">Your chat stays as it is.</span><div class="sp-8"></div>{action("Sign out", "solid", "s", None, ' id="you-out-yes"')} {action("Stay", "page", "s", None, ' id="you-out-no"')}</div>"""
 
 # ---------- notifications: how to turn them on, device by device, for when the bell can't simply do it ----------
 # the harder cases, each its own page below

@@ -368,6 +368,11 @@
         keep(session);
       }
       countdown(r.data.email ? 0 : r.data.expires);
+      // when it's deleted without an email: said when signing out, and how long this browser can come back to it
+      if (session.expires !== (r.data.email ? 0 : r.data.expires || 0)) {
+        session.expires = r.data.email ? 0 : r.data.expires || 0;
+        keep(session);
+      }
       fillLists(r.data);
       showName(r.data);
       showStanding(r.data.standing);
@@ -436,6 +441,10 @@
   const outConfirm = $('you-out-confirm');
 
   $('you-out').addEventListener('click', function () {
+    // without an email: when it's deleted, and that this browser keeps it till then
+    $('you-out-note').textContent = session && !session.email && session.expires > Date.now()
+      ? 'Without an email, this account is deleted on ' + when(session.expires) + '. Until then, this browser remembers it, so you can continue where you left off.'
+      : 'Your chat stays as it is.';
     outConfirm.hidden = !outConfirm.hidden;
   });
   $('you-out-no').addEventListener('click', function () {
@@ -451,10 +460,51 @@
       } catch (error) {
         // none
       }
-      post('/web/out', {inbox: session.inbox, token: session.token, device: device}).catch(function () {});
+      const kept = !session.email && session.expires > Date.now();
+
+      post('/web/out', {inbox: session.inbox, token: session.token, device: device, keep: kept || undefined}).catch(function () {});
+
+      if (kept) {
+        window.idealisticResume.keep(session);
+        signedOut('Signed out. This browser remembers the account until ' + when(session.expires) + '.');
+        showResume();
+        return;
+      }
     }
     signedOut('Signed out.');
   });
+
+  // ---------- continuing an account without an email, signed out on this browser ----------
+
+  function showResume() {
+    const r = window.idealisticResume.get();
+
+    $('you-resume').hidden = !r || Boolean(session);
+    if (r) {
+      $('you-resume-when').textContent = 'Deleted on ' + when(r.until) + ', unless you add your email.';
+    }
+  }
+
+  $('you-resume-go').addEventListener('click', function () {
+    const r = window.idealisticResume.take();
+
+    if (r) {
+      keep({inbox: r.inbox, token: r.token, email: '', expires: r.until});
+      signStatus.textContent = '';
+      $('you-resume').hidden = true;
+      enter();
+    }
+  });
+  $('you-resume-forget').addEventListener('click', function () {
+    const r = window.idealisticResume.take();
+
+    // forgotten here: signed out for good too
+    if (r) {
+      post('/web/out', {inbox: r.inbox, token: r.token}).catch(function () {});
+    }
+    showResume();
+  });
+  showResume();
 
   // ---------- your username ----------
 

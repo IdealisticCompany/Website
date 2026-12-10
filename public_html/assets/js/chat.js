@@ -517,8 +517,28 @@
 
   const guestButton = byId('chat-guest');
   guestButton.addEventListener('click', function () {
+    // an account without an email this browser signed out of: back to it, the same chat (site.js keeps it)
+    const r = window.idealisticResume && window.idealisticResume.take();
+
+    if (r) {
+      keep({inbox: r.inbox, token: r.token, email: ''});
+      signSay('');
+      thread.textContent = '';
+      enter();
+      select('chat', true);
+      guestLabel();
+      return;
+    }
     startGuest('');
   });
+
+  // and while there's one to come back to, the button says so
+  function guestLabel() {
+    const back = window.idealisticResume && window.idealisticResume.get();
+
+    guestButton.lastChild.textContent = back ? 'Continue where you left off' : 'Start without an email';
+  }
+  guestLabel();
 
   // "start without an email" only while nothing's typed: typing an email is the other way in. it comes back once
   // the box is empty again
