@@ -1027,7 +1027,7 @@
     row.appendChild(line);
   }
 
-  // a command (Ijoin, Iadd re, I alone, #jazz, @re hi...) isn't something to share
+  // a command (Iconnect re, Imute #jazz42, I alone, #jazz, @re hi...) isn't something to share
   function isCommand(t) {
     t = t.trim();
     if (/^[\/#@!*&%$.]/.test(t) || t === 'I') {
@@ -1150,7 +1150,7 @@
     });
   }
 
-  // ---------- a link with ?add= brought them: Iadd and that name waits in the box once they're signed in, for them
+  // ---------- a link with ?add= brought them: Iconnect and that name waits in the box once they're signed in, for them
   // to send. never sent by itself ----------
   const addParam = /[?&]add=([a-z0-9-]{1,63})(?:[&#]|$)/.exec(location.search);
   try {
@@ -1172,7 +1172,7 @@
     if (!name || !session || field.value) {
       return;
     }
-    field.value = 'Iadd ' + name;
+    field.value = 'Iconnect ' + name;
     suggest();
     buttons();
   }
@@ -1642,13 +1642,12 @@
   // command. a regular message gets none ("I love jazz" neither). the channels, contacts and requests come with the
   // backend's answers (hints)
 
-  // the 10 commands (I alone is the tenth): what follows each says what it does
+  // the commands (and I alone): what follows each says what it does. joining is replying now: Ijoin isn't taught
   const COMMANDS = [
-    ['join', 'Your channels, join one, or - to leave'],
-    ['add', 'Ask a seat or someone to be your contact, or - to say no'],
+    ['connect', 'Ask someone to be your contact, and how close (friend, family, work…), or - to say no'],
     ['name', 'Where your rented names lead: Iname alice.needs.mom and a link'],
     ['profile', 'Your profile link, or on / off to show your interests on it'],
-    ['mute', 'Who you muted or blocked, or mute someone'],
+    ['mute', 'Who you muted or blocked, mute someone, or #a channel to stop its messages'],
     ['discover', 'Your discoveries: new, save, back or reset'],
     ['switch', 'Your accounts, or write as another one here'],
     ['bot', 'AI helper: ask it anything, only you see it'],
@@ -1802,8 +1801,6 @@
     });
     byId('tour-count').textContent = t.note + ' · ' + (t.at + 1) + ' of ' + t.of;
     tourCard.querySelectorAll('[data-ch]').forEach(function (c) { c.textContent = t.channel || 'jazz42'; });
-    // a step that only works outside a channel, while in one: step out first
-    tourCard.querySelector('.tour-out').hidden = !(step.hasAttribute('data-outside') && inChannel());
     const was = tourCard.hidden;
     tourCard.hidden = false;
 
@@ -1951,10 +1948,6 @@
       (c.current ? ' · here now' : '');
   }
 
-  // in a channel now: Ijoin - leaves it, Ijoin shows who's in it
-  const inChannel = function () {
-    return hints.channels.some(function (c) { return c.current; });
-  };
   // a contact's username, without the @ it may come with
   const handleOf = function (c) {
     return String(c.handle).replace(/^@/, '');
@@ -1964,9 +1957,9 @@
     const here = hints.channels.some(function (c) { return c.current && c.name === q.channel; });
     return q.seat + (q.channel && !here ? ' ' + q.channel : '');
   };
-  // Iadd re accepts a request, like asking back
+  // Iconnect re accepts a request, like asking back
   const acceptHints = function () {
-    return hints.requests.map(function (q) { return {text: 'Iadd ' + requestSeat(q), about: 'asked to be your contact: accept', whole: true}; });
+    return hints.requests.map(function (q) { return {text: 'Iconnect ' + requestSeat(q), about: 'asked to be your contact: accept', whole: true}; });
   };
   // outside a channel, * says whether strangers can ask to be your contact, and changes it
   const REQUESTS = [
@@ -1987,17 +1980,13 @@
       return hints.contacts.map(function (c) { return {text: handleOf(c), about: what}; });
     };
     switch (cmd) {
-      case 'join':
-        return hints.channels.map(function (c) { return {text: c.name, about: people(c)}; })
-          .concat(inChannel() ? [{text: '-', about: 'leave this channel'}] : [],
-            hints.channels.map(function (c) { return {text: '-' + c.name, about: c.current ? 'leave it, here now' : 'leave it, from here'}; }));
-      case 'add':
+      case 'connect':
         return hints.requests.map(function (q) { return {text: requestSeat(q), about: 'asked to be your contact: accept'}; })
-          .concat(contacts('a contact'),
+          .concat(hints.contacts.map(function (c) { return {text: handleOf(c) + ' friend', about: 'a contact: say how close (friend, close friend, family, trusted, work)'}; }),
             hints.requests.map(function (q) { return {text: '-' + requestSeat(q), about: 'asked to be your contact: decline'}; }),
             hints.contacts.map(function (c) { return {text: '-' + handleOf(c), about: 'remove this contact'}; }));
       case 'mute':
-        return contacts('mute or unmute, everywhere').concat(hints.contacts.map(function (c) {
+        return hints.channels.map(function (c) { return {text: '#' + c.name, about: 'stop this channel\'s messages, or bring them back'}; }).concat(contacts('mute or unmute, everywhere'), hints.contacts.map(function (c) {
           return {text: handleOf(c) + ' block', about: 'block or unblock'};
         }));
       case 'discover':
@@ -2034,7 +2023,6 @@
 
   // a whole command typed (Ijoin): what it does alone, then what it can take
   const FORMS = {
-    join: 'Your channels, and who\'s in this one',
     mute: 'Who you muted or blocked',
     name: 'Your names on our domains',
     profile: 'Your profile link',
@@ -2059,7 +2047,7 @@
 
   // nothing typed yet: where to start
   const STARTERS = [
-    {text: 'Ijoin', about: 'Your channels, and who\'s here', open: true},
+    {text: 'Iconnect', about: 'Ask someone to be your contact', open: true},
     {text: 'I', about: 'Your contacts, and every command', open: true},
     {text: 'Ibot', about: 'Ask the AI helper', whole: true},
     {text: 'Ihelp', about: 'Every command', whole: true},
@@ -2441,8 +2429,9 @@
       if (!c.current) {
         acts.push(ctlButton('Open', 'soft', function () { ctlSend('Ijoin ' + c.name); }));
       }
-      acts.push(ctlButton('Leave', 'plain', function (b) {
-        sure(b, {title: 'Leave #' + c.name + '?', text: 'Its messages stop coming.', yes: 'Leave'}, function () { ctlSend('Ijoin -' + c.name); });
+      // done with a channel? move on, or mute it: its messages stop coming (Imute #name again brings them back)
+      acts.push(ctlButton('Mute', 'plain', function (b) {
+        sure(b, {title: 'Mute #' + c.name + '?', text: 'Its messages stop coming. Muting it again brings them back.', yes: 'Mute'}, function () { ctlSend('Imute #' + c.name); });
       }));
       rows.push(ctlRow('#' + c.name, people(Object.assign({}, c, {people: c.count})), acts));
       if (!showing) {
