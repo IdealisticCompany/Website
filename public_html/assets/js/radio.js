@@ -464,7 +464,7 @@
     if (!there(mini)) {
       mini = null;
     }
-    title = note || (!tuned ? 'Six stations, always on.' : blocked ? 'Tap play to keep listening.' : !on ? 'Paused.'
+    title = note || (!tuned ? 'Seven stations, always on.' : blocked ? 'Tap play to keep listening.' : !on ? 'Paused.'
       : playing ? playing.title : tuned.name + ', ' + tuned.freq);
     // the station's colour, for the looks that tint the player with it (native/radio.css)
     if (root.style.setProperty) {
@@ -549,7 +549,7 @@
     }
   }
 
-  // the little player's six stations, shown or not
+  // the little player's stations, shown or not
   function picking(open) {
     $('radio-presets').hidden = !open;
     $('radio-pick').setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -637,7 +637,7 @@
         return;
       }
       if (id === 'radio-play') {
-        // nothing picked yet: the six to pick from
+        // nothing picked yet: the stations to pick from
         if (!tuned && there(mini)) {
           picking(true);
         } else {

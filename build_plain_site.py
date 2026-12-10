@@ -1536,16 +1536,16 @@ a.link-row, a.link-row:visited {{ color: #0a0a0a; }}
 .credits ol {{ margin: 0; padding-left: 22px; }}
 .credits li {{ margin: 0 0 6px; }}
 .credits summary .station-dot, .station-dot {{ display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; }}
-/* the six stations' buttons, like a car radio's: its number on its colour, its name under it; the one on, lit */
+/* the stations' buttons, like a car radio's: its number on its colour, its name under it; the one on, lit */
 .presets {{ display: flex; flex-wrap: wrap; margin: 0 -4px 14px; }}
-.preset {{ -ms-flex: 1 1 15%; flex: 1 1 15%; min-width: 88px; margin: 0 4px 8px; padding: 6px 6px 7px; border: 0; border-radius: {R_M}px; font: inherit; color: #f5f5f7; text-align: center; cursor: pointer; background: #2a2a31; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.4); transition: background-color 0.15s ease; }}
+.preset {{ -ms-flex: 1 1 11%; flex: 1 1 11%; min-width: 88px; margin: 0 4px 8px; padding: 6px 6px 7px; border: 0; border-radius: {R_M}px; font: inherit; color: #f5f5f7; text-align: center; cursor: pointer; background: #2a2a31; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.4); transition: background-color 0.15s ease; }}
 .preset:hover {{ background: #34343c; }}
 .preset[aria-pressed="true"] {{ background: #f5f5f7; color: #111114; }}
 .preset-freq {{ display: block; padding: 5px 0; border-radius: 8px; color: #ffffff; font-size: 16px; font-weight: 800; line-height: 20px; }}
 .preset-name {{ display: block; margin-top: 5px; overflow: hidden; font-size: 12px; font-weight: 700; line-height: 15px; white-space: nowrap; text-overflow: ellipsis; }}
-@media (max-width: 599px) {{ .preset {{ -ms-flex: 1 1 26%; flex: 1 1 26%; }} }}
+@media (max-width: 599px) {{ .preset {{ -ms-flex: 1 1 26%; flex: 1 1 26%; max-width: calc(33.333% - 8px); }} }}
 /* the chat's little player, above where you write: the station, what's on, play or pause, the next one; a tap on the
-   station shows all six */
+   station shows them all */
 .radio-mini {{ margin: 0 0 8px; padding: 6px; border-radius: 16px; background: #dbdbdb; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }}
 .radio-mini[hidden] {{ display: none; }}
 .radio-mini-row {{ display: flex; align-items: center; }}
@@ -1554,7 +1554,7 @@ a.link-row, a.link-row:visited {{ color: #0a0a0a; }}
 .radio-chip svg {{ display: block; width: 22px; height: 22px; margin: 9px auto; }}
 .radio-presets {{ margin: 8px 0 2px; }}
 .radio-presets .presets {{ margin-bottom: 4px; }}
-.presets.small .preset {{ -ms-flex: 1 1 12%; flex: 1 1 12%; min-width: 44px; margin: 0 3px 6px; padding: 3px; background: transparent; box-shadow: none; }}
+.presets.small .preset {{ -ms-flex: 1 1 12%; flex: 1 1 12%; min-width: 44px; max-width: calc(16.667% - 6px); margin: 0 3px 6px; padding: 3px; background: transparent; box-shadow: none; }}
 .presets.small .preset[aria-pressed="true"] {{ background: #0a0a0a; }}
 .presets.small .preset-freq {{ font-size: 13px; }}
 .radio-more {{ display: inline-block; margin: 0 0 2px 4px; }}
@@ -2068,11 +2068,11 @@ def wrappable(text):
 # or said got it (site.js keeps which, on this browser). signed in, the bell is doremi.chat's notifications (chat.js)
 BELL_NOTES = {"doremi": "Meet people who love what you love.", "keeper": "For owners and admins: keeps your groups on their topic.", "sheer": "Coming soon.",
               "club": "Seven characters. One price, or none.", "shop": "A name of your own.", "news": "Straight from us.",
-              "faq": "Questions and answers.", "ai": "In our products.", "radio": "Six stations, always on.", "click": "Make ripples.",
+              "faq": "Questions and answers.", "ai": "In our products.", "radio": "Seven stations, always on.", "click": "Make ripples.",
               "app": "Is it working? For everyone, and on this device."}
 # each place's version: a whole number from 0, raised by one whenever something's new there. everyone who saw an
 # older one gets its note again (site.js, by cookie, and with the account when signed in). 32 bits at most
-BELL_VERSIONS = {"doremi": 0, "keeper": 0, "sheer": 0, "club": 0, "shop": 0, "news": 0, "faq": 0, "ai": 0, "radio": 0, "click": 0, "app": 0}
+BELL_VERSIONS = {"doremi": 0, "keeper": 0, "sheer": 0, "club": 0, "shop": 0, "news": 0, "faq": 0, "ai": 0, "radio": 1, "click": 0, "app": 0}
 assert all(isinstance(v, int) and 0 <= v <= 0xFFFFFFFF for v in BELL_VERSIONS.values())
 
 
@@ -2450,7 +2450,7 @@ RADIO_SRC = "/assets/radio.json?v=" + __import__("hashlib").sha256((ROOT / "asse
 RADIO_LOW, RADIO_HIGH = 88.0, 108.0
 
 
-# the six, side by side like a car radio's buttons: one tap tunes in (on the chat's little player, just their numbers)
+# the stations, side by side like a car radio's buttons: one tap tunes in (on the chat's little player, just their numbers)
 def presets(small=False):
     keys = "".join(f'<button type="button" class="preset" data-station="{s["id"]}" aria-pressed="false" aria-label="{e(s["name"])} {s["freq"]}" '
                    f'title="{e(s["name"])} {s["freq"]}"><span class="preset-freq" style="background: {s["colour"]}">{s["freq"]}</span>'
@@ -2458,7 +2458,7 @@ def presets(small=False):
     return f'<div class="presets{" small" if small else ""}" role="group" aria-label="Stations">{keys}</div>'
 
 
-# the radio's little player: the station on, what's playing, and a tap on it shows all six to switch to (radio.js). on
+# the radio's little player: the station on, what's playing, and a tap on it shows them all to switch to (radio.js). on
 # the chat, there as you write, always. on every other page but the radio's own, once a station's been picked: just
 # above the tab bar on phones, in the sidebar on tablets and computers, at the bottom of the screen where there's
 # neither (radio.js puts it there). the room under the page keeps the end of it from going under the player
@@ -2700,8 +2700,8 @@ tuner = f"""<div class="tuner" id="radio" data-src="{RADIO_SRC}">
 {presets()}
 <div class="tuner-now">
 <div class="tuner-words" aria-live="polite">
-<span class="tuner-station"><span id="radio-name">Pick a station</span> <span id="radio-freq"></span><span class="tuner-live" id="radio-live" hidden>Live</span> {share("what's playing", "Radio: six stations of free music, playing live.", "/radio/", False, ' data-share-station=""')}</span>
-<span class="tuner-title" id="radio-title">Six stations, always on.</span>
+<span class="tuner-station"><span id="radio-name">Pick a station</span> <span id="radio-freq"></span><span class="tuner-live" id="radio-live" hidden>Live</span> {share("what's playing", "Radio: seven stations of free music, playing live.", "/radio/", False, ' data-share-station=""')}</span>
+<span class="tuner-title" id="radio-title">Seven stations, always on.</span>
 <span class="tuner-credit" id="radio-credit">Pick a station to tune in.</span>
 <div class="tuner-bar" aria-hidden="true"><span id="radio-progress"></span></div>
 <span class="tuner-time" id="radio-time"></span>
@@ -2710,10 +2710,10 @@ tuner = f"""<div class="tuner" id="radio" data-src="{RADIO_SRC}">
 </div>
 </div>"""
 page("/radio/", f"Radio | {BRAND}",
-     "Radio: six stations of free music, playing live. Funk and soul, beats, rock, country, house and chill. No ads, no hosts.",
+     "Radio: seven stations of free music, playing live. Funk and soul, beats, rock, country, house, EDM and chill. No ads, no hosts.",
      "radio",
      hero(None, "Radio<br><span>Always on.</span>",
-          "Six stations of free music, playing live: everyone on a station hears the same song at the same moment. "
+          "Seven stations of free music, playing live: everyone on a station hears the same song at the same moment. "
           "No ads, no hosts, a few notes between songs.")
      + tuner
      + grid([station_cell(s) for s in RADIO["stations"]], 340)
@@ -3615,7 +3615,7 @@ STATUS_GROUPS = [
                                                                   ("messenger", "Messenger"), ("instagram", "Instagram"), ("discord", "Discord")]),
     ("doremi.chat", "Meeting people.", [("matching", "Matching people"), ("ai", "Ibot and AI answers")]),
     ("idealistic.chat", "Keeping groups on their topic.", [("telegram", "Telegram groups"), ("gateway", "Discord servers")]),
-    ("Radio", "Six stations.", [("radio", "The music")]),
+    ("Radio", "Seven stations.", [("radio", "The music")]),
     ("Signing in", "With another account.", [("signin-google", "Google"), ("signin-microsoft", "Microsoft"), ("signin-apple", "Apple"),
                                              ("signin-discord", "Discord"), ("signin-telegram", "Telegram")]),
 ]
