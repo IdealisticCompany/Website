@@ -1,0 +1,857 @@
+/* the radio in every look, as that system's own music player would show it: its page (the six stations, what's on,
+   play) and its little player (above the tab bar, in the sidebar, by the chat's box). the plain look keeps the car's
+   set (site.css). radio.js says the station's colour on <html> (--station): the players that take their colour from
+   what's playing take it from there. the newer looks are drawn with their variables (system.css), the older eras
+   plainly, like retro.css, so the browsers of their own day draw them too */
+
+/* ---------- what every look shares: no dial, the station's art, what's on beside it, the buttons under ---------- */
+html[data-os] .tuner, html[data-retro] .tuner { padding: 0; border-radius: 0; color: inherit; background: none; box-shadow: none; }
+html[data-os] .dial, html[data-retro] .dial { display: none; }
+html[data-os] .tuner-now, html[data-retro] .tuner-now { position: relative; display: -webkit-box; display: -ms-flexbox; display: flex; -ms-flex-wrap: wrap; flex-wrap: wrap; -webkit-box-align: center; -ms-flex-align: center; align-items: center; }
+/* the art: the station's colour, waves going out from the middle */
+html[data-os] .tuner-now:before, html[data-retro] .tuner-now:before {
+  content: ""; -ms-flex: none; flex: none; width: 64px; height: 64px; margin-right: 14px; border-radius: 10px;
+  background-color: #8e8e93; background-color: var(--station, #8e8e93);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='1.8' fill='white'/%3E%3Cpath d='M8.6 8.6a4.8 4.8 0 0 0 0 6.8M15.4 8.6a4.8 4.8 0 0 1 0 6.8M5.8 5.8a8.8 8.8 0 0 0 0 12.4M18.2 5.8a8.8 8.8 0 0 1 0 12.4'/%3E%3C/svg%3E"), linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0, rgba(0, 0, 0, 0.22) 100%);
+  background-repeat: no-repeat; background-position: center center; background-size: 58% 58%, 100% 100%;
+}
+html[data-os] .tuner-words, html[data-retro] .tuner-words { -webkit-box-flex: 1; -ms-flex: 1 1 0px; flex: 1 1 0px; min-width: 0; }
+html[data-os] .tuner-station, html[data-retro] .tuner-station { color: inherit; letter-spacing: 0; text-transform: none; }
+html[data-os] .tuner-title, html[data-retro] .tuner-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+html[data-os] .tuner-credit, html[data-retro] .tuner-credit, html[data-os] .tuner-time, html[data-retro] .tuner-time { color: inherit; opacity: 0.7; }
+html[data-os] .tuner a, html[data-os] .tuner a:visited, html[data-retro] .tuner a, html[data-retro] .tuner a:visited { color: inherit; }
+html[data-os] .tuner-time:empty, html[data-retro] .tuner-time:empty { display: none; }
+html[data-os] .tuner-keys, html[data-retro] .tuner-keys { margin: 0; text-align: center; white-space: nowrap; }
+html[data-os] .tuner-keys .round, html[data-retro] .tuner-keys .round { margin: 0 4px; background: transparent; background-image: none; color: inherit; box-shadow: none; }
+/* the stations: every look draws the six its own way, the one on always plain to see */
+html[data-os] .presets, html[data-retro] .presets { margin: 0 -4px; }
+html[data-os] .station-ring, html[data-retro] .station-ring { border-radius: inherit; }
+html[data-os] .card.station, html[data-retro] .card.station { position: relative; }
+/* phones: what's on beside the art, the buttons in a row under them */
+@media (max-width: 599px) {
+  html[data-os] .tuner-now, html[data-retro] .tuner-now { display: -webkit-box; display: -ms-flexbox; display: flex; }
+  html[data-os] .tuner-keys, html[data-retro] .tuner-keys { -ms-flex: 1 1 100%; flex: 1 1 100%; margin: 14px 0 0; }
+}
+
+/* ======================================================================================================================
+   the newer looks: the player first, the stations under it (a music app's now playing, then its stations)
+   ==================================================================================================================== */
+html[data-os] .tuner { display: flex; flex-direction: column; margin: 8px 0 22px; }
+html[data-os] .tuner .presets { order: 2; margin-top: 16px; }
+html[data-os] .tuner-keys .round { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }
+html[data-os] .tuner-keys .round svg { margin: 0; }
+html[data-os] .tuner-bar { height: 4px; margin: 12px 0 6px; border-radius: 999px; background: var(--fill); }
+html[data-os] .tuner-bar span { border-radius: 999px; background: var(--label); }
+html[data-os] .tuner-time { font-variant-numeric: tabular-nums; }
+html[data-os] .station .title, html[data-os] .station-now { color: var(--label); }
+/* the little player: like the box you write in (the chat's is just above it) */
+html[data-os] .radio-mini { background: var(--composer); border-radius: min(var(--r-composer), 18px); box-shadow: inset 0 0 0 1px var(--composer-line); }
+html[data-os] .radio-pick { color: var(--label); background: transparent; box-shadow: none; }
+html[data-os] .radio-mini .radio-chip { color: #ffffff; }
+html[data-os] .radio-mini .presets.small .preset { background: transparent; box-shadow: none; }
+html[data-os] .radio-mini .presets.small .preset[aria-pressed="true"] { background: var(--fill); box-shadow: inset 0 0 0 2px var(--label); }
+/* in a sidebar the six go two rows of three */
+html[data-os] .sys-side .radio-mini .presets.small .preset, html[data-retro] .sys-side .radio-mini .presets.small .preset { -ms-flex: 1 1 26%; flex: 1 1 26%; }
+html[data-os] .radio-mini-words b { color: var(--label2); }
+html[data-os] .radio-mini-words span { color: var(--label); }
+html[data-os] .radio-mini .round { background: transparent; box-shadow: none; color: var(--label); }
+html[data-os] .radio-mini .round:hover { background: var(--fill); }
+/* on the other pages (radio.js puts it there): over the page it floats, clear of the home indicator */
+html[data-os] .radio-mini[data-float]:not([data-at="side"]) { box-shadow: inset 0 0 0 1px var(--composer-line), 0 6px 22px rgba(0, 0, 0, 0.16); }
+html[data-os] .radio-mini[data-at="float"] { bottom: calc(8px + env(safe-area-inset-bottom)); }
+/* above the tab bar it's inside it, where its own blur can't reach the page: solid instead, so nothing shows through */
+html[data-os] .sys-tabs .radio-mini { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ---------- iphone and ipad: apple music. now playing on the song's colour, white over it, the big plain buttons; the
+   stations as its tiles, the one on ringed ---------- */
+html[data-os="ios"] .tuner-now {
+  padding: 18px; border-radius: var(--r-card); color: #ffffff;
+  background: #636366; background: linear-gradient(160deg, color-mix(in srgb, var(--station, #8e8e93) 82%, #ffffff), color-mix(in srgb, var(--station, #8e8e93) 55%, #000000));
+}
+html[data-os="ios"] .tuner-now:before { width: 76px; height: 76px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28); }
+html[data-os="ios"] .tuner-station { font-size: 15px; font-weight: 600; opacity: 0.75; }
+html[data-os="ios"] .tuner-title { margin: 2px 0 1px; font-size: 22px; font-weight: 700; letter-spacing: 0.35px; }
+html[data-os="ios"] .tuner-credit { font-size: 15px; }
+html[data-os="ios"] .tuner-live { color: #ffffff; }
+html[data-os="ios"] .tuner-live:before { background: #ffffff; }
+html[data-os="ios"] .tuner-bar { height: 7px; background: rgba(255, 255, 255, 0.25); }
+html[data-os="ios"] .tuner-bar span { background: rgba(255, 255, 255, 0.85); }
+html[data-os="ios"] .tuner-time { font-size: 12px; font-weight: 600; }
+html[data-os="ios"] .tuner-keys .round { width: 52px; height: 52px; color: #ffffff; }
+html[data-os="ios"] .tuner-keys .round svg { width: 34px; height: 34px; }
+html[data-os="ios"] .tuner-keys .round.solid { width: 68px; height: 68px; }
+html[data-os="ios"] .tuner-keys .round.solid svg { width: 46px; height: 46px; }
+html[data-os="ios"] .tuner-keys .round:active { background: rgba(255, 255, 255, 0.18); }
+/* the tiles in even rows: all six across, or two rows of three on phones */
+html:is([data-os="ios"], [data-os="mac"]) .tuner .presets { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px 12px; margin: 16px 0 0; }
+@media (max-width: 599px) { html:is([data-os="ios"], [data-os="mac"]) .tuner .presets { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+html[data-os="ios"] .tuner .preset, html[data-os="ios"] .tuner .preset:hover { min-width: 0; margin: 0; padding: 0; border-radius: 0; color: var(--label); text-align: left; background: transparent; box-shadow: none; }
+html[data-os="ios"] .tuner .preset-freq {
+  aspect-ratio: 4 / 3; display: flex; align-items: flex-end; padding: 8px 10px; box-sizing: border-box; border-radius: 12px; font-size: 22px; font-weight: 800; letter-spacing: -0.3px;
+  background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.26), rgba(0, 0, 0, 0.18)); transition: box-shadow 0.2s ease;
+}
+html[data-os="ios"] .tuner .preset-name { margin-top: 6px; font-size: 13px; font-weight: 500; }
+html[data-os="ios"] .tuner .preset[aria-pressed="true"] { background: transparent; color: var(--accent); }
+html[data-os="ios"] .tuner .preset[aria-pressed="true"] .preset-freq { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--accent); }
+html[data-os="ios"] .tuner .preset[aria-pressed="true"] .preset-name { font-weight: 600; }
+html[data-os="ios"] .tuner .preset:active .preset-freq { filter: brightness(0.9); }
+html[data-os="ios"] .station-freq { border-radius: 12px; box-shadow: none; }
+/* its little player: the bar over the tab bar (ios 26's), a capsule, the art in it, the plain play and next */
+html[data-os="ios"] .radio-mini { padding: 6px 8px 6px 6px; border-radius: 999px; -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+html[data-os="ios"] .radio-mini .radio-chip { width: 38px; height: 38px; border-radius: 999px; font-size: 11px; line-height: 38px; }
+html[data-os="ios"] .radio-mini .radio-chip svg { margin: 8px auto; }
+html[data-os="ios"] .radio-mini-words b { color: var(--label); font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+html[data-os="ios"] .radio-mini-words span { color: var(--label2); font-size: 13px; }
+html[data-os="ios"] .radio-mini .round svg { width: 24px; height: 24px; margin: 6px auto; }
+html[data-os="ios"] .radio-presets { padding: 0 2px; }
+html[data-os="ios"] .radio-mini .presets.small .preset { border-radius: 999px; }
+html[data-os="ios"] .radio-mini .presets.small .preset-freq { border-radius: 999px; }
+html[data-os="ios"] .radio-mini .presets.small .preset[aria-pressed="true"] { background: transparent; box-shadow: inset 0 0 0 2.5px var(--accent); }
+html[data-os="ios"] .sys-side .radio-mini { border-radius: 22px; }
+/* opened, the six under it: a rounded card, no longer a capsule */
+html[data-os="ios"] .radio-mini:has(.radio-presets:not([hidden])) { border-radius: 26px; }
+
+/* ---------- android: material 3's media player. the card in the station's own tone, the art rounded, play the big
+   rounded square in its colour; the stations as cards that take its tone and round off when they're on ---------- */
+html[data-os="android"] .tuner-now {
+  padding: 16px; border-radius: 28px; color: var(--label);
+  background: var(--fill); background: color-mix(in srgb, var(--station, var(--label2)) 16%, var(--surface));
+}
+html[data-os="android"] .tuner-now:before { width: 72px; height: 72px; border-radius: 16px; }
+html[data-os="android"] .tuner-station { font-size: 14px; font-weight: 500; letter-spacing: 0.1px; color: color-mix(in srgb, var(--station, var(--label2)) 62%, var(--label)); }
+html[data-os="android"] .tuner-title { margin: 2px 0; font-size: 22px; font-weight: 400; line-height: 28px; }
+html[data-os="android"] .tuner-credit { font-size: 14px; opacity: 1; color: var(--label2); }
+html[data-os="android"] .tuner-time { font-size: 12px; font-weight: 500; opacity: 1; color: var(--label2); }
+html[data-os="android"] .tuner-live { color: var(--label); }
+html[data-os="android"] .tuner-bar { height: 6px; margin: 16px 0 6px; overflow: visible; background: color-mix(in srgb, var(--station, var(--label2)) 24%, var(--surface)); }
+html[data-os="android"] .tuner-bar span { position: relative; background: var(--station, var(--accent)); }
+html[data-os="android"] .tuner-bar span:after { content: ""; position: absolute; right: -2px; top: -7px; width: 4px; height: 20px; border-radius: 2px; background: var(--station, var(--accent)); }
+html[data-os="android"] .tuner-keys .round { width: 56px; height: 56px; color: var(--label); }
+html[data-os="android"] .tuner-keys .round svg { width: 28px; height: 28px; }
+html[data-os="android"] .tuner-keys .round:not(.solid):hover { background: color-mix(in srgb, var(--label) 8%, transparent); }
+html[data-os="android"] .tuner-keys .round.solid { width: 88px; height: 64px; margin: 0 8px; border-radius: 20px; color: #ffffff; background: var(--station, var(--accent)); transition: border-radius 0.25s ease; }
+html[data-os="android"] .tuner-keys .round.solid:active { border-radius: 32px; }
+html[data-os="android"] .tuner .presets { margin: 16px -4px 0; }
+html[data-os="android"] .tuner .preset {
+  display: flex; align-items: center; flex: 1 1 30%; min-width: 150px; margin: 0 4px 8px; padding: 8px; border-radius: 16px; text-align: left;
+  color: var(--label); background: var(--surface); box-shadow: none; transition: border-radius 0.25s ease, background-color 0.2s ease;
+}
+html[data-os="android"] .tuner .preset:hover { background: color-mix(in srgb, var(--label) 6%, var(--surface)); }
+html[data-os="android"] .tuner .preset-freq { flex: none; width: 48px; height: 48px; padding: 0; border-radius: 12px; font-size: 13px; font-weight: 500; line-height: 48px; text-align: center; transition: border-radius 0.25s ease; }
+html[data-os="android"] .tuner .preset-name { margin: 0 0 0 12px; font-size: 14px; font-weight: 500; }
+html[data-os="android"] .tuner .preset[aria-pressed="true"] { border-radius: 28px; color: var(--label); background: color-mix(in srgb, var(--station, var(--accent)) 22%, var(--surface)); }
+html[data-os="android"] .tuner .preset[aria-pressed="true"] .preset-freq { border-radius: 24px; }
+html[data-os="android"] .tuner .preset[aria-pressed="true"] .preset-name { font-weight: 700; }
+html[data-os="android"] .station-freq { border-radius: 16px; box-shadow: none; }
+@media (max-width: 599px) { html[data-os="android"] .tuner .preset { flex-basis: 40%; min-width: 0; } }
+/* its little player: a tonal bar, the art a rounded square */
+html[data-os="android"] .radio-mini { padding: 8px; border-radius: 16px; background: var(--fill); box-shadow: none; }
+html[data-os="android"] .sys-tabs .radio-mini { background: var(--fill); }
+html[data-os="android"] .radio-mini .radio-chip { border-radius: 10px; font-weight: 500; }
+html[data-os="android"] .radio-mini-words b { color: var(--label); font-size: 14px; font-weight: 500; letter-spacing: 0.1px; text-transform: none; }
+html[data-os="android"] .radio-mini-words span { color: var(--label2); font-size: 12px; }
+html[data-os="android"] .radio-mini .presets.small .preset { border-radius: 12px; }
+html[data-os="android"] .radio-mini .presets.small .preset[aria-pressed="true"] { background: var(--tonal); box-shadow: inset 0 0 0 2px var(--label); border-radius: 999px; }
+html[data-os="android"] .radio-mini .presets.small .preset[aria-pressed="true"] .preset-freq { border-radius: 999px; }
+/* in the tablets' rail: just the station and play, one under the other */
+html[data-os="android"]:not([data-era="chromeos"]) .sys-side .radio-mini { width: 80px; box-sizing: border-box; padding: 6px 0; }
+html[data-os="android"]:not([data-era="chromeos"]) .sys-side .radio-mini-row { flex-direction: column; }
+html[data-os="android"]:not([data-era="chromeos"]) .sys-side .radio-pick { flex: none; justify-content: center; }
+html[data-os="android"]:not([data-era="chromeos"]) .sys-side .radio-chip { margin: 0; }
+html[data-os="android"]:not([data-era="chromeos"]) .sys-side .radio-mini-words { display: none; }
+html[data-os="android"]:not([data-era="chromeos"]) .sys-side .radio-mini .round { margin: 4px 0 0; }
+
+/* ---------- mac: music's player in its toolbar. the buttons first, then the display: the art at its start, what's on
+   in the middle, how far along a thin line at its foot; the stations under it as its grid, the one on ringed ---------- */
+html[data-os="mac"] .tuner { padding: 10px 12px; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--card-line), var(--card-shadow); }
+html[data-os="mac"] .tuner-now { flex-wrap: nowrap; }
+html[data-os="mac"] .tuner-now:before { display: none; }
+html[data-os="mac"] .tuner-keys { order: -1; margin: 0 14px 0 4px; }
+html[data-os="mac"] .tuner-keys .round { width: 32px; height: 32px; margin: 0 2px; border-radius: 6px; color: var(--label); }
+html[data-os="mac"] .tuner-keys .round svg { width: 18px; height: 18px; }
+html[data-os="mac"] .tuner-keys .round.solid svg { width: 24px; height: 24px; }
+html[data-os="mac"] .tuner-keys .round:hover { background: var(--fill); }
+html[data-os="mac"] .tuner-words {
+  position: relative; min-height: 56px; padding: 7px 14px 10px 70px; overflow: hidden; border-radius: 7px; text-align: center;
+  background: var(--fill); box-shadow: inset 0 0 0 0.5px var(--sep);
+}
+html[data-os="mac"] .tuner-words:before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 56px; background-color: var(--station, #8e8e93);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='1.8' fill='white'/%3E%3Cpath d='M8.6 8.6a4.8 4.8 0 0 0 0 6.8M15.4 8.6a4.8 4.8 0 0 1 0 6.8M5.8 5.8a8.8 8.8 0 0 0 0 12.4M18.2 5.8a8.8 8.8 0 0 1 0 12.4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: center; background-size: 60%;
+}
+html[data-os="mac"] .tuner-station { font-size: 11px; color: var(--label2); }
+html[data-os="mac"] .tuner-title { margin: 1px 0; font-size: 13px; font-weight: 600; line-height: 17px; }
+html[data-os="mac"] .tuner-credit { font-size: 11px; color: var(--label2); opacity: 1; }
+html[data-os="mac"] .tuner-time { position: absolute; right: 10px; top: 7px; font-size: 11px; color: var(--label2); opacity: 1; }
+html[data-os="mac"] .tuner-bar { position: absolute; left: 56px; right: 0; bottom: 0; height: 3px; margin: 0; border-radius: 0; background: transparent; }
+html[data-os="mac"] .tuner-bar span { border-radius: 0; background: var(--label2); }
+html[data-os="mac"] .tuner .preset, html[data-os="mac"] .tuner .preset:hover { min-width: 0; margin: 0; padding: 0; color: var(--label); text-align: left; background: transparent; box-shadow: none; }
+html[data-os="mac"] .tuner .preset-freq {
+  aspect-ratio: 16 / 10; display: flex; align-items: flex-end; padding: 8px 10px; box-sizing: border-box; border-radius: 8px; font-size: 20px; font-weight: 700;
+  background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.24), rgba(0, 0, 0, 0.16)); box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.12);
+}
+html[data-os="mac"] .tuner .preset-name { margin-top: 5px; font-size: 12px; font-weight: 500; }
+html[data-os="mac"] .tuner .preset[aria-pressed="true"] { color: var(--accent); background: transparent; }
+html[data-os="mac"] .tuner .preset[aria-pressed="true"] .preset-freq { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5.5px var(--accent); }
+html[data-os="mac"] .tuner .preset[aria-pressed="true"] .preset-name { font-weight: 700; }
+html[data-os="mac"] .station-freq { border-radius: 8px; box-shadow: none; }
+@media (max-width: 699px) {
+  html[data-os="mac"] .tuner-now { flex-wrap: wrap; }
+  html[data-os="mac"] .tuner-keys { order: 2; flex: 1 1 100%; margin: 10px 0 0; }
+}
+/* its little player: a row of the sidebar's, the art small and square */
+html[data-os="mac"] .radio-mini { padding: 5px; border-radius: 10px; }
+html[data-os="mac"] .radio-mini .radio-chip { width: 34px; height: 34px; border-radius: 5px; font-size: 10px; line-height: 34px; }
+html[data-os="mac"] .radio-mini .radio-chip svg { width: 18px; height: 18px; margin: 8px auto; }
+html[data-os="mac"] .radio-mini-words { font-size: 12px; line-height: 15px; }
+html[data-os="mac"] .radio-mini-words b { color: var(--label); font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+html[data-os="mac"] .radio-mini-words span { color: var(--label2); }
+html[data-os="mac"] .radio-mini .round { width: 28px; height: 28px; border-radius: 6px; }
+html[data-os="mac"] .radio-mini .round svg { width: 16px; height: 16px; margin: 6px auto; }
+html[data-os="mac"] .sys-side .radio-mini { background: var(--fill); box-shadow: none; }
+html[data-os="mac"] .radio-mini .presets.small .preset { border-radius: 6px; }
+html[data-os="mac"] .radio-mini .presets.small .preset[aria-pressed="true"] { background: transparent; box-shadow: inset 0 0 0 2px var(--accent); }
+
+/* ---------- windows: media player. the stations as its library, the one on lit with the accent's mark; the player its
+   bar along the foot, the art and what's on at the start, the buttons in the middle, play the accent's circle ---------- */
+html[data-os="windows"] .tuner { overflow: hidden; border-radius: 8px; background: var(--surface); box-shadow: var(--card-line); -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); }
+html[data-os="windows"] .tuner .presets { order: 0; margin: 0; padding: 12px 8px 8px; }
+html[data-os="windows"] .tuner-now { order: 1; flex-wrap: nowrap; padding: 30px 16px 14px; background: var(--glass); box-shadow: 0 -1px 0 var(--sep); }
+html[data-os="windows"] .tuner-now:before { width: 52px; height: 52px; margin-right: 12px; border-radius: 4px; }
+html[data-os="windows"] .tuner-now:after { content: ""; flex: 1 1 0px; }
+html[data-os="windows"] .tuner-station { font-size: 12px; color: var(--label2); }
+html[data-os="windows"] .tuner-title { font-size: 14px; font-weight: 600; line-height: 20px; }
+html[data-os="windows"] .tuner-credit { font-size: 12px; color: var(--label2); opacity: 1; }
+html[data-os="windows"] .tuner-time { position: absolute; right: 16px; top: 6px; font-size: 12px; color: var(--label2); opacity: 1; }
+html[data-os="windows"] .tuner-bar { position: absolute; left: 16px; right: 16px; top: 13px; height: 4px; margin: 0; overflow: visible; background: color-mix(in srgb, var(--label) 30%, transparent); }
+html[data-os="windows"] .tuner-bar span { position: relative; background: var(--accent); }
+html[data-os="windows"] .tuner-bar span:after { content: ""; position: absolute; right: -10px; top: -8px; width: 12px; height: 12px; border: 4px solid var(--surface); border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 1px var(--sep); }
+html[data-os="windows"] .tuner-keys { margin: 0 12px; }
+html[data-os="windows"] main .tuner-keys .round:not(.solid) { width: 36px; height: 36px; margin: 0 4px; border-radius: 4px; color: var(--label); background: transparent; box-shadow: none; }
+html[data-os="windows"] .tuner-keys .round svg { width: 16px; height: 16px; }
+html[data-os="windows"] main .tuner-keys .round:not(.solid):hover { background: var(--fill); }
+html[data-os="windows"] .tuner-keys .round.solid { width: 44px; height: 44px; border-radius: 50%; color: var(--on-accent); background: var(--accent); }
+html[data-os="windows"] .tuner-keys .round.solid:hover { background: var(--accent); filter: brightness(1.08); }
+html[data-os="windows"] .tuner-keys .round.solid svg { width: 18px; height: 18px; }
+html[data-os="windows"] .tuner .preset {
+  position: relative; display: flex; align-items: center; flex: 1 1 30%; min-width: 150px; margin: 0 4px 6px; padding: 6px 10px 6px 6px; border-radius: 4px; text-align: left;
+  color: var(--label); background: var(--soft); box-shadow: var(--soft-line);
+}
+html[data-os="windows"] .tuner .preset:hover { background: var(--fill); }
+html[data-os="windows"] .tuner .preset-freq { flex: none; width: 40px; height: 40px; padding: 0; border-radius: 4px; font-size: 12px; font-weight: 600; line-height: 40px; text-align: center; }
+html[data-os="windows"] .tuner .preset-name { margin: 0 0 0 12px; font-size: 14px; font-weight: 400; }
+html[data-os="windows"] .tuner .preset[aria-pressed="true"] { color: var(--label); background: var(--fill); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
+html[data-os="windows"] .tuner .preset[aria-pressed="true"] .preset-name { font-weight: 600; }
+html[data-os="windows"] .tuner .preset[aria-pressed="true"]:before { content: ""; position: absolute; left: 0; top: 50%; width: 3px; height: 18px; margin-top: -9px; border-radius: 2px; background: var(--accent); }
+html[data-os="windows"] .station-freq { border-radius: 4px; box-shadow: none; }
+@media (max-width: 699px) {
+  html[data-os="windows"] .tuner-now { flex-wrap: wrap; }
+  html[data-os="windows"] .tuner-now:after { display: none; }
+  html[data-os="windows"] .tuner-keys { flex: 1 1 100%; margin: 12px 0 0; }
+}
+/* its little player: a card of the navigation pane's, play the accent's circle */
+html[data-os="windows"] .radio-mini { padding: 6px; border-radius: 8px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--sep); }
+html[data-os="windows"] .radio-mini .radio-chip { width: 36px; height: 36px; border-radius: 4px; font-size: 10px; font-weight: 600; line-height: 36px; }
+html[data-os="windows"] .radio-mini .radio-chip svg { width: 18px; height: 18px; }
+html[data-os="windows"] .radio-mini-words { font-size: 12px; line-height: 16px; }
+html[data-os="windows"] .radio-mini-words b { color: var(--label); font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+html[data-os="windows"] .radio-mini-words span { color: var(--label2); }
+html[data-os="windows"] .radio-mini .round { width: 32px; height: 32px; border-radius: 4px; }
+html[data-os="windows"] .radio-mini .round svg { width: 14px; height: 14px; margin: 9px auto; }
+html[data-os="windows"] .radio-mini #radio-play { border-radius: 50%; color: var(--on-accent); background: var(--accent); }
+html[data-os="windows"] .radio-mini .presets.small .preset { border-radius: 4px; }
+html[data-os="windows"] .radio-mini .presets.small .preset[aria-pressed="true"] { background: var(--fill); box-shadow: inset 0 -3px 0 var(--accent); }
+
+/* ---------- linux (gnome): amberol. a card washed in the station's colour, the art big in the middle, what's on under
+   it, play the accent's round button; the stations as linked buttons, the one on in the accent ---------- */
+html[data-os="gnome"] .tuner { padding: 24px 20px 20px; border-radius: 12px; background: var(--surface); background: linear-gradient(180deg, color-mix(in srgb, var(--station, var(--label2)) 26%, var(--surface)) 0, var(--surface) 75%); box-shadow: var(--card-line), var(--card-shadow); }
+html[data-os="gnome"] .tuner-now { flex-direction: column; text-align: center; }
+html[data-os="gnome"] .tuner-now:before { width: 168px; height: 168px; margin: 0 0 18px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0, 0, 6, 0.15), 0 12px 28px rgba(0, 0, 6, 0.2); }
+html[data-os="gnome"] .tuner-words { flex: none; width: 100%; max-width: 440px; }
+html[data-os="gnome"] .tuner-station { font-size: 14px; color: var(--label2); }
+html[data-os="gnome"] .tuner-title { margin: 2px 0; font-size: 20px; font-weight: 800; }
+html[data-os="gnome"] .tuner-credit { font-size: 14px; color: var(--label2); opacity: 1; }
+html[data-os="gnome"] .tuner-bar { overflow: visible; height: 4px; margin: 16px 0 8px; background: var(--fill); }
+html[data-os="gnome"] .tuner-bar span { position: relative; background: var(--accent); }
+html[data-os="gnome"] .tuner-bar span:after { content: ""; position: absolute; right: -10px; top: -8px; width: 20px; height: 20px; border-radius: 50%; background: #ffffff; box-shadow: 0 0 0 1px rgba(0, 0, 6, 0.1), 0 1px 3px rgba(0, 0, 6, 0.25); }
+html[data-os="gnome"] .tuner-time { font-size: 13px; color: var(--label2); opacity: 1; }
+html[data-os="gnome"] .tuner-keys { flex: none; margin: 14px 0 0; }
+html[data-os="gnome"] .tuner-keys .round { width: 44px; height: 44px; margin: 0 6px; border-radius: 50%; color: var(--label); }
+html[data-os="gnome"] .tuner-keys .round svg { width: 18px; height: 18px; }
+html[data-os="gnome"] .tuner-keys .round:hover { background: var(--fill); }
+html[data-os="gnome"] .tuner-keys .round.solid { width: 56px; height: 56px; color: var(--on-accent); background: var(--accent); }
+html[data-os="gnome"] .tuner-keys .round.solid svg { width: 22px; height: 22px; }
+html[data-os="gnome"] .tuner .presets { margin: 22px 0 0; justify-content: center; }
+html[data-os="gnome"] .tuner .preset {
+  display: flex; align-items: center; justify-content: center; flex: 0 1 auto; min-width: 0; margin: 0 0 6px; padding: 0 12px; height: 36px; border-radius: 0; box-sizing: border-box;
+  color: var(--label); font-weight: 700; background: var(--fill); box-shadow: inset -1px 0 0 var(--sep);
+}
+html[data-os="gnome"] .tuner .preset:first-child { border-radius: 6px 0 0 6px; }
+html[data-os="gnome"] .tuner .preset:last-child { border-radius: 0 6px 6px 0; box-shadow: none; }
+html[data-os="gnome"] .tuner .preset:hover { background: color-mix(in srgb, var(--label) 12%, transparent); }
+html[data-os="gnome"] .tuner .preset-freq { flex: none; width: 10px; height: 10px; margin-right: 8px; padding: 0; border-radius: 50%; font-size: 0; line-height: 0; }
+html[data-os="gnome"] .tuner .preset-name { margin: 0; font-size: 14px; line-height: 36px; }
+html[data-os="gnome"] .tuner .preset[aria-pressed="true"] { color: var(--on-accent); background: var(--accent); }
+html[data-os="gnome"] .tuner .preset[aria-pressed="true"] .preset-freq { box-shadow: 0 0 0 2px #ffffff; }
+html[data-os="gnome"] .station-freq { border-radius: 12px; box-shadow: none; }
+@media (max-width: 899px) {
+  html[data-os="gnome"] .tuner .preset, html[data-os="gnome"] .tuner .preset:first-child, html[data-os="gnome"] .tuner .preset:last-child { margin: 0 3px 6px; border-radius: 6px; box-shadow: none; }
+}
+/* its little player: a card of the sidebar's */
+html[data-os="gnome"] .radio-mini { padding: 6px; border-radius: 12px; }
+html[data-os="gnome"] .radio-mini .radio-chip { width: 36px; height: 36px; border-radius: 6px; font-size: 10px; line-height: 36px; }
+html[data-os="gnome"] .radio-mini .radio-chip svg { width: 18px; height: 18px; }
+html[data-os="gnome"] .radio-mini-words b { color: var(--label); font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+html[data-os="gnome"] .radio-mini-words span { color: var(--label2); font-size: 13px; }
+html[data-os="gnome"] .radio-mini .round { width: 34px; height: 34px; border-radius: 50%; }
+html[data-os="gnome"] .radio-mini .round svg { width: 16px; height: 16px; margin: 9px auto; }
+html[data-os="gnome"] .sys-side .radio-mini { background: var(--fill); box-shadow: none; }
+html[data-os="gnome"] .radio-mini .presets.small .preset { border-radius: 6px; }
+html[data-os="gnome"] .radio-mini .presets.small .preset[aria-pressed="true"] { background: var(--accent); box-shadow: none; }
+
+/* ======================================================================================================================
+   the older eras: written plainly. the player first, the stations under it, unless the era's own player had its
+   buttons along the foot (windows media player, holo's play music, blackberry's)
+   ==================================================================================================================== */
+html[data-retro] .tuner { display: -webkit-box; -webkit-box-orient: vertical; display: -ms-flexbox; -ms-flex-direction: column; display: flex; -webkit-flex-direction: column; flex-direction: column; margin: 8px 0 20px; }
+html[data-retro] .tuner .presets { -webkit-box-ordinal-group: 3; -ms-flex-order: 2; -webkit-order: 2; order: 2; margin-top: 12px; }
+html[data-retro] .tuner .preset, html[data-retro] .tuner .preset:hover { color: inherit; background: transparent; box-shadow: none; }
+html[data-retro] .tuner-keys .round svg { width: 24px; height: 24px; margin: 8px auto; }
+html[data-retro] .tuner-bar { position: relative; overflow: visible; }
+html[data-retro] .tuner-bar span { position: relative; }
+html[data-retro] .radio-mini-words b { letter-spacing: 0; text-transform: none; }
+html[data-retro] .radio-mini .round { background: transparent; box-shadow: none; color: inherit; }
+html[data-retro] .radio-pick { color: inherit; }
+/* where the tab bar's along the top (holo's, the pivot), the little player waits at the foot of the screen instead */
+html[data-retro="android4"][data-form="phone"] .sys-tabs .radio-mini[data-float], html[data-retro="winphone"][data-form="phone"] .sys-tabs .radio-mini[data-float] { position: fixed; top: auto; left: 0; right: 0; bottom: 0; max-width: none; margin: 0; border-radius: 0; }
+html[data-retro="winphone"][data-form="phone"] .sys-tabs .radio-mini[data-float] { bottom: 72px; }
+html[data-retro="android4"][data-form="phone"] .sys-tabs .radio-mini[data-float], html[data-retro="winphone"][data-form="phone"] .sys-tabs .radio-mini[data-float] { margin-bottom: env(safe-area-inset-bottom); }
+
+/* ---------- ios 7 to 12: music's now playing. white, the art square in the middle, the thin red line, the plain
+   black buttons; the stations as flat tiles, the one on ringed in its red ---------- */
+html[data-retro="ios7"] .tuner-now { -webkit-box-orient: vertical; -ms-flex-direction: column; -webkit-flex-direction: column; flex-direction: column; padding: 18px 15px 10px; text-align: center; background: #ffffff; border-top: 1px solid #c8c7cc; border-bottom: 1px solid #c8c7cc; }
+html[data-retro="ios7"] .tuner-now:before { width: 160px; height: 160px; margin: 0 0 16px; border-radius: 0; }
+html[data-retro="ios7"] .tuner-words { width: 100%; -webkit-box-flex: 0; -ms-flex: none; flex: none; }
+html[data-retro="ios7"] .tuner-station { font-size: 13px; color: #ff2d55; }
+html[data-retro="ios7"] .tuner-title { margin: 2px 0; font-size: 19px; font-weight: 400; color: #000000; }
+html[data-retro="ios7"] .tuner-credit { font-size: 15px; color: #8e8e93; opacity: 1; }
+html[data-retro="ios7"] .tuner-live { color: #ff2d55; }
+html[data-retro="ios7"] .tuner-bar { height: 2px; margin: 14px 0 4px; border-radius: 0; background: #b8b8bd; }
+html[data-retro="ios7"] .tuner-bar span { background: #ff2d55; }
+html[data-retro="ios7"] .tuner-bar span:after { content: ""; position: absolute; right: -1px; top: -5px; width: 2px; height: 12px; background: #ff2d55; }
+html[data-retro="ios7"] .tuner-time { font-size: 11px; color: #8e8e93; opacity: 1; }
+html[data-retro="ios7"] .tuner-keys { margin: 10px 0 0; }
+html[data-retro="ios7"] .tuner-keys .round { width: 56px; height: 56px; margin: 0 10px; color: #000000; }
+html[data-retro="ios7"] .tuner-keys .round svg { width: 30px; height: 30px; margin: 13px auto; }
+html[data-retro="ios7"] .tuner-keys .round.solid svg { width: 40px; height: 40px; margin: 8px auto; }
+html[data-retro="ios7"] .tuner .presets { margin: 18px -4px 0; }
+html[data-retro="ios7"] .tuner .preset, html[data-retro="ios7"] .tuner .preset:hover { margin: 0 5px 12px; padding: 0; color: #000000; text-align: left; }
+html[data-retro="ios7"] .tuner .preset-freq { padding: 26px 8px 6px; border-radius: 0; font-size: 20px; font-weight: 300; }
+html[data-retro="ios7"] .tuner .preset-name { margin-top: 5px; font-size: 13px; font-weight: 400; }
+html[data-retro="ios7"] .tuner .preset[aria-pressed="true"] { color: #ff2d55; }
+html[data-retro="ios7"] .tuner .preset[aria-pressed="true"] .preset-freq { box-shadow: 0 0 0 2px #efeff4, 0 0 0 4px #ff2d55; }
+html[data-retro="ios7"] .station-freq { border-radius: 0; box-shadow: none; font-weight: 300; }
+html[data-retro="ios7"] .radio-mini { padding: 6px 8px 6px 6px; border-radius: 0; background: #f7f7f7; box-shadow: none; border-top: 1px solid #c8c7cc; border-bottom: 1px solid #c8c7cc; }
+html[data-retro="ios7"] .radio-mini .radio-chip { border-radius: 0; font-weight: 300; }
+html[data-retro="ios7"] .radio-mini-words b { font-size: 15px; font-weight: 400; color: #000000; }
+html[data-retro="ios7"] .radio-mini-words span { font-size: 13px; color: #8e8e93; }
+html[data-retro="ios7"] .radio-mini .round { color: #000000; }
+html[data-retro="ios7"] .radio-mini .presets.small .preset[aria-pressed="true"] { background: transparent; box-shadow: inset 0 0 0 2px #ff2d55; }
+
+/* ---------- ios 6: the ipod app. what's on in the black glass strip, the blue scrubber with its chrome knob, the
+   buttons on brushed aluminium; the stations as glossy buttons, the one on the glossy blue ---------- */
+html[data-retro="ios6"] .tuner-now {
+  padding: 12px 12px 0; overflow: hidden; border: 1px solid #000000; border-radius: 10px; color: #ffffff; text-align: center;
+  background: #111111; background-image: -webkit-linear-gradient(top, #4a4a4a 0, #1c1c1c 50%, #050505 51%, #000000 100%); background-image: linear-gradient(to bottom, #4a4a4a 0, #1c1c1c 50%, #050505 51%, #000000 100%);
+  box-shadow: 0 1px 0 #ffffff, 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+html[data-retro="ios6"] .tuner-now:before { width: 64px; height: 64px; margin-right: 12px; border: 1px solid #000000; border-radius: 3px; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2); }
+html[data-retro="ios6"] .tuner-station { font-size: 12px; font-weight: bold; color: #a6a6a6; text-shadow: 0 -1px 0 #000000; }
+html[data-retro="ios6"] .tuner-title { margin: 1px 0; font-size: 17px; font-weight: bold; color: #ffffff; text-shadow: 0 -1px 0 #000000; }
+html[data-retro="ios6"] .tuner-credit { font-size: 12px; font-weight: bold; color: #a6a6a6; opacity: 1; }
+html[data-retro="ios6"] .tuner-live { color: #ffffff; }
+html[data-retro="ios6"] .tuner-bar { height: 7px; margin: 10px 8px 6px; border: 1px solid #000000; border-radius: 5px; background: #3a3a3a; background-image: -webkit-linear-gradient(top, #121212 0, #4a4a4a 100%); background-image: linear-gradient(to bottom, #121212 0, #4a4a4a 100%); }
+html[data-retro="ios6"] .tuner-bar span { border-radius: 4px; background: #2f6ad8; background-image: -webkit-linear-gradient(top, #9cc0fa 0, #3d7be6 50%, #2a62d2 51%, #2f6ad8 100%); background-image: linear-gradient(to bottom, #9cc0fa 0, #3d7be6 50%, #2a62d2 51%, #2f6ad8 100%); }
+html[data-retro="ios6"] .tuner-bar span:after { content: ""; position: absolute; right: -9px; top: -6px; width: 17px; height: 17px; border-radius: 50%; background: #d8d8d8; background-image: -webkit-radial-gradient(50% 30%, circle, #ffffff 0, #dcdcdc 45%, #9a9a9a 100%); background-image: radial-gradient(circle at 50% 30%, #ffffff 0, #dcdcdc 45%, #9a9a9a 100%); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); }
+html[data-retro="ios6"] .tuner-time { font-size: 11px; font-weight: bold; color: #a6a6a6; opacity: 1; }
+html[data-retro="ios6"] .tuner-keys { -ms-flex: 1 1 100%; flex: 1 1 100%; margin: 12px -12px 0; padding: 6px 0; border-top: 1px solid #000000; background: #c7c7c7; background-image: -webkit-linear-gradient(top, #f4f4f4 0, #d4d4d4 50%, #bdbdbd 100%); background-image: linear-gradient(to bottom, #f4f4f4 0, #d4d4d4 50%, #bdbdbd 100%); box-shadow: inset 0 1px 0 #ffffff; }
+html[data-retro="ios6"] .tuner-keys .round { width: 56px; height: 44px; margin: 0 12px; border-radius: 0; color: #222222; -webkit-filter: drop-shadow(0 1px 0 #ffffff); filter: drop-shadow(0 1px 0 #ffffff); }
+html[data-retro="ios6"] .tuner-keys .round svg { width: 28px; height: 28px; margin: 8px auto; }
+html[data-retro="ios6"] .tuner-keys .round.solid svg { width: 34px; height: 34px; margin: 5px auto; }
+html[data-retro="ios6"] .tuner .presets { margin: 14px -3px 0; }
+html[data-retro="ios6"] .tuner .preset, html[data-retro="ios6"] .tuner .preset:hover {
+  margin: 0 3px 8px; padding: 5px 5px 6px; border: 1px solid #8e9aab; border-radius: 8px; color: #4c566c; text-shadow: 0 1px 0 #ffffff;
+  background: #e4e8ee; background-image: -webkit-linear-gradient(top, #ffffff 0, #eef0f4 50%, #e1e5eb 51%, #d6dbe3 100%); background-image: linear-gradient(to bottom, #ffffff 0, #eef0f4 50%, #e1e5eb 51%, #d6dbe3 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+html[data-retro="ios6"] .tuner .preset-freq { border-radius: 5px; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+html[data-retro="ios6"] .tuner .preset[aria-pressed="true"] {
+  border-color: #2f4f8b; color: #ffffff; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.4);
+  background: #3d6bc2; background-image: -webkit-linear-gradient(top, #7d9fe0 0, #4d7bd0 50%, #3d6bc2 51%, #3363bb 100%); background-image: linear-gradient(to bottom, #7d9fe0 0, #4d7bd0 50%, #3d6bc2 51%, #3363bb 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+html[data-retro="ios6"] .station-freq { border-radius: 10px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 1px 2px rgba(0, 0, 0, 0.35); }
+html[data-retro="ios6"] .radio-mini {
+  padding: 5px; border: 1px solid #000000; border-radius: 8px; color: #ffffff;
+  background: #111111; background-image: -webkit-linear-gradient(top, #4a4a4a 0, #1c1c1c 50%, #050505 51%, #000000 100%); background-image: linear-gradient(to bottom, #4a4a4a 0, #1c1c1c 50%, #050505 51%, #000000 100%);
+}
+html[data-retro="ios6"] .radio-mini .radio-chip { border: 1px solid #000000; border-radius: 3px; }
+html[data-retro="ios6"] .radio-mini-words b { font-size: 13px; color: #ffffff; text-shadow: 0 -1px 0 #000000; }
+html[data-retro="ios6"] .radio-mini-words span { font-size: 12px; font-weight: bold; color: #a6a6a6; }
+html[data-retro="ios6"] .radio-mini .round { color: #ffffff; }
+html[data-retro="ios6"] .radio-mini .presets.small .preset[aria-pressed="true"] { background: #3d6bc2; box-shadow: inset 0 0 0 1px #9cc0fa; }
+html[data-retro="ios6"] .radio-mini .radio-more { color: #9cc0fa; }
+
+/* ---------- android 5 to 11: play music in material. the player a paper card, play the pink action button lifted
+   off it, the seek bar's pink; the stations as cards, the one on in the indigo ---------- */
+html[data-retro="android5"] .tuner-now { padding: 16px; border-radius: 2px; color: rgba(0, 0, 0, 0.87); background: #ffffff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24); }
+html[data-retro="android5"] .tuner-now:before { width: 72px; height: 72px; margin-right: 16px; border-radius: 0; }
+html[data-retro="android5"] .tuner-station { font-size: 14px; font-weight: 500; color: #3f51b5; }
+html[data-retro="android5"] .tuner-title { margin: 2px 0; font-size: 20px; font-weight: 500; }
+html[data-retro="android5"] .tuner-credit { font-size: 14px; color: rgba(0, 0, 0, 0.54); opacity: 1; }
+html[data-retro="android5"] .tuner-live { color: #ff4081; }
+html[data-retro="android5"] .tuner-bar { height: 2px; margin: 16px 0 6px; border-radius: 0; background: rgba(0, 0, 0, 0.26); }
+html[data-retro="android5"] .tuner-bar span { background: #ff4081; }
+html[data-retro="android5"] .tuner-bar span:after { content: ""; position: absolute; right: -6px; top: -5px; width: 12px; height: 12px; border-radius: 50%; background: #ff4081; }
+html[data-retro="android5"] .tuner-time { font-size: 12px; color: rgba(0, 0, 0, 0.54); opacity: 1; }
+html[data-retro="android5"] .tuner-keys .round { width: 48px; height: 48px; margin: 0 10px; color: rgba(0, 0, 0, 0.54); vertical-align: middle; }
+html[data-retro="android5"] .tuner-keys .round svg { margin: 12px auto; }
+html[data-retro="android5"] .tuner-keys .round.solid { width: 56px; height: 56px; color: #ffffff; background: #ff4081; box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(0, 0, 0, 0.23); }
+html[data-retro="android5"] .tuner-keys .round.solid svg { margin: 16px auto; }
+html[data-retro="android5"] .tuner .presets { margin: 16px -4px 0; }
+html[data-retro="android5"] .tuner .preset, html[data-retro="android5"] .tuner .preset:hover { margin: 0 4px 8px; padding: 8px 8px 10px; border-radius: 2px; color: rgba(0, 0, 0, 0.87); background: #ffffff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24); }
+html[data-retro="android5"] .tuner .preset-freq { border-radius: 2px; font-weight: 500; }
+html[data-retro="android5"] .tuner .preset-name { margin-top: 7px; font-size: 14px; font-weight: 500; }
+html[data-retro="android5"] .tuner .preset[aria-pressed="true"] { color: #ffffff; background: #3f51b5; box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(0, 0, 0, 0.23); }
+html[data-retro="android5"] .tuner .preset[aria-pressed="true"] .preset-freq { box-shadow: 0 0 0 2px #ffffff; }
+html[data-retro="android5"] .station-freq { border-radius: 50%; box-shadow: none; font-weight: 500; }
+html[data-retro="android5"] .radio-mini { padding: 8px; border-radius: 2px; color: rgba(0, 0, 0, 0.87); background: #ffffff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24); }
+html[data-retro="android5"] .sys-tabs .radio-mini[data-float] { left: 0; right: 0; margin-bottom: 0; box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.12); }
+html[data-retro="android5"] .radio-mini .radio-chip { border-radius: 0; font-weight: 500; }
+html[data-retro="android5"] .radio-mini-words b { font-size: 14px; font-weight: 500; }
+html[data-retro="android5"] .radio-mini-words span { font-size: 12px; color: rgba(0, 0, 0, 0.54); }
+html[data-retro="android5"] .radio-mini .round { color: rgba(0, 0, 0, 0.54); }
+html[data-retro="android5"] .radio-mini #radio-play { color: #ff4081; }
+html[data-retro="android5"] .radio-mini .presets.small .preset[aria-pressed="true"] { background: #3f51b5; box-shadow: none; }
+
+/* ---------- android 4: play music in holo. black, thin type, the ice blue seek bar and its glowing knob, the buttons
+   along the foot with their dividers; the stations as holo's tabs, the one on underlined in the blue ---------- */
+html[data-retro="android4"] .tuner .presets { -webkit-box-ordinal-group: 1; -ms-flex-order: 0; -webkit-order: 0; order: 0; margin: 0 -2px 12px; }
+html[data-retro="android4"] .tuner-now { padding: 14px 14px 0; color: #ffffff; background: #1b1b1b; border-top: 2px solid #33b5e5; }
+html[data-retro="android4"] .tuner-now:before { width: 72px; height: 72px; border-radius: 0; }
+html[data-retro="android4"] .tuner-station { font-size: 12px; font-weight: bold; text-transform: uppercase; color: #33b5e5; }
+html[data-retro="android4"] .tuner-title { margin: 2px 0; font-size: 22px; font-weight: 300; }
+html[data-retro="android4"] .tuner-credit { font-size: 14px; color: #a8a8a8; opacity: 1; }
+html[data-retro="android4"] .tuner-live { color: #33b5e5; }
+html[data-retro="android4"] .tuner-live:before { background: #33b5e5; }
+html[data-retro="android4"] .tuner-bar { height: 3px; margin: 16px 0 6px; border-radius: 0; background: #4d4d4d; }
+html[data-retro="android4"] .tuner-bar span { background: #33b5e5; }
+html[data-retro="android4"] .tuner-bar span:after { content: ""; position: absolute; right: -12px; top: -11px; width: 13px; height: 13px; border: 6px solid rgba(51, 181, 229, 0.3); border-radius: 50%; background: #33b5e5; background-clip: padding-box; }
+html[data-retro="android4"] .tuner-time { font-size: 12px; color: #a8a8a8; opacity: 1; }
+html[data-retro="android4"] .tuner-keys { display: -webkit-box; display: -ms-flexbox; display: flex; -ms-flex: 1 1 100%; flex: 1 1 100%; margin: 14px -14px 0; border-top: 1px solid #333333; background: #222222; }
+html[data-retro="android4"] .tuner-keys .round { display: block; -webkit-box-flex: 1; -ms-flex: 1 1 0px; flex: 1 1 0px; width: auto; height: 56px; margin: 0; border-radius: 0; border-left: 1px solid #333333; color: #ffffff; }
+html[data-retro="android4"] .tuner-keys .round:first-child { border-left: 0; }
+html[data-retro="android4"] .tuner-keys .round:active { background: rgba(51, 181, 229, 0.6); }
+html[data-retro="android4"] .tuner .preset, html[data-retro="android4"] .tuner .preset:hover { margin: 0 2px 4px; padding: 8px 6px 7px; border-radius: 0; color: #ffffff; background: #1b1b1b; border-bottom: 3px solid transparent; }
+html[data-retro="android4"] .tuner .preset-freq { border-radius: 0; font-weight: normal; }
+html[data-retro="android4"] .tuner .preset-name { font-size: 12px; font-weight: bold; text-transform: uppercase; }
+html[data-retro="android4"] .tuner .preset[aria-pressed="true"] { background: #1f3a46; border-bottom-color: #33b5e5; }
+html[data-retro="android4"] .tuner .preset[aria-pressed="true"] .preset-name { color: #33b5e5; }
+html[data-retro="android4"] .station-freq { border-radius: 0; box-shadow: none; font-weight: normal; }
+html[data-retro="android4"] .radio-mini { padding: 6px; border-radius: 0; color: #ffffff; background: #222222; border-top: 2px solid #33b5e5; box-shadow: none; }
+html[data-retro="android4"] .radio-mini .radio-chip { border-radius: 0; font-weight: normal; }
+html[data-retro="android4"] .radio-mini-words b { font-size: 15px; font-weight: normal; }
+html[data-retro="android4"] .radio-mini-words span { font-size: 13px; color: #a8a8a8; }
+html[data-retro="android4"] .radio-mini .round { color: #ffffff; border-radius: 0; }
+html[data-retro="android4"] .radio-mini .presets.small .preset { border-radius: 0; }
+html[data-retro="android4"] .radio-mini .presets.small .preset[aria-pressed="true"] { background: transparent; box-shadow: inset 0 -3px 0 #33b5e5; }
+
+/* ---------- windows phone (and windows 8's music app): black, what's on in big thin lowercase, the ring buttons of
+   the app bar; the stations a list in big thin words, the one on in the accent ---------- */
+html[data-retro="winphone"] .tuner-now, html[data-retro="windows8"] .tuner-now { color: #ffffff; }
+html[data-retro="winphone"] .tuner-now:before, html[data-retro="windows8"] .tuner-now:before { width: 96px; height: 96px; margin-right: 14px; border-radius: 0; }
+html[data-retro="winphone"] .tuner-station, html[data-retro="windows8"] .tuner-station { font-size: 15px; font-weight: 600; text-transform: lowercase; color: #1ba1e2; }
+html[data-retro="winphone"] .tuner-title, html[data-retro="windows8"] .tuner-title { margin: 0 0 2px; font: 300 30px/36px "Segoe WP Light", "Segoe WP", "Segoe UI Light", "Segoe UI", Tahoma, Arial, sans-serif; letter-spacing: -0.5px; text-transform: lowercase; }
+html[data-retro="winphone"] .tuner-credit, html[data-retro="windows8"] .tuner-credit { font-size: 14px; color: #a0a0a0; opacity: 1; }
+html[data-retro="winphone"] .tuner-live, html[data-retro="windows8"] .tuner-live { color: #1ba1e2; }
+html[data-retro="winphone"] .tuner-bar, html[data-retro="windows8"] .tuner-bar { height: 4px; margin: 14px 0 6px; border-radius: 0; background: #333333; }
+html[data-retro="winphone"] .tuner-bar span, html[data-retro="windows8"] .tuner-bar span { background: #1ba1e2; }
+html[data-retro="winphone"] .tuner-time, html[data-retro="windows8"] .tuner-time { font-size: 13px; color: #a0a0a0; opacity: 1; }
+html[data-retro="winphone"] .tuner-keys .round, html[data-retro="windows8"] .tuner-keys .round { width: 48px; height: 48px; margin: 0 8px; border-radius: 50%; color: #ffffff; box-shadow: inset 0 0 0 2px #ffffff; }
+html[data-retro="winphone"] .tuner-keys .round svg, html[data-retro="windows8"] .tuner-keys .round svg { width: 20px; height: 20px; margin: 14px auto; }
+html[data-retro="winphone"] .tuner-keys .round:active, html[data-retro="windows8"] .tuner-keys .round:active { color: #000000; background: #ffffff; }
+html[data-retro="winphone"] .tuner .presets, html[data-retro="windows8"] .tuner .presets { display: block; margin: 22px 0 0; }
+html[data-retro="winphone"] .tuner .preset, html[data-retro="winphone"] .tuner .preset:hover, html[data-retro="windows8"] .tuner .preset, html[data-retro="windows8"] .tuner .preset:hover {
+  display: block; width: 100%; margin: 0 0 10px; padding: 0; overflow: hidden; border-radius: 0; color: #ffffff; text-align: left; white-space: nowrap;
+}
+html[data-retro="winphone"] .tuner .preset-freq, html[data-retro="windows8"] .tuner .preset-freq { display: inline-block; width: 56px; height: 56px; margin-right: 14px; padding: 0; border-radius: 0; font-size: 15px; font-weight: 600; line-height: 56px; text-align: center; vertical-align: middle; }
+html[data-retro="winphone"] .tuner .preset-name, html[data-retro="windows8"] .tuner .preset-name { display: inline; margin: 0; font: 300 30px/56px "Segoe WP Light", "Segoe WP", "Segoe UI Light", "Segoe UI", Tahoma, Arial, sans-serif; letter-spacing: -0.5px; text-transform: lowercase; vertical-align: middle; }
+html[data-retro="winphone"] .tuner .preset[aria-pressed="true"], html[data-retro="windows8"] .tuner .preset[aria-pressed="true"] { color: #1ba1e2; background: transparent; }
+html[data-retro="winphone"] .tuner .preset[aria-pressed="true"] .preset-name, html[data-retro="windows8"] .tuner .preset[aria-pressed="true"] .preset-name { font-weight: 400; }
+html[data-retro="winphone"] .station-freq, html[data-retro="windows8"] .station-freq { border-radius: 0; box-shadow: none; }
+html[data-retro="winphone"] .radio-mini, html[data-retro="windows8"] .radio-mini { padding: 8px 12px; border-radius: 0; color: #ffffff; background: #1f1f1f; box-shadow: none; }
+html[data-retro="winphone"] .radio-mini .radio-chip, html[data-retro="windows8"] .radio-mini .radio-chip { border-radius: 0; }
+html[data-retro="winphone"] .radio-mini-words b, html[data-retro="windows8"] .radio-mini-words b { font-size: 15px; font-weight: 600; text-transform: lowercase; color: #1ba1e2; }
+html[data-retro="winphone"] .radio-mini-words span, html[data-retro="windows8"] .radio-mini-words span { font-size: 15px; text-transform: lowercase; }
+html[data-retro="winphone"] .radio-mini .round, html[data-retro="windows8"] .radio-mini .round { color: #ffffff; border-radius: 50%; box-shadow: inset 0 0 0 2px #ffffff; }
+html[data-retro="winphone"] .radio-mini .round svg, html[data-retro="windows8"] .radio-mini .round svg { width: 16px; height: 16px; margin: 10px auto; }
+html[data-retro="winphone"] .radio-mini .presets.small .preset[aria-pressed="true"], html[data-retro="windows8"] .radio-mini .presets.small .preset[aria-pressed="true"] { background: transparent; box-shadow: inset 0 0 0 2px #1ba1e2; }
+html[data-retro="windows8"] .tuner-station, html[data-retro="windows8"] .tuner-live, html[data-retro="windows8"] .tuner .preset[aria-pressed="true"], html[data-retro="windows8"] .radio-mini-words b { color: #b9a2ec; }
+html[data-retro="windows8"] .tuner-bar span { background: #b9a2ec; }
+
+/* ---------- blackberry 10: its music player. dark slate, the art and what's on, the blue seek bar, the buttons in
+   the action bar along the foot; the stations as its list, the one on lit in the blue ---------- */
+html[data-retro="blackberry"] .tuner .presets { -webkit-box-ordinal-group: 1; -ms-flex-order: 0; -webkit-order: 0; order: 0; margin: 0 -3px 12px; }
+html[data-retro="blackberry"] .tuner-now { padding: 14px 14px 0; overflow: hidden; color: #f0f0f0; background: #262626; border: 1px solid #3a3a3a; border-radius: 4px; }
+html[data-retro="blackberry"] .tuner-now:before { width: 72px; height: 72px; border-radius: 2px; }
+html[data-retro="blackberry"] .tuner-station { font-size: 13px; color: #00a8df; }
+html[data-retro="blackberry"] .tuner-title { margin: 2px 0; font-size: 21px; font-weight: 300; }
+html[data-retro="blackberry"] .tuner-credit { font-size: 14px; color: #9a9a9a; opacity: 1; }
+html[data-retro="blackberry"] .tuner-live { color: #00a8df; }
+html[data-retro="blackberry"] .tuner-live:before { background: #00a8df; }
+html[data-retro="blackberry"] .tuner-bar { height: 6px; margin: 14px 0 6px; border-radius: 3px; background: #3f3f3f; }
+html[data-retro="blackberry"] .tuner-bar span { border-radius: 3px; background: #00a8df; }
+html[data-retro="blackberry"] .tuner-bar span:after { content: ""; position: absolute; right: -10px; top: -7px; width: 16px; height: 16px; border: 2px solid #00a8df; border-radius: 50%; background: #f0f0f0; }
+html[data-retro="blackberry"] .tuner-time { font-size: 12px; color: #9a9a9a; opacity: 1; }
+html[data-retro="blackberry"] .tuner-keys { -ms-flex: 1 1 100%; flex: 1 1 100%; margin: 14px -14px 0; padding: 6px 0 4px; border-top: 1px solid #3f3f3f; background: #1a1a1a; background-image: -webkit-linear-gradient(top, #2b2b2b 0, #121212 100%); background-image: linear-gradient(to bottom, #2b2b2b 0, #121212 100%); }
+html[data-retro="blackberry"] .tuner-keys .round { width: 64px; height: 48px; margin: 0 6px; border-radius: 4px; color: #f0f0f0; }
+html[data-retro="blackberry"] .tuner-keys .round.solid { color: #00a8df; }
+html[data-retro="blackberry"] .tuner-keys .round:active { background: rgba(0, 168, 223, 0.35); }
+html[data-retro="blackberry"] .tuner .preset, html[data-retro="blackberry"] .tuner .preset:hover { margin: 0 3px 6px; padding: 6px; border: 1px solid #333333; border-radius: 4px; color: #f0f0f0; background: #1f1f1f; }
+html[data-retro="blackberry"] .tuner .preset-freq { border-radius: 2px; font-weight: normal; }
+html[data-retro="blackberry"] .tuner .preset-name { font-size: 13px; font-weight: normal; }
+html[data-retro="blackberry"] .tuner .preset[aria-pressed="true"] { border-color: #00a8df; color: #ffffff; background: #00a8df; }
+html[data-retro="blackberry"] .tuner .preset[aria-pressed="true"] .preset-freq { box-shadow: 0 0 0 1px #ffffff; }
+html[data-retro="blackberry"] .station-freq { border-radius: 2px; box-shadow: none; font-weight: normal; }
+html[data-retro="blackberry"] .radio-mini { padding: 6px; border-radius: 0; color: #f0f0f0; background: #262626; border-top: 1px solid #3f3f3f; box-shadow: none; }
+html[data-retro="blackberry"] .sys-tabs .radio-mini[data-float] { left: 0; right: 0; margin-bottom: 0; }
+html[data-retro="blackberry"] .radio-mini .radio-chip { border-radius: 2px; font-weight: normal; }
+html[data-retro="blackberry"] .radio-mini-words b { font-size: 15px; font-weight: normal; }
+html[data-retro="blackberry"] .radio-mini-words span { font-size: 13px; color: #9a9a9a; }
+html[data-retro="blackberry"] .radio-mini .round { color: #f0f0f0; }
+html[data-retro="blackberry"] .radio-mini #radio-play { color: #00a8df; }
+html[data-retro="blackberry"] .radio-mini .presets.small .preset[aria-pressed="true"] { background: #00a8df; box-shadow: none; }
+
+/* ---------- os x 10.10 to 10.15: itunes 12. the buttons, then the display: light, the art at its start, what's on in
+   the middle, a thin line at its foot; the stations under it as its grid, the one on ringed in the blue ---------- */
+html[data-retro="mac10"] .tuner-now { -ms-flex-wrap: nowrap; flex-wrap: nowrap; padding: 8px 10px; border: 1px solid #d1d1d1; border-radius: 5px; background: #f6f6f6; background-image: linear-gradient(to bottom, #f9f9f9 0, #ececec 100%); }
+html[data-retro="mac10"] .tuner-now:before { display: none; }
+html[data-retro="mac10"] .tuner-keys { -webkit-box-ordinal-group: 0; -ms-flex-order: -1; -webkit-order: -1; order: -1; margin: 0 12px 0 0; }
+html[data-retro="mac10"] .tuner-keys .round { width: 30px; height: 30px; margin: 0 3px; color: #4d4d4d; }
+html[data-retro="mac10"] .tuner-keys .round svg { width: 18px; height: 18px; margin: 6px auto; }
+html[data-retro="mac10"] .tuner-keys .round.solid svg { width: 24px; height: 24px; margin: 3px auto; }
+html[data-retro="mac10"] .tuner-words { position: relative; min-height: 50px; padding: 5px 12px 8px 62px; overflow: hidden; border: 1px solid #cfcfcf; border-radius: 3px; text-align: center; background: #fbfbfb; }
+html[data-retro="mac10"] .tuner-words:before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 50px; background-color: #8e8e93; background-color: var(--station, #8e8e93);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='1.8' fill='white'/%3E%3Cpath d='M8.6 8.6a4.8 4.8 0 0 0 0 6.8M15.4 8.6a4.8 4.8 0 0 1 0 6.8M5.8 5.8a8.8 8.8 0 0 0 0 12.4M18.2 5.8a8.8 8.8 0 0 1 0 12.4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: center; background-size: 60%;
+}
+html[data-retro="mac10"] .tuner-station { font-size: 11px; color: #7a7a7a; }
+html[data-retro="mac10"] .tuner-title { font-size: 13px; color: #000000; }
+html[data-retro="mac10"] .tuner-credit { font-size: 11px; color: #7a7a7a; opacity: 1; }
+html[data-retro="mac10"] .tuner-time { position: absolute; right: 8px; top: 5px; font-size: 11px; color: #7a7a7a; opacity: 1; }
+html[data-retro="mac10"] .tuner-bar { position: absolute; left: 50px; right: 0; bottom: 0; height: 3px; margin: 0; border-radius: 0; background: #e3e3e3; }
+html[data-retro="mac10"] .tuner-bar span { background: #8a8a8a; }
+html[data-retro="mac10"] .tuner .preset, html[data-retro="mac10"] .tuner .preset:hover { margin: 0 6px 8px; padding: 0; color: #000000; text-align: left; }
+html[data-retro="mac10"] .tuner .preset-freq { padding: 34px 8px 6px; border-radius: 0; font-size: 18px; font-weight: 500; }
+html[data-retro="mac10"] .tuner .preset-name { margin-top: 4px; font-size: 12px; font-weight: normal; }
+html[data-retro="mac10"] .tuner .preset[aria-pressed="true"] { color: #0068da; }
+html[data-retro="mac10"] .tuner .preset[aria-pressed="true"] .preset-freq { box-shadow: 0 0 0 2px #ececec, 0 0 0 5px #0068da; }
+html[data-retro="mac10"] .station-freq { border-radius: 4px; box-shadow: none; font-weight: 500; }
+html[data-retro="mac10"] .radio-mini { padding: 4px; border: 1px solid #d1d1d1; border-radius: 5px; background: #f6f6f6; box-shadow: none; }
+html[data-retro="mac10"] .radio-mini .radio-chip { width: 32px; height: 32px; border-radius: 2px; font-size: 10px; line-height: 32px; }
+html[data-retro="mac10"] .radio-mini-words b { font-size: 12px; font-weight: normal; color: #000000; }
+html[data-retro="mac10"] .radio-mini-words span { font-size: 11px; color: #7a7a7a; }
+html[data-retro="mac10"] .radio-mini .round { color: #4d4d4d; }
+html[data-retro="mac10"] .radio-mini .presets.small .preset[aria-pressed="true"] { background: transparent; box-shadow: inset 0 0 0 2px #0068da; }
+
+/* ---------- os x aqua: itunes 4 to 10. the gray of the window, the round gel buttons, and the lozenge: the display,
+   pale and rounded, what's on in it and the bar with its diamond; the stations as gel buttons, the one on the blue ---------- */
+html[data-retro="macaqua"] .tuner-now {
+  -ms-flex-wrap: nowrap; flex-wrap: nowrap; padding: 10px 14px; border: 1px solid #8a8a8a; border-radius: 6px;
+  background: #d6d6d6; background-image: -webkit-linear-gradient(top, #ececec 0, #d4d4d4 50%, #c2c2c2 100%); background-image: linear-gradient(to bottom, #ececec 0, #d4d4d4 50%, #c2c2c2 100%);
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+html[data-retro="macaqua"] .tuner-now:before { display: none; }
+html[data-retro="macaqua"] .tuner-keys { -webkit-box-ordinal-group: 0; -ms-flex-order: -1; -webkit-order: -1; order: -1; margin: 0 16px 0 0; }
+html[data-retro="macaqua"] .tuner-keys .round {
+  width: 34px; height: 34px; margin: 0 2px; border: 1px solid #6b6b6b; color: #2b2b2b; vertical-align: middle;
+  background: #dcdcdc; background-image: -webkit-linear-gradient(top, #ffffff 0, #e6e6e6 45%, #c9c9c9 55%, #f2f2f2 100%); background-image: linear-gradient(to bottom, #ffffff 0, #e6e6e6 45%, #c9c9c9 55%, #f2f2f2 100%);
+  box-shadow: inset 0 1px 1px #ffffff, 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+html[data-retro="macaqua"] .tuner-keys .round svg { width: 16px; height: 16px; margin: 8px auto; }
+html[data-retro="macaqua"] .tuner-keys .round.solid { width: 44px; height: 44px; }
+html[data-retro="macaqua"] .tuner-keys .round.solid svg { width: 22px; height: 22px; margin: 10px auto; }
+html[data-retro="macaqua"] .tuner-keys .round:active { background-image: -webkit-linear-gradient(top, #bdbdbd 0, #d6d6d6 100%); background-image: linear-gradient(to bottom, #bdbdbd 0, #d6d6d6 100%); }
+html[data-retro="macaqua"] .tuner-words {
+  position: relative; padding: 6px 70px 8px; border: 1px solid #7c8070; border-radius: 14px; text-align: center; color: #000000;
+  background: #e6e9d2; background-image: -webkit-linear-gradient(top, #f4f6e6 0, #e4e8cc 50%, #dde2c2 100%); background-image: linear-gradient(to bottom, #f4f6e6 0, #e4e8cc 50%, #dde2c2 100%);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+html[data-retro="macaqua"] .tuner-station { font-size: 11px; font-weight: normal; color: #3a3a3a; }
+html[data-retro="macaqua"] .tuner-title { font-size: 12px; font-weight: bold; }
+html[data-retro="macaqua"] .tuner-credit { font-size: 11px; color: #3a3a3a; opacity: 1; }
+html[data-retro="macaqua"] .tuner-live { color: #000000; }
+html[data-retro="macaqua"] .tuner-live:before { background: #000000; }
+html[data-retro="macaqua"] .tuner-time { position: absolute; left: 14px; top: 50%; margin-top: -7px; font-size: 11px; line-height: 14px; color: #3a3a3a; opacity: 1; }
+html[data-retro="macaqua"] .tuner-bar { height: 7px; margin: 5px 0 0; border: 1px solid #3c3c3c; border-radius: 0; background: #f4f6e6; }
+html[data-retro="macaqua"] .tuner-bar span { background: #3c3c3c; }
+html[data-retro="macaqua"] .tuner-bar span:after { content: ""; position: absolute; right: -5px; top: -2px; width: 9px; height: 9px; background: #000000; -webkit-transform: rotate(45deg); -ms-transform: rotate(45deg); transform: rotate(45deg); }
+html[data-retro="macaqua"] .tuner .presets { margin: 14px -3px 0; }
+html[data-retro="macaqua"] .tuner .preset, html[data-retro="macaqua"] .tuner .preset:hover {
+  margin: 0 3px 8px; padding: 4px 4px 5px; border: 1px solid #8c8c8c; border-radius: 12px; color: #000000;
+  background: #eeeeee; background-image: -webkit-linear-gradient(top, #ffffff 0, #f2f2f2 45%, #dcdcdc 55%, #f7f7f7 100%); background-image: linear-gradient(to bottom, #ffffff 0, #f2f2f2 45%, #dcdcdc 55%, #f7f7f7 100%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+html[data-retro="macaqua"] .tuner .preset-freq { border-radius: 9px; font-weight: bold; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+html[data-retro="macaqua"] .tuner .preset-name { font-size: 11px; font-weight: normal; }
+html[data-retro="macaqua"] .tuner .preset[aria-pressed="true"] {
+  border-color: #3e6ab7; color: #000000;
+  background: #6cb3f0; background-image: -webkit-linear-gradient(top, #cfe7fb 0, #8cc6f5 45%, #4f9fe9 55%, #9ad3fb 100%); background-image: linear-gradient(to bottom, #cfe7fb 0, #8cc6f5 45%, #4f9fe9 55%, #9ad3fb 100%);
+}
+html[data-retro="macaqua"] .tuner .preset[aria-pressed="true"] .preset-name { font-weight: bold; }
+html[data-retro="macaqua"] .station-freq { border-radius: 12px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45); }
+html[data-retro="macaqua"] .radio-mini {
+  padding: 4px; border: 1px solid #7c8070; border-radius: 12px; color: #000000;
+  background: #e6e9d2; background-image: -webkit-linear-gradient(top, #f4f6e6 0, #e4e8cc 50%, #dde2c2 100%); background-image: linear-gradient(to bottom, #f4f6e6 0, #e4e8cc 50%, #dde2c2 100%);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+html[data-retro="macaqua"] .radio-mini .radio-chip { width: 32px; height: 32px; border-radius: 9px; font-size: 10px; line-height: 32px; }
+html[data-retro="macaqua"] .radio-mini-words b { font-size: 11px; font-weight: bold; }
+html[data-retro="macaqua"] .radio-mini-words span { font-size: 11px; color: #3a3a3a; }
+html[data-retro="macaqua"] .radio-mini .round { color: #2b2b2b; }
+html[data-retro="macaqua"] .radio-mini .presets.small .preset[aria-pressed="true"] { background: #6cb3f0; box-shadow: inset 0 0 0 1px #3e6ab7; }
+
+/* ---------- mac os 8 and 9: the cd player on platinum. the gray box with its bevels, the dark display with its green
+   words, square gray buttons; the stations as its buttons, the one on pushed in. system 7: the same in black and white ---------- */
+html[data-retro="mac9"] .tuner-now, html[data-retro="system7"] .tuner-now { padding: 10px; border: 1px solid #000000; background: #dddddd; box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #888888, 1px 1px 0 #555555; }
+html[data-retro="mac9"] .tuner-now:before, html[data-retro="system7"] .tuner-now:before { width: 56px; height: 56px; margin-right: 10px; border: 1px solid #000000; border-radius: 0; }
+html[data-retro="mac9"] .tuner-words, html[data-retro="system7"] .tuner-words { padding: 6px 10px 8px; border: 1px solid #000000; color: #4dff7a; background: #0d1a10; box-shadow: inset 1px 1px 0 #000000; font-family: Monaco, "Courier New", monospace; }
+html[data-retro="mac9"] .tuner-station, html[data-retro="system7"] .tuner-station { font-size: 11px; }
+html[data-retro="mac9"] .tuner-title, html[data-retro="system7"] .tuner-title { margin: 1px 0; font-size: 15px; font-weight: bold; }
+html[data-retro="mac9"] .tuner-credit, html[data-retro="system7"] .tuner-credit, html[data-retro="mac9"] .tuner-time, html[data-retro="system7"] .tuner-time { font-size: 11px; }
+html[data-retro="mac9"] .tuner-live, html[data-retro="system7"] .tuner-live { color: inherit; }
+html[data-retro="mac9"] .tuner-live:before, html[data-retro="system7"] .tuner-live:before { background: currentColor; }
+html[data-retro="mac9"] .tuner-bar, html[data-retro="system7"] .tuner-bar { height: 6px; margin: 6px 0 3px; border: 1px solid currentColor; border-radius: 0; background: transparent; }
+html[data-retro="mac9"] .tuner-bar span, html[data-retro="system7"] .tuner-bar span { background: currentColor; }
+html[data-retro="mac9"] .tuner-keys, html[data-retro="system7"] .tuner-keys { margin-left: 10px; }
+html[data-retro="mac9"] .tuner-keys .round, html[data-retro="system7"] .tuner-keys .round, html[data-retro="mac9"] .tuner .preset, html[data-retro="mac9"] .tuner .preset:hover {
+  border: 1px solid #000000; border-radius: 3px; color: #000000; background: #dddddd;
+  background-image: -webkit-linear-gradient(top, #f6f6f6 0, #d4d4d4 100%); background-image: linear-gradient(to bottom, #f6f6f6 0, #d4d4d4 100%);
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #9a9a9a;
+}
+html[data-retro="mac9"] .tuner-keys .round, html[data-retro="system7"] .tuner-keys .round { width: 42px; height: 30px; margin: 0 2px; }
+html[data-retro="mac9"] .tuner-keys .round svg, html[data-retro="system7"] .tuner-keys .round svg { width: 18px; height: 18px; margin: 5px auto; }
+html[data-retro="mac9"] .tuner-keys .round:active, html[data-retro="mac9"] .tuner .preset[aria-pressed="true"] { background: #9a9a9a; background-image: none; box-shadow: inset 1px 1px 0 #555555, inset -1px -1px 0 #c4c4c4; }
+html[data-retro="mac9"] .tuner .presets, html[data-retro="system7"] .tuner .presets { margin: 12px -3px 0; }
+html[data-retro="mac9"] .tuner .preset, html[data-retro="system7"] .tuner .preset { margin: 0 3px 6px; padding: 4px 4px 5px; }
+html[data-retro="mac9"] .tuner .preset-freq, html[data-retro="system7"] .tuner .preset-freq { border: 1px solid #000000; border-radius: 0; font-weight: bold; }
+html[data-retro="mac9"] .tuner .preset-name, html[data-retro="system7"] .tuner .preset-name { font-size: 12px; font-weight: normal; }
+html[data-retro="mac9"] .tuner .preset[aria-pressed="true"] .preset-name, html[data-retro="system7"] .tuner .preset[aria-pressed="true"] .preset-name { font-weight: bold; }
+html[data-retro="mac9"] .tuner .preset[aria-pressed="true"] .preset-name { color: #ffffff; }
+html[data-retro="mac9"] .station-freq, html[data-retro="system7"] .station-freq { border: 1px solid #000000; border-radius: 0; box-shadow: none; }
+/* system 7: black and white, the display black, the one on inverted */
+html[data-retro="system7"] .tuner-now { background: #ffffff; box-shadow: 2px 2px 0 #000000; }
+html[data-retro="system7"] .tuner-words { color: #ffffff; background: #000000; }
+html[data-retro="system7"] .tuner-keys .round, html[data-retro="system7"] .tuner .preset, html[data-retro="system7"] .tuner .preset:hover { border: 1px solid #000000; border-radius: 4px; color: #000000; background: #ffffff; background-image: none; box-shadow: 1px 1px 0 #000000; }
+html[data-retro="system7"] .tuner-keys .round:active, html[data-retro="system7"] .tuner .preset[aria-pressed="true"] { color: #ffffff; background: #000000; }
+/* their little player: the same box, the display's green words */
+html[data-retro="mac9"] .radio-mini, html[data-retro="system7"] .radio-mini { padding: 4px; border: 1px solid #000000; border-radius: 0; color: #4dff7a; background: #0d1a10; box-shadow: inset 1px 1px 0 #000000; font-family: Monaco, "Courier New", monospace; }
+html[data-retro="system7"] .radio-mini { color: #ffffff; background: #000000; }
+html[data-retro="mac9"] .radio-mini .radio-chip, html[data-retro="system7"] .radio-mini .radio-chip { border-radius: 0; }
+html[data-retro="mac9"] .radio-mini-words b, html[data-retro="system7"] .radio-mini-words b { font-size: 11px; }
+html[data-retro="mac9"] .radio-mini-words span, html[data-retro="system7"] .radio-mini-words span { font-size: 11px; }
+html[data-retro="mac9"] .radio-mini .presets.small .preset[aria-pressed="true"], html[data-retro="system7"] .radio-mini .presets.small .preset[aria-pressed="true"] { background: transparent; box-shadow: inset 0 0 0 2px currentColor; }
+html[data-retro="mac9"] .radio-mini .radio-more, html[data-retro="system7"] .radio-mini .radio-more { color: inherit; }
+
+/* ---------- windows 7 and vista: media player 11 and 12. the stations as its library (explorer's pale blue on the one
+   on), the player its black glass bar along the foot, play the glowing round button in the middle ---------- */
+html[data-retro="vista"] .tuner .presets, html[data-retro="windows7"] .tuner .presets { -webkit-box-ordinal-group: 1; -ms-flex-order: 0; -webkit-order: 0; order: 0; margin: 0 -2px 6px; }
+html[data-retro="vista"] .tuner .preset, html[data-retro="vista"] .tuner .preset:hover, html[data-retro="windows7"] .tuner .preset, html[data-retro="windows7"] .tuner .preset:hover { margin: 0 2px 4px; padding: 4px 4px 5px; border: 1px solid transparent; border-radius: 3px; color: #1e395b; }
+html[data-retro="vista"] .tuner .preset:hover, html[data-retro="windows7"] .tuner .preset:hover { border-color: #b8d6fb; background: #f2f8ff; }
+html[data-retro="vista"] .tuner .preset-freq, html[data-retro="windows7"] .tuner .preset-freq { border-radius: 2px; font-weight: normal; }
+html[data-retro="vista"] .tuner .preset-name, html[data-retro="windows7"] .tuner .preset-name { font-size: 12px; font-weight: normal; }
+html[data-retro="vista"] .tuner .preset[aria-pressed="true"], html[data-retro="windows7"] .tuner .preset[aria-pressed="true"] {
+  border-color: #7da2ce; background: #cce1fb; background-image: -webkit-linear-gradient(top, #dcebfc 0, #c1dbfc 100%); background-image: linear-gradient(to bottom, #dcebfc 0, #c1dbfc 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+}
+html[data-retro="vista"] .tuner-now, html[data-retro="windows7"] .tuner-now {
+  -ms-flex-wrap: nowrap; flex-wrap: nowrap; padding: 22px 14px 10px; border: 1px solid #000000; border-radius: 4px; color: #ffffff;
+  background: #141414; background-image: -webkit-linear-gradient(top, #4c4c4c 0, #262626 48%, #0a0a0a 52%, #161616 100%); background-image: linear-gradient(to bottom, #4c4c4c 0, #262626 48%, #0a0a0a 52%, #161616 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+html[data-retro="windows7"] .tuner-now { background: #182233; background-image: -webkit-linear-gradient(top, #4d5a6e 0, #283447 48%, #0e1624 52%, #1a2536 100%); background-image: linear-gradient(to bottom, #4d5a6e 0, #283447 48%, #0e1624 52%, #1a2536 100%); }
+html[data-retro="vista"] .tuner-now:before, html[data-retro="windows7"] .tuner-now:before { width: 44px; height: 44px; margin-right: 10px; border: 1px solid #000000; border-radius: 0; }
+html[data-retro="vista"] .tuner-now:after, html[data-retro="windows7"] .tuner-now:after { content: ""; -webkit-box-flex: 1; -ms-flex: 1 1 0px; flex: 1 1 0px; }
+html[data-retro="vista"] .tuner-station, html[data-retro="windows7"] .tuner-station { font-size: 11px; color: #a9c8ee; }
+html[data-retro="vista"] .tuner-title, html[data-retro="windows7"] .tuner-title { font-size: 13px; }
+html[data-retro="vista"] .tuner-credit, html[data-retro="windows7"] .tuner-credit { font-size: 11px; color: #bfbfbf; opacity: 1; }
+html[data-retro="vista"] .tuner-live, html[data-retro="windows7"] .tuner-live { color: #a9c8ee; }
+html[data-retro="vista"] .tuner-time, html[data-retro="windows7"] .tuner-time { position: absolute; right: 14px; top: 3px; font-size: 11px; color: #bfbfbf; opacity: 1; }
+html[data-retro="vista"] .tuner-bar, html[data-retro="windows7"] .tuner-bar { position: absolute; left: 14px; right: 110px; top: 8px; height: 4px; margin: 0; border: 1px solid #000000; border-radius: 0; background: #3a3a3a; }
+html[data-retro="vista"] .tuner-bar span, html[data-retro="windows7"] .tuner-bar span { background: #3d95ff; background-image: linear-gradient(to bottom, #8cc4ff 0, #2b7fe6 100%); }
+html[data-retro="vista"] .tuner-keys, html[data-retro="windows7"] .tuner-keys { margin: 0 12px; }
+html[data-retro="vista"] .tuner-keys .round, html[data-retro="windows7"] .tuner-keys .round {
+  width: 32px; height: 32px; margin: 0 -2px; border: 1px solid #000000; color: #ffffff; vertical-align: middle;
+  background: #2a2a2a; background-image: -webkit-linear-gradient(top, #6a6a6a 0, #2e2e2e 50%, #121212 51%, #2a2a2a 100%); background-image: linear-gradient(to bottom, #6a6a6a 0, #2e2e2e 50%, #121212 51%, #2a2a2a 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+html[data-retro="vista"] .tuner-keys .round svg, html[data-retro="windows7"] .tuner-keys .round svg { width: 14px; height: 14px; margin: 8px auto; }
+html[data-retro="vista"] .tuner-keys .round.solid, html[data-retro="windows7"] .tuner-keys .round.solid {
+  position: relative; z-index: 1; width: 50px; height: 50px; border: 1px solid #0a2348;
+  background: #1f6fc0; background-image: -webkit-radial-gradient(50% 30%, circle, #b5e0ff 0, #3e93e0 40%, #0e4a8e 85%, #0a3366 100%); background-image: radial-gradient(circle at 50% 30%, #b5e0ff 0, #3e93e0 40%, #0e4a8e 85%, #0a3366 100%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.7), 0 0 10px rgba(90, 170, 255, 0.55);
+}
+html[data-retro="vista"] .tuner-keys .round.solid svg, html[data-retro="windows7"] .tuner-keys .round.solid svg { width: 22px; height: 22px; margin: 13px auto; }
+html[data-retro="vista"] .station-freq, html[data-retro="windows7"] .station-freq { border-radius: 3px; box-shadow: none; }
+html[data-retro="vista"] .radio-mini, html[data-retro="windows7"] .radio-mini {
+  padding: 4px; border: 1px solid #000000; border-radius: 3px; color: #ffffff;
+  background: #141414; background-image: -webkit-linear-gradient(top, #4c4c4c 0, #262626 48%, #0a0a0a 52%, #161616 100%); background-image: linear-gradient(to bottom, #4c4c4c 0, #262626 48%, #0a0a0a 52%, #161616 100%);
+}
+html[data-retro="windows7"] .radio-mini { background: #182233; background-image: -webkit-linear-gradient(top, #4d5a6e 0, #283447 48%, #0e1624 52%, #1a2536 100%); background-image: linear-gradient(to bottom, #4d5a6e 0, #283447 48%, #0e1624 52%, #1a2536 100%); }
+html[data-retro="vista"] .radio-mini .radio-chip, html[data-retro="windows7"] .radio-mini .radio-chip { width: 32px; height: 32px; border-radius: 0; font-size: 10px; line-height: 32px; }
+html[data-retro="vista"] .radio-mini-words b, html[data-retro="windows7"] .radio-mini-words b { font-size: 12px; font-weight: normal; color: #a9c8ee; }
+html[data-retro="vista"] .radio-mini-words span, html[data-retro="windows7"] .radio-mini-words span { font-size: 12px; }
+html[data-retro="vista"] .radio-mini .round, html[data-retro="windows7"] .radio-mini .round { color: #ffffff; }
+html[data-retro="vista"] .radio-mini #radio-play, html[data-retro="windows7"] .radio-mini #radio-play { border: 1px solid #0a2348; border-radius: 50%; background: #1f6fc0; background-image: radial-gradient(circle at 50% 30%, #b5e0ff 0, #3e93e0 40%, #0e4a8e 85%, #0a3366 100%); }
+html[data-retro="vista"] .radio-mini .presets.small .preset[aria-pressed="true"], html[data-retro="windows7"] .radio-mini .presets.small .preset[aria-pressed="true"] { background: #cce1fb; box-shadow: inset 0 0 0 1px #7da2ce; }
+html[data-retro="vista"] .radio-mini .radio-more, html[data-retro="windows7"] .radio-mini .radio-more { color: #a9c8ee; }
+
+/* ---------- windows xp: media player 9 and 10 on luna. the stations in explorer's list, the one on in its blue; the
+   player its blue bar, play the round silver button ---------- */
+html[data-retro="windowsxp"] .tuner .presets { -webkit-box-ordinal-group: 1; -ms-flex-order: 0; -webkit-order: 0; order: 0; margin: 0 -2px 6px; }
+html[data-retro="windowsxp"] .tuner .preset, html[data-retro="windowsxp"] .tuner .preset:hover { margin: 0 2px 4px; padding: 4px 4px 5px; border: 1px solid transparent; border-radius: 0; color: #000000; }
+html[data-retro="windowsxp"] .tuner .preset-freq { border-radius: 0; font-weight: bold; }
+html[data-retro="windowsxp"] .tuner .preset-name { font-size: 11px; font-weight: normal; }
+html[data-retro="windowsxp"] .tuner .preset[aria-pressed="true"] { border-color: #316ac5; color: #ffffff; background: #316ac5; }
+html[data-retro="windowsxp"] .tuner-now {
+  -ms-flex-wrap: nowrap; flex-wrap: nowrap; padding: 10px 12px; border: 1px solid #0831d9; border-radius: 8px 8px 3px 3px; color: #ffffff;
+  background: #2456c8; background-image: -webkit-linear-gradient(top, #5a8ef2 0, #2a5fd6 18%, #1f4fbf 85%, #1a43a8 100%); background-image: linear-gradient(to bottom, #5a8ef2 0, #2a5fd6 18%, #1f4fbf 85%, #1a43a8 100%);
+}
+html[data-retro="windowsxp"] .tuner-now:before { width: 48px; height: 48px; margin-right: 10px; border: 1px solid #0a246a; border-radius: 0; }
+html[data-retro="windowsxp"] .tuner-station { font-size: 11px; font-weight: bold; color: #c6d8ff; }
+html[data-retro="windowsxp"] .tuner-title { font-size: 14px; font-weight: bold; }
+html[data-retro="windowsxp"] .tuner-credit, html[data-retro="windowsxp"] .tuner-time { font-size: 11px; color: #e1eaff; opacity: 1; }
+html[data-retro="windowsxp"] .tuner-bar { height: 6px; margin: 6px 0 3px; border: 1px solid #0a246a; border-radius: 3px; background: #c6d3f7; }
+html[data-retro="windowsxp"] .tuner-bar span { border-radius: 2px; background: #3cb53c; }
+html[data-retro="windowsxp"] .tuner-keys { margin-left: 12px; }
+html[data-retro="windowsxp"] .tuner-keys .round {
+  width: 34px; height: 34px; margin: 0 2px; border: 1px solid #2b3e6b; color: #1c3d8f; vertical-align: middle;
+  background: #e3e9f6; background-image: -webkit-linear-gradient(top, #ffffff 0, #dde5f5 50%, #b8c6e6 100%); background-image: linear-gradient(to bottom, #ffffff 0, #dde5f5 50%, #b8c6e6 100%);
+}
+html[data-retro="windowsxp"] .tuner-keys .round svg { width: 16px; height: 16px; margin: 8px auto; }
+html[data-retro="windowsxp"] .tuner-keys .round.solid { width: 44px; height: 44px; color: #ffffff; background: #36a336; background-image: -webkit-radial-gradient(50% 30%, circle, #a5e69a 0, #3fb43a 45%, #1f7a1c 100%); background-image: radial-gradient(circle at 50% 30%, #a5e69a 0, #3fb43a 45%, #1f7a1c 100%); border-color: #1b5e1a; }
+html[data-retro="windowsxp"] .tuner-keys .round.solid svg { width: 20px; height: 20px; margin: 11px auto; }
+html[data-retro="windowsxp"] .station-freq { border-radius: 0; box-shadow: none; }
+html[data-retro="windowsxp"] .radio-mini { padding: 4px; border: 1px solid #0831d9; border-radius: 3px; color: #ffffff; background: #2456c8; background-image: linear-gradient(to bottom, #5a8ef2 0, #2a5fd6 18%, #1f4fbf 85%, #1a43a8 100%); }
+html[data-retro="windowsxp"] .radio-mini .radio-chip { width: 32px; height: 32px; border-radius: 0; font-size: 10px; line-height: 32px; }
+html[data-retro="windowsxp"] .radio-mini-words b { font-size: 11px; color: #c6d8ff; }
+html[data-retro="windowsxp"] .radio-mini-words span { font-size: 11px; }
+html[data-retro="windowsxp"] .radio-mini .round { color: #ffffff; }
+html[data-retro="windowsxp"] .radio-mini .presets.small .preset[aria-pressed="true"] { background: #316ac5; box-shadow: inset 0 0 0 1px #ffffff; }
+html[data-retro="windowsxp"] .radio-mini .radio-more { color: #ffffff; }
+
+/* ---------- windows 98, me, 2000 and 95: the cd player. gray, the raised edges, the black display with its green
+   numbers, the square buttons; the stations as buttons, the one on pushed in ---------- */
+html[data-retro="windows98"] .tuner-now, html[data-retro="windows95"] .tuner-now { padding: 8px; color: #000000; background: #c0c0c0; border: 2px solid; border-color: #ffffff #808080 #808080 #ffffff; box-shadow: 1px 1px 0 #000000; }
+html[data-retro="windows98"] .tuner-now:before, html[data-retro="windows95"] .tuner-now:before { width: 48px; height: 48px; margin-right: 8px; border: 2px solid; border-color: #808080 #ffffff #ffffff #808080; border-radius: 0; }
+html[data-retro="windows98"] .tuner-words, html[data-retro="windows95"] .tuner-words { padding: 4px 8px 6px; color: #00ff00; background: #000000; border: 2px solid; border-color: #808080 #ffffff #ffffff #808080; font-family: "Courier New", monospace; }
+html[data-retro="windows98"] .tuner-station, html[data-retro="windows95"] .tuner-station, html[data-retro="windows98"] .tuner-credit, html[data-retro="windows95"] .tuner-credit, html[data-retro="windows98"] .tuner-time, html[data-retro="windows95"] .tuner-time { font-size: 11px; }
+html[data-retro="windows98"] .tuner-title, html[data-retro="windows95"] .tuner-title { font-size: 15px; font-weight: bold; }
+html[data-retro="windows98"] .tuner-live, html[data-retro="windows95"] .tuner-live { color: inherit; }
+html[data-retro="windows98"] .tuner-live:before, html[data-retro="windows95"] .tuner-live:before { background: currentColor; }
+html[data-retro="windows98"] .tuner-bar, html[data-retro="windows95"] .tuner-bar { height: 6px; margin: 5px 0 3px; border: 1px solid #008000; border-radius: 0; background: transparent; }
+html[data-retro="windows98"] .tuner-bar span, html[data-retro="windows95"] .tuner-bar span { background: #00ff00; }
+html[data-retro="windows98"] .tuner-keys, html[data-retro="windows95"] .tuner-keys { margin-left: 8px; }
+html[data-retro="windows98"] .tuner-keys .round, html[data-retro="windows95"] .tuner-keys .round, html[data-retro="windows98"] .tuner .preset, html[data-retro="windows95"] .tuner .preset, html[data-retro="windows98"] .tuner .preset:hover, html[data-retro="windows95"] .tuner .preset:hover {
+  border: 2px solid; border-color: #ffffff #808080 #808080 #ffffff; border-radius: 0; color: #000000; background: #c0c0c0; box-shadow: 1px 1px 0 #000000;
+}
+html[data-retro="windows98"] .tuner-keys .round, html[data-retro="windows95"] .tuner-keys .round { width: 40px; height: 28px; margin: 0 1px; }
+html[data-retro="windows98"] .tuner-keys .round svg, html[data-retro="windows95"] .tuner-keys .round svg { width: 16px; height: 16px; margin: 4px auto; }
+html[data-retro="windows98"] .tuner-keys .round:active, html[data-retro="windows95"] .tuner-keys .round:active, html[data-retro="windows98"] .tuner .preset[aria-pressed="true"], html[data-retro="windows95"] .tuner .preset[aria-pressed="true"] {
+  border-color: #808080 #ffffff #ffffff #808080; background: #b0b0b0; box-shadow: inset 1px 1px 0 #000000;
+}
+html[data-retro="windows98"] .tuner .presets, html[data-retro="windows95"] .tuner .presets { margin: 10px -2px 0; }
+html[data-retro="windows98"] .tuner .preset, html[data-retro="windows95"] .tuner .preset { margin: 0 2px 4px; padding: 3px 3px 4px; }
+html[data-retro="windows98"] .tuner .preset-freq, html[data-retro="windows95"] .tuner .preset-freq { border-radius: 0; font-weight: bold; }
+html[data-retro="windows98"] .tuner .preset-name, html[data-retro="windows95"] .tuner .preset-name { font-size: 11px; font-weight: normal; }
+html[data-retro="windows98"] .tuner .preset[aria-pressed="true"] .preset-name, html[data-retro="windows95"] .tuner .preset[aria-pressed="true"] .preset-name { font-weight: bold; text-decoration: underline; }
+html[data-retro="windows98"] .station-freq, html[data-retro="windows95"] .station-freq { border-radius: 0; box-shadow: none; }
+html[data-retro="windows98"] .radio-mini, html[data-retro="windows95"] .radio-mini { padding: 3px; border: 2px solid; border-color: #808080 #ffffff #ffffff #808080; border-radius: 0; color: #00ff00; background: #000000; box-shadow: none; font-family: "Courier New", monospace; }
+html[data-retro="windows98"] .radio-mini .radio-chip, html[data-retro="windows95"] .radio-mini .radio-chip { width: 32px; height: 32px; border-radius: 0; font-size: 10px; line-height: 32px; }
+html[data-retro="windows98"] .radio-mini-words b, html[data-retro="windows95"] .radio-mini-words b, html[data-retro="windows98"] .radio-mini-words span, html[data-retro="windows95"] .radio-mini-words span { font-size: 11px; }
+html[data-retro="windows98"] .radio-mini .presets.small .preset[aria-pressed="true"], html[data-retro="windows95"] .radio-mini .presets.small .preset[aria-pressed="true"] { background: transparent; box-shadow: inset 0 0 0 2px #00ff00; }
+html[data-retro="windows98"] .radio-mini .radio-more, html[data-retro="windows95"] .radio-mini .radio-more { color: #00ff00; }
+
+/* ---------- symbian: the music player on the blue. what's on in the dark, the stations as its rows, the one on in its
+   highlight ---------- */
+html[data-retro="symbian"] .tuner-now { padding: 12px; border-radius: 4px; color: #ffffff; background: rgba(0, 0, 0, 0.35); }
+html[data-retro="symbian"] .tuner-now:before { border-radius: 4px; }
+html[data-retro="symbian"] .tuner-station { font-size: 13px; color: #9fd0ff; }
+html[data-retro="symbian"] .tuner-title { font-size: 19px; }
+html[data-retro="symbian"] .tuner-bar { height: 6px; margin: 10px 0 4px; border-radius: 3px; background: rgba(255, 255, 255, 0.25); }
+html[data-retro="symbian"] .tuner-bar span { border-radius: 3px; background: #9fd0ff; }
+html[data-retro="symbian"] .tuner-keys .round { color: #ffffff; }
+html[data-retro="symbian"] .tuner .preset, html[data-retro="symbian"] .tuner .preset:hover { margin: 0 3px 6px; padding: 5px; border-radius: 4px; color: #ffffff; background: rgba(0, 0, 0, 0.2); }
+html[data-retro="symbian"] .tuner .preset[aria-pressed="true"] { background: #6fb83a; background-image: linear-gradient(to bottom, #9ad660 0, #55a321 100%); }
+html[data-retro="symbian"] .radio-mini { border-radius: 4px; color: #ffffff; background: #0b3d82; box-shadow: none; }
+html[data-retro="symbian"] .radio-mini .round { color: #ffffff; }
+html[data-retro="symbian"] .radio-mini .presets.small .preset[aria-pressed="true"] { background: #55a321; }
+
+/* ---------- palm webos: a card of its own, the dark header over what's on, the round gray buttons; the one on in its
+   blue ---------- */
+html[data-retro="palm"] .tuner-now { padding: 12px; border-radius: 10px; color: #ffffff; background: #2b2b2b; background-image: linear-gradient(to bottom, #3c3c3c 0, #1e1e1e 100%); }
+html[data-retro="palm"] .tuner-now:before { border-radius: 6px; }
+html[data-retro="palm"] .tuner-station, html[data-retro="palm"] .tuner-credit { font-size: 13px; color: #bdbdbd; opacity: 1; }
+html[data-retro="palm"] .tuner-title { font-size: 19px; }
+html[data-retro="palm"] .tuner-bar { height: 6px; margin: 10px 0 4px; border-radius: 3px; background: #555555; }
+html[data-retro="palm"] .tuner-bar span { border-radius: 3px; background: #1e6fd1; }
+html[data-retro="palm"] .tuner-keys .round { width: 44px; height: 44px; color: #ffffff; background: #4a4a4a; background-image: linear-gradient(to bottom, #6a6a6a 0, #3a3a3a 100%); }
+html[data-retro="palm"] .tuner-keys .round svg { margin: 10px auto; }
+html[data-retro="palm"] .tuner .preset, html[data-retro="palm"] .tuner .preset:hover { margin: 0 3px 6px; padding: 5px; border-radius: 8px; color: #000000; background: #ffffff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
+html[data-retro="palm"] .tuner .preset[aria-pressed="true"] { color: #ffffff; background: #1e6fd1; }
+html[data-retro="palm"] .radio-mini { border-radius: 10px; color: #ffffff; background: #2b2b2b; box-shadow: none; }
+html[data-retro="palm"] .radio-mini .round { color: #ffffff; }
+html[data-retro="palm"] .radio-mini .presets.small .preset[aria-pressed="true"] { background: #1e6fd1; }
+
+/* ---------- kindle and e-ink: paper. black lines, black words, no colour, nothing moving; the one on black ---------- */
+html[data-retro="kindle"] .tuner-now { padding: 12px; border: 2px solid #000000; color: #000000; background: #ffffff; }
+html[data-retro="kindle"] .tuner-now:before, html[data-retro="kindle"] .preset-freq, html[data-retro="kindle"] .station-freq, html[data-retro="kindle"] .station-ring, html[data-retro="kindle"] .radio-chip { -webkit-filter: grayscale(1); filter: grayscale(1); }
+html[data-retro="kindle"] .tuner-now:before { border-radius: 0; }
+html[data-retro="kindle"] .tuner-title { font-size: 20px; }
+html[data-retro="kindle"] .tuner-bar { height: 6px; margin: 10px 0 4px; border: 1px solid #000000; border-radius: 0; background: #ffffff; }
+html[data-retro="kindle"] .tuner-bar span { background: #000000; }
+html[data-retro="kindle"] .tuner-keys .round { border: 2px solid #000000; color: #000000; }
+html[data-retro="kindle"] .tuner-keys .round svg { margin: 6px auto; }
+html[data-retro="kindle"] .tuner .preset, html[data-retro="kindle"] .tuner .preset:hover { margin: 0 3px 6px; padding: 4px; border: 2px solid #000000; border-radius: 0; color: #000000; background: #ffffff; }
+html[data-retro="kindle"] .tuner .preset-freq { border-radius: 0; }
+html[data-retro="kindle"] .tuner .preset[aria-pressed="true"] { color: #ffffff; background: #000000; }
+html[data-retro="kindle"] .radio-mini { border: 2px solid #000000; border-radius: 0; color: #000000; background: #ffffff; box-shadow: none; }
+html[data-retro="kindle"] .radio-mini .presets.small .preset[aria-pressed="true"] { background: #000000; }
+html[data-retro="kindle"] .eq i, html[data-retro="kindle"] .tuner-live:before { -webkit-animation: none; animation: none; }
+
+/* ---------- the older computers' sidebars: the little player in from the edges. mac os 8 and 9's and system 7's places
+   are the menu bar: there it's one of its items (the station and play), the six open under it as a menu ---------- */
+html[data-retro] .sys-side .radio-mini[data-float] { margin: 8px 6px; }
+html[data-retro="mac9"][data-form="desktop"] .sys-side .radio-mini[data-float], html[data-retro="system7"][data-form="desktop"] .sys-side .radio-mini[data-float] {
+  display: inline-block; height: 20px; margin: 0 0 0 6px; padding: 0 4px; vertical-align: top; border: 0; color: #000000; background: transparent; box-shadow: none; font: 12px/20px Charcoal, Chicago, ChicagoFLF, Verdana, sans-serif;
+}
+html[data-retro="mac9"][data-form="desktop"] .sys-side .radio-mini[hidden], html[data-retro="system7"][data-form="desktop"] .sys-side .radio-mini[hidden] { display: none; }
+html[data-retro="mac9"][data-form="desktop"] .sys-side .radio-mini-row, html[data-retro="system7"][data-form="desktop"] .sys-side .radio-mini-row { height: 20px; }
+html[data-retro="mac9"][data-form="desktop"] .sys-side .radio-chip, html[data-retro="system7"][data-form="desktop"] .sys-side .radio-chip { width: auto; min-width: 14px; height: 14px; margin: 0 6px 0 0; padding: 0 3px; border: 1px solid #000000; font-size: 10px; line-height: 14px; }
+html[data-retro="mac9"][data-form="desktop"] .sys-side .radio-chip svg, html[data-retro="system7"][data-form="desktop"] .sys-side .radio-chip svg { width: 12px; height: 12px; margin: 1px auto; }
+html[data-retro="mac9"][data-form="desktop"] .sys-side .radio-mini-words, html[data-retro="system7"][data-form="desktop"] .sys-side .radio-mini-words { font: inherit; }
+html[data-retro="mac9"][data-form="desktop"] .sys-side .radio-mini-words b, html[data-retro="system7"][data-form="desktop"] .sys-side .radio-mini-words b { font: inherit; }
+html[data-retro="mac9"][data-form="desktop"] .sys-side .radio-mini-words span, html[data-retro="system7"][data-form="desktop"] .sys-side .radio-mini-words span { display: none; }
+html[data-retro="mac9"][data-form="desktop"] .sys-side .radio-mini .round, html[data-retro="system7"][data-form="desktop"] .sys-side .radio-mini .round { width: 20px; height: 20px; margin: 0 0 0 2px; border: 0; border-radius: 0; color: #000000; background: transparent; box-shadow: none; }
+html[data-retro="mac9"][data-form="desktop"] .sys-side .radio-mini .round svg, html[data-retro="system7"][data-form="desktop"] .sys-side .radio-mini .round svg { width: 12px; height: 12px; margin: 4px auto; }
+html[data-retro="mac9"][data-form="desktop"] .sys-side .radio-mini .round:hover { color: #ffffff; background: #3333cc; }
+html[data-retro="system7"][data-form="desktop"] .sys-side .radio-mini .round:hover { color: #ffffff; background: #000000; }
+html[data-retro="mac9"][data-form="desktop"] .sys-side .radio-presets, html[data-retro="system7"][data-form="desktop"] .sys-side .radio-presets {
+  position: fixed; z-index: 60; top: 20px; width: 236px; margin: 0; padding: 6px 4px 4px; border: 1px solid #000000; white-space: normal; background: #dddddd; box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
+}
+html[data-retro="system7"][data-form="desktop"] .sys-side .radio-presets { background: #ffffff; box-shadow: 2px 2px 0 #000000; }
+html[data-retro="mac9"][data-form="desktop"] .sys-side .radio-presets[hidden], html[data-retro="system7"][data-form="desktop"] .sys-side .radio-presets[hidden] { display: none; }
+html[data-retro="mac9"][data-form="desktop"] .sys-side .radio-more, html[data-retro="system7"][data-form="desktop"] .sys-side .radio-more { display: inline; padding: 0; color: #000000; font: inherit; line-height: 20px; }
+/* the menu open: the menu bar over the window, as it always was */
+html[data-retro="mac9"][data-mode="page"][data-form="desktop"] .sys-side:has(.radio-presets:not([hidden])), html[data-retro="system7"][data-mode="page"][data-form="desktop"] .sys-side:has(.radio-presets:not([hidden])) { z-index: 90; }

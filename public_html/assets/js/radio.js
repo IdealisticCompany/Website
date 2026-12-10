@@ -466,6 +466,14 @@
     }
     title = note || (!tuned ? 'Six stations, always on.' : blocked ? 'Tap play to keep listening.' : !on ? 'Paused.'
       : playing ? playing.title : tuned.name + ', ' + tuned.freq);
+    // the station's colour, for the looks that tint the player with it (native/radio.css)
+    if (root.style.setProperty) {
+      if (tuned) {
+        root.style.setProperty('--station', tuned.colour);
+      } else {
+        root.style.removeProperty('--station');
+      }
+    }
     if (page) {
       text($('radio-name'), tuned ? tuned.name : 'Pick a station');
       text($('radio-freq'), tuned ? tuned.freq : '');
