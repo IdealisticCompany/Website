@@ -91,7 +91,7 @@
   function keep() {
     try {
       if (tuned) {
-        window.localStorage.setItem(KEY, JSON.stringify({station: tuned.id, on: on}));
+        window.localStorage.setItem(KEY, JSON.stringify({station: tuned.id, on: on, own: own && own.station === tuned.id ? own : null}));
       } else {
         window.localStorage.removeItem(KEY);
       }
@@ -131,6 +131,96 @@
     }
     away = true;
     show();
+  }
+
+  // ---------- skipping and picking: a club plan's, or a name's on our domains (site.js keeps which) ----------
+  // off the air, theirs: a song of the station's they picked or skipped to, then its next ones, until back to live
+  var own = null; // {station, track (its place in the station's songs), from (when it started)}
+
+  function perk() {
+    var p;
+
+    try {
+      p = JSON.parse(window.localStorage.getItem('idealistic-perks') || 'null');
+    } catch (error) {
+      p = null;
+    }
+    return Boolean(p && p.radio);
+  }
+
+  // where theirs is: the song, how far in, the notes after it, and what's next (the station's order, from that song)
+  function ownWhere(station, at) {
+    var list = order(station, Math.floor((at - START) / 1000 / station.round));
+    var t;
+    var into;
+    var pos;
+    var guard;
+
+    for (guard = 0; guard < 2 * list.length + 2; guard++) {
+      t = station.tracks[own.track];
+      into = (at - own.from) / 1000;
+      pos = list.indexOf(own.track);
+      if (!broken[t.id] && into < t.length + GAP) {
+        return {track: t, offset: Math.min(into, t.length), gap: into < t.length ? 0 : t.length + GAP - into, i: pos,
+          next: station.tracks[list[(pos + 1) % list.length]]};
+      }
+      own.track = list[(pos + 1) % list.length];
+      own.from += (broken[t.id] ? into : t.length + GAP) * 1000;
+    }
+    return null;
+  }
+
+  function spotOf(station, at) {
+    return own && station === tuned && own.station === station.id ? ownWhere(station, at) : where(station, at);
+  }
+
+  // theirs from now: the song, at its start
+  function ownFrom(station, track) {
+    tuned = station;
+    own = {station: station.id, track: track, from: now()};
+    on = true;
+    blocked = false;
+    away = false;
+    clearTimeout(waiting);
+    keep();
+    live(true);
+    playNow();
+  }
+
+  function skip() {
+    var spot = tuned && perk() ? spotOf(tuned, now()) : null;
+    var list;
+
+    if (spot) {
+      list = order(tuned, Math.floor((now() - START) / 1000 / tuned.round));
+      ownFrom(tuned, list[(list.indexOf(tuned.tracks.indexOf(spot.track)) + 1) % list.length]);
+    }
+  }
+
+  function pick(stationId, trackId) {
+    var station = byId[stationId];
+    var i;
+
+    if (!station || !perk()) {
+      return false;
+    }
+    for (i = 0; i < station.tracks.length; i++) {
+      if (station.tracks[i].id === trackId) {
+        ownFrom(station, i);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function backToLive() {
+    own = null;
+    keep();
+    if (on) {
+      playNow();
+    } else {
+      show();
+    }
   }
 
   // ---------- the schedule: the same for everyone, worked out from the clock ----------
@@ -329,7 +419,7 @@
     if (!on || !tuned) {
       return;
     }
-    spot = where(tuned, now());
+    spot = spotOf(tuned, now());
     if (!spot) {
       on = false;
       playing = null;
@@ -373,7 +463,7 @@
       return;
     }
     notes(tuned);
-    spot = where(tuned, now());
+    spot = spotOf(tuned, now());
     if (spot && spot.track === playing && spot.gap === 0) {
       // it ended before the clock says: wait for the clock
       wait = spot.track.length - spot.offset + GAP;
@@ -389,6 +479,9 @@
   // tuning in: the station's notes over the first moment of its song, the song coming up under them
   function tune(id, byHand) {
     tuned = byId[id] || tuned || stations[0];
+    if (own && own.station !== tuned.id) {
+      own = null;
+    }
     on = true;
     blocked = false;
     keep();
@@ -550,7 +643,18 @@
       text($('radio-name'), tuned ? tuned.name : 'Pick a station');
       text($('radio-freq'), tuned ? tuned.freq : '');
       text($('radio-title'), title);
-      $('radio-live').hidden = !live;
+      $('radio-live').hidden = !live || Boolean(own);
+      // theirs: skip and back to live, for whoever has the perk; for the rest, one line on what it is
+      if (perk()) {
+        root.setAttribute('data-perk', '');
+      } else {
+        root.removeAttribute('data-perk');
+      }
+      if ($('radio-own')) {
+        $('radio-own').hidden = !perk() || !tuned;
+        $('radio-back').hidden = !own;
+        $('radio-perk').hidden = perk();
+      }
       if (on && playing && !note) {
         credit($('radio-credit'), playing);
       } else {
@@ -606,7 +710,7 @@
     if (there(page)) {
       if (playing && audio && on) {
         $('radio-progress').style.width = Math.min(100, audio.currentTime / playing.length * 100) + '%';
-        spot = where(tuned, now());
+        spot = spotOf(tuned, now());
         // still on its way from where it's kept: say so, not 0:00
         text($('radio-time'), (audio.readyState < 3 && audio.currentTime < 1 ? 'Tuning in…' : clock(audio.currentTime) + ' / ' + clock(playing.length))
           + (spot && spot.next ? ' · Next: ' + spot.next.title : ''));
@@ -651,6 +755,7 @@
       return;
     }
     tuned = byId[state.station] || null;
+    own = tuned && state.own && state.own.station === tuned.id && tuned.tracks[state.own.track] && perk() ? state.own : null;
     // a shared station (/radio/#brass): on the dial, ready to play, unless the radio's already on
     if (page && !(tuned && state.on) && byId[location.hash.slice(1)]) {
       tuned = byId[location.hash.slice(1)];
@@ -709,6 +814,19 @@
         if (there(mini)) {
           picking(false);
         }
+        return;
+      }
+      if (id === 'radio-skip') {
+        skip();
+        return;
+      }
+      if (id === 'radio-back') {
+        backToLive();
+        return;
+      }
+      // a song in the credits: theirs to play, with the perk
+      if (el.getAttribute('data-track') && perk()) {
+        pick(el.getAttribute('data-of'), el.getAttribute('data-track'));
         return;
       }
       if (id === 'radio-pick') {
@@ -845,6 +963,14 @@
   document.addEventListener('click', pressed);
   window.addEventListener('resize', place);
   window.addEventListener('pageshow', resume);
+  // the perk came, or went (signed in or out): theirs only with it
+  window.addEventListener('idealistic-perks', function () {
+    if (own && !perk()) {
+      backToLive();
+    } else {
+      show();
+    }
+  });
   // another tab or window took it
   window.addEventListener('storage', function (event) {
     if (event.key === LIVE && on && elsewhere()) {

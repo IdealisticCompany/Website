@@ -1552,6 +1552,10 @@ img.vagdedes {{ display: block; width: 120px; height: 120px; margin: 0 auto; bor
 .credits {{ margin: 0 0 12px; }}
 .credits ol {{ margin: 0; padding-left: 22px; }}
 .credits li {{ margin: 0 0 6px; }}
+/* with the radio's perk, every song in the credits plays when tapped */
+html[data-perk] .credits li[data-track] {{ cursor: pointer; }}
+html[data-perk] .credits li[data-track]:hover cite {{ text-decoration: underline; }}
+.tuner-own {{ display: block; margin: 8px 0 0; }}
 .credits summary .station-dot, .station-dot {{ display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; }}
 /* the stations' buttons, like a car radio's: its number on its colour, its name under it; the one on, lit. however
    many there are, in even rows: nine to a row on wide screens, six on smaller ones, three on phones */
@@ -2904,7 +2908,7 @@ def station_cell(s):
 
 
 def credits_list(s):
-    rows = "".join(f'<li><cite>{e(t["title"])}</cite> by {e(t["artist"])}, from {e(t["album"])}. '
+    rows = "".join(f'<li data-track="{e(t["id"])}" data-of="{s["id"]}"><cite>{e(t["title"])}</cite> by {e(t["artist"])}, from {e(t["album"])}. '
                    f'<a href="{e(t["license_url"])}"{NOOPENER}>{e(t["license"])}</a>, <a href="{e(t["source"])}"{NOOPENER}>source</a>.</li>'
                    for t in s["tracks"])
     return (f'<details class="credits"><summary><span class="station-dot" style="background: {s["colour"]}"></span>{e(s["name"])} {s["freq"]}'
@@ -2921,6 +2925,7 @@ tuner = f"""<div class="tuner" id="radio" data-src="{RADIO_SRC}">
 <span class="tuner-credit" id="radio-credit">Pick a station to tune in.</span>
 <div class="tuner-bar" aria-hidden="true"><span id="radio-progress"></span></div>
 <span class="tuner-time" id="radio-time"></span>
+<span class="tuner-own" id="radio-own" hidden>{action("Skip song", "soft", "s", None, ' id="radio-skip"')} {action("Back to live", "page", "s", None, ' id="radio-back" hidden')}</span>
 </div>
 <div class="tuner-keys">{round_button("prev", "Previous station", ' id="radio-prev"')}{round_button("play", "Play", ' id="radio-play"', "solid")}{round_button("next", "Next station", ' id="radio-next"')}</div>
 </div>
@@ -2934,7 +2939,9 @@ page("/radio/", f"Radio | {BRAND}",
      + tuner
      + grid([station_cell(s) for s in RADIO["stations"]], 340)
      + section("credits", "Credits", "Every song, and whose it is.",
-               "".join(credits_list(s) for s in RADIO["stations"]),
+               '<p class="muted small" id="radio-perk">With a <a href="/idealistic.club/">Club</a> plan or a name on our domains, '
+               "skip songs, and tap any song here to play it.</p>"
+               + "".join(credits_list(s) for s in RADIO["stations"]),
                "Every song here is free to share: CC0, CC BY or public domain. Each is credited with where it comes from, and plays from our own storage.")
      + section("creators", "From creators", "Coming soon.",
                card("<p>Streams and podcasts whose makers let them play here, next to the stations.</p>")),

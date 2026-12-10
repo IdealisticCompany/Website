@@ -2046,6 +2046,7 @@
     // signed in: what the account has seen, with what this browser has (the higher of each), from now on in both
     function syncAccount() {
       if (!account() || !window.fetch) {
+        perks(null);
         return;
       }
       post('/web/seen', {inbox: account().inbox, token: account().token, seen: seen}).then(function (r) {
@@ -2064,7 +2065,30 @@
         if (r.status === 200 && r.data && r.data.standing) {
           standing(r.data.standing.level);
         }
+        if (r.status === 200 && r.data) {
+          perks(r.data.perks || null);
+        } else if (r.status === 401) {
+          perks(null);
+        }
       }).catch(function () {});
+    }
+
+    // what's theirs beyond the free: the radio's skipping and picking (radio.js listens)
+    function perks(p) {
+      try {
+        if (p) {
+          localStorage.setItem('idealistic-perks', JSON.stringify(p));
+        } else {
+          localStorage.removeItem('idealistic-perks');
+        }
+      } catch (error) {
+        // not kept
+      }
+      try {
+        window.dispatchEvent(new Event('idealistic-perks'));
+      } catch (error) {
+        // an old browser: radio.js reads it on the next page
+      }
     }
 
     syncAccount();

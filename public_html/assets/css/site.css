@@ -950,6 +950,10 @@ img.vagdedes { display: block; width: 120px; height: 120px; margin: 0 auto; bord
 .credits { margin: 0 0 12px; }
 .credits ol { margin: 0; padding-left: 22px; }
 .credits li { margin: 0 0 6px; }
+/* with the radio's perk, every song in the credits plays when tapped */
+html[data-perk] .credits li[data-track] { cursor: pointer; }
+html[data-perk] .credits li[data-track]:hover cite { text-decoration: underline; }
+.tuner-own { display: block; margin: 8px 0 0; }
 .credits summary .station-dot, .station-dot { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; }
 /* the stations' buttons, like a car radio's: its number on its colour, its name under it; the one on, lit. however
    many there are, in even rows: nine to a row on wide screens, six on smaller ones, three on phones */
