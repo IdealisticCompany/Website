@@ -1084,6 +1084,33 @@
     });
   }
 
+  // ---------- a profile's add button (alice.dms.exposed) brought them (?add=): Iadd and their name waits in the box
+  // once they're signed in, for them to send. never sent by itself ----------
+  const addParam = /[?&]add=([a-z0-9-]{1,63})(?:[&#]|$)/.exec(location.search);
+  try {
+    if (addParam) {
+      sessionStorage.setItem('doremi-add', addParam[1]);
+    }
+  } catch (error) {
+    // kept for this page only
+  }
+
+  function useAdd() {
+    let name = addParam ? addParam[1] : null;
+    try {
+      name = sessionStorage.getItem('doremi-add') || name;
+      sessionStorage.removeItem('doremi-add');
+    } catch (error) {
+      // kept for this page only
+    }
+    if (!name || !session || field.value) {
+      return;
+    }
+    field.value = 'Iadd ' + name;
+    suggest();
+    buttons();
+  }
+
   function inviteNote() {
     const invite = pendingInvite();
     const intro = byId('intro');
@@ -1465,10 +1492,11 @@
   // command. a regular message gets none ("I love jazz" neither). the channels, contacts and requests come with the
   // backend's answers (hints)
 
-  // the 8 commands (I alone is the eighth): what follows each says what it does
+  // the 9 commands (I alone is the ninth): what follows each says what it does
   const COMMANDS = [
     ['join', 'Your channels, join one, or - to leave'],
     ['add', 'Ask a seat or someone to be your contact, or - to say no'],
+    ['name', 'Your names, claim one like alice.dms.exposed, or - to let go'],
     ['mute', 'Who you muted or blocked, or mute someone'],
     ['discover', 'Your discoveries: new, save, back or reset'],
     ['switch', 'Your accounts, or write as another one here'],
@@ -1851,6 +1879,7 @@
   const FORMS = {
     join: 'Your channels, and who\'s in this one',
     mute: 'Who you muted or blocked',
+    name: 'Your names on our domains',
     discover: 'Your discoveries',
     switch: 'Your accounts',
     help: 'What doremi.chat is, and every command'
@@ -2095,6 +2124,7 @@
 
       toBottom();
       useInvite();
+      useAdd();
     }).catch(function () {
       // the socket catches up when it connects
     });
