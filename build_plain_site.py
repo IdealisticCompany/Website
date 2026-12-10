@@ -48,6 +48,7 @@ NAV = [
     ("ai", "AI", "/idealistic.ai/"),
     ("radio", "Radio", "/radio/"),
     ("click", "Click", "/idealistic.click/"),
+    ("app", "idealistic.app", "/idealistic.app/"),
 ]
 # not in the row at the top: news is above every page's footer (the latest three), click is its icon, here and there
 # on every page, and help is a small icon between the bell and your account
@@ -524,6 +525,8 @@ ICONS["refresh"] = '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5
 ICONS["user"] = '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-3.8 4-5.8 7.5-5.8s6.3 2 7.5 5.8"/>'
 ICONS["shop"] = '<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>'
 # radio: an old set, its aerial up, a grille and a dial
+# idealistic.app: is it working, a pulse
+ICONS["app"] = '<path d="M3 12h4l2.5-6.5 5 13 2.5-6.5h4"/>'
 ICONS["radio"] = ('<rect x="3.5" y="8.5" width="17" height="11.5" rx="2.5"/><path d="m7 8.5 10-4.5"/><circle cx="15.5" cy="14.25" r="2.75"/>'
                   '<path d="M7 11.75h3.5M7 14.25h3.5M7 16.75h3.5"/>')
 # the player's own: play, pause, the next station
@@ -554,7 +557,7 @@ GRADS = {
     "red": ["#ff6b6b", "#c81e1e"], "mine": ["#2b6cf0", "#0a50d8"],
     "keeper": ["#5eead4", "#0d9488"], "sheer": ["#f9a8d4", "#db2777"], "argument": ["#fdba74", "#ea580c"], "shop": ["#fde047", "#ca8a04"],
     "navy": ["#26389c", "#000080", "#00002e"], "pink": ["#ff9fd0", "#e0338a"], "blue": ["#67d8ff", "#0284c7"],
-    "radio": ["#fda4af", "#e11d48"],
+    "radio": ["#fda4af", "#e11d48"], "app": ["#a5f3fc", "#0891b2"],
 }
 # words in a plan's colour, light and dark
 INKS = {"plus": ("#126399", "#5cb8ff"), "pro": ("#000080", "#96a9ff"), "vip": ("#835512", "#f0b44c"),
@@ -1857,7 +1860,7 @@ SYSTEM_HEAD = (f'<script>{SYSTEM_DETECT}</script>\n'
 APP_CSS = [("/doremi.chat/", "chat"), ("/sheer.wtf/", "sheer"), ("/idealistic.club/", "club"),
            ("/idealistic.shop/", "shop"), ("/shop/", "shop"), ("/idealistic.ai/", "ai"),
            ("/idealistic.news/", "news"), ("/idealistic.help/", "help"),
-           ("/status/", "help"), ("/idealistic.click/", "click"), ("/account/", "account"), ("/about/", "account")]
+           ("/idealistic.app/", "help"), ("/idealistic.click/", "click"), ("/account/", "account"), ("/about/", "account")]
 
 
 # each family's finishing touches, last, so they have the final word on their own looks: what makes every page feel
@@ -1930,10 +1933,11 @@ def wrappable(text):
 # or said got it (site.js keeps which, on this browser). signed in, the bell is doremi.chat's notifications (chat.js)
 BELL_NOTES = {"doremi": "Meet people who love what you love.", "keeper": "For owners and admins: keeps your groups on their topic.", "sheer": "Coming soon.",
               "club": "Seven characters. One price, or none.", "shop": "A name of your own.", "news": "Straight from us.",
-              "faq": "Questions and answers.", "ai": "In our products.", "radio": "Six stations, always on.", "click": "Make ripples."}
+              "faq": "Questions and answers.", "ai": "In our products.", "radio": "Six stations, always on.", "click": "Make ripples.",
+              "app": "Is it working? For everyone, and on this device."}
 # each place's version: a whole number from 0, raised by one whenever something's new there. everyone who saw an
 # older one gets its note again (site.js, by cookie, and with the account when signed in). 32 bits at most
-BELL_VERSIONS = {"doremi": 0, "keeper": 0, "sheer": 0, "club": 0, "shop": 0, "news": 0, "faq": 0, "ai": 0, "radio": 0, "click": 0}
+BELL_VERSIONS = {"doremi": 0, "keeper": 0, "sheer": 0, "club": 0, "shop": 0, "news": 0, "faq": 0, "ai": 0, "radio": 0, "click": 0, "app": 0}
 assert all(isinstance(v, int) and 0 <= v <= 0xFFFFFFFF for v in BELL_VERSIONS.values())
 
 
@@ -1991,6 +1995,7 @@ SYS_PLACES = [  # key, name, short name (tab bar), address, tile colour, where i
     ("news", "News", "News", "/idealistic.news/", "blue", "big"),
     ("faq", "Help", "Help", "/idealistic.help/", "work", "big"),
     ("click", "Click", "Click", "/idealistic.click/", "email", "big"),
+    ("app", "idealistic.app", "idealistic.app", "/idealistic.app/", "app", "big"),
     ("account", "Account", "Account", "/account/", "navy", "phone"),
 ]
 SYS_TABS = ["doremi", "club", "shop", "ai", "account"]
@@ -1999,7 +2004,7 @@ NO_DOCK = {"/", "/sheer.wtf/"}
 # the places in three groups, each with its heading: for everyone, for people meeting people, for those who run a
 # group. the sidebar and the row at the top show them; a phone's tab bar keeps its five
 NAV_GROUPS = [("General", ["club", "shop", "ai", "radio", "news", "faq", "click"]),
-              ("For users", ["doremi", "sheer"]),
+              ("For users", ["doremi", "sheer", "app"]),
               ("For owners and admins", ["keeper"])]
 assert sorted(k for _, keys in NAV_GROUPS for k in keys) == sorted(k for k, *_ in SYS_PLACES if k != "account")
 
@@ -2128,7 +2133,7 @@ LEGAL_ICONS = {"terms_of_use": ("doc", "doc"), "privacy_policy": ("doc", "doc"),
 # the footer: only what the law and the record ask for, plainly. the legal pages, the company, its trademark, and
 # spartan anticheat, kept in tribute to our creator. warren buffett is remembered in his story on news
 # help and status: in the footer, before the legal pages (lit on their own page)
-FOOT_NAV = [("faq", "Help", "/idealistic.help/"), ("status", "Status", "/status/")]
+FOOT_NAV = [("faq", "Help", "/idealistic.help/"), ("status", "Status", "/idealistic.app/")]
 
 
 def latest_news(path=""):
@@ -3436,7 +3441,7 @@ page("/idealistic.help/", f"Help | {BRAND}",
      f"Answers to common questions about {BRAND}, doremi.chat and our plans.", "faq",
      hero(None, "Help",
           f"Quick answers about {BRAND}, doremi.chat and our plans. Something missing? Write to us below.",
-          pill("Contact us", "#contact", "soft", icon_name="email") + " " + pill("Is the app working?", "/idealistic.app/", "soft", icon_name="apps"))
+          pill("Contact us", "#contact", "soft", icon_name="email") + " " + pill("Is it working?", "/idealistic.app/", "soft", icon_name="app"))
      + section("questions", "FAQ", "Questions and answers.", faq_items)
      + section("sales", "Sales", "What we sell.", sales_body,
                "Plans for doremi.chat, and names on our domains. Prices are without VAT or sales tax.")
@@ -3446,7 +3451,7 @@ page("/idealistic.help/", f"Help | {BRAND}",
      extra=ld({"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": plain_text(a)}} for q, a in FAQ]}))
 
 
-# ---------- status: is everything we rely on working. checked when the page opens (status.js asks the backend's
+# ---------- status: is everything we rely on working (on idealistic.app's page, above the device's checks). checked when the page opens (status.js asks the backend's
 # /status, which checks at most once a minute), not watched live. site.js's warning uses the same keys (with its own
 # words for each): a new check needs a line there too ----------
 STATUS_GROUPS = [
@@ -3462,16 +3467,8 @@ status_cards = [f"""<span class="title">{e(name)}</span>
 <p class="muted small">{e(lead)}</p>
 <ul class="status-list">{"".join(f'<li data-check="{k}"><span>{e(label)}</span> <span class="status-state">Checking…</span></li>' for k, label in rows)}</ul>"""
                 for name, lead, rows in STATUS_GROUPS]
-page("/status/", f"Status | {BRAND}", "Status: whether doremi.chat and everything it relies on is working right now.", "status",
-     hero(None, "Status<br><span>Is it working?</span>",
-          "Everything doremi.chat relies on, checked when you open this page. Not set up yet means it isn't on yet, "
-          "so nothing's wrong.")
-     + gap(24) + cards(status_cards, 340) + gap(8)
-     + '<p class="muted small" id="status-at" role="status"></p>'
-     + '<p class="muted small">Working here, but not for you? <a href="/idealistic.app/">idealistic.app</a> checks your device.</p>',
-     scripts=("status",))
 
-# ---------- idealistic.app: is the app working on this device? app.js checks this browser, and the backend where it
+# ---------- idealistic.app: is it working? first for everyone (the status, status.js), then on this device: app.js checks this browser, and the backend where it
 # has to (the status, the sign-in, the live connection), fixes what it can by itself, and points to how to fix the
 # rest. then how to install it, and each fix, step by step. idealistic.app leads here (a cloudflare redirect) ----------
 DIAG_GROUPS = [
@@ -3513,7 +3510,7 @@ APP_FIXES = [
     ("space", "The device is almost full", ["Free some space on it, then open doremi.chat again."]),
     ("online", "No internet", ["Check Wi-Fi or mobile data, and that airplane mode is off."]),
     ("backend", "The backend can't be reached", [
-        "See whether it's down for everyone on the <a href=\"/status/\">Status</a> page.",
+        "See whether it's down for everyone <a href=\"#status\">above</a>.",
         "If it's only you: a VPN, an ad blocker, or a school or work network may block api.doremi.chat. Allow it, or try another network."]),
     ("clock", "This device's clock is off", [
         "Sign-in codes depend on the time. Let the device set it by itself:",
@@ -3547,19 +3544,24 @@ fix_rows = grid([card(f"""<details data-group="fixes" id="fix-{k}">
 </details>""") for k, title, steps in APP_FIXES], 380)
 page("/idealistic.app/", f"idealistic.app | {BRAND}",
      "Is the app working? idealistic.app checks this device and browser, fixes what it can, and shows how to fix the rest.",
-     "apps",
-     hero(None, "idealistic.app<br><span>Is the app working?</span>",
-          "Checks this device and browser, fixes what it can, and shows how to fix the rest.",
-          '<button type="button" class="btn m solid" id="diag-fix" hidden>Fix it</button> '
-          '<button type="button" class="btn m soft" id="diag-again">Check again</button>')
-     + f'<div id="diag" data-api="https://{API_HOST}">'
+     "app",
+     hero(None, "idealistic.app<br><span>Is it working?</span>",
+          "Everything doremi.chat relies on, then this device and browser: checked when you open this page. "
+          "It fixes what it can, and shows how to fix the rest.")
      + '<noscript><p class="status-warn">JavaScript is off: the checks need it, and so does the app. Turn it on in the browser\'s settings.</p></noscript>'
-     + gap(24) + cards(diag_cards, 340) + gap(8)
-     + '<p class="muted small" id="diag-said" role="status"></p></div>'
+     + section("status", "For everyone", "Status.", cards(status_cards, 340) + gap(8)
+               + '<p class="muted small" id="status-at" role="status"></p>',
+               "Not set up yet means it isn't on yet, so nothing's wrong.")
+     + section("device", "On this device", "This device and browser.",
+               f'<div id="diag" data-api="https://{API_HOST}">'
+               + '<p><button type="button" class="btn m solid" id="diag-fix" hidden>Fix it</button> '
+               '<button type="button" class="btn m soft" id="diag-again">Check again</button></p>'
+               + cards(diag_cards, 340) + gap(8)
+               + '<p class="muted small" id="diag-said" role="status"></p></div>')
      + section("install", "Install", "On your Home Screen, or in your Dock.", cards(install_cards, 260))
      + section("fixes", "Fixes", "Step by step.", fix_rows
                + f'<p class="muted small">Still stuck? <a href="/idealistic.help/?subject={quote("The app")}">Write to us</a> with your device and browser: we answer.</p>'),
-     scripts=("app",))
+     scripts=("status", "app"))
 
 # ---------- doremi.chat: the first page. one chat, with the guide inside it as boxes from the bot ----------
 # signed out, the message box signs you in (your email, then its code); signed in, it's the chat. the boxes above the

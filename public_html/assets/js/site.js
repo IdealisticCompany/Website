@@ -941,7 +941,7 @@
       line.appendChild(document.createTextNode(lines[i] + (i === lines.length - 1 ? ' ' : '')));
       if (i === lines.length - 1) {
         link = document.createElement('a');
-        link.href = '/status/';
+        link.href = '/idealistic.app/';
         link.textContent = 'Status';
         line.appendChild(link);
       }
@@ -954,7 +954,7 @@
     var KEY = 'idealistic-status-2';
     var kept = null;
 
-    if (location.pathname === '/status/' || !plainFetch || navigator.onLine === false) {
+    if (location.pathname === '/idealistic.app/' || !plainFetch || navigator.onLine === false) {
       return;
     }
     try {
