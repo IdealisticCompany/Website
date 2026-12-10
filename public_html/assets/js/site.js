@@ -866,12 +866,14 @@
   // asked once every 5 minutes at most (kept for the visit), quietly, and never on the status page (it says it all)
   // what each one down means for you, and what still works. apps and ways to sign in, a line for all of them
   var STATUS_SAYS = {
-    api: 'doremi.chat can\'t be reached right now: the chat, signing in and your account wait on it.',
+    api: 'Our backend can\'t be reached right now: doremi.chat, idealistic.chat, signing in and your account wait on it.',
     matching: 'Matching people isn\'t working right now, so new messages can\'t reach anyone yet. Try again in a little while.',
     ai: 'Ibot and AI answers aren\'t working right now. Try them again in a little while.',
     plans: 'We can\'t check plans right now: yours stays as it was, and buying one may take a while to show.',
     captcha: 'The spam check isn\'t loading right now, so signing in may not work while it\'s busy.',
-    email: 'Emails aren\'t going out right now, so sign-in codes may not arrive. Try again in a little while.'
+    email: 'Emails aren\'t going out right now, so sign-in codes may not arrive. Try again in a little while.',
+    gateway: 'idealistic.chat isn\'t connected to Discord right now: servers stay as they are until it\'s back, in a few minutes.',
+    radio: 'The radio\'s music isn\'t loading right now. Try again in a little while.'
   };
   var STATUS_APPS = {whatsapp: 'WhatsApp', telegram: 'Telegram', messenger: 'Messenger', instagram: 'Instagram', discord: 'Discord'};
   var STATUS_SIGNIN = {
@@ -951,7 +953,7 @@
   }
 
   function statusCheck() {
-    var KEY = 'idealistic-status-2';
+    var KEY = 'idealistic-status-3';
     var kept = null;
 
     if (location.pathname === '/idealistic.app/' || !plainFetch || navigator.onLine === false) {

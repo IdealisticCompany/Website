@@ -3459,11 +3459,13 @@ page("/idealistic.help/", f"Help | {BRAND}",
 # /status, which checks at most once a minute), not watched live. site.js's warning uses the same keys (with its own
 # words for each): a new check needs a line there too ----------
 STATUS_GROUPS = [
-    ("doremi.chat", "What it runs on.", [("api", "The backend"), ("site", "Our website"), ("matching", "Matching people"),
-                                         ("ai", "Ibot and AI answers"), ("plans", "Plans"), ("email", "Emails"),
-                                         ("captcha", "The spam check")]),
-    ("Apps", "Where you write to doremi.chat.", [("whatsapp", "WhatsApp"), ("telegram", "Telegram"), ("messenger", "Messenger"),
-                                                ("instagram", "Instagram"), ("discord", "Discord")]),
+    ("Everything", "What all of it runs on.", [("api", "The backend"), ("site", "Our website"), ("plans", "Payments"),
+                                                ("email", "Emails"), ("captcha", "The spam check")]),
+    ("Apps", "Where doremi.chat and idealistic.chat reach you.", [("whatsapp", "WhatsApp"), ("telegram", "Telegram"),
+                                                                  ("messenger", "Messenger"), ("instagram", "Instagram"), ("discord", "Discord")]),
+    ("doremi.chat", "Meeting people.", [("matching", "Matching people"), ("ai", "Ibot and AI answers")]),
+    ("idealistic.chat", "Keeping groups on their topic.", [("telegram", "Telegram groups"), ("gateway", "Discord servers")]),
+    ("Radio", "Six stations.", [("radio", "The music")]),
     ("Signing in", "With another account.", [("signin-google", "Google"), ("signin-microsoft", "Microsoft"), ("signin-apple", "Apple"),
                                              ("signin-discord", "Discord"), ("signin-telegram", "Telegram")]),
 ]
@@ -3548,10 +3550,10 @@ fix_rows = grid([card(f"""<details data-group="fixes" id="fix-{k}">
 </ol>
 </details>""") for k, title, steps in APP_FIXES], 380)
 page("/idealistic.app/", f"idealistic.app | {BRAND}",
-     "Is the app working? idealistic.app checks this device and browser, fixes what it can, and shows how to fix the rest.",
+     "Is it working? idealistic.app checks everything our products rely on, then this device and browser: it fixes what it can, and shows how to fix the rest.",
      "app",
      hero(None, "idealistic.app<br><span>Is it working?</span>",
-          "Everything doremi.chat relies on, then this device and browser: checked when you open this page. "
+          "Everything our products rely on, then this device and browser: checked when you open this page. "
           "It fixes what it can, and shows how to fix the rest.")
      + '<noscript><p class="status-warn">JavaScript is off: the checks need it, and so does the app. Turn it on in the browser\'s settings.</p></noscript>'
      + section("status", "For everyone", "Status.", cards(status_cards, 340) + gap(8)
