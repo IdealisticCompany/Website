@@ -1,4 +1,4 @@
-/* the radio in every look, as that system's own music player would show it: its page (the six stations, what's on,
+/* the radio in every look, as that system's own music player would show it: its page (the stations, what's on,
    play) and its little player (above the tab bar, in the sidebar, by the chat's box). the plain look keeps the car's
    set (site.css). radio.js says the station's colour on <html> (--station): the players that take their colour from
    what's playing take it from there. the newer looks are drawn with their variables (system.css), the older eras
@@ -23,7 +23,7 @@ html[data-os] .tuner a, html[data-os] .tuner a:visited, html[data-retro] .tuner 
 html[data-os] .tuner-time:empty, html[data-retro] .tuner-time:empty { display: none; }
 html[data-os] .tuner-keys, html[data-retro] .tuner-keys { margin: 0; text-align: center; white-space: nowrap; }
 html[data-os] .tuner-keys .round, html[data-retro] .tuner-keys .round { margin: 0 4px; background: transparent; background-image: none; color: inherit; box-shadow: none; }
-/* the stations: every look draws the six its own way, the one on always plain to see */
+/* the stations: every look draws them its own way, the one on always plain to see */
 html[data-os] .presets, html[data-retro] .presets { margin: 0 -4px; }
 html[data-os] .station-ring, html[data-retro] .station-ring { border-radius: inherit; }
 html[data-os] .card.station, html[data-retro] .card.station { position: relative; }
@@ -50,8 +50,8 @@ html[data-os] .radio-pick { color: var(--label); background: transparent; box-sh
 html[data-os] .radio-mini .radio-chip { color: #ffffff; }
 html[data-os] .radio-mini .presets.small .preset { background: transparent; box-shadow: none; }
 html[data-os] .radio-mini .presets.small .preset[aria-pressed="true"] { background: var(--fill); box-shadow: inset 0 0 0 2px var(--label); }
-/* in a sidebar the six go two rows of three */
-html[data-os] .sys-side .radio-mini .presets.small .preset, html[data-retro] .sys-side .radio-mini .presets.small .preset { -ms-flex: 1 1 26%; flex: 1 1 26%; }
+/* in a sidebar they go in rows of four */
+html[data-os] .sys-side .radio-mini .presets.small .preset, html[data-retro] .sys-side .radio-mini .presets.small .preset { -ms-flex: 0 1 21%; flex: 0 1 calc(25% - 6px); max-width: none; }
 html[data-os] .radio-mini-words b { color: var(--label2); }
 html[data-os] .radio-mini-words span { color: var(--label); }
 html[data-os] .radio-mini .round { background: transparent; box-shadow: none; color: var(--label); }
@@ -82,9 +82,9 @@ html[data-os="ios"] .tuner-keys .round svg { width: 34px; height: 34px; }
 html[data-os="ios"] .tuner-keys .round.solid { width: 68px; height: 68px; }
 html[data-os="ios"] .tuner-keys .round.solid svg { width: 46px; height: 46px; }
 html[data-os="ios"] .tuner-keys .round:active { background: rgba(255, 255, 255, 0.18); }
-/* the tiles in even rows: all six across, or two rows of three on phones */
-html:is([data-os="ios"], [data-os="mac"]) .tuner .presets { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px 12px; margin: 16px 0 0; }
-@media (max-width: 599px) { html:is([data-os="ios"], [data-os="mac"]) .tuner .presets { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* the tiles in even rows: all seven across, or rows of four on phones */
+html:is([data-os="ios"], [data-os="mac"]) .tuner .presets { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 14px 12px; margin: 16px 0 0; }
+@media (max-width: 599px) { html:is([data-os="ios"], [data-os="mac"]) .tuner .presets { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 html[data-os="ios"] .tuner .preset, html[data-os="ios"] .tuner .preset:hover { min-width: 0; margin: 0; padding: 0; border-radius: 0; color: var(--label); text-align: left; background: transparent; box-shadow: none; }
 html[data-os="ios"] .tuner .preset-freq {
   aspect-ratio: 4 / 3; display: flex; align-items: flex-end; padding: 8px 10px; box-sizing: border-box; border-radius: 12px; font-size: 22px; font-weight: 800; letter-spacing: -0.3px;
@@ -108,7 +108,7 @@ html[data-os="ios"] .radio-mini .presets.small .preset { border-radius: 999px; }
 html[data-os="ios"] .radio-mini .presets.small .preset-freq { border-radius: 999px; }
 html[data-os="ios"] .radio-mini .presets.small .preset[aria-pressed="true"] { background: transparent; box-shadow: inset 0 0 0 2.5px var(--accent); }
 html[data-os="ios"] .sys-side .radio-mini { border-radius: 22px; }
-/* opened, the six under it: a rounded card, no longer a capsule */
+/* opened, the stations under it: a rounded card, no longer a capsule */
 html[data-os="ios"] .radio-mini:has(.radio-presets:not([hidden])) { border-radius: 26px; }
 
 /* ---------- android: material 3's media player. the card in the station's own tone, the art rounded, play the big
@@ -133,7 +133,7 @@ html[data-os="android"] .tuner-keys .round.solid { width: 88px; height: 64px; ma
 html[data-os="android"] .tuner-keys .round.solid:active { border-radius: 32px; }
 html[data-os="android"] .tuner .presets { margin: 16px -4px 0; }
 html[data-os="android"] .tuner .preset {
-  display: flex; align-items: center; flex: 1 1 30%; min-width: 150px; margin: 0 4px 8px; padding: 8px; border-radius: 16px; text-align: left;
+  display: flex; align-items: center; flex: 0 1 calc(25% - 8px); min-width: 150px; margin: 0 4px 8px; padding: 8px; border-radius: 16px; text-align: left;
   color: var(--label); background: var(--surface); box-shadow: none; transition: border-radius 0.25s ease, background-color 0.2s ease;
 }
 html[data-os="android"] .tuner .preset:hover { background: color-mix(in srgb, var(--label) 6%, var(--surface)); }
@@ -143,7 +143,7 @@ html[data-os="android"] .tuner .preset[aria-pressed="true"] { border-radius: 28p
 html[data-os="android"] .tuner .preset[aria-pressed="true"] .preset-freq { border-radius: 24px; }
 html[data-os="android"] .tuner .preset[aria-pressed="true"] .preset-name { font-weight: 700; }
 html[data-os="android"] .station-freq { border-radius: 16px; box-shadow: none; }
-@media (max-width: 599px) { html[data-os="android"] .tuner .preset { flex-basis: 40%; min-width: 0; } }
+@media (max-width: 599px) { html[data-os="android"] .tuner .preset { flex-basis: calc(50% - 8px); min-width: 0; } }
 /* its little player: a tonal bar, the art a rounded square */
 html[data-os="android"] .radio-mini { padding: 8px; border-radius: 16px; background: var(--fill); box-shadow: none; }
 html[data-os="android"] .sys-tabs .radio-mini { background: var(--fill); }
@@ -235,7 +235,7 @@ html[data-os="windows"] .tuner-keys .round.solid { width: 44px; height: 44px; bo
 html[data-os="windows"] .tuner-keys .round.solid:hover { background: var(--accent); filter: brightness(1.08); }
 html[data-os="windows"] .tuner-keys .round.solid svg { width: 18px; height: 18px; }
 html[data-os="windows"] .tuner .preset {
-  position: relative; display: flex; align-items: center; flex: 1 1 30%; min-width: 150px; margin: 0 4px 6px; padding: 6px 10px 6px 6px; border-radius: 4px; text-align: left;
+  position: relative; display: flex; align-items: center; flex: 0 1 calc(25% - 8px); min-width: 150px; margin: 0 4px 6px; padding: 6px 10px 6px 6px; border-radius: 4px; text-align: left;
   color: var(--label); background: var(--soft); box-shadow: var(--soft-line);
 }
 html[data-os="windows"] .tuner .preset:hover { background: var(--fill); }
@@ -831,7 +831,7 @@ html[data-retro="kindle"] .radio-mini .presets.small .preset[aria-pressed="true"
 html[data-retro="kindle"] .eq i, html[data-retro="kindle"] .tuner-live:before { -webkit-animation: none; animation: none; }
 
 /* ---------- the older computers' sidebars: the little player in from the edges. mac os 8 and 9's and system 7's places
-   are the menu bar: there it's one of its items (the station and play), the six open under it as a menu ---------- */
+   are the menu bar: there it's one of its items (the station and play), the stations open under it as a menu ---------- */
 html[data-retro] .sys-side .radio-mini[data-float] { margin: 8px 6px; }
 html[data-retro="mac9"][data-form="desktop"] .sys-side .radio-mini[data-float], html[data-retro="system7"][data-form="desktop"] .sys-side .radio-mini[data-float] {
   display: inline-block; height: 20px; margin: 0 0 0 6px; padding: 0 4px; vertical-align: top; border: 0; color: #000000; background: transparent; box-shadow: none; font: 12px/20px Charcoal, Chicago, ChicagoFLF, Verdana, sans-serif;

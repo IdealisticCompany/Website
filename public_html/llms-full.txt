@@ -14,7 +14,7 @@ Idealistic OÜ, registered in Estonia under registry code 17320016, Järvevana t
 - [News](https://idealistic.company/idealistic.news/): News and announcements from iDEALISTIC®.
 - [Help](https://idealistic.company/idealistic.help/): Answers to common questions about iDEALISTIC®, doremi.chat and our plans.
 - [AI](https://idealistic.company/idealistic.ai/): The AI in our products: Ibot, the helper in doremi.chat, what it answers and what it reads.
-- [Radio](https://idealistic.company/radio/): Radio: six stations of free music, playing live. Funk and soul, beats, rock, country, house and chill. No ads, no hosts.
+- [Radio](https://idealistic.company/radio/): Radio: seven stations of free music, playing live. Funk and soul, beats, rock, country, house, EDM and chill. No ads, no hosts.
 - [Click](https://idealistic.company/idealistic.click/): idealistic.click: water you click or tap to make ripples. It helped our creator deal with his ADHD.
 - [idealistic.app](https://idealistic.company/idealistic.app/): Is it working? idealistic.app checks everything our products rely on, then this device and browser: it fixes what it can, and shows how to fix the rest.
 
@@ -142,13 +142,14 @@ Follow the steps in Data deletion.
 
 ## Radio
 
-Radio: six stations of free music, playing live. Funk and soul, beats, rock, country, house and chill. No ads, no hosts.
+Radio: seven stations of free music, playing live. Funk and soul, beats, rock, country, house, EDM and chill. No ads, no hosts.
 
 - Velvet Brass, 89.5: Funk and soul, horns up.
 - Palm Street, 93.1: Laid-back beats, windows down.
 - Overdrive, 96.9: Rock with the amps turned up.
 - Dust Road, 100.7: Country for porches and long roads.
 - Neon Floor, 103.3: House and disco till the lights come on.
+- Pulse, 104.9: EDM and bass, hands in the air.
 - Low Tide, 106.5: Chill and lo-fi for slow hours.
 
 ## News
@@ -225,7 +226,7 @@ We will announce the launch date here soon.
 - [Rent a name on argument.win](https://idealistic.company/shop/argument.win/): Your name on argument.win: yourname.argument.win, argument.win/yourname and yourname@argument.win, leading to your profile or your group, for €1.99 a month + VAT.
 - [Shop](https://idealistic.company/idealistic.shop/): Rent a name on one of our domains: needs.mom, dms.exposed, cringe.rip, argument.win. It leads to your profile or your group, and you change where whenever you like.
 - [Click](https://idealistic.company/idealistic.click/): idealistic.click: water you click or tap to make ripples. It helped our creator deal with his ADHD.
-- [Radio](https://idealistic.company/radio/): Radio: six stations of free music, playing live. Funk and soul, beats, rock, country, house and chill. No ads, no hosts.
+- [Radio](https://idealistic.company/radio/): Radio: seven stations of free music, playing live. Funk and soul, beats, rock, country, house, EDM and chill. No ads, no hosts.
 - [AI](https://idealistic.company/idealistic.ai/): The AI in our products: Ibot, the helper in doremi.chat, what it answers and what it reads.
 - [idealistic.chat](https://idealistic.company/idealistic.chat/): idealistic.chat, the topic keeper for owners and admins of Telegram groups and Discord servers: set a topic, and it keeps them on it. Free.
 - [Legal](https://idealistic.company/legal/): The legal information of Idealistic OÜ: terms, privacy, data deletion, company and trademark.
