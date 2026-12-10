@@ -274,7 +274,7 @@ MAIL_GLYPH = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" wi
 # (plan, character, pros in green, cons in red, what stays as free in gray)
 PLAN_PRICE = "4.99"
 PLAN_CHARACTERS = [
-    ("plus", "the collector", ["50 saved discoveries", "100 contacts", "Channels shape your discovery too"], ["No seat in a full channel", "1 channel at a time"], []),
+    ("plus", "the collector", ["50 saved discoveries", "100 contacts", "Only what you write shapes your discovery"], ["No seat in a full channel", "1 channel at a time"], []),
     ("vip", "the guest", ["A seat (la) in full channels", "2 channels at once", "Joins the channel a contact is in", "Writes to strangers directly"], ["Only 20 contacts"], ["10 saved discoveries"]),
     ("red", "the explorer", ["4 channels at once", "Seats la and si in full channels", "Joins any channel by its name"],
      ["Only 10 saved discoveries", "Messages from 60% close"], ["20 contacts"]),
@@ -282,7 +282,7 @@ PLAN_CHARACTERS = [
      ["Messages from 80% close", "10 saved discoveries, 20 contacts"]),
     ("pro", "the thinker", ["100 Ibot questions a day, on your own channels too"], ["No seat in a full channel"], ["Free limits otherwise"]),
     ("pink", "the open heart", ["More people reach you"], ["Messages from as low as 30% close", "1 channel at a time"], ["Free limits otherwise"]),
-    ("blue", "the keeper", ["Quiet channels stay open 4 weeks", "Channels shape your discovery too"], ["No seat in a full channel", "1 channel at a time"], ["Free limits otherwise"]),
+    ("blue", "the keeper", ["Quiet channels stay open 4 weeks", "Only what you write shapes your discovery"], ["No seat in a full channel", "1 channel at a time"], ["Free limits otherwise"]),
 ]
 # how close a message must be is the plan's: 70% or less counts against it (red), 90% or more for it (green), in
 # between neither (gray). 70% is everyone's unless said, so it's only said once, on FREE
@@ -324,14 +324,15 @@ HINTS = {
                                                     "of my channels fits me best, and why?\u201d.",
     # everyone else joins only the channels their discovery found
     "Joins any channel by its name": "Everyone else joins only the channels their discovery found. red joins any "
-                                     "channel by its name, like Ijoin jazz42, found or not.",
+                                     "channel by its name, like Ijoin /music/jazz, found or not.",
     "Joins the channel a contact is in": "Everyone else joins only the channels their discovery found. vip also joins "
                                          "the channel a contact is in: I shows where each one is.",
     "Writes to strangers directly": "Everyone can write to their contacts alone, with @ and a message. vip also writes "
                                     "to strangers in a channel you share, @re hi: two messages until they answer, and "
                                     "never to someone who said *nobody.",
-    "Channels shape your discovery too": "What you write in channels shapes your own discovery too, so what you find "
-                                         "keeps up with what you talk about.",
+    "Only what you write shapes your discovery": "What you write in channels shapes your discovery, so what you find keeps "
+                                                "up with what you talk about. For most plans, what others say there counts "
+                                                "a quarter as much; with plus and blue, only your own words do.",
     "More people reach you": "pink lets messages from as low as 30% close reach you: more people, more surprises.",
     "Messages from as low as 30% close": "How close a message must be comes with your plan: 70% for most. At 30%, more "
                                          "of what reaches you isn't quite you.",
@@ -4037,7 +4038,7 @@ LIMITS = [
     ("Join any channel by its name", False, False, False, True, False, False, False, False),
     ("Join the channel a contact is in", False, False, True, False, False, False, False, False),
     ("Write to strangers directly", False, False, True, False, False, False, False, False),
-    ("Channels shape your discovery too", False, True, False, False, False, False, False, True),
+    ("Only what you write shapes your discovery", False, True, False, False, False, False, False, True),
 ]
 
 
@@ -4653,7 +4654,7 @@ LESSONS = [
     ("welcome", "icon:doremi", "Hi, this is doremi.chat", "Meet people who love what you love. Write in the apps you already use, or right here. Start below, free, and this chat walks you through every command, one at a time.",
      "Not to be confused with <a href=\"/idealistic.chat/\">idealistic.chat</a>, for owners and admins: it keeps their Telegram groups and Discord servers on their topic.",
      "", [], "".join(WELCOME_ART)),
-    ("channels", "icon:join", "Channels", "Anything you write opens a channel, and reaches people into it. Reply to a message to talk in its channel: that's where you talk then. Nearby channels' messages come now and then; reply to one to join in. Done? Just move on, or <code>Imute #jazz42</code> to stop its messages. <code>Idiscover save</code> saves your discovery as it is, <code>Idiscover back</code> comes back to that save, <code>Idiscover reset</code> empties it.",
+    ("channels", "icon:join", "Channels", "Anything you write opens a channel, and reaches people into it. Reply to a message to talk in its channel: that's where you talk then. Nearby channels' messages come now and then; reply to one to join in. Done? Just move on, or <code>Imute /music/jazz</code> to stop its messages. <code>Idiscover save</code> saves your discovery as it is, <code>Idiscover back</code> comes back to that save, <code>Idiscover reset</code> empties it.",
      "You're in one at a time: joining another leaves the one you've been quiet in the longest.",
      "", ["Imute #4821", "Idiscover save"], "".join(SEATS_ART)),
     ("conversation", "icon:talk", "A conversation", "Someone's message close to yours reaches you in your app. Reply to it and you're in its channel; something else you love finds its own.",
@@ -4801,7 +4802,7 @@ signed_out = (welcome_bubble + example_bubble + release_bubble + connected_bubbl
 # ---------- the tutorial, once you've started: every command, practised on your own account ----------
 # the backend says which step they're on (the hints, src/tour.ts has the same steps); here each is a card above the
 # box you write in, with a picture where the apps get an emoji. the commands in it are tapped into the box
-CH = '<span data-ch>#jazz42</span>'
+CH = '<span data-ch>/music/jazz</span>'
 NOTE_ART = (f'<div class="card plain note tour-note-art">{tile("doremi", "doremi", 28)}'
             f'<span><b>film-cameras · 82%</b><br>re: welcome! what camera do you use?</span></div>')
 SEATS_SMALL = seats_piece(0, 5, "Five seats: do, re, mi, fa and sol")

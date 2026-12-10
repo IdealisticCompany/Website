@@ -2306,7 +2306,7 @@
       n.className = 'tour-note' + (i === at ? ' on' : i < at ? ' done' : '');
     });
     byId('tour-count').textContent = t.note + ' · ' + (t.at + 1) + ' of ' + t.of;
-    tourCard.querySelectorAll('[data-ch]').forEach(function (c) { c.textContent = chName(t.channel || 'jazz42'); });
+    tourCard.querySelectorAll('[data-ch]').forEach(function (c) { c.textContent = chName(t.channel || '/music/jazz'); });
     const was = tourCard.hidden;
     tourCard.hidden = false;
 
@@ -2499,7 +2499,7 @@
             hints.requests.map(function (q) { return {text: '-' + requestSeat(q), about: 'asked to be your contact: decline'}; }),
             hints.contacts.map(function (c) { return {text: '-' + handleOf(c), about: 'remove this contact'}; }));
       case 'mute':
-        return hints.channels.map(function (c) { return {text: '#' + c.name, about: 'stop this channel\'s messages, or bring them back'}; }).concat(contacts('mute or unmute, everywhere'), hints.contacts.map(function (c) {
+        return hints.channels.map(function (c) { return {text: chName(c.name), about: 'stop this channel\'s messages, or bring them back'}; }).concat(contacts('mute or unmute, everywhere'), hints.contacts.map(function (c) {
           return {text: handleOf(c) + ' block', about: 'block or unblock'};
         }));
       case 'discover':
