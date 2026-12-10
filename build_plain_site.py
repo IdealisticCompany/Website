@@ -46,6 +46,7 @@ NAV = [
     ("news", "News", "/idealistic.news/"),
     ("faq", "Help", "/idealistic.help/"),
     ("ai", "AI", "/idealistic.ai/"),
+    ("radio", "Radio", "/radio/"),
     ("click", "Click", "/idealistic.click/"),
 ]
 # not in the row at the top: news is above every page's footer (the latest three), click is its icon, here and there
@@ -522,6 +523,14 @@ ICONS["smile"] = '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.2c.9 1.3 2.1
 ICONS["refresh"] = '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/>'
 ICONS["user"] = '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-3.8 4-5.8 7.5-5.8s6.3 2 7.5 5.8"/>'
 ICONS["shop"] = '<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>'
+# radio: an old set, its aerial up, a grille and a dial
+ICONS["radio"] = ('<rect x="3.5" y="8.5" width="17" height="11.5" rx="2.5"/><path d="m7 8.5 10-4.5"/><circle cx="15.5" cy="14.25" r="2.75"/>'
+                  '<path d="M7 11.75h3.5M7 14.25h3.5M7 16.75h3.5"/>')
+# the player's own: play, pause, the next station
+ICONS["play"] = '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>'
+ICONS["pause"] = '<path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z" fill="currentColor"/>'
+ICONS["next"] = '<path d="M6 5.5v13l9-6.5z" fill="currentColor"/><path d="M18 5.5v13"/>'
+ICONS["prev"] = '<path d="M18 5.5v13l-9-6.5z" fill="currentColor"/><path d="M6 5.5v13"/>'
 for _i, (_icon, _, _) in enumerate(DOREMI_PRIVACY_LINES):
     ICONS[f"privacy{_i}"] = _icon
 # the apps' own logos (simple icons, cc0), filled: #b-<name>
@@ -545,6 +554,7 @@ GRADS = {
     "red": ["#ff6b6b", "#c81e1e"], "mine": ["#2b6cf0", "#0a50d8"],
     "keeper": ["#5eead4", "#0d9488"], "sheer": ["#f9a8d4", "#db2777"], "argument": ["#fdba74", "#ea580c"], "shop": ["#fde047", "#ca8a04"],
     "navy": ["#26389c", "#000080", "#00002e"], "pink": ["#ff9fd0", "#e0338a"], "blue": ["#67d8ff", "#0284c7"],
+    "radio": ["#fda4af", "#e11d48"],
 }
 # words in a plan's colour, light and dark
 INKS = {"plus": ("#126399", "#5cb8ff"), "pro": ("#000080", "#96a9ff"), "vip": ("#835512", "#f0b44c"),
@@ -718,10 +728,12 @@ html[data-looks][data-form="phone"] .top .ends #looks {{ display: none; }}
   .top .nav .btn {{ height: 51px; }}
   /* side by side, each as wide as its places: its name above, its cells across */
   .nav-set {{ display: flex; flex-wrap: wrap; align-content: flex-start; }}
+  .nav-n4 {{ flex: 4 1 0%; }}
   .nav-n3 {{ flex: 3 1 0%; }}
   .nav-n2 {{ flex: 2 1 0%; }}
   .nav-n1 {{ flex: 1 1 0%; }}
   .nav-group, .nav-set:first-child .nav-group {{ display: block; width: 100%; margin: 0 0 3px 2%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+  .top .nav .nav-n4 .btn {{ width: 24%; }}
   .top .nav .nav-n3 .btn {{ width: 32.33%; }}
   .top .nav .nav-n2 .btn {{ width: 49%; }}
   .top .nav .nav-n1 .btn {{ width: 98%; }}
@@ -733,7 +745,7 @@ html[data-looks][data-form="phone"] .top .ends #looks {{ display: none; }}
   .top {{ display: block; position: relative; }}
   .top .ends {{ position: absolute; top: 16px; right: 0; }}
   .nav {{ padding: 0 59px 0 0; }}
-  /* one group under the other: three, then two, then one as wide as one of two */
+  /* one group under the other: four, then two, then one as wide as one of two */
   .nav-set {{ -ms-flex: none; flex: none; width: 100%; margin: 0 0 2px; }}
   .top .nav .nav-n1 .btn {{ width: 49%; }}
   /* one above the other, the three as tall as the two rows of places (inline blocks, so each icon's margins stay
@@ -1351,6 +1363,83 @@ a.link-row, a.link-row:visited {{ color: #0a0a0a; }}
 .link-row:hover {{ transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08); }}
 .link-row .tile {{ flex: none; margin-right: 14px; }}
 .link-row .title {{ margin: 0; font-size: 17px; }}
+
+/* radio: the set itself, dark whatever the look, its dial lit warm, the needle red */
+.tuner {{ margin: 8px 0 20px; padding: 18px; border-radius: {R_L}px; color: #f5f5f7; background: #141418; background: linear-gradient(180deg, #26262d, #101014); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 30px rgba(0, 0, 0, 0.18); }}
+.dial {{ position: relative; height: 66px; margin: 0 0 16px; overflow: hidden; border-radius: {R_M}px; background: #2a2116; background: linear-gradient(180deg, #3b2e1c, #1b150d); box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.65); }}
+.dial-tick {{ position: absolute; bottom: 8px; width: 1px; height: 7px; margin-left: -1px; background: #8a7552; }}
+.dial-tick.big {{ height: 13px; background: #d9b878; }}
+.dial-num {{ position: absolute; top: 7px; width: 40px; margin-left: -20px; text-align: center; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: #f6d28b; }}
+.dial-mark {{ position: absolute; bottom: 25px; width: 10px; height: 10px; margin-left: -5px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; box-shadow: 0 0 0 2px #1b150d; }}
+.dial-needle {{ position: absolute; top: 4px; bottom: 4px; width: 2px; margin-left: -1px; background: #ff453a; box-shadow: 0 0 8px #ff453a; transition: left 0.7s cubic-bezier(0.3, 0.7, 0.2, 1); }}
+.tuner-now {{ display: flex; align-items: center; }}
+.tuner-words {{ flex: 1 1 auto; min-width: 0; }}
+.tuner-station {{ display: block; font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #f6d28b; }}
+.tuner-live {{ display: inline-block; margin-left: 8px; color: #ff6961; }}
+.tuner-live:before {{ content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 5px 1px 0; border-radius: 50%; background: #ff453a; animation: live 1.6s ease-in-out infinite; }}
+@keyframes live {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.25; }} }}
+.tuner-title {{ display: block; margin: 4px 0 2px; font-size: 24px; line-height: 1.2; font-weight: 800; word-wrap: break-word; }}
+.tuner-credit {{ display: block; font-size: 13px; color: #b9b9c3; }}
+.tuner a, .tuner a:visited {{ color: #f6d28b; }}
+.tuner-bar {{ height: 4px; margin: 12px 0 6px; overflow: hidden; border-radius: 2px; background: #3a3a42; }}
+.tuner-bar span {{ display: block; width: 0; height: 100%; background: #f6d28b; }}
+.tuner-time {{ font-size: 12px; color: #b9b9c3; }}
+.tuner-keys {{ flex: none; margin-left: 12px; white-space: nowrap; }}
+.tuner-keys .round {{ margin: 0 2px; background: #2f2f37; color: #f5f5f7; }}
+.tuner-keys .round:hover {{ background: #3d3d46; }}
+.tuner-keys .round.solid {{ width: 56px; height: 56px; background: #f5f5f7; color: #111114; }}
+.tuner-keys .round.solid svg {{ width: 24px; height: 24px; margin: 16px auto; }}
+@media (max-width: 599px) {{
+  .tuner-now {{ display: block; }}
+  .tuner-keys {{ margin: 14px 0 0; text-align: center; }}
+}}
+/* each station a card that tunes in: its frequency on its colour, what's on right now */
+.station {{ position: relative; display: flex; align-items: center; width: 100%; height: 100%; margin: 0; padding: 14px; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }}
+.station-freq {{ flex: none; width: 58px; height: 58px; margin-right: 14px; border-radius: 16px; color: #ffffff; font-size: 15px; font-weight: 800; line-height: 58px; text-align: center; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18); }}
+.station-words {{ flex: 1 1 auto; min-width: 0; }}
+.station .title {{ display: block; margin: 0; font-size: 17px; }}
+.station-now {{ display: block; margin-top: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }}
+.station-ring {{ display: none; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border: 3px solid; border-radius: {R_L}px; pointer-events: none; }}
+.station[aria-pressed="true"] .station-ring {{ display: block; }}
+/* playing: three little bars, moving */
+.eq {{ display: none; margin-right: 6px; vertical-align: -1px; }}
+.on-air .eq {{ display: inline-block; }}
+.eq i {{ display: inline-block; width: 3px; height: 10px; margin-right: 2px; background: currentColor; animation: eq 0.9s ease-in-out infinite; }}
+.eq i + i {{ animation-delay: 0.3s; }}
+.eq i + i + i {{ animation-delay: 0.6s; }}
+@keyframes eq {{ 0%, 100% {{ height: 4px; }} 50% {{ height: 11px; }} }}
+/* the credits: every song, whose it is, its licence and where it's from */
+.credits {{ margin: 0 0 12px; }}
+.credits ol {{ margin: 0; padding-left: 22px; }}
+.credits li {{ margin: 0 0 6px; }}
+.credits summary .station-dot, .station-dot {{ display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; }}
+/* the six stations' buttons, like a car radio's: its number on its colour, its name under it; the one on, lit */
+.presets {{ display: flex; flex-wrap: wrap; margin: 0 -4px 14px; }}
+.preset {{ -ms-flex: 1 1 15%; flex: 1 1 15%; min-width: 88px; margin: 0 4px 8px; padding: 6px 6px 7px; border: 0; border-radius: {R_M}px; font: inherit; color: #f5f5f7; text-align: center; cursor: pointer; background: #2a2a31; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.4); transition: background-color 0.15s ease; }}
+.preset:hover {{ background: #34343c; }}
+.preset[aria-pressed="true"] {{ background: #f5f5f7; color: #111114; }}
+.preset-freq {{ display: block; padding: 5px 0; border-radius: 8px; color: #ffffff; font-size: 16px; font-weight: 800; line-height: 20px; }}
+.preset-name {{ display: block; margin-top: 5px; overflow: hidden; font-size: 12px; font-weight: 700; line-height: 15px; white-space: nowrap; text-overflow: ellipsis; }}
+@media (max-width: 599px) {{ .preset {{ -ms-flex: 1 1 26%; flex: 1 1 26%; }} }}
+/* the chat's little player, above where you write: the station, what's on, play or pause, the next one; a tap on the
+   station shows all six */
+.radio-mini {{ margin: 0 0 8px; padding: 6px; border-radius: 16px; background: #dbdbdb; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }}
+.radio-mini[hidden] {{ display: none; }}
+.radio-mini-row {{ display: flex; align-items: center; }}
+.radio-pick {{ display: flex; flex: 1 1 auto; align-items: center; min-width: 0; margin: 0; padding: 0; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; background: transparent; }}
+.radio-chip {{ flex: none; width: 40px; height: 40px; margin-right: 10px; border-radius: 11px; color: #ffffff; font-size: 11px; font-weight: 800; line-height: 40px; text-align: center; background: #6e6e73; }}
+.radio-chip svg {{ display: block; width: 22px; height: 22px; margin: 9px auto; }}
+.radio-presets {{ margin: 8px 0 2px; }}
+.radio-presets .presets {{ margin-bottom: 4px; }}
+.presets.small .preset {{ -ms-flex: 1 1 12%; flex: 1 1 12%; min-width: 44px; margin: 0 3px 6px; padding: 3px; background: transparent; box-shadow: none; }}
+.presets.small .preset[aria-pressed="true"] {{ background: #0a0a0a; }}
+.presets.small .preset-freq {{ font-size: 13px; }}
+.radio-more {{ display: inline-block; margin: 0 0 2px 4px; }}
+.radio-mini-words {{ flex: 1 1 auto; min-width: 0; font-size: 14px; line-height: 18px; }}
+.radio-mini-words b, .radio-mini-words span {{ display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }}
+.radio-mini-words b {{ font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }}
+.radio-mini .round {{ flex: none; width: 36px; height: 36px; margin-left: 4px; background: transparent; }}
+.radio-mini .round svg {{ margin: 8px auto; }}
 """
 # in memory of warren buffett, for good: his website was always plain html. ours isn't, but its css is plain, and
 # works even in browsers no one supports anymore, because to him the trajectory mattered more than the speed. so
@@ -1827,10 +1916,10 @@ def wrappable(text):
 # or said got it (site.js keeps which, on this browser). signed in, the bell is doremi.chat's notifications (chat.js)
 BELL_NOTES = {"doremi": "Meet people who love what you love.", "keeper": "For owners and admins: keeps your groups on their topic.", "sheer": "Coming soon.",
               "club": "Seven characters. One price, or none.", "shop": "A name of your own.", "news": "Straight from us.",
-              "faq": "Questions and answers.", "ai": "In our products.", "click": "Make ripples."}
+              "faq": "Questions and answers.", "ai": "In our products.", "radio": "Six stations, always on.", "click": "Make ripples."}
 # each place's version: a whole number from 0, raised by one whenever something's new there. everyone who saw an
 # older one gets its note again (site.js, by cookie, and with the account when signed in). 32 bits at most
-BELL_VERSIONS = {"doremi": 0, "keeper": 0, "sheer": 0, "club": 0, "shop": 0, "news": 0, "faq": 0, "ai": 0, "click": 0}
+BELL_VERSIONS = {"doremi": 0, "keeper": 0, "sheer": 0, "club": 0, "shop": 0, "news": 0, "faq": 0, "ai": 0, "radio": 0, "click": 0}
 assert all(isinstance(v, int) and 0 <= v <= 0xFFFFFFFF for v in BELL_VERSIONS.values())
 
 
@@ -1869,6 +1958,7 @@ SYS_PLACES = [  # key, name, short name (tab bar), address, tile colour, where i
     ("club", "Club", "Club", "/idealistic.club/", "club", "phone"),
     ("shop", "Shop", "Shop", "/idealistic.shop/", "shop", "phone"),
     ("ai", "AI", "AI", "/idealistic.ai/", "ai", "android"),
+    ("radio", "Radio", "Radio", "/radio/", "radio", "big"),
     ("news", "News", "News", "/idealistic.news/", "blue", "big"),
     ("faq", "Help", "Help", "/idealistic.help/", "work", "big"),
     ("click", "Click", "Click", "/idealistic.click/", "email", "big"),
@@ -1877,7 +1967,7 @@ SYS_PLACES = [  # key, name, short name (tab bar), address, tile colour, where i
 SYS_TABS = ["doremi", "club", "shop", "ai", "account"]
 # the places in three groups, each with its heading: for everyone, for people meeting people, for those who run a
 # group. the sidebar and the row at the top show them; a phone's tab bar keeps its five
-NAV_GROUPS = [("General", ["club", "shop", "ai", "news", "faq", "click"]),
+NAV_GROUPS = [("General", ["club", "shop", "ai", "radio", "news", "faq", "click"]),
               ("For users", ["doremi", "sheer"]),
               ("For owners and admins", ["keeper"])]
 assert sorted(k for _, keys in NAV_GROUPS for k in keys) == sorted(k for k, *_ in SYS_PLACES if k != "account")
@@ -1938,7 +2028,7 @@ def look_list(group="look"):
 # back up to the page they belong to, named as it is: a story to news, a plan to the club, what the footer held to
 # about, about to your account
 ROOTS = {"/", "/doremi.chat/", "/idealistic.chat/", "/sheer.wtf/", "/idealistic.club/", "/idealistic.shop/", "/idealistic.ai/", "/idealistic.news/",
-         "/idealistic.help/", "/idealistic.click/", "/account/"}
+         "/idealistic.help/", "/idealistic.click/", "/radio/", "/account/"}
 
 
 def parent_of(path: str):
@@ -1962,7 +2052,7 @@ def nav(current: str = "", path: str = "") -> str:
     LOOK_LIST_TOP = look_list("look-top")
     """one row: the places, then the bell and your account (narrower, cells: icons named underneath)"""
     by_key = {item[0]: item for item in NAV}
-    # each group in a set of its own, so its cells share its width (three, two, one)
+    # each group in a set of its own, so its cells share its width (four, two, one)
     sets = [(group, [by_key[k] for k in keys if k in by_key and k not in OFF_NAV]) for group, keys in NAV_GROUPS]
     links = "".join(f'<span class="nav-set nav-n{len(items)}"><span class="nav-group">{e(group)}</span>' + "".join(
         f'<a class="btn s soft" href="{e(href)}"{CURRENT if key == current else ""}>'
@@ -2082,7 +2172,7 @@ for _plan in PLANS:
     MENTIONS.append((r"(?<![\w.@/-])idealistic\." + _plan + r"(?![\w-])", f"/idealistic.{_plan}/"))
     MENTIONS.append((r"(?<![\w.#/@-])" + _plan + r"(?![\w-]|\.\w)", f"/idealistic.{_plan}/"))
 _NOT_IN = {"a", "button", "title", "script", "style", "svg", "head", "nav", "code", "label", "option", "textarea", "h1",
-           "select", "kbd", "output", "summary"}
+           "select", "kbd", "output", "summary", "cite"}
 
 
 def link_mentions(html: str, path: str) -> str:
@@ -2122,7 +2212,7 @@ _COMMAND = re.compile(r"(?<![\w@#/&;.-])(I(?:discover|switch)(?: (?:new|\d+))?|I
                       r"(?: (?:[a-z]+(?:-[a-z]+)+|do|re|mi|fa|sol|la|si|alice))?|I(?:do|re|mi|fa|sol|la|si|who|opt|help|tutorial|bot"
                       r"|save|revert|reset)|/topic)(?![\w-])")
 _NO_BOX = {"a", "button", "title", "script", "style", "svg", "head", "code", "textarea", "option", "select", "kbd", "tt",
-           "h1", "h2", "h3", "summary", "label"}
+           "h1", "h2", "h3", "summary", "label", "cite"}
 
 
 def box_commands(html: str) -> str:
@@ -2336,6 +2426,97 @@ page("/idealistic.click/", f"Click | {BRAND}",
 <div class="pond-words" id="pond-words" aria-live="polite" hidden><div class="pond-crawl" id="pond-inner"></div></div>
 </div>""",
      scripts=("click",))
+
+
+# ---------- Radio: stations of free music, playing live ----------
+# each station's songs in an order of its own, shuffled again every time round, the same for everyone: whoever tunes
+# in hears what everyone on it hears, from where they are in it (radio.js). between songs, the station's few notes.
+# the songs and their credits are in assets/radio.json: only cc0, cc by or public domain, each checked against its
+# licence where it's kept (archive.org), and played from there
+RADIO = _json.loads((ROOT / "assets/radio.json").read_text(encoding="utf-8"))
+assert all(t["license"] in ("CC0 1.0", "CC BY 3.0", "CC BY 4.0", "Public Domain Mark") for s in RADIO["stations"] for t in s["tracks"])
+RADIO_SRC = "/assets/radio.json?v=" + __import__("hashlib").sha256((ROOT / "assets/radio.json").read_bytes()).hexdigest()[:10]
+RADIO_LOW, RADIO_HIGH = 88.0, 108.0
+
+
+def dial_at(freq):
+    """where a frequency sits on the dial, in % of its width (a little room at each end)"""
+    return round(4 + (float(freq) - RADIO_LOW) / (RADIO_HIGH - RADIO_LOW) * 92, 2)
+
+
+def radio_dial():
+    ticks = "".join(f'<span class="dial-tick{" big" if f % 4 == 0 else ""}" style="left: {dial_at(f)}%"></span>' for f in range(88, 109))
+    nums = "".join(f'<span class="dial-num" style="left: {dial_at(f)}%">{f}</span>' for f in range(88, 109, 4))
+    marks = "".join(f'<button type="button" class="dial-mark" data-station="{s["id"]}" tabindex="-1" style="left: {dial_at(s["freq"])}%; background: {s["colour"]}" '
+                    f'aria-hidden="true" title="{e(s["name"])} {s["freq"]}"></button>' for s in RADIO["stations"])
+    first = RADIO["stations"][0]
+    return (f'<div class="dial">{ticks}{nums}{marks}<span class="dial-needle" id="radio-needle" style="left: {dial_at(first["freq"])}%"></span></div>')
+
+
+def station_button(s):
+    return (f'<button type="button" class="card station" data-station="{s["id"]}" aria-pressed="false">'
+            f'<span class="station-freq" style="background: {s["colour"]}">{s["freq"]}</span>'
+            f'<span class="station-words"><span class="title">{e(s["name"])}</span><span class="muted small">{e(s["line"])}</span>'
+            f'<span class="small station-now" data-now><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span data-now-words></span></span></span>'
+            f'<span class="station-ring" style="border-color: {s["colour"]}"></span></button>')
+
+
+# the six, side by side like a car radio's buttons: one tap tunes in (on the chat's little player, just their numbers)
+def presets(small=False):
+    keys = "".join(f'<button type="button" class="preset" data-station="{s["id"]}" aria-pressed="false" aria-label="{e(s["name"])} {s["freq"]}" '
+                   f'title="{e(s["name"])} {s["freq"]}"><span class="preset-freq" style="background: {s["colour"]}">{s["freq"]}</span>'
+                   + ("" if small else f'<span class="preset-name">{e(s["name"])}</span>') + '</button>' for s in RADIO["stations"])
+    return f'<div class="presets{" small" if small else ""}" role="group" aria-label="Stations">{keys}</div>'
+
+
+def credits_list(s):
+    rows = "".join(f'<li><cite>{e(t["title"])}</cite> by {e(t["artist"])}, from {e(t["album"])}. '
+                   f'<a href="{e(t["license_url"])}"{NOOPENER}>{e(t["license"])}</a>, <a href="{e(t["source"])}"{NOOPENER}>source</a>.</li>'
+                   for t in s["tracks"])
+    return (f'<details class="credits"><summary><span class="station-dot" style="background: {s["colour"]}"></span>{e(s["name"])} {s["freq"]}'
+            f' <span class="muted small">{len(s["tracks"])} songs</span></summary><ol class="small">{rows}</ol></details>')
+
+
+tuner = f"""<div class="tuner" id="radio" data-src="{RADIO_SRC}">
+{radio_dial()}
+{presets()}
+<div class="tuner-now">
+<div class="tuner-words" aria-live="polite">
+<span class="tuner-station"><span id="radio-name">Pick a station</span> <span id="radio-freq"></span><span class="tuner-live" id="radio-live" hidden>Live</span></span>
+<span class="tuner-title" id="radio-title">Six stations, always on.</span>
+<span class="tuner-credit" id="radio-credit">Pick a station to tune in.</span>
+<div class="tuner-bar" aria-hidden="true"><span id="radio-progress"></span></div>
+<span class="tuner-time" id="radio-time"></span>
+</div>
+<div class="tuner-keys">{round_button("prev", "Previous station", ' id="radio-prev"')}{round_button("play", "Play", ' id="radio-play"', "solid")}{round_button("next", "Next station", ' id="radio-next"')}</div>
+</div>
+</div>"""
+page("/radio/", f"Radio | {BRAND}",
+     "Radio: six stations of free music, playing live. Funk and soul, beats, rock, country, house and chill. No ads, no hosts.",
+     "radio",
+     hero(None, "Radio<br><span>Always on.</span>",
+          "Six stations of free music, playing live: everyone on a station hears the same song at the same moment. "
+          "No ads, no hosts, a few notes between songs.")
+     + tuner
+     + grid([station_button(s) for s in RADIO["stations"]], 340)
+     + section("credits", "Credits", "Every song, and whose it is.",
+               "".join(credits_list(s) for s in RADIO["stations"]),
+               "Every song here is free to share: CC0, CC BY or public domain. Each plays from where it's kept.")
+     + section("creators", "From creators", "Coming soon.",
+               card("<p>Streams and podcasts whose makers let them play here, next to the stations.</p>")),
+     scripts=("radio",))
+
+# the chat's little player, there as you write: the station on, what's playing, and a tap on it shows all six to
+# switch to (radio.js)
+radio_mini = (f'<div class="radio-mini" id="radio-mini" data-src="{RADIO_SRC}" hidden><div class="radio-mini-row">'
+              f'<button type="button" class="radio-pick" id="radio-pick" aria-expanded="false" aria-controls="radio-presets" title="Pick a station">'
+              f'<span class="radio-chip" id="radio-chip">{icon("radio")}</span>'
+              '<span class="radio-mini-words" aria-live="polite"><b id="radio-name">Radio</b><span id="radio-title">Pick a station</span></span></button>'
+              + round_button("play", "Play", ' id="radio-play"', "page")
+              + round_button("next", "Next station", ' id="radio-next"', "page")
+              + round_button("stop", "Turn the radio off", ' id="radio-off" hidden', "page") + '</div>'
+              + f'<div class="radio-presets" id="radio-presets" hidden>{presets(True)}'
+              + '<a class="radio-more small" href="/radio/">Open Radio</a></div></div>')
 
 
 # ---------- Discounts: a code for whoever it fits, on every plan ----------
@@ -3675,6 +3856,7 @@ chat = f"""<div id="chat" data-api="{API}">
 </div>
 <div id="chat-drift" class="drift" aria-live="off" hidden></div>
 <div id="chat-log" aria-live="polite" data-signed-in hidden><div class="empty" data-empty>{tile("talk", "doremi", 56)}<div class="sp-12"></div><span class="title">Say what you love.</span><span class="muted">Each message reaches people into it. <code>Ihelp</code> lists every command.</span></div></div>
+{radio_mini}
 {under_maintenance("/")}<div data-signed-in hidden>
 {tour_card}
 <div id="chat-emojis" class="emojis" role="group" aria-label="Emoji" hidden>{emoji_buttons}</div>
@@ -3717,7 +3899,7 @@ chat = f"""<div id="chat" data-api="{API}">
 page("/", f"doremi.chat | {BRAND}",
      f"doremi.chat: meet people who share your interests. Write in WhatsApp, Telegram, Messenger, Instagram, Discord or on the web, and get replies right there. Made by {COMPANY}.",
      "doremi", gap(8) + chat, extra=APP_HEAD + ld({"@graph": [ORGANIZATION, {"@type": "WebSite", "name": "doremi.chat", "url": SITE + "/", "publisher": {"@type": "Organization", "name": COMPANY}}]}),
-     scripts=("chat", "install"), also=("/doremi.chat/",), look="chat-page")
+     scripts=("chat", "install", "radio"), also=("/doremi.chat/",), look="chat-page")
 
 # ---------- your account: its own page, the person at the top ----------
 # signed out, it signs you in (your email, or none: then the account is deleted after 24 hours, and it counts down).

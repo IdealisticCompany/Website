@@ -1507,3 +1507,25 @@ html[data-os] .sys-side, html[data-os] .sys-window, html[data-os] svg {
 }
 /* no pull to refresh, no bounce past the ends */
 html[data-os], html[data-os] body { overscroll-behavior: none; }
+
+/* ---------- radio: the set stays itself on every system (dark, its dial lit warm), the rest is the system's ---------- */
+html[data-os] .tuner a, html[data-os] .tuner a:visited { color: #f6d28b; }
+html[data-os] .tuner-keys .round:not(.solid) { background: rgba(255, 255, 255, 0.12); color: #f5f5f7; box-shadow: none; }
+html[data-os] .tuner-keys .round:not(.solid):hover { background: rgba(255, 255, 255, 0.2); }
+html[data-os] .tuner-keys .round.solid { width: 56px; height: 56px; background: var(--accent); color: var(--on-accent); }
+html[data-os] .station { border-radius: var(--r-card); }
+html[data-os] .station-ring { border-radius: var(--r-card); }
+html[data-os] .station .title, html[data-os] .station-now { color: var(--label); }
+/* the chat's little player: like the box you write in, just above it */
+html[data-os] .radio-mini { background: var(--composer); border-radius: min(var(--r-composer), 18px); box-shadow: inset 0 0 0 1px var(--composer-line); }
+html[data-os="ios"] .radio-mini { -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+html[data-os] .radio-pick { color: var(--label); background: transparent; box-shadow: none; }
+html[data-os] .radio-mini .radio-chip { color: #ffffff; }
+html[data-os] .radio-mini .presets.small .preset { background: transparent; box-shadow: none; }
+html[data-os] .radio-mini .presets.small .preset[aria-pressed="true"] { background: var(--fill); box-shadow: inset 0 0 0 2px var(--label); }
+html[data-os] .tuner .preset { box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.4); }
+html[data-os] .tuner .preset:not([aria-pressed="true"]) { background: #2a2a31; color: #f5f5f7; }
+html[data-os] .radio-mini-words b { color: var(--label2); }
+html[data-os] .radio-mini-words span { color: var(--label); }
+html[data-os] .radio-mini .round { background: transparent; box-shadow: none; color: var(--label); }
+html[data-os] .radio-mini .round:hover { background: var(--fill); }
