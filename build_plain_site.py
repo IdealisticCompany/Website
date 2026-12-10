@@ -2736,8 +2736,7 @@ page("/vagdedes/", f"Vagdedes | {BRAND}",
           art='<img class="vagdedes" src="/assets/img/vagdedes.png" width="120" height="120" alt="Vagdedes">')
      + cards([f'<span class="title">{e(title)}</span><div class="prose">{vagdedes_part(said)}</div>' for _, title, said in VAGDEDES], 340)
      + '<div class="sp-16"></div>'
-     + card(f'<span class="title">Where to find me</span><p><a href="https://vagdedes.com"{NOOPENER}>vagdedes.com</a>, '
-            'with an invite to my Discord server.</p>'
+     + card(f'<span class="title">Where to find me</span><p>On <a href="https://idealistic.company/discord"{NOOPENER}>my Discord server</a>.</p>'
             f'<p class="muted small">And <a href="https://www.linkedin.com/in/vagdedes"{NOOPENER}>LinkedIn</a>, if you need it. '
             "I don't update it often, and most people there feel too fake to me.</p>"))
 
