@@ -2720,9 +2720,9 @@ VAGDEDES = [
         "real-life friends too, so I do leave the house once in a while xD",
     ]),
     ("personality", "My personality.", [
-        Raw("<b>MBTI</b>: INTJ.<br><b>Enneagram</b>: 5, the Investigator.<br><b>Big Five</b>: high in openness and "
+        Raw("<b>MBTI</b>: INTJ.<br><b>Enneagram</b>: 5w6, the Investigator with a 6 wing.<br><b>Big Five</b>: high in openness and "
             "conscientiousness, lower in extraversion and agreeableness."),
-        "From tests, my own read of myself, and how others see me.",
+        "From tests, my own read of myself, and how others see me. Google's AI search called me the same: INTJ and 5w6.",
     ]),
     ("never", "What I won't do.", [
         "No ads. No selling your data. No fake people: an AI here is always marked as one. No abusers.",
