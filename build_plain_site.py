@@ -77,12 +77,29 @@ RENT_PRICE = "1.99"
 # doremi.chat). the backend checks it each time: only someone's own profile, a group or a place of ours (NAME_LEADS),
 # never NAME_NEVER. the help answer (NAME_QUESTION) lists both
 NAME_QUESTION = "What can a rented name lead to?"
+# where it can lead, by their logos (simple icons, cc0, each in its colour, in /assets/img/platforms): under each line
+# in help, and the first few in one row on the shop. linkedin isn't in simple icons, so it's words only
+PLATFORMS = {"instagram": "Instagram", "tiktok": "TikTok", "x": "X", "youtube": "YouTube", "twitch": "Twitch",
+             "facebook": "Facebook", "bluesky": "Bluesky", "threads": "Threads", "mastodon": "Mastodon", "reddit": "Reddit",
+             "github": "GitHub", "pinterest": "Pinterest", "snapchat": "Snapchat", "soundcloud": "SoundCloud",
+             "bandcamp": "Bandcamp", "patreon": "Patreon", "telegram": "Telegram", "discord": "Discord",
+             "whatsapp": "WhatsApp", "signal": "Signal"}
+NAME_GROUPS = ["telegram", "discord", "whatsapp", "signal", "facebook"]
 NAME_LEADS = [
     ("Your profile, or your page's", "Instagram, TikTok, X, YouTube, Twitch, Facebook, LinkedIn, Bluesky, Threads, "
-                                     "Mastodon, Reddit, GitHub, Pinterest, Snapchat, SoundCloud and the like."),
-    ("A group or a channel", "Telegram, Discord, WhatsApp or Signal, or a Facebook group."),
-    ("Our own places", "A doremi.chat channel or your link to add you, or an idealistic.chat group."),
+                                     "Mastodon, Reddit, GitHub, Pinterest, Snapchat, SoundCloud and the like.",
+     [p for p in PLATFORMS if p not in NAME_GROUPS or p == "facebook"]),
+    ("A group or a channel", "Telegram, Discord, WhatsApp or Signal, or a Facebook group.", NAME_GROUPS),
+    ("Our own places", "A doremi.chat channel or your link to add you, or an idealistic.chat group.", []),
 ]
+NAME_SHOP_LOGOS = ["instagram", "tiktok", "x", "youtube", "twitch", "telegram", "discord", "whatsapp"]
+
+
+def platform_logos(slugs):
+    """a row of small logos, each with its platform's name"""
+    return ('<span class="platforms">'
+            + "".join(f'<img src="/assets/img/platforms/{p}.svg" width="18" height="18" alt="{PLATFORMS[p]}" title="{PLATFORMS[p]}">'
+                      for p in slugs) + "</span>")
 NAME_NEVER = "adult content, gambling or crypto, link shorteners, or a page that asks you to sign in or pay"
 # names no one rents: brands, official bodies, words that pass for us or for a sign-in, and our own. a name that has
 # one of the RESERVED_PARTS in it is out too (paypal-login, apple-support). the worker has the same (Constants.RESERVED)
@@ -408,6 +425,8 @@ DOREMI_PRIVACY_LINES = [
 
 # ---------- FAQ ----------
 # FAQ (idealistic.help and /help lead here): short answers, one open at a time
+# your doremi.chat profile link (the account page links to it)
+PROFILE_QUESTION = "What's my profile link?"
 FAQ = [
     (f"What is {BRAND}?",
      f"{BRAND} is {COMPANY}, a company in Estonia. We make doremi.chat and Spartan AntiCheat."),
@@ -421,6 +440,10 @@ FAQ = [
     ("How long does a channel's link work?",
      'When a channel opens, its link comes with it: share it anywhere, and whoever opens it can join. It works for '
      'a week, or a month when you have any plan.'),
+    (PROFILE_QUESTION,
+     'A link to share, with your doremi.chat name and an Add button anyone can open. Your interests show on it only '
+     'if you turn them on. <code>Iprofile</code> in the chat gives you the link, and <code>Iprofile on</code> or '
+     '<code>Iprofile off</code> shows or hides your interests. Or on <a href="/account/">your account page</a>.'),
     ("What are the plans?",
      f'doremi.chat is free, with {FREE_LIMITS}. Club\'s plans give you more: <a href="/idealistic.club/">see '
      f'the plans</a>.'),
@@ -451,8 +474,9 @@ FAQ = [
      f'<p>A name you rent in <a href="/idealistic.shop/">Shop</a>, like alice.{RENTALS[0]}, leads to a link you pick. '
      f'Change it whenever you like, on <a href="/account/">your account page</a> or in doremi.chat: '
      f'<code>Iname alice.{RENTALS[0]}</code> and the link. We check it each time. It can lead to:</p>'
-     f'<ul>{"".join(f"<li><b>{who}</b>: {what}</li>" for who, what in NAME_LEADS)}</ul>'
-     f'<p>Never to {NAME_NEVER}.</p>'),
+     f'<ul>{"".join(f"<li><b>{who}</b>: {what}" + (platform_logos(logos) if logos else "") + "</li>" for who, what, logos in NAME_LEADS)}</ul>'
+     f'<p>Never to {NAME_NEVER}.</p>'
+     f'<p class="muted small">The logos are their owners\' trademarks.</p>'),
     ("How do I delete my data?",
      'Follow the steps in <a href="/legal/user_data_deletion/">Data deletion</a>.'),
 ]
@@ -570,6 +594,8 @@ BRAND_ICONS = {}
 for _slug in ["whatsapp", "telegram", "messenger", "instagram", "discord", "google", "apple"]:
     _src = (ROOT / "assets/img/brands" / f"{_slug}.svg").read_text()
     BRAND_ICONS[_slug] = "".join(f'<path d="{d}"/>' for d in re.findall(r' d="([^"]+)"', _src))
+# facebook's, from the platforms' (its sign-in goes through messenger)
+BRAND_ICONS["facebook"] = "".join(f'<path d="{d}"/>' for d in re.findall(r' d="([^"]+)"', (ROOT / "assets/img/platforms/facebook.svg").read_text()))
 # microsoft's four squares (not in simple icons)
 BRAND_ICONS["microsoft"] = '<path d="M2 2h9.5v9.5H2zM12.5 2H22v9.5h-9.5zM2 12.5h9.5V22H2zM12.5 12.5H22V22h-9.5z"/>'
 
@@ -1105,6 +1131,9 @@ html .status-warn a, html .status-warn a:visited, html[data-os] .status-warn a {
 .sign-logos .round {{ width: 32px; height: 32px; margin: 0 4px 0 0; background: #e2e2e2; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14); }}
 .sign-logos .round:hover {{ background: #ececec; }}
 .sign-logos .round svg {{ width: 16px; height: 16px; margin: 8px auto; }}
+/* where a rented name can lead: each platform's logo in its colour, on a light chip so the black ones show in dark too */
+.platforms {{ display: block; margin: 8px 0 10px; line-height: 0; }}
+.platforms img {{ display: inline-block; width: 18px; height: 18px; margin: 0 4px 4px 0; padding: 5px; border: 1px solid #e2e2e2; border-radius: 8px; background: #f7f7f7; vertical-align: top; }}
 /* click's icon, a small circle at the end of a page's introduction and of each heading */
 .click-spot {{ display: inline-block; width: 30px; height: 30px; margin: 0 0 0 6px; border-radius: 50%; background: #d0d0d0; color: #1e64c8; text-align: center; vertical-align: middle; text-decoration: none; transition: background-color 0.15s ease, transform 0.15s ease; }}
 .click-spot svg {{ display: block; width: 18px; height: 18px; margin: 6px auto; }}
@@ -2553,6 +2582,7 @@ def rent_page(domain):
 <p class="muted">The button starts an email to us with your name in it. We check it and confirm by email, with how to pay. Then you pick where it leads, on <a href="/account/">your account page</a> or with <code>Iname</code> in doremi.chat, and change it whenever you like: we check it each time.</p>
 {label("Where it can lead")}
 <p class="muted">Your profile on Instagram, TikTok, X and the like, or a group on Telegram, Discord or WhatsApp. <a href="{NAME_HELP}">The full list</a>.</p>
+{platform_logos(NAME_SHOP_LOGOS)}
 {label("Rules")}
 <p class="muted">Names of brands, official bodies and ours aren't for rent, nor ones made to look like a sign-in. A name that misleads or harms anyone is taken down.</p>
 <p class="muted">See a name on {e(domain)} misused? <a href="/idealistic.help/?subject={quote("Report a name on " + domain)}">Report it</a>: we look at every report within 24 hours.</p>"""
@@ -2582,7 +2612,7 @@ page("/idealistic.shop/", f"Shop | {BRAND}", f"Rent a name on one of our domains
      + section("how", "How it works", "Three ways, one link.", cards([
          f'<span class="title">{EXAMPLE_NAME}.{e(RENTALS[0])}, {e(RENTALS[0])}/{EXAMPLE_NAME} and {EXAMPLE_NAME}@{e(RENTALS[0])}.</span>',
          f'<span class="title">Your profile or your group, changed whenever you like.</span>'
-         + gap(8) + pill("What it can lead to", NAME_HELP, "page", "s", "arrow"),
+         + platform_logos(NAME_SHOP_LOGOS) + gap(8) + pill("What it can lead to", NAME_HELP, "page", "s", "arrow"),
          f'<span class="title">&euro;{RENT_PRICE} a month + VAT, the same for everyone.</span>'], 340)))
 
 # ---------- Click: water to make ripples in, for the fun of it ----------
@@ -3885,6 +3915,14 @@ saved_box = f"""<span class="title">Your discoveries</span>
 <p class="muted small">The one you're in and the ones you saved: what each is about as a whole, and how far it moved since you saved it.</p>
 <div id="saved-list"><p class="muted small" id="saved-none">None yet. Write a message and your first discovery starts.</p></div>
 <div class="sp-8"></div>{action("Refresh", "soft", "s", "refresh", ' id="saved-refresh"')} <span class="muted small" id="saved-status" role="status"></span>"""
+# your doremi.chat profile: your name and an Add button anyone can open, your interests on it only if you say so
+# (account.js fills it from /web/data and sets it with /web/profile). the link goes out like any part (share)
+profile_box = f"""<span class="title">Your profile</span>
+<p class="muted small">A link to share, with your doremi.chat name and an Add button anyone can open. <a href="/idealistic.help/#{slug_of(PROFILE_QUESTION)}">More about it</a>.</p>
+<p class="big"><a id="you-profile" target="_blank" rel="noopener">…</a><span class="muted" id="you-profile-none" hidden>None yet.</span></p>
+<div class="row" id="you-profile-do" hidden>{action("Copy", "soft", "s", None, ' id="you-profile-copy"')} {share("your profile", "Add me on doremi.chat.", "/", False, ' id="you-profile-share"')} <span class="muted small" id="you-profile-status" role="status"></span></div>
+<label class="pick toggle"><input type="checkbox" id="you-profile-open" switch> Show my interests on it</label>
+<p class="muted small">What your discoveries are about.</p>"""
 # the names you rent in the shop: each as all three of its addresses, where it leads (a link to paste, saved and checked
 # by the backend), and what you can ask us for
 names_box = f"""<span class="title">Your names</span>
@@ -3993,20 +4031,25 @@ emoji_buttons = (f'<div class="emoji-tabs" role="toolbar" aria-label="Kinds">{em
                            + "".join(f'<button type="button" class="emoji" data-emoji="{x}" aria-label="{x}">{x}</button>' for x in row.split())
                            for k, name, row in EMOJI_GROUPS) + "</div>")
 
-# signing in with another account: each confirms an email (telegram: who you are there) and that's your account, a new
-# one made at once. site.js points each at the page you're on, to come back to it
-SIGN_WITH_ALL = [("google", "Google"), ("microsoft", "Microsoft"), ("apple", "Apple"), ("discord", "Discord"), ("telegram", "Telegram")]
+# signing in with another account: each confirms an email (telegram, whatsapp, instagram and facebook: who you are
+# there) and that's your account, a new one made at once. site.js points each at the page you're on, to come back to it.
+# (its path at the backend, its name, its logo): facebook's goes through messenger
+SIGN_WITH_ALL = [("google", "Google", "google"), ("microsoft", "Microsoft", "microsoft"), ("apple", "Apple", "apple"),
+                 ("discord", "Discord", "discord"), ("telegram", "Telegram", "telegram"), ("whatsapp", "WhatsApp", "whatsapp"),
+                 ("instagram", "Instagram", "instagram"), ("messenger", "Facebook", "facebook")]
+# the ones that give no email
+SIGN_NO_EMAIL = ["telegram", "whatsapp", "instagram", "messenger"]
 # each a round button with its logo: one short line, and on a narrow screen the logos go under the words together
 sign_with = ('<div class="sign-with"><span class="muted small">Or continue with</span> <span class="sign-logos">'
              + "".join(f'<a class="round" href="{API}/auth/{p}/start" data-signin="{p}" aria-label="Continue with {name}" '
-                       f'title="Continue with {name}">{icon("b-" + p)}</a>' for p, name in SIGN_WITH_ALL)
+                       f'title="Continue with {name}">{icon("b-" + logo)}</a>' for p, name, logo in SIGN_WITH_ALL)
              + "</span></div>")
 # keeping an account without an email: the same, but the email they confirm becomes this account's (account.js posts
-# its sign-in). buttons, not links: a link opened in a new tab would sign in instead, and lose this account. telegram
-# confirms no email, so it isn't here
+# its sign-in). buttons, not links: a link opened in a new tab would sign in instead, and lose this account. the ones
+# that confirm no email aren't here
 keep_with = ('<div class="sign-with"><span class="muted small">Or keep it with</span> <span class="sign-logos">'
              + "".join(f'<button type="button" class="round" data-keep-with="{p}" aria-label="Keep it with {name}" '
-                       f'title="Keep it with {name}">{icon("b-" + p)}</button>' for p, name in SIGN_WITH_ALL if p != "telegram")
+                       f'title="Keep it with {name}">{icon("b-" + logo)}</button>' for p, name, logo in SIGN_WITH_ALL if p not in SIGN_NO_EMAIL)
              + "</span></div>")
 
 # signed out, the welcome message says who it is (no header saying it again above); signed in, the header says who you
@@ -4214,7 +4257,7 @@ page("/account/", f"Your account | {BRAND}",
 <div class="sp-20"></div>
 {cards([accounts_box, names_box], 420, "raised")}
 <div class="sp-20"></div>
-{cards([saved_box], 420, "raised")}
+{cards([profile_box, saved_box], 420, "raised")}
 <div class="sp-20"></div>
 {cards([data_box, delete_box], 420, "raised")}</div>
 </div>

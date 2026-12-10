@@ -1492,11 +1492,12 @@
   // command. a regular message gets none ("I love jazz" neither). the channels, contacts and requests come with the
   // backend's answers (hints)
 
-  // the 9 commands (I alone is the ninth): what follows each says what it does
+  // the 10 commands (I alone is the tenth): what follows each says what it does
   const COMMANDS = [
     ['join', 'Your channels, join one, or - to leave'],
     ['add', 'Ask a seat or someone to be your contact, or - to say no'],
     ['name', 'Where your rented names lead: Iname alice.needs.mom and a link'],
+    ['profile', 'Your profile link, or on / off to show your interests on it'],
     ['mute', 'Who you muted or blocked, or mute someone'],
     ['discover', 'Your discoveries: new, save, back or reset'],
     ['switch', 'Your accounts, or write as another one here'],
@@ -1850,6 +1851,8 @@
           {text: 'back', about: 'Back to the save'}, {text: 'reset', about: 'Empty this one'}];
       case 'bot':
         return [{text: 'off', about: 'Others\' AI can\'t read your messages'}, {text: 'on', about: 'It can again'}];
+      case 'profile':
+        return [{text: 'on', about: 'Show your interests on it'}, {text: 'off', about: 'Hide them'}];
       case 'help':
         return [{text: 'tour', about: 'Practise every command, one at a time'}, {text: 'tour off', about: 'Skip the rest of the tutorial'}];
       default:
@@ -1880,6 +1883,7 @@
     join: 'Your channels, and who\'s in this one',
     mute: 'Who you muted or blocked',
     name: 'Your names on our domains',
+    profile: 'Your profile link',
     discover: 'Your discoveries',
     switch: 'Your accounts',
     help: 'What doremi.chat is, and every command'
@@ -2241,7 +2245,7 @@
     }
   });
 
-  // back from google, microsoft, apple, discord or telegram: a one-time code becomes this browser's sign-in
+  // back from google and the rest: a one-time code becomes this browser's sign-in
   const PROVIDER_SAYS = {
     soon: 'Signing in that way isn\'t ready yet. Use your email for now.',
     email: 'That account has no confirmed email. Sign in with your email instead.',
