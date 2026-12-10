@@ -22,6 +22,11 @@ html[data-retro] .sys-tabs a { display: table-cell; padding: 5px 0 4px; text-ali
 html[data-retro] .sys-tabs a svg { display: block; width: 26px; height: 26px; margin: 0 auto 2px; }
 html[data-retro] .sys-tabs a span { display: block; }
 html[data-retro][data-mode="page"][data-form="phone"] .page { padding-bottom: 80px; }
+/* the chat and sheer.wtf: no tab bar. what a tab bar has no room for is in the bell, under its notes */
+html[data-retro][data-mode="page"][data-form="phone"] .no-dock .page { padding-bottom: 24px; }
+html[data-retro][data-form="phone"] .bell-places { display: block; }
+html[data-retro][data-form="phone"] .top .bell-panel { max-height: 75%; overflow-y: auto; }
+html[data-retro] .sys-home[hidden] { display: none !important; }
 /* tablets and computers: the sidebar */
 html[data-retro][data-mode="page"][data-form="tablet"] .sys-side, html[data-retro][data-mode="page"][data-form="desktop"] .sys-side, html[data-retro][data-mode="page"][data-form="tv"] .sys-side {
   display: block; position: fixed; z-index: 40; top: 0; bottom: 0; left: 0; width: 220px; padding: 12px 8px; overflow-y: auto;

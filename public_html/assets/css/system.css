@@ -1489,6 +1489,16 @@ html[data-era="gnome3"] { --on-tonal: #1a5fb4; }
 html[data-os] .sys-side .sys-group { display: block; padding: 14px 12px 4px; font-size: 11px; font-weight: 600; color: var(--label2); }
 html[data-os] .sys-side .sys-brand + .sys-group { padding-top: 2px; }
 
+/* the places a phone's tab bar has no room for: in the bell, under its notes, quiet, never counted. where there's no
+   tab bar (the chat, sheer.wtf) all of them are there */
+html[data-os][data-form="phone"] .bell-places { display: block; }
+html[data-os] .bell-panel .bell-places .label { display: block; margin-top: 18px; }
+html[data-os] .bell-places .note-icon { background: var(--fill); color: var(--label2); }
+/* the chat and sheer.wtf: no tab bar, so the chat's box sits at the bottom of the screen, and back shows only when
+   there's somewhere to go back to */
+html[data-os][data-form="phone"] body.no-dock { --room-cut: calc(12px + env(safe-area-inset-bottom)); }
+html[data-os][data-mode="page"][data-form="phone"] body.no-dock .page { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+html[data-os] .sys-home[hidden] { display: none !important; }
 /* the browser's ui over ours: while the keyboard is up, or the page is zoomed in, the tab bar steps aside */
 html[data-keyboard] .sys-tabs, html[data-zoomed] .sys-tabs { display: none !important; }
 /* installed on a computer, with the window's bar ours (window controls overlay): the system's buttons sit on it,

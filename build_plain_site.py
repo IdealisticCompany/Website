@@ -599,6 +599,8 @@ button, input, select, textarea {{ font-family: inherit; }}
 .sprite {{ position: absolute; width: 0; height: 0; overflow: hidden; }}
 /* each device's ways around (system.css shows them): never here */
 .sys-side, .sys-tabs, .sys-window, .sys-home {{ display: none; }}
+/* the places the tab bar has no room for, in the bell (system.css shows them on phones): never here */
+.bell-places, .bell-places .note.in-dock {{ display: none; }}
 .look-only {{ display: none; }}
 html[data-looks] .look-only {{ display: block; }}
 html[data-looks] .top .ends #looks {{ display: inline-block; }}
@@ -1834,7 +1836,7 @@ BELL_VERSIONS = {"doremi": 0, "keeper": 0, "sheer": 0, "club": 0, "shop": 0, "ne
 assert all(isinstance(v, int) and 0 <= v <= 0xFFFFFFFF for v in BELL_VERSIONS.values())
 
 
-def bell() -> tuple[str, str]:
+def bell(current: str = "", path: str = "") -> tuple[str, str]:
     """the bell beside your account, and its notes: in the header itself, so on phones they open below the places"""
     notes = "\n".join(
         f'<div class="note" data-note="{e(href)}" data-product="{key}" data-version="{BELL_VERSIONS[key]}"><a href="{e(href)}"><span class="note-icon">{icon(key)}</span>'
@@ -1855,8 +1857,23 @@ def bell() -> tuple[str, str]:
 <span class="label" id="bell-know">Getting to know us</span>
 {notes}
 <p class="muted small" id="bell-none" hidden>That's everything: you know your way around. Anything new shows up here.</p>
+{bell_places(current, path)}
 </div>"""
     return button, panel
+
+
+# the places a phone's tab bar has no room for, in the bell: always there, never counted. where there's no tab bar
+# (the chat, sheer.wtf) all of them. the page you're on isn't one
+def bell_places(current, path):
+    said = dict(BELL_NOTES, account="All of it, here.")
+    places = {p[0]: p for p in SYS_PLACES}
+    keys = [k for _, keys in NAV_GROUPS for k in keys] + ["account"]
+    rows = "".join(
+        f'<div class="note place{" in-dock" if key in SYS_TABS and path not in NO_DOCK else ""}"><a href="{e(places[key][3])}">'
+        f'<span class="note-icon">{icon("user") if key == "account" else icon(key)}</span>'
+        f'<span class="words"><b>{e(places[key][1])}</b><br><span class="muted small">{e(said[key])}</span></span></a></div>'
+        for key in keys if key != current)
+    return f'<div class="bell-places"><span class="label">Places</span>\n{rows}</div>'
 
 
 # the system looks' ways around (system.css shows one, site.css none): a tab bar on phones' pages, a sidebar on bigger
@@ -1875,6 +1892,8 @@ SYS_PLACES = [  # key, name, short name (tab bar), address, tile colour, where i
     ("account", "Account", "Account", "/account/", "navy", "phone"),
 ]
 SYS_TABS = ["doremi", "club", "shop", "ai", "account"]
+# the chat and sheer.wtf fill the phone's screen: no tab bar there, a way back up top and every place in the bell
+NO_DOCK = {"/", "/sheer.wtf/"}
 # the places in three groups, each with its heading: for everyone, for people meeting people, for those who run a
 # group. the sidebar and the row at the top show them; a phone's tab bar keeps its five
 NAV_GROUPS = [("General", ["club", "shop", "ai", "news", "faq", "click"]),
@@ -1883,7 +1902,7 @@ NAV_GROUPS = [("General", ["club", "shop", "ai", "news", "faq", "click"]),
 assert sorted(k for _, keys in NAV_GROUPS for k in keys) == sorted(k for k, *_ in SYS_PLACES if k != "account")
 
 
-def system_nav(current: str = "") -> str:
+def system_nav(current: str = "", path: str = "") -> str:
     cur = lambda key: CURRENT if key == current else ""
     glyph = lambda key: icon("user") if key == "account" else icon(key)
     tabs = "".join(f'<a href="{href}"{cur(key)}>{glyph(key)}<span>{e(short)}</span></a>'
@@ -1895,7 +1914,7 @@ def system_nav(current: str = "") -> str:
         for key, name, short, href, grad, dock in (places[k] for k in keys)) for group, keys in NAV_GROUPS)
     you = f'<a href="/account/"{cur("account")} style="--tint: {GRADS["navy"][1]}">{glyph("account")}<span>Account</span></a>'
     return (f'<nav class="sys-side" aria-label="Places"><span class="sys-brand">{BRAND}</span>{side}<span class="sys-gap"></span>{you}</nav>\n'
-            f'<nav class="sys-tabs" aria-label="Places">{tabs}</nav>\n')
+            + (f'<nav class="sys-tabs" aria-label="Places">{tabs}</nav>\n' if path not in NO_DOCK else ""))
 
 
 # the look, picked on this device and kept on it: none picked is always the device's own (site.js fills in which)
@@ -1958,6 +1977,11 @@ def parent_of(path: str):
     return "/about/", "About"
 
 
+# without a tab bar, sheer.wtf goes back to the chat
+def way_up(path):
+    return parent_of(path) or (("/", "Chat") if path == "/sheer.wtf/" else None)
+
+
 def nav(current: str = "", path: str = "") -> str:
     LOOK_LIST_TOP = look_list("look-top")
     """one row: the places, then the bell and your account (narrower, cells: icons named underneath)"""
@@ -1968,19 +1992,22 @@ def nav(current: str = "", path: str = "") -> str:
         f'<a class="btn s soft" href="{e(href)}"{CURRENT if key == current else ""}>'
         f'{icon(key)}<span class="nav-word">{wrappable(text)}</span></a>' for key, text, href in items) + '</span>'
         for group, items in sets if items)
-    ring, notes = bell()
+    ring, notes = bell(current, path)
     # the window around each app, the system's: close leaves it for the chat (on the chat, the window itself),
     # minimise has nowhere to go so it's drawn off, the third fills the screen. on pages below a place, the way back
     # up, named after where it goes (ios' "‹ news", the others' arrow)
     app_name = next((name for key, name, short, href, grad, dock in SYS_PLACES if key == current), "About" if current == "about" else BRAND)
-    up = parent_of(path)
+    up = way_up(path)
     window = (f'<div class="sys-window"><span class="win-controls"><a class="win-close" aria-disabled="true" aria-label="Close" title="Close"></a>'
               f'<button type="button" class="win-min" disabled aria-label="Minimise" title="Minimise"></button>'
               f'<button type="button" class="win-max" aria-label="Full screen" title="Full screen"></button></span>'
               f'<span class="win-title">{e(app_name)}</span></div>\n')
     if up:
         window += f'<a class="sys-home" href="{e(up[0])}" aria-label="Back to {e(up[1])}" title="Back to {e(up[1])}">{icon("back")}<span>{e(up[1])}</span></a>\n'
-    return f"""{system_nav(current)}{window}<header class="top">
+    elif path in NO_DOCK:
+        # the chat has nothing above it: back shows only when you came from another page of ours (site.js)
+        window += f'<a class="sys-home" href="/" aria-label="Back" title="Back" hidden>{icon("back")}<span>Back</span></a>\n'
+    return f"""{system_nav(current, path)}{window}<header class="top">
 <nav class="nav" aria-label="Main">{links}</nav>
 <span class="ends"><button type="button" class="round look-only" id="looks" aria-label="Look" title="Look" aria-expanded="false" aria-controls="looks-panel">{icon("look")}</button>{ring}<a class="round" id="help" href="/idealistic.help/" aria-label="Help" title="Help"{CURRENT if current == "faq" else ""}>{icon("faq")}</a><a class="round{" on" if current == "account" else ""}" id="you" href="/account/" aria-label="Your account" title="Your account"{CURRENT if current == "account" else ""}>{icon("user")}</a></span>
 {notes}
@@ -2185,9 +2212,10 @@ def under_maintenance(path: str) -> str:
 
 def page(path, title, description, current, body, *, index=True, extra="", scripts=(), also=(), look=""):
     # pages with a way back up say so on the body, so each system makes room for it, or doesn't
-    look = (look + " has-up").strip() if parent_of(path) else look
+    look = (look + " has-up").strip() if way_up(path) else look
+    look = (look + " no-dock").strip() if path in NO_DOCK else look
     # under the page's title and buttons, where every system shows it (the chat page holds its own, by the composer)
-    note = under_maintenance(path) if look != "chat-page" else ""
+    note = under_maintenance(path) if "chat-page" not in look.split() else ""
     if note:
         end = body.find("\n</div>", body.find("</hgroup>")) if "</hgroup>" in body else -1
         body = body[:end + 7] + "\n" + note + body[end + 7:] if end != -1 else note + body

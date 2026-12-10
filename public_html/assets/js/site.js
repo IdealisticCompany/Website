@@ -506,6 +506,12 @@
     }
     name = names[path] || '';
     name = !name || name.length > 14 ? 'Back' : name;
+    // the chat's own, hidden until there's somewhere to go back to
+    if (back.hidden) {
+      back.hidden = false;
+      back.setAttribute('href', path);
+      document.body.className += ' has-up';
+    }
     if (label) {
       label.textContent = name;
     }
