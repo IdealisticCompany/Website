@@ -69,8 +69,8 @@ ErrorDocument 500 /500/index.html
     RewriteRule ^idealistic\.business(/.*)?$ /about/ [R=301,L]
 
     # the shop. each domain we rent names on has its page (/shop/needs.mom/). any other address under it that isn't
-    # a real file or folder is that page, the address left as it is, so /shop/needs.mom/alice/ offers the name alice
-    # (rent.js reads it). a name that's taken gets its own redirect, above this
+    # a real file or folder is that page, the address left as it is, so /shop/needs.mom/alice/ is about the name alice
+    # (rent.js reads it and looks it up: free, how to get it, taken, where it leads)
     # idealistic.shop arrives as /shop
     RewriteRule ^shop/?$ /idealistic.shop/ [R=301,L]
     RewriteCond %{REQUEST_FILENAME} !-f
@@ -78,6 +78,14 @@ ErrorDocument 500 /500/index.html
     RewriteCond %{REQUEST_FILENAME} ^(.*/shop/[^/]+)/
     RewriteCond %1/index.html -f
     RewriteRule ^shop/([^/]+)/. /shop/$1/index.html [L]
+
+    # a name's own page: alice.dms.exposed (a profile) and alice.cringe.rip (held for sheer.wtf) arrive as
+    # /dms.exposed/alice/, the one page for every name there, /dms.exposed/_/ (name.js reads the name and looks it
+    # up). the domain alone is its page in the shop
+    RewriteRule ^(dms\.exposed|cringe\.rip)/?$ /shop/$1/ [R=301,L]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(dms\.exposed|cringe\.rip)/[^/]+/?$ /$1/_/index.html [L]
 
     # all legal information lives in /legal, the old addresses (still registered with app stores and Meta, for
     # example) lead on to the new ones; Terms of Service and Terms of Use are the same terms
