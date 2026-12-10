@@ -1448,6 +1448,7 @@ a.link-row, a.link-row:visited {{ color: #0a0a0a; }}
    just the station, what's on and play */
 .radio-mini[data-float] {{ position: fixed; z-index: 45; left: 8px; right: 8px; bottom: 8px; max-width: 460px; margin: 0 auto; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.16); }}
 .sys-side .radio-mini[data-float] {{ position: static; flex: none; max-width: none; margin: 8px 0; box-shadow: none; }}
+.sys-tabs .radio-mini[data-float] {{ position: absolute; left: 8px; right: 8px; bottom: 100%; margin: 0 auto 8px; text-align: left; }}
 .sys-side .radio-mini #radio-next, .sys-side .radio-mini #radio-off {{ display: none; }}
 .radio-room {{ height: 0; }}
 html[data-radio="tabs"] .radio-room, html[data-radio="float"] .radio-room {{ height: 68px; }}

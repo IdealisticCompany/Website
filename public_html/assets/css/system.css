@@ -1543,6 +1543,8 @@ html[data-os] .radio-mini .round:hover { background: var(--fill); }
    indicator; in android's rail, just the station and play, one under the other */
 html[data-os] .radio-mini[data-float]:not([data-at="side"]) { box-shadow: inset 0 0 0 1px var(--composer-line), 0 6px 22px rgba(0, 0, 0, 0.16); }
 html[data-os] .radio-mini[data-at="float"] { bottom: calc(8px + env(safe-area-inset-bottom)); }
+/* above the tab bar it's inside it, where its own blur can't reach the page: solid instead, so nothing shows through */
+html[data-os] .sys-tabs .radio-mini { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
 html[data-os="android"]:not([data-era="chromeos"]) .sys-side .radio-mini { width: 80px; box-sizing: border-box; padding: 6px 0; }
 html[data-os="android"]:not([data-era="chromeos"]) .sys-side .radio-mini-row { flex-direction: column; }
 html[data-os="android"]:not([data-era="chromeos"]) .sys-side .radio-pick { flex: none; justify-content: center; }

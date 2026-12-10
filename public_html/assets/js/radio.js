@@ -654,26 +654,12 @@
 
   // the little player outside the chat: above the tab bar on phones, in the sidebar on tablets and computers, and at
   // the bottom of the screen where there's neither (the plain looks, the pages without a tab bar)
-  // how big the page's pixels are drawn (the looks scale the whole page to the screen): a 100px line, as drawn
-  function scale() {
-    var probe = document.createElement('div');
-    var z;
-
-    probe.style.cssText = 'position:absolute;visibility:hidden;width:1px;height:100px';
-    document.body.appendChild(probe);
-    z = probe.getBoundingClientRect().height / 100 || 1;
-    document.body.removeChild(probe);
-    return z;
-  }
-
   function place() {
     var holder = document.querySelector('.page');
     var tabs;
     var side;
     var gap;
     var at;
-    var r;
-    var z;
 
     if (!there(mini) || !mini.hasAttribute('data-float')) {
       return;
@@ -691,16 +677,12 @@
       }
     } else {
       at = shown(tabs) ? 'tabs' : 'float';
-      if (mini.parentNode !== holder) {
+      // above the tab bar: inside it, so it moves with it whatever the browser does while scrolling (its bars
+      // shrinking, the screen changing size, the tab bar itself shrinking)
+      if (at === 'tabs' && mini.parentNode !== tabs) {
+        tabs.appendChild(mini);
+      } else if (at === 'float' && mini.parentNode !== holder) {
         holder.appendChild(mini);
-      }
-      if (at === 'tabs') {
-        // just above it, as wide as it is (a little in from the edges when it fills the width)
-        r = tabs.getBoundingClientRect();
-        z = scale();
-        mini.style.bottom = Math.round((window.innerHeight - r.top) / z + 8) + 'px';
-        mini.style.left = Math.round(Math.max(8, r.left / z)) + 'px';
-        mini.style.right = Math.round(Math.max(8, (window.innerWidth - r.right) / z)) + 'px';
       }
     }
     mini.setAttribute('data-at', at);
