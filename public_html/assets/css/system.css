@@ -1539,3 +1539,13 @@ html[data-os] .radio-mini-words b { color: var(--label2); }
 html[data-os] .radio-mini-words span { color: var(--label); }
 html[data-os] .radio-mini .round { background: transparent; box-shadow: none; color: var(--label); }
 html[data-os] .radio-mini .round:hover { background: var(--fill); }
+/* the little player on the other pages (radio.js puts it there): over the page it floats, clear of the home
+   indicator; in android's rail, just the station and play, one under the other */
+html[data-os] .radio-mini[data-float]:not([data-at="side"]) { box-shadow: inset 0 0 0 1px var(--composer-line), 0 6px 22px rgba(0, 0, 0, 0.16); }
+html[data-os] .radio-mini[data-at="float"] { bottom: calc(8px + env(safe-area-inset-bottom)); }
+html[data-os="android"]:not([data-era="chromeos"]) .sys-side .radio-mini { width: 80px; box-sizing: border-box; padding: 6px 0; }
+html[data-os="android"]:not([data-era="chromeos"]) .sys-side .radio-mini-row { flex-direction: column; }
+html[data-os="android"]:not([data-era="chromeos"]) .sys-side .radio-pick { flex: none; justify-content: center; }
+html[data-os="android"]:not([data-era="chromeos"]) .sys-side .radio-chip { margin: 0; }
+html[data-os="android"]:not([data-era="chromeos"]) .sys-side .radio-mini-words { display: none; }
+html[data-os="android"]:not([data-era="chromeos"]) .sys-side .radio-mini .round { margin: 4px 0 0; }

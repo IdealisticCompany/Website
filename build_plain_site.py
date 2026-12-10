@@ -1444,6 +1444,15 @@ a.link-row, a.link-row:visited {{ color: #0a0a0a; }}
 .radio-mini-words b {{ font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }}
 .radio-mini .round {{ flex: none; width: 36px; height: 36px; margin-left: 4px; background: transparent; }}
 .radio-mini .round svg {{ margin: 8px auto; }}
+/* on the other pages: over the page at the bottom of the screen (radio.js lifts it above a tab bar), or in the sidebar,
+   just the station, what's on and play */
+.radio-mini[data-float] {{ position: fixed; z-index: 45; left: 8px; right: 8px; bottom: 8px; max-width: 460px; margin: 0 auto; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.16); }}
+.sys-side .radio-mini[data-float] {{ position: static; flex: none; max-width: none; margin: 8px 0; box-shadow: none; }}
+.sys-side .radio-mini #radio-next, .sys-side .radio-mini #radio-off {{ display: none; }}
+.radio-room {{ height: 0; }}
+html[data-radio="tabs"] .radio-room, html[data-radio="float"] .radio-room {{ height: 68px; }}
+/* a page that came in place of another: its title takes the keyboard, without a ring around it */
+h1[tabindex="-1"]:focus, main[tabindex="-1"]:focus {{ outline: 0; }}
 """
 # in memory of warren buffett, for good: his website was always plain html. ours isn't, but its css is plain, and
 # works even in browsers no one supports anymore, because to him the trajectory mattered more than the speed. so
@@ -2130,7 +2139,7 @@ def latest_news(path=""):
     return section("latest", "News", "The latest from us.", cards([story(*s) for s in picks], 340)) if picks else ""
 
 
-def footer(scripts=(), current="", path="") -> str:
+def footer(scripts=(), current="", path="", end="") -> str:
     # two lists, us and the legal pages: in one row where it fits, side by side, one under the other, where it doesn't
     def links(items):
         return "".join(f'<li><a href="{e(href)}"{CURRENT if key == current else ""}>{e(text)}</a></li>' for key, text, href in items)
@@ -2144,7 +2153,7 @@ def footer(scripts=(), current="", path="") -> str:
 <p>In tribute to our creator: <a href="https://vagdedes.com"{NOOPENER}>Spartan AntiCheat</a>.</p>
 </div>
 </footer>
-</div>
+{end}</div>
 {tags}</body>
 </html>
 """
@@ -2293,6 +2302,38 @@ def write(path: str, html: str) -> None:
 SITEMAP = []
 
 
+# the radio's stations (its page and its little player, below)
+RADIO = _json.loads((ROOT / "assets/radio.json").read_text(encoding="utf-8"))
+assert all(t["license"] in ("CC0 1.0", "CC BY 3.0", "CC BY 4.0", "Public Domain Mark") for s in RADIO["stations"] for t in s["tracks"])
+RADIO_SRC = "/assets/radio.json?v=" + __import__("hashlib").sha256((ROOT / "assets/radio.json").read_bytes()).hexdigest()[:10]
+RADIO_LOW, RADIO_HIGH = 88.0, 108.0
+
+
+# the six, side by side like a car radio's buttons: one tap tunes in (on the chat's little player, just their numbers)
+def presets(small=False):
+    keys = "".join(f'<button type="button" class="preset" data-station="{s["id"]}" aria-pressed="false" aria-label="{e(s["name"])} {s["freq"]}" '
+                   f'title="{e(s["name"])} {s["freq"]}"><span class="preset-freq" style="background: {s["colour"]}">{s["freq"]}</span>'
+                   + ("" if small else f'<span class="preset-name">{e(s["name"])}</span>') + '</button>' for s in RADIO["stations"])
+    return f'<div class="presets{" small" if small else ""}" role="group" aria-label="Stations">{keys}</div>'
+
+
+# the radio's little player: the station on, what's playing, and a tap on it shows all six to switch to (radio.js). on
+# the chat, there as you write, always. on every other page but the radio's own, once a station's been picked: just
+# above the tab bar on phones, in the sidebar on tablets and computers, at the bottom of the screen where there's
+# neither (radio.js puts it there). the room under the page keeps the end of it from going under the player
+def radio_mini(chat=False):
+    return (f'<div class="radio-mini" id="radio-mini" data-src="{RADIO_SRC}" {"data-always" if chat else "data-float"} hidden><div class="radio-mini-row">'
+            f'<button type="button" class="radio-pick" id="radio-pick" aria-expanded="false" aria-controls="radio-presets" title="Pick a station">'
+            f'<span class="radio-chip" id="radio-chip">{icon("radio")}</span>'
+            '<span class="radio-mini-words" aria-live="polite"><b id="radio-name">Radio</b><span id="radio-title">Pick a station</span></span></button>'
+            + round_button("play", "Play", ' id="radio-play"', "page")
+            + round_button("next", "Next station", ' id="radio-next"', "page")
+            + round_button("stop", "Turn the radio off", ' id="radio-off" hidden', "page") + '</div>'
+            + f'<div class="radio-presets" id="radio-presets" hidden>{presets(True)}'
+            + '<a class="radio-more small" href="/radio/">Open Radio</a></div></div>'
+            + ("" if chat else '\n<div class="radio-room"></div>'))
+
+
 def under_maintenance(path: str) -> str:
     """the notice at the top of a product's pages while it's under maintenance (the backend says the same)"""
     for product, starts in PRODUCT_PATHS.items():
@@ -2311,8 +2352,12 @@ def page(path, title, description, current, body, *, index=True, extra="", scrip
     if note:
         end = body.find("\n</div>", body.find("</hgroup>")) if "</hgroup>" in body else -1
         body = body[:end + 7] + "\n" + note + body[end + 7:] if end != -1 else note + body
+    # the radio plays on every page: its script everywhere, its little player everywhere but the chat (its own is by the
+    # box) and the radio's own page
+    scripts = tuple(scripts) + (() if "radio" in scripts else ("radio",))
+    player = radio_mini() + "\n" if path != "/radio/" and "chat-page" not in look.split() else ""
     html = (head(title, description, path, index=index, extra=extra, look=look) + nav(current, path)
-            + '<main id="main">\n' + body + "\n</main>\n" + footer(scripts, current, path))
+            + '<main id="main">\n' + body + "\n</main>\n" + footer(scripts, current, path, player))
     write(path, html)
     # the same page at another address too (doremi.chat is / and /doremi.chat/), its canonical address says which
     for other in also:
@@ -2463,10 +2508,6 @@ page("/idealistic.click/", f"Click | {BRAND}",
 # in hears what everyone on it hears, from where they are in it (radio.js). between songs, the station's few notes.
 # the songs and their credits are in assets/radio.json: only cc0, cc by or public domain, each checked against its
 # licence where it's kept (archive.org), and played from there
-RADIO = _json.loads((ROOT / "assets/radio.json").read_text(encoding="utf-8"))
-assert all(t["license"] in ("CC0 1.0", "CC BY 3.0", "CC BY 4.0", "Public Domain Mark") for s in RADIO["stations"] for t in s["tracks"])
-RADIO_SRC = "/assets/radio.json?v=" + __import__("hashlib").sha256((ROOT / "assets/radio.json").read_bytes()).hexdigest()[:10]
-RADIO_LOW, RADIO_HIGH = 88.0, 108.0
 
 
 def dial_at(freq):
@@ -2489,14 +2530,6 @@ def station_button(s):
             f'<span class="station-words"><span class="title">{e(s["name"])}</span><span class="muted small">{e(s["line"])}</span>'
             f'<span class="small station-now" data-now><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span data-now-words></span></span></span>'
             f'<span class="station-ring" style="border-color: {s["colour"]}"></span></button>')
-
-
-# the six, side by side like a car radio's buttons: one tap tunes in (on the chat's little player, just their numbers)
-def presets(small=False):
-    keys = "".join(f'<button type="button" class="preset" data-station="{s["id"]}" aria-pressed="false" aria-label="{e(s["name"])} {s["freq"]}" '
-                   f'title="{e(s["name"])} {s["freq"]}"><span class="preset-freq" style="background: {s["colour"]}">{s["freq"]}</span>'
-                   + ("" if small else f'<span class="preset-name">{e(s["name"])}</span>') + '</button>' for s in RADIO["stations"])
-    return f'<div class="presets{" small" if small else ""}" role="group" aria-label="Stations">{keys}</div>'
 
 
 def credits_list(s):
@@ -2535,18 +2568,6 @@ page("/radio/", f"Radio | {BRAND}",
      + section("creators", "From creators", "Coming soon.",
                card("<p>Streams and podcasts whose makers let them play here, next to the stations.</p>")),
      scripts=("radio",))
-
-# the chat's little player, there as you write: the station on, what's playing, and a tap on it shows all six to
-# switch to (radio.js)
-radio_mini = (f'<div class="radio-mini" id="radio-mini" data-src="{RADIO_SRC}" hidden><div class="radio-mini-row">'
-              f'<button type="button" class="radio-pick" id="radio-pick" aria-expanded="false" aria-controls="radio-presets" title="Pick a station">'
-              f'<span class="radio-chip" id="radio-chip">{icon("radio")}</span>'
-              '<span class="radio-mini-words" aria-live="polite"><b id="radio-name">Radio</b><span id="radio-title">Pick a station</span></span></button>'
-              + round_button("play", "Play", ' id="radio-play"', "page")
-              + round_button("next", "Next station", ' id="radio-next"', "page")
-              + round_button("stop", "Turn the radio off", ' id="radio-off" hidden', "page") + '</div>'
-              + f'<div class="radio-presets" id="radio-presets" hidden>{presets(True)}'
-              + '<a class="radio-more small" href="/radio/">Open Radio</a></div></div>')
 
 
 # ---------- Discounts: a code for whoever it fits, on every plan ----------
@@ -3872,7 +3893,7 @@ keep_with = ('<div class="sign-with"><span class="muted small">Or keep it with</
 
 # signed out, the welcome message says who it is (no header saying it again above); signed in, the header says who you
 # are, and holds the bell. no name or tile there: the page already says doremi.chat, and a phone needs the room
-chat = f"""<div id="chat" data-api="{API}">
+chat = f"""<div id="chat" data-api="{API}" data-live>
 <div class="room-head" data-signed-in hidden>
 <div class="who">{BY}<br><span class="muted small" id="chat-who">Meet people who love what you love.</span></div>
 </div>
@@ -3886,7 +3907,7 @@ chat = f"""<div id="chat" data-api="{API}">
 </div>
 <div id="chat-drift" class="drift" aria-live="off" hidden></div>
 <div id="chat-log" aria-live="polite" data-signed-in hidden><div class="empty" data-empty>{tile("talk", "doremi", 56)}<div class="sp-12"></div><span class="title">Say what you love.</span><span class="muted">Each message reaches people into it. <code>Ihelp</code> lists every command.</span></div></div>
-{radio_mini}
+{radio_mini(True)}
 {under_maintenance("/")}<div data-signed-in hidden>
 {tour_card}
 <div id="chat-emojis" class="emojis" role="group" aria-label="Emoji" hidden>{emoji_buttons}</div>

@@ -13,7 +13,16 @@
   if (!view) {
     return;
   }
-  const footer = document.getElementById('footer');
+  // while the radio plays, our pages change in place (site.js): the chat lives on meanwhile, as it is, its connection
+  // too, out of the page, and comes back as it was left (back, below)
+  function here() {
+    return document.documentElement.contains(view);
+  }
+
+  // its own parts, found in it whether it's on the page or away; the rest (the bell) on the page
+  function byId(id) {
+    return view.querySelector('#' + id) || document.getElementById(id);
+  }
   const api = view.getAttribute('data-api') || 'https://api.doremi.chat';
   const STORE = 'doremi-web';
   const BATCH = 20; // the most messages in one request (WEB_BATCH_MAX in the backend)
@@ -22,9 +31,12 @@
 
   // the whole page is the chat: the room fills the window under the places, the footer after it. on a phone,
   // where the places take much of the window, it fills the window once you're there
-  const room = document.getElementById('room');
+  const room = byId('room');
 
   function fit() {
+    if (!here()) {
+      return;
+    }
     // in a system's look the stylesheet sizes it, in the look's own scale
     if (document.documentElement.getAttribute('data-os')) {
       room.style.height = '';
@@ -125,7 +137,7 @@
 
   // the chat has a fixed height and scrolls inside: the conversation once signed in, the example and sign-in before
   function scroller() {
-    return document.getElementById(session ? 'chat-log' : 'intro');
+    return byId(session ? 'chat-log' : 'intro');
   }
 
   function nearBottom() {
@@ -216,8 +228,9 @@
       }
       el.hidden = on;
     });
-    // signed in, the conversation is the page: the footer goes, so its end is where you write
-    if (footer) {
+    // signed in, the conversation is the page: the footer goes, so its end is where you write (the chat's page's own)
+    const footer = document.getElementById('footer');
+    if (footer && here()) {
       footer.hidden = on;
     }
     // the header shows only signed in: where the chat starts moved, so its height again
@@ -239,7 +252,7 @@
     const id = decodeURIComponent(hash.slice(1));
 
     if (id === 'chat' || id === 'sign-in') {
-      document.getElementById('room').scrollIntoView({block: 'end'});
+      byId('room').scrollIntoView({block: 'end'});
       toBottom();
       (session ? field : emailInput).focus({preventScroll: true});
       return true;
@@ -248,6 +261,9 @@
   }
 
   document.addEventListener('click', function (event) {
+    if (!here()) {
+      return;
+    }
     const link = event.target.closest ? event.target.closest('a[href]') : null;
     const href = link ? link.getAttribute('href') || '' : '';
     const m = /^(?:\/|\/doremi\.chat\/)?(#[\w-]+)$/.exec(href);
@@ -259,17 +275,17 @@
 
   // ---------- signing in (signed out): a conversation in the chat. your email, then its code, in the message box ----
 
-  const sign = document.getElementById('chat-sign');
-  const emailRow = document.getElementById('chat-email');
-  const codeRow = document.getElementById('chat-code');
-  const emailInput = document.getElementById('chat-email');
+  const sign = byId('chat-sign');
+  const emailRow = byId('chat-email');
+  const codeRow = byId('chat-code');
+  const emailInput = byId('chat-email');
   // on a phone, starting without an email sits beside it: the box asks only for the email
   if (window.matchMedia('(max-width: 699px)').matches) {
     emailInput.placeholder = 'Your email…';
   }
-  const codeInput = document.getElementById('chat-code');
-  const again = document.getElementById('chat-again');
-  const thread = document.getElementById('sign-thread');
+  const codeInput = byId('chat-code');
+  const again = byId('chat-again');
+  const thread = byId('sign-thread');
   let waitingBubble = null; // "sending…", "checking…": the answer takes its place
   let checking = false;
 
@@ -492,7 +508,7 @@
     });
   }
 
-  const guestButton = document.getElementById('chat-guest');
+  const guestButton = byId('chat-guest');
   guestButton.addEventListener('click', function () {
     startGuest('');
   });
@@ -520,12 +536,12 @@
 
   // ---------- the conversation (signed in) ----------
 
-  const who = document.getElementById('chat-who');
+  const who = byId('chat-who');
   const welcomeLine = who.textContent;
-  const log = document.getElementById('chat-log');
-  const write = document.getElementById('chat-write');
-  const field = document.getElementById('chat-text');
-  const roomStatus = document.getElementById('chat-status');
+  const log = byId('chat-log');
+  const write = byId('chat-write');
+  const field = byId('chat-text');
+  const roomStatus = byId('chat-status');
   // while the bot's answering: a message of its own, three dots, always the last one in the chat
   const typing = document.createElement('div');
   typing.className = 'msg typing';
@@ -656,13 +672,13 @@
 
   // signed out: one of the examples the backend played for real (its /showcase, cases), a different one each visit
   (function example() {
-    const box = document.getElementById('example');
+    const box = byId('example');
 
     if (!box || session) {
       return;
     }
-    const lines = document.getElementById('example-lines');
-    const next = document.getElementById('example-next');
+    const lines = byId('example-lines');
+    const next = byId('example-next');
     fetch(api + '/showcase').then(function (r) { return r.json(); }).then(function (body) {
       const cases = (body && body.cases) || [];
 
@@ -673,7 +689,7 @@
 
       function draw() {
         const c = cases[at % cases.length];
-        document.getElementById('example-title').textContent = c.title;
+        byId('example-title').textContent = c.title;
         lines.textContent = '';
         c.lines.forEach(function (l) {
           const wrap = make('div', 'msg' + (l.kind === 'me' ? ' mine' : ''));
@@ -1059,7 +1075,7 @@
     } catch (error) {
       // kept for this page only
     }
-    const note = document.getElementById('invite-note');
+    const note = byId('invite-note');
     if (note) {
       note.remove();
     }
@@ -1070,9 +1086,9 @@
 
   function inviteNote() {
     const invite = pendingInvite();
-    const intro = document.getElementById('intro');
+    const intro = byId('intro');
 
-    if (!invite || !intro || document.getElementById('invite-note')) {
+    if (!invite || !intro || byId('invite-note')) {
       return;
     }
     const note = make('p', 'invite-note', 'You\'re invited to #' + invite.split('~')[0] + '. Sign in, or start without an email, and you\'re in.');
@@ -1243,11 +1259,11 @@
 
   // ---------- photos: up to 3 with a message (the paperclip, pasting, or dropping them on the chat) ----------
 
-  const attach = document.getElementById('chat-attach');
-  const picker = document.getElementById('chat-files');
-  const mic = document.getElementById('chat-mic');
-  const send = document.getElementById('chat-send');
-  const strip = document.getElementById('chat-attached');
+  const attach = byId('chat-attach');
+  const picker = byId('chat-files');
+  const mic = byId('chat-mic');
+  const send = byId('chat-send');
+  const strip = byId('chat-attached');
   const MAX_PHOTOS = 3;
   let attached = []; // {file, url}
 
@@ -1463,7 +1479,7 @@
   let quiet = false; // escape: none until the next keystroke
   let shownList = []; // the suggestions showing now
   let picked = -1; // the one the arrows are on
-  const tray = document.getElementById('chat-hints');
+  const tray = byId('chat-hints');
 
   // no email: under the name, the time the account has left, a second at a time (an email keeps it, on the account page)
   let ticking = null;
@@ -1515,7 +1531,7 @@
 
   // ---------- their discovery as a whole, above the chat: its topics, what the last message moved, and where it's
   // heading today. each square keeps its place and grows or shrinks as it moves ----------
-  const driftBox = document.getElementById('chat-drift');
+  const driftBox = byId('chat-drift');
 
   function drawDrift(row, list, sinceWord) {
     const top = (list[0] && list[0][1]) || 1;
@@ -1578,7 +1594,7 @@
 
   // ---------- the tutorial: the step they're on (the backend keeps it), as a card above the box ----------
   // each step asks for one command; once it's sent (whatever it answered), the next step comes with the hints
-  const tourCard = document.getElementById('tour-card');
+  const tourCard = byId('tour-card');
   const NOTES = ['do', 're', 'mi', 'fa', 'sol', 'la', 'si'];
 
   function useTour(t) {
@@ -1605,7 +1621,7 @@
       const i = NOTES.indexOf(n.getAttribute('data-note'));
       n.className = 'tour-note' + (i === at ? ' on' : i < at ? ' done' : '');
     });
-    document.getElementById('tour-count').textContent = t.note + ' · ' + (t.at + 1) + ' of ' + t.of;
+    byId('tour-count').textContent = t.note + ' · ' + (t.at + 1) + ' of ' + t.of;
     tourCard.querySelectorAll('[data-ch]').forEach(function (c) { c.textContent = t.channel || 'jazz42'; });
     // a step that only works outside a channel, while in one: step out first
     tourCard.querySelector('.tour-out').hidden = !(step.hasAttribute('data-outside') && inChannel());
@@ -1630,15 +1646,15 @@
         buttons();
       }
     });
-    document.getElementById('tour-off').addEventListener('click', function () {
+    byId('tour-off').addEventListener('click', function () {
       field.value = 'Ihelp tour off';
       window.idealistic.submit(write);
     });
     // notifications: the bell's (site.js), on or a test one, with the bell open to say how it went
-    document.getElementById('tour-test').addEventListener('click', function (event) {
+    byId('tour-test').addEventListener('click', function (event) {
       event.stopPropagation();
-      if (document.getElementById('bell-panel').hidden) {
-        document.getElementById('bell').click();
+      if (byId('bell-panel').hidden) {
+        byId('bell').click();
       }
       if (window.idealistic.notifications) {
         window.idealistic.notifications();
@@ -1647,8 +1663,8 @@
   }
 
   // ---------- emoji, beside send: a tap puts one where the cursor is ----------
-  const emojiButton = document.getElementById('chat-emoji');
-  const emojiPanel = document.getElementById('chat-emojis');
+  const emojiButton = byId('chat-emoji');
+  const emojiPanel = byId('chat-emojis');
 
   const emojiList = emojiPanel ? emojiPanel.querySelector('.emoji-list') : null;
   const emojiKinds = emojiPanel ? Array.prototype.slice.call(emojiPanel.querySelectorAll('.emoji-kind')) : [];
@@ -1701,7 +1717,7 @@
       const jump = event.target.closest('[data-jump]');
 
       if (jump && emojiList) {
-        const kind = document.getElementById(jump.getAttribute('data-jump'));
+        const kind = byId(jump.getAttribute('data-jump'));
         emojiList.scrollTop = kind ? kindTop(kind) - 2 : 0;
         lightKind();
         return;
@@ -2151,6 +2167,9 @@
 
   // pasted into a page that's already open (the installed app)
   window.addEventListener('hashchange', function () {
+    if (!here()) {
+      return;
+    }
     if (!fromLink() && /^#(chat|sign-in|install|guide)$/.test(location.hash)) {
       openPart(location.hash);
     }
@@ -2227,6 +2246,25 @@
     });
     return true;
   }
+
+  // back on the page after others came in its place: the page's footer as signed in or out, the room's height in it,
+  // the newest message (or the part after #). left: said, for when it's back
+  let away = false;
+
+  window.addEventListener('idealistic-page', function () {
+    if (!here()) {
+      away = true;
+      return;
+    }
+    if (!away) {
+      return;
+    }
+    away = false;
+    signedView(Boolean(session));
+    if (!(location.hash.length > 1 && openPart(location.hash))) {
+      select('chat', Boolean(session));
+    }
+  });
 
   // ---------- where it starts ----------
 

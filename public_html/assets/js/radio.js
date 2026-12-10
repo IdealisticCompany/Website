@@ -1,41 +1,50 @@
 // radio: stations of free music, playing live. each station's songs come in an order of its own, shuffled again every
 // time round, the same for everyone (by the station, and how many times round it's been since the radio's first day),
 // so whoever tunes in hears what everyone on it hears, from where they are in it. between songs, the station's few
-// notes (web audio; silence where there's none). the radio page and the chat's little player both run on this: the
-// station you picked is kept on this browser, and the other page picks it up wherever the station is by then
+// notes (web audio; silence where there's none). the radio page, the chat's little player and the one on every other
+// page (once a station's been picked) all run on this: the station you picked is kept on this browser, and the next
+// page picks it up wherever the station is by then. while it plays, our pages change in place (site.js), so this
+// stays loaded and the music never stops: each new page's players are found again (mount)
 // written the old way (var, no arrow functions) so it runs in internet explorer 11 too, like the stylesheet
 (function () {
   'use strict';
 
-  var page = document.getElementById('radio');
-  var mini = document.getElementById('radio-mini');
-  var holder = page || mini;
   var KEY = 'idealistic-radio';
   var START = Date.UTC(2026, 0, 1); // the radio's first day: every station's rounds count from it
   var GAP = 3; // seconds between songs, for the station's notes
   var NOTES = 1.6; // about how long the notes take
   var LOW = 88;
   var HIGH = 108;
+  var root = document.documentElement;
+  var page = null; // the radio page's set, on the radio page
+  var mini = null; // the little player: on the chat, and on every other page once a station's been picked
   var stations = [];
   var byId = {};
+  var loading = false;
   var audio = null;
   var ctx = null; // web audio, for the notes
   var tuned = null; // the station picked
   var playing = null; // the song playing now
   var on = false; // the radio is on: playing, or between songs
   var blocked = false; // the browser wants a tap before anything plays
-  var broken = {}; // songs that wouldn't play: skipped till the page is left
+  var broken = {}; // songs that wouldn't play: skipped while this page (and the ones in its place) is open
   var startAt = 0; // where the song starts, once the browser knows how long it is
   var waiting = null; // the timer between songs
   var fading = null;
-  var chipIcon = mini && document.getElementById('radio-chip') ? document.getElementById('radio-chip').innerHTML : '';
+  var chipIcon = '';
 
-  if (!holder || !window.XMLHttpRequest) {
+  // once a window: a page that comes in place of another finds this one already running
+  if (!window.XMLHttpRequest || window.idealisticRadio) {
     return;
   }
 
   function $(id) {
     return document.getElementById(id);
+  }
+
+  // still on the page (not one that another came in place of)
+  function there(el) {
+    return Boolean(el) && root.contains(el);
   }
 
   function now() {
@@ -448,6 +457,13 @@
     var i;
     var title;
 
+    // a page that's gone (another came in its place) shows nothing till the next one's players are found
+    if (!there(page)) {
+      page = null;
+    }
+    if (!there(mini)) {
+      mini = null;
+    }
     title = note || (!tuned ? 'Six stations, always on.' : blocked ? 'Tap play to keep listening.' : !on ? 'Paused.'
       : playing ? playing.title : tuned.name + ', ' + tuned.freq);
     if (page) {
@@ -463,19 +479,25 @@
       if (tuned) {
         $('radio-needle').style.left = at(tuned.freq);
       }
-      buttons = page.parentNode.querySelectorAll('.station');
+      buttons = document.querySelectorAll('.station');
       for (i = 0; i < buttons.length; i++) {
         buttons[i].setAttribute('aria-pressed', tuned && buttons[i].getAttribute('data-station') === tuned.id ? 'true' : 'false');
         buttons[i].className = buttons[i].className.replace(/\s*\bon-air\b/g, '') + (live && buttons[i].getAttribute('data-station') === tuned.id ? ' on-air' : '');
       }
     }
     // every station's button, here and in the little player: the one picked, lit
-    buttons = holder.parentNode.querySelectorAll('.preset');
+    buttons = document.querySelectorAll('.preset');
     for (i = 0; i < buttons.length; i++) {
       buttons[i].setAttribute('aria-pressed', tuned && buttons[i].getAttribute('data-station') === tuned.id ? 'true' : 'false');
     }
     if (mini) {
-      mini.hidden = false;
+      // the chat's is always there; elsewhere it's there once a station's been picked
+      mini.hidden = !tuned && !mini.hasAttribute('data-always');
+      if (mini.hasAttribute('data-float') && !mini.hidden) {
+        root.setAttribute('data-radio', mini.getAttribute('data-at') || 'float');
+      } else {
+        root.removeAttribute('data-radio');
+      }
       $('radio-off').hidden = !tuned;
       $('radio-chip').style.background = tuned ? tuned.colour : '';
       if (tuned) {
@@ -498,7 +520,7 @@
     var i;
     var station;
 
-    if (page) {
+    if (there(page)) {
       if (playing && audio && on) {
         $('radio-progress').style.width = Math.min(100, audio.currentTime / playing.length * 100) + '%';
         spot = where(tuned, now());
@@ -509,7 +531,7 @@
         $('radio-progress').style.width = '0';
         text($('radio-time'), '');
       }
-      buttons = page.parentNode.querySelectorAll('.station');
+      buttons = document.querySelectorAll('.station');
       for (i = 0; i < buttons.length; i++) {
         station = byId[buttons[i].getAttribute('data-station')];
         spot = station && where(station, now());
@@ -547,61 +569,6 @@
     }
     tuned = byId[state.station] || null;
     controls();
-    holder.parentNode.addEventListener('click', function (event) {
-      var el = event.target;
-
-      while (el && el !== document.body && !(el.getAttribute && el.getAttribute('data-station'))) {
-        el = el.parentNode;
-      }
-      if (!el || el === document.body || !el.getAttribute) {
-        return;
-      }
-      // a station's card again pauses it; its button (like a car radio's) just keeps it on
-      if (tuned && el.getAttribute('data-station') === tuned.id && on && !blocked) {
-        if (!/\bpreset\b/.test(el.className)) {
-          stop();
-        }
-      } else {
-        tune(el.getAttribute('data-station'), true);
-      }
-      if (mini) {
-        picking(false);
-      }
-    });
-    if ($('radio-pick')) {
-      $('radio-pick').addEventListener('click', function () {
-        picking($('radio-presets').hidden);
-      });
-    }
-    if ($('radio-play')) {
-      $('radio-play').addEventListener('click', function () {
-        // nothing picked yet: the six to pick from
-        if (!tuned && mini) {
-          picking(true);
-        } else {
-          toggle();
-        }
-      });
-    }
-    if ($('radio-next')) {
-      $('radio-next').addEventListener('click', function () {
-        step(1);
-      });
-    }
-    if ($('radio-prev')) {
-      $('radio-prev').addEventListener('click', function () {
-        step(-1);
-      });
-    }
-    if ($('radio-off')) {
-      $('radio-off').addEventListener('click', function () {
-        stop();
-        tuned = null;
-        playing = null;
-        keep();
-        show();
-      });
-    }
     setInterval(tick, 1000);
     // it was on when the last page was left: on again, from wherever the station is now
     if (tuned && state.on) {
@@ -611,15 +578,192 @@
     }
   }
 
-  var xhr = new XMLHttpRequest();
+  function load(src) {
+    var xhr = new XMLHttpRequest();
 
-  xhr.open('GET', holder.getAttribute('data-src'), true);
-  xhr.onreadystatechange = function () {
-    if (xhr.readyState === 4 && xhr.status === 200) {
-      try {
-        ready(JSON.parse(xhr.responseText));
-      } catch (error) {}
+    loading = true;
+    xhr.open('GET', src, true);
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState === 4) {
+        loading = false;
+        if (xhr.status === 200) {
+          try {
+            ready(JSON.parse(xhr.responseText));
+          } catch (error) {}
+        }
+      }
+    };
+    xhr.send();
+  }
+
+  // the stations' buttons, the little player's and the radio page's keys: one listener, whichever page is here
+  function pressed(event) {
+    var el = event.target;
+    var id;
+
+    if (!stations.length) {
+      return;
     }
+    for (; el && el.nodeType === 1 && el !== document.body; el = el.parentNode) {
+      id = el.id;
+      if (el.getAttribute('data-station')) {
+        // a station's card again pauses it; its button (like a car radio's) just keeps it on
+        if (tuned && el.getAttribute('data-station') === tuned.id && on && !blocked) {
+          if (!/\bpreset\b/.test(el.className)) {
+            stop();
+          }
+        } else {
+          tune(el.getAttribute('data-station'), true);
+        }
+        if (there(mini)) {
+          picking(false);
+        }
+        return;
+      }
+      if (id === 'radio-pick') {
+        picking($('radio-presets').hidden);
+        return;
+      }
+      if (id === 'radio-play') {
+        // nothing picked yet: the six to pick from
+        if (!tuned && there(mini)) {
+          picking(true);
+        } else {
+          toggle();
+        }
+        return;
+      }
+      if (id === 'radio-next' || id === 'radio-prev') {
+        step(id === 'radio-next' ? 1 : -1);
+        return;
+      }
+      if (id === 'radio-off') {
+        stop();
+        tuned = null;
+        playing = null;
+        keep();
+        show();
+        return;
+      }
+    }
+  }
+
+  function shown(el) {
+    return Boolean(el) && window.getComputedStyle(el).display !== 'none';
+  }
+
+  // the little player outside the chat: above the tab bar on phones, in the sidebar on tablets and computers, and at
+  // the bottom of the screen where there's neither (the plain looks, the pages without a tab bar)
+  // how big the page's pixels are drawn (the looks scale the whole page to the screen): a 100px line, as drawn
+  function scale() {
+    var probe = document.createElement('div');
+    var z;
+
+    probe.style.cssText = 'position:absolute;visibility:hidden;width:1px;height:100px';
+    document.body.appendChild(probe);
+    z = probe.getBoundingClientRect().height / 100 || 1;
+    document.body.removeChild(probe);
+    return z;
+  }
+
+  function place() {
+    var holder = document.querySelector('.page');
+    var tabs;
+    var side;
+    var gap;
+    var at;
+    var r;
+    var z;
+
+    if (!there(mini) || !mini.hasAttribute('data-float')) {
+      return;
+    }
+    tabs = document.querySelector('.page > .sys-tabs');
+    side = document.querySelector('.page > .sys-side');
+    mini.style.left = '';
+    mini.style.right = '';
+    mini.style.bottom = '';
+    if (shown(side) && !shown(tabs)) {
+      at = 'side';
+      gap = side.querySelector('.sys-gap');
+      if (mini.parentNode !== side) {
+        side.insertBefore(mini, gap ? gap.nextSibling : null);
+      }
+    } else {
+      at = shown(tabs) ? 'tabs' : 'float';
+      if (mini.parentNode !== holder) {
+        holder.appendChild(mini);
+      }
+      if (at === 'tabs') {
+        // just above it, as wide as it is (a little in from the edges when it fills the width)
+        r = tabs.getBoundingClientRect();
+        z = scale();
+        mini.style.bottom = Math.round((window.innerHeight - r.top) / z + 8) + 'px';
+        mini.style.left = Math.round(Math.max(8, r.left / z)) + 'px';
+        mini.style.right = Math.round(Math.max(8, (window.innerWidth - r.right) / z)) + 'px';
+      }
+    }
+    mini.setAttribute('data-at', at);
+    if (!mini.hidden) {
+      root.setAttribute('data-radio', at);
+    }
+  }
+
+  // a page is here (the first, or one that came in place of another): its players, found and filled in. the
+  // stations load the first time they're wanted: on the radio page, on the chat, or once a station's been picked
+  function mount() {
+    var src;
+
+    page = $('radio');
+    mini = $('radio-mini');
+    if (!mini) {
+      root.removeAttribute('data-radio');
+    }
+    if (mini && !chipIcon) {
+      chipIcon = $('radio-chip').innerHTML;
+    }
+    place();
+    if (stations.length) {
+      show();
+      return;
+    }
+    src = (page || mini) && (page || mini).getAttribute('data-src');
+    if (src && !loading && (page || mini.hasAttribute('data-always') || kept().station)) {
+      load(src);
+    }
+  }
+
+  // back to a page the browser kept as it was: the radio as this browser has it now, from where the station is
+  function resume(event) {
+    var state;
+
+    if (!event.persisted || !stations.length) {
+      return;
+    }
+    state = kept();
+    tuned = byId[state.station] || null;
+    if (tuned && state.on) {
+      tune(tuned.id, false);
+    } else {
+      on = false;
+      clearTimeout(waiting);
+      if (audio) {
+        audio.pause();
+      }
+      show();
+    }
+  }
+
+  window.idealisticRadio = {
+    // playing, or between songs: our pages change in place while it is (site.js)
+    on: function () {
+      return on && !blocked;
+    },
+    mount: mount
   };
-  xhr.send();
+  document.addEventListener('click', pressed);
+  window.addEventListener('resize', place);
+  window.addEventListener('pageshow', resume);
+  window.addEventListener('idealistic-page', mount);
+  mount();
 })();

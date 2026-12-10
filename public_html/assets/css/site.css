@@ -934,3 +934,12 @@ a.link-row, a.link-row:visited { color: #0a0a0a; }
 .radio-mini-words b { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
 .radio-mini .round { flex: none; width: 36px; height: 36px; margin-left: 4px; background: transparent; }
 .radio-mini .round svg { margin: 8px auto; }
+/* on the other pages: over the page at the bottom of the screen (radio.js lifts it above a tab bar), or in the sidebar,
+   just the station, what's on and play */
+.radio-mini[data-float] { position: fixed; z-index: 45; left: 8px; right: 8px; bottom: 8px; max-width: 460px; margin: 0 auto; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.16); }
+.sys-side .radio-mini[data-float] { position: static; flex: none; max-width: none; margin: 8px 0; box-shadow: none; }
+.sys-side .radio-mini #radio-next, .sys-side .radio-mini #radio-off { display: none; }
+.radio-room { height: 0; }
+html[data-radio="tabs"] .radio-room, html[data-radio="float"] .radio-room { height: 68px; }
+/* a page that came in place of another: its title takes the keyboard, without a ring around it */
+h1[tabindex="-1"]:focus, main[tabindex="-1"]:focus { outline: 0; }

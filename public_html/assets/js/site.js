@@ -136,8 +136,32 @@
     // on a page that isn't one of them, right is the first and left the last
     i = at < 0 ? (step > 0 ? 0 : links.length - 1) : (at + step + links.length) % links.length;
     event.preventDefault();
-    window.location.href = links[i].href;
+    go(links[i].href);
   });
+
+  // ---------- what each page sets up once it's there: when it loads, and again when another comes in its place
+  // while the radio plays (below). what listens on the whole document is set up once, for every page ----------
+  var pageSteps = [];
+
+  function onPage(step) {
+    pageSteps.push(step);
+  }
+
+  function pageReady() {
+    var i;
+
+    for (i = 0; i < pageSteps.length; i++) {
+      try {
+        pageSteps[i]();
+      } catch (error) {
+        // one that fails doesn't stop the rest; it's still said
+        setTimeout(function () { throw error; }, 0);
+      }
+    }
+  }
+
+  // the page you came from: the browser's, until a page changes in place
+  var referrer = document.referrer || '';
 
   // the nearest of an element and its parents that matches (closest, where it's missing)
   function up(el, test) {
@@ -431,27 +455,37 @@
       looksShow();
       open(panel.hidden);
     };
-    // a tap anywhere else, or escape: it closes (picking one leaves it open, to try the next)
-    document.addEventListener('click', function (event) {
-      if (!panel.hidden && !panel.contains(event.target) && !button.contains(event.target)) {
-        open(false);
-      }
-    });
-    document.addEventListener('keydown', function (event) {
-      if ((event.key === 'Escape' || event.keyCode === 27) && !panel.hidden) {
-        open(false);
+  }
+
+  // a tap anywhere else, or escape: it closes (picking one leaves it open, to try the next). the panel of the page
+  // that's here, whichever it is
+  function looksClose(event, keyed) {
+    var button = document.getElementById('looks');
+    var panel = document.getElementById('looks-panel');
+
+    if (!button || !panel || panel.hidden || !window.idealisticLook) {
+      return;
+    }
+    if (keyed ? event.key === 'Escape' || event.keyCode === 27 : !panel.contains(event.target) && !button.contains(event.target)) {
+      panel.hidden = true;
+      button.setAttribute('aria-expanded', 'false');
+      if (keyed) {
         button.focus();
       }
-    });
+    }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', looks);
-  } else {
-    looks();
-  }
+  document.addEventListener('click', function (event) {
+    looksClose(event, false);
+  });
+  document.addEventListener('keydown', function (event) {
+    looksClose(event, true);
+  });
+  onPage(looks);
 
   // the large title, once scrolled away, said small in the bar (as ios and android do): the bar has it ready
+  var titleCheck = null; // the page that's here: is its title scrolled away
+
   function titles() {
     var win = document.querySelector('.sys-window');
     var title = document.querySelector('.hero .h-title');
@@ -462,19 +496,22 @@
       root.className = root.className.replace(/(^| )titled( |$)/g, ' ').replace(/^ +| +$/g, '') + (r.bottom < 64 ? ' titled' : '');
     }
 
+    titleCheck = null;
+    root.className = root.className.replace(/(^| )titled( |$)/g, ' ').replace(/^ +| +$/g, '');
     if (!win || !title) {
       return;
     }
     win.setAttribute('data-title', title.textContent.replace(/\s+/g, ' ').replace(/^ | $/g, ''));
-    window.addEventListener('scroll', check, false);
+    titleCheck = check;
     check();
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', titles);
-  } else {
-    titles();
-  }
+  window.addEventListener('scroll', function () {
+    if (titleCheck) {
+      titleCheck();
+    }
+  }, false);
+  onPage(titles);
 
   // ---------- back and close, as apps have them ----------
   // each page keeps its short name for this visit, so the next one can say where back goes
@@ -496,7 +533,7 @@
   // does), its place kept. opened here directly, nothing to go back to: up to the page it belongs to (its link)
   function backs() {
     var back = document.querySelector('.sys-home');
-    var from = document.referrer || '';
+    var from = referrer;
     var path = from.indexOf(location.origin + '/') === 0 ? from.slice(location.origin.length).replace(/[?#].*$/, '') : '';
     var label = back ? back.querySelector('span') : null;
     var name;
@@ -529,6 +566,14 @@
   // with a back key of their own keep one way back for the whole window, as above
   var STACKS = 'doremi-stacks';
   var stacks = {};
+  var leaving = null; // keeps the page's place in its tab as it's left (closed, or another comes in its place)
+  var traverse = null; // how the page that's here came, once one came in place of another: 'pop' (back, forward) or 'push'
+
+  window.addEventListener('pagehide', function () {
+    if (leaving) {
+      leaving();
+    }
+  });
 
   function tabbed() {
     var bar = document.querySelector('.sys-tabs');
@@ -559,7 +604,7 @@
     var stack;
     var i;
     var entry = window.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
-    var traversed = entry && entry.type === 'back_forward';
+    var traversed = traverse ? traverse === 'pop' : entry && entry.type === 'back_forward';
     var back = document.querySelector('.sys-home');
     var label = back ? back.querySelector('span') : null;
     var to;
@@ -596,14 +641,14 @@
     if (!traversed && stack[stack.length - 1].y && !location.hash) {
       window.scrollTo(0, stack[stack.length - 1].y);
     }
-    window.addEventListener('pagehide', function () {
+    leaving = function () {
       var top = stacks[tab][stacks[tab].length - 1];
 
       if (top && top.p === here) {
         top.y = window.pageYOffset || 0;
         saveStacks();
       }
-    });
+    };
 
     // another tab: back where it was left. this one again: its first page
     if (bar) {
@@ -625,7 +670,7 @@
         }
         if (other && other.length > 1) {
           event.preventDefault();
-          location.href = other[other.length - 1].p;
+          go(other[other.length - 1].p);
         }
       });
     }
@@ -642,14 +687,12 @@
       back.setAttribute('aria-label', name === 'Back' ? 'Back' : 'Back to ' + name);
       back.setAttribute('title', back.getAttribute('aria-label'));
       back.addEventListener('click', function (event) {
-        var from = document.referrer || '';
-
         event.preventDefault();
         // the browser's own back when that's where it goes, so the page comes back as it was
-        if (from === location.origin + to && window.history.length > 1) {
+        if (referrer === location.origin + to && window.history.length > 1) {
           window.history.back();
         } else {
-          location.href = to;
+          go(to);
         }
       });
     }
@@ -657,6 +700,8 @@
   }
 
   function keepName() {
+    here = location.pathname;
+    leaving = null;
     try {
       names = JSON.parse(sessionStorage.getItem(NAMES) || '{}') || {};
       names[here] = shortName();
@@ -694,12 +739,7 @@
     window.addEventListener('resize', oneHelp);
   }
 
-  // once the page is there (this file runs before it)
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', ready);
-  } else {
-    ready();
-  }
+  onPage(ready);
 
   // close: this place closes, and the chat is what's left (its link). on the chat, the window itself, where the
   // browser lets it
@@ -813,10 +853,10 @@
     ask.send();
   }
 
-  document.addEventListener('DOMContentLoaded', currency);
+  onPage(currency);
 
   // ---------- signing in with google and the rest: back to the page you're on (its address, nothing after it) ----------
-  document.addEventListener('DOMContentLoaded', function () {
+  onPage(function () {
     Array.prototype.slice.call(document.querySelectorAll('a[data-signin]')).forEach(function (a) {
       a.href = a.href.split('?')[0] + '?back=' + encodeURIComponent(location.protocol + '//' + location.host + location.pathname);
     });
@@ -960,7 +1000,7 @@
     });
   }
 
-  document.addEventListener('DOMContentLoaded', statusCheck);
+  onPage(statusCheck);
 
   // ---------- click's icon: the page you're on goes with you to the water ----------
   // each heading starts a part, the words under it follow; a long part is cut at a sentence, so every part can be
@@ -1260,6 +1300,9 @@
     }
   }
 
+  // while the radio plays, our links change the page in place (below), before anything fades
+  document.addEventListener('click', softClick);
+
   document.addEventListener('click', function (event) {
     var a = linkOf(event.target);
 
@@ -1508,7 +1551,7 @@
     you.setAttribute('title', signedIn() ? 'Your account (signed in)' : 'Your account');
   }
 
-  document.addEventListener('DOMContentLoaded', youDot);
+  onPage(youDot);
 
   // signed in or out on this page (the chat, the account page), in another tab, or this page came back from the
   // back button as it was: the person, the bell and the account's standing follow
@@ -1577,7 +1620,31 @@
     }
   }
 
-  document.addEventListener('DOMContentLoaded', function () {
+  // a tap anywhere else, or escape: the bell's panel closes (the page that's here)
+  function bellClose(event, keyed) {
+    var bell = document.getElementById('bell');
+    var panel = document.getElementById('bell-panel');
+
+    if (!bell || !panel || panel.hidden) {
+      return;
+    }
+    if (keyed ? event.key === 'Escape' || event.keyCode === 27 : !panel.contains(event.target) && !bell.contains(event.target)) {
+      panel.hidden = true;
+      bell.setAttribute('aria-expanded', 'false');
+      if (keyed) {
+        bell.focus();
+      }
+    }
+  }
+
+  document.addEventListener('click', function (event) {
+    bellClose(event, false);
+  });
+  document.addEventListener('keydown', function (event) {
+    bellClose(event, true);
+  });
+
+  onPage(function () {
     var bell = document.getElementById('bell');
     var panel = document.getElementById('bell-panel');
     var api = bell ? bell.getAttribute('data-api') || '' : '';
@@ -1694,18 +1761,6 @@
 
       if (x) {
         remember(x.parentNode);
-      }
-    });
-    // a tap anywhere else, or escape: it closes
-    document.addEventListener('click', function (event) {
-      if (!panel.hidden && !panel.contains(event.target) && !bell.contains(event.target)) {
-        open(false);
-      }
-    });
-    document.addEventListener('keydown', function (event) {
-      if ((event.key === 'Escape' || event.keyCode === 27) && !panel.hidden) {
-        open(false);
-        bell.focus();
       }
     });
 
@@ -2023,6 +2078,428 @@
       count();
     };
   });
+
+  // ---------- the radio, playing on from page to page ----------
+  // while it plays, our links change the page in place instead of loading a new one, so the music never stops: the
+  // next page is fetched, its stylesheets loaded aside, then it takes this one's place, and what it sets up is set
+  // up again. the chat lives on meanwhile (data-live: kept as it is, its connection too) and comes back as it was
+  // left. the pages whose own scripts only start on a page of their own (your account, the app check, the water)
+  // load the usual way, and so does anything odd: the radio picks up there from wherever the station is by then.
+  // radio off, our links load the usual way
+  var WHOLE = /\/assets\/js\/(account|app|click)\.js/; // only start on a page of their own
+  var AGAIN = /\/assets\/js\/(rent|status|email)\.js/; // start over on each page they're on
+  var HEAD = ['meta[name="description"]', 'meta[name="robots"]', 'link[rel="canonical"]', 'link[rel="manifest"]',
+    'meta[property="og:url"]', 'meta[property="og:title"]', 'meta[property="og:description"]',
+    'meta[name="twitter:title"]', 'meta[name="twitter:description"]'];
+  var live = {}; // what lives on between pages, by its id
+  var shownAt = location.pathname; // the page that's here
+  var going = 0; // the latest page asked for: one that answers after a newer one was asked for is dropped
+
+  function radioOn() {
+    return Boolean(window.idealisticRadio && window.idealisticRadio.on());
+  }
+
+  function wholeIn(doc) {
+    var all = doc.querySelectorAll('script[src]');
+    var i;
+
+    for (i = 0; i < all.length; i++) {
+      if (WHOLE.test(all[i].getAttribute('src'))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function canChange() {
+    return radioOn() && Boolean(plainFetch && window.DOMParser && window.history.pushState) && !wholeIn(document);
+  }
+
+  // one of our pages (not a file, not the backend), and nothing that wants the usual way
+  function softLink(a) {
+    var path;
+
+    if (!ours(a) || !canChange()) {
+      return false;
+    }
+    path = a.pathname.charAt(0) === '/' ? a.pathname : '/' + a.pathname;
+    return !/^\/(api|assets|cdn-cgi)\//.test(path) && !/\.[a-z0-9]+$/i.test(path);
+  }
+
+  function softClick(event) {
+    var a = linkOf(event.target);
+
+    if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !softLink(a)) {
+      return;
+    }
+    event.preventDefault();
+    softGo(a.href, 'push');
+  }
+
+  // to another of our pages: in place while the radio plays, the usual way otherwise
+  function go(url) {
+    var a = document.createElement('a');
+
+    a.href = url;
+    if (softLink(a)) {
+      softGo(a.href, 'push');
+    } else {
+      window.location.href = url;
+    }
+  }
+
+  function whole(url, how) {
+    root.removeAttribute('aria-busy');
+    if (how === 'pop') {
+      window.location.reload();
+    } else {
+      window.location.href = url;
+    }
+  }
+
+  function softGo(url, how, y) {
+    var my = ++going;
+
+    root.setAttribute('aria-busy', 'true');
+    plainFetch.apply(window, limited([url, {credentials: 'same-origin'}])).then(function (res) {
+      if (!res.ok || (res.headers.get('content-type') || '').indexOf('text/html') === -1) {
+        throw new Error('not one of our pages');
+      }
+      return res.text().then(function (html) {
+        return {html: html, url: res.url || url};
+      });
+    }).then(function (got) {
+      var doc;
+      var at = url.indexOf('#');
+
+      if (my !== going) {
+        return;
+      }
+      doc = new DOMParser().parseFromString(got.html, 'text/html');
+      if (!fits(doc) || wholeIn(document)) {
+        throw new Error('the usual way');
+      }
+      // where it really is (asked for without its last slash, it's answered at the one with it), its # part kept
+      sheets(doc, function (fresh, gone) {
+        if (my === going) {
+          swap(doc, got.url.split('#')[0] + (at !== -1 ? url.slice(at) : ''), how, y, fresh, gone);
+        }
+      });
+    }).catch(function () {
+      if (my === going) {
+        whole(url, how);
+      }
+    });
+  }
+
+  // a page of ours as every page is, with no script that has to start on a page of its own, and none that changed
+  // since this page loaded (then everything loads anew)
+  function fits(doc) {
+    var all;
+    var had;
+    var i;
+    var src;
+
+    if (!doc.body || !doc.querySelector('body > .page') || !doc.querySelector('script[src*="/assets/js/site.js"]') || wholeIn(doc)) {
+      return false;
+    }
+    all = doc.querySelectorAll('script[src*="/assets/js/"]');
+    for (i = 0; i < all.length; i++) {
+      src = all[i].getAttribute('src');
+      had = document.querySelector('script[src^="' + src.split('?')[0] + '"]');
+      if (had && had.getAttribute('src') !== src) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  // the next page's stylesheets that this one doesn't have: loaded aside (for no screen), each where it goes among
+  // the others, so the page changes all at once. this one's that the next doesn't have go when it does
+  function sheetPath(link) {
+    return (link.getAttribute('href') || '').split('?')[0];
+  }
+
+  function sheets(doc, done) {
+    var want = doc.querySelectorAll('head link[rel="stylesheet"]');
+    var have = document.querySelectorAll('head link[rel="stylesheet"]');
+    var mine = {};
+    var fresh = [];
+    var gone = [];
+    var left = 1;
+    var finished = false;
+    var at = null;
+    var link;
+    var path;
+    var i;
+
+    function settle() {
+      left--;
+      if (left <= 0 && !finished) {
+        finished = true;
+        done(fresh, gone);
+      }
+    }
+
+    for (i = 0; i < have.length; i++) {
+      mine[sheetPath(have[i])] = have[i];
+    }
+    for (i = 0; i < want.length; i++) {
+      path = sheetPath(want[i]);
+      if (mine[path]) {
+        at = mine[path];
+        delete mine[path];
+        continue;
+      }
+      link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.media = 'not all';
+      link.setAttribute('data-media', want[i].getAttribute('media') || 'all');
+      if (want[i].hasAttribute('data-keep')) {
+        link.setAttribute('data-keep', '');
+      }
+      left++;
+      link.onload = settle;
+      link.onerror = settle;
+      link.href = want[i].getAttribute('href');
+      document.head.insertBefore(link, at ? at.nextSibling : document.head.firstChild);
+      at = link;
+      fresh.push(link);
+    }
+    for (path in mine) {
+      if (Object.prototype.hasOwnProperty.call(mine, path) && path.indexOf('/assets/css/') === 0) {
+        gone.push(mine[path]);
+      }
+    }
+    // a stylesheet that never answers doesn't hold the page up
+    setTimeout(function () {
+      left = 1;
+      settle();
+    }, 3000);
+    settle();
+  }
+
+  function fire(name) {
+    var event;
+
+    try {
+      event = new Event(name);
+    } catch (error) {
+      event = document.createEvent('Event');
+      event.initEvent(name, false, false);
+    }
+    window.dispatchEvent(event);
+  }
+
+  // the next page's scripts this one hasn't run, in order: the chat's, the radio's and the like stay running once
+  // they are (they find their page again when it's back); the ones made to start over on each page do
+  function scripts(doc, done) {
+    var all = doc.querySelectorAll('body > script[src]');
+    var queue = [];
+    var had;
+    var src;
+    var i;
+
+    for (i = 0; i < all.length; i++) {
+      src = all[i].getAttribute('src');
+      had = document.querySelector('script[src^="' + src.split('?')[0] + '"]');
+      if (had && !AGAIN.test(src)) {
+        continue;
+      }
+      if (had) {
+        had.parentNode.removeChild(had);
+      }
+      queue.push(src);
+    }
+    (function next() {
+      var script;
+
+      if (!queue.length) {
+        done();
+        return;
+      }
+      script = document.createElement('script');
+      script.setAttribute('data-cfasync', 'false');
+      script.onload = next;
+      script.onerror = next;
+      script.src = queue.shift();
+      document.body.appendChild(script);
+    })();
+  }
+
+  // the keyboard and screen readers start on the new page: its title (unless something there took it, the chat's box)
+  function arrive() {
+    var el = document.activeElement;
+    var title;
+
+    if (el && el !== document.body && root.contains(el)) {
+      return;
+    }
+    title = document.querySelector('#main h1') || document.getElementById('main');
+    if (!title) {
+      return;
+    }
+    if (!title.hasAttribute('tabindex')) {
+      title.setAttribute('tabindex', '-1');
+    }
+    try {
+      title.focus({preventScroll: true});
+    } catch (error) {
+      title.focus();
+    }
+  }
+
+  // how it moves, the way the device does (system.css, as between pages loaded anew): between the places in the
+  // sidebar it's a tab switch, deeper in it's pushed in, back it's popped off
+  function moving(to, how, change) {
+    var places = {};
+    var links = document.querySelectorAll('.sys-side a[href]');
+    var from = shownAt;
+    var depth = function (path) { return path.split('/').length; };
+    var i;
+    var t;
+
+    if (!document.startViewTransition || !root.getAttribute('data-os') || /\bcalm\b/.test(root.className)) {
+      change();
+      return;
+    }
+    for (i = 0; i < links.length; i++) {
+      places[links[i].getAttribute('href')] = true;
+    }
+    to = to.replace(/^[a-z]+:\/\/[^/]+/, '').replace(/[?#].*$/, '');
+    root.setAttribute('data-go', places[from] && places[to] ? 'tab' : how === 'pop' || (depth(to) < depth(from) && from.indexOf(to) === 0) ? 'pop' : 'push');
+    try {
+      t = document.startViewTransition(change);
+      // skipped (the window hidden, another one started): the page still changes, nothing to say
+      t.ready.then(null, function () {});
+      t.finished.then(function () { root.removeAttribute('data-go'); }, function () { root.removeAttribute('data-go'); });
+    } catch (error) {
+      root.removeAttribute('data-go');
+      change();
+    }
+  }
+
+  function swap(doc, url, how, y, fresh, gone) {
+    moving(url, how, function () {
+      try {
+        swapNow(doc, url, how, y, fresh, gone);
+      } catch (error) {
+        // half changed: the usual way, from the start
+        whole(url, how);
+      }
+    });
+  }
+
+  function swapNow(doc, url, how, y, fresh, gone) {
+    var from = location.href;
+    var old = document.querySelector('body > .page');
+    var next = document.importNode(doc.querySelector('body > .page'), true);
+    var sprite = doc.querySelector('body > svg.sprite');
+    var mark = url.indexOf('#') !== -1 ? decodeURIComponent(url.slice(url.indexOf('#') + 1)) : '';
+    var own = ['data-loads', 'translate'];
+    var mine;
+    var theirs;
+    var spot;
+    var i;
+
+    // this page's place, kept for coming back to it (in its tab, and in the browser's history)
+    if (leaving) {
+      leaving();
+    }
+    try {
+      window.history.replaceState({soft: 1, y: window.pageYOffset || 0}, '', from);
+      if (how === 'push') {
+        window.history.pushState({soft: 1, y: 0}, '', url);
+      }
+      window.history.scrollRestoration = 'manual';
+    } catch (error) {
+      // the address stays: the page still changes
+    }
+    referrer = from;
+    traverse = how;
+    shownAt = location.pathname;
+
+    // what lives on: out of the old page as it goes, into the new one in place of its copy
+    mine = old.querySelectorAll('[data-live]');
+    for (i = 0; i < mine.length; i++) {
+      live[mine[i].id] = mine[i];
+    }
+    theirs = next.querySelectorAll('[data-live]');
+    for (i = 0; i < theirs.length; i++) {
+      if (live[theirs[i].id]) {
+        theirs[i].parentNode.replaceChild(live[theirs[i].id], theirs[i]);
+      }
+    }
+
+    // the page's own: what the html and the body say, the head's description and the rest, its stylesheets
+    for (i = 0; i < own.length; i++) {
+      if (doc.documentElement.hasAttribute(own[i])) {
+        root.setAttribute(own[i], doc.documentElement.getAttribute(own[i]));
+      } else {
+        root.removeAttribute(own[i]);
+      }
+    }
+    document.body.className = doc.body.className;
+    for (i = 0; i < HEAD.length; i++) {
+      mine = document.head.querySelector(HEAD[i]);
+      theirs = doc.head.querySelector(HEAD[i]);
+      if (mine && theirs) {
+        mine.parentNode.replaceChild(document.importNode(theirs, true), mine);
+      } else if (mine) {
+        mine.parentNode.removeChild(mine);
+      } else if (theirs) {
+        document.head.appendChild(document.importNode(theirs, true));
+      }
+    }
+    document.title = doc.title || document.title;
+    for (i = 0; i < fresh.length; i++) {
+      fresh[i].media = fresh[i].getAttribute('data-media');
+      fresh[i].removeAttribute('data-media');
+      // plain html: no style, as every page has it then
+      fresh[i].disabled = root.hasAttribute('data-html') && !fresh[i].hasAttribute('data-keep');
+    }
+    for (i = 0; i < gone.length; i++) {
+      gone[i].parentNode.removeChild(gone[i]);
+    }
+    if (sprite && document.querySelector('body > svg.sprite')) {
+      document.body.replaceChild(document.importNode(sprite, true), document.querySelector('body > svg.sprite'));
+    }
+    old.parentNode.replaceChild(next, old);
+    root.removeAttribute('aria-busy');
+
+    // the top of the new page, the part after # in it, or where it was left (back and forward)
+    spot = mark ? document.getElementById(mark) : null;
+    if (spot) {
+      spot.scrollIntoView();
+    } else {
+      window.scrollTo(0, how === 'pop' ? y || 0 : 0);
+    }
+    scripts(doc, function () {
+      pageReady();
+      fire('idealistic-page');
+      arrive();
+    });
+  }
+
+  // back and forward between pages that changed in place: the same way back (the usual way, with the radio off)
+  window.addEventListener('popstate', function (event) {
+    if (location.pathname === shownAt) {
+      // only the part after # changed: the browser's own
+      return;
+    }
+    if (canChange()) {
+      softGo(location.href, 'pop', event.state && event.state.y);
+    } else {
+      window.location.reload();
+    }
+  });
+
+  // once the page is there (this file runs before it)
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', pageReady);
+  } else {
+    pageReady();
+  }
 })();
 
 // the browser's own ui over ours: we tell it apart and step aside (system.css). the keyboard on a touch screen,
