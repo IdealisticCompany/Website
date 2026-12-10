@@ -2573,15 +2573,6 @@ NAME_HELP = "/idealistic.help/#" + slug_of(NAME_QUESTION)
 NAME_LINE = "It leads to your profile or your group, and you change where whenever you like."
 
 
-def rent_link(domain, name="", email=True):
-    """the contact page, started with the rental (rent.js keeps it up to date as the name changes)"""
-    if not name:
-        return "/idealistic.help/?subject=" + quote(f"Rent a name on {domain}")
-    body = (f"I'd like to rent {name} on {domain} (€{RENT_PRICE} a month + VAT):\n- {name}.{domain} and {domain}/{name}\n"
-            f"- {name}@{domain}, forwarded to my email: {'yes' if email else 'no'}\n")
-    return "/idealistic.help/?subject=" + quote(f"Rent {name}.{domain}") + "&body=" + quote(body)
-
-
 def named(text):
     return text.replace("{name}", f'<span data-name>{EXAMPLE_NAME}</span>')
 
@@ -2597,9 +2588,9 @@ def rent_page(domain):
 <ul class="ticks forms">
 <li><span class="tick bg-shop">{icon("check")}</span><code>{named("{name}")}.{e(domain)}</code><br><span class="muted small">Your subdomain: it takes people to a link you pick, your profile or your group</span></li>
 <li><span class="tick bg-shop">{icon("check")}</span><code>{e(domain)}/{named("{name}")}</code><br><span class="muted small">Your short address: the same link</span></li>
-<li><span class="tick bg-shop">{icon("check")}</span><label><input type="checkbox" id="rent-email" checked><code>{named("{name}")}@{e(domain)}</code></label><br><span class="muted small">Forwarded to your own email, for receiving only. Optional: untick it if you don't want it</span></li>
+<li><span class="tick bg-shop">{icon("check")}</span><code>{named("{name}")}@{e(domain)}</code><br><span class="muted small">Forwarded to your own email, for receiving only, if you want it</span></li>
 </ul>
-{pill(f"Rent a name on {domain}", rent_link(domain), icon_name="email", size="l", attrs=' id="rent-go"')}
+<span class="btn l soft" aria-disabled="true">Renting soon</span>
 </div>
 </form>"""
     price = f"""{label("Price")}
@@ -2608,7 +2599,7 @@ def rent_page(domain):
 {label("How many")}
 <p class="big"><b>Up to {RENT_CAP:,} names</b> on {e(domain)}, first come.</p>
 {label("Then")}
-<p class="muted">The button starts an email to us with your name in it. We check it and confirm by email, with how to pay. Then you pick where it leads, on <a href="/account/">your account page</a> or with <code>Iname</code> in doremi.chat, and change it whenever you like: we check it each time.</p>
+<p class="muted">Renting opens soon. Once a name is yours, you pick where it leads, on <a href="/account/">your account page</a> or with <code>Iname</code> in doremi.chat, and change it whenever you like: we check it each time.</p>
 {label("Rules")}
 <p class="muted">Names of brands, official bodies and ours aren't for rent, nor ones made to look like a sign-in. A name that misleads or harms anyone is taken down.</p>
 <p class="muted">See a name on {e(domain)} misused? <a href="/idealistic.help/?subject={quote("Report a name on " + domain)}">Report it</a>: we look at every report within 24 hours.</p>"""

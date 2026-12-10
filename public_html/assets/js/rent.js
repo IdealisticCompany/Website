@@ -1,5 +1,5 @@
-// a shop domain's page (/shop/needs.mom/): the name you pick, shown the three ways you get it, and the button that
-// starts the email to rent it. any other address under the page (/shop/needs.mom/alice/) is the same page, with
+// a shop domain's page (/shop/needs.mom/): the name you pick, shown the three ways you get it, and that it
+// opens soon. any other address under the page (/shop/needs.mom/alice/) is the same page, with
 // that name filled in. each name is looked up (api.doremi.chat/names): a taken one says where it leads instead, just
 // the site. written the old way, like site.js
 (function () {
@@ -19,8 +19,6 @@
     api = decodeURIComponent(test[1]);
   }
   var input = document.getElementById('rent-name');
-  var email = document.getElementById('rent-email');
-  var go = document.getElementById('rent-go');
   var rule = document.getElementById('rent-rule');
   var free = document.getElementById('rent-free');
   var there = document.getElementById('rent-there');
@@ -60,17 +58,6 @@
 
   function clean(value) {
     return value.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 63);
-  }
-
-  function contact(name) {
-    if (!name) {
-      return '/idealistic.help/?subject=' + encodeURIComponent('Rent a name on ' + domain);
-    }
-    var body = 'I\'d like to rent ' + name + ' on ' + domain + ' (€' + price + ' a month + VAT):\n'
-      + '- ' + name + '.' + domain + ' and ' + domain + '/' + name + '\n'
-      + '- ' + name + '@' + domain + ', forwarded to my email: ' + (email.checked ? 'yes' : 'no') + '\n';
-    return '/idealistic.help/?subject=' + encodeURIComponent('Rent ' + name + '.' + domain)
-      + '&body=' + encodeURIComponent(body);
   }
 
   // the site a taken name leads to, as the answer says it: a plain host, nothing else
@@ -157,8 +144,6 @@
     rule.className = 'small ' + (typed && !ok ? 'error' : 'muted');
     rule.textContent = typed && !shape ? 'A name can\'t start or end with a hyphen.'
       : typed && !ok ? 'That name isn\'t for anyone: it belongs to a brand, an official body or us, or looks like a sign-in.' : ruleText;
-    go.href = contact(ok ? typed : '');
-    go.lastChild.textContent = ok ? 'Rent ' + typed + '.' + domain : 'Rent a name on ' + domain;
     asked = '';
     clearTimeout(timer);
     // one no one rents: said in the title too, nothing looked up
@@ -186,6 +171,5 @@
     }
   }
   input.addEventListener('input', update);
-  email.addEventListener('click', function () { go.href = contact(LABEL.test(input.value) && !taken(input.value) ? input.value : ''); });
   update();
 })();
