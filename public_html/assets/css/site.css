@@ -931,6 +931,8 @@ a.link-row, a.link-row:visited { color: #0a0a0a; }
 .station-words { flex: 1 1 auto; min-width: 0; }
 .station .title { display: block; margin: 0; font-size: 17px; }
 .station-now { display: block; margin-top: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* the genres by name: small, its own line, one line only */
+.station-genres { display: block; margin-top: 2px; overflow: hidden; color: #3f3f46; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
 .station-cell { position: relative; height: 100%; }
 .station-cell .station { padding-right: 48px; }
 .station-cell > .share-part.corner { position: absolute; top: 8px; right: 8px; float: none; margin: 0; }

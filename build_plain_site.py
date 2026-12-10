@@ -1524,6 +1524,8 @@ a.link-row, a.link-row:visited {{ color: #0a0a0a; }}
 .station-words {{ flex: 1 1 auto; min-width: 0; }}
 .station .title {{ display: block; margin: 0; font-size: 17px; }}
 .station-now {{ display: block; margin-top: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }}
+/* the genres by name: small, its own line, one line only */
+.station-genres {{ display: block; margin-top: 2px; overflow: hidden; color: #3f3f46; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }}
 .station-cell {{ position: relative; height: 100%; }}
 .station-cell .station {{ padding-right: 48px; }}
 .station-cell > .share-part.corner {{ position: absolute; top: 8px; right: 8px; float: none; margin: 0; }}
@@ -2745,6 +2747,8 @@ def station_button(s):
     return (f'<button type="button" class="card station" data-station="{s["id"]}" aria-pressed="false">'
             f'<span class="station-freq" style="background: {s["colour"]}">{s["freq"]}</span>'
             f'<span class="station-words"><span class="title">{e(s["name"])}</span><span class="muted small">{e(s["line"])}</span>'
+            # the genres everyone knows by name, so it's clear what plays before tuning in
+            f'<span class="small station-genres">{e(" · ".join(s.get("genres", [])))}</span>'
             f'<span class="small station-now" data-now><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span data-now-words></span></span></span>'
             f'<span class="station-ring" style="border-color: {s["colour"]}"></span></button>')
 
@@ -4478,7 +4482,7 @@ full += ["## Club: the plans for doremi.chat", "",
 full += ["## Help: questions and answers", ""]
 for q, a in FAQ:
     full += [f"### {q}", "", md_text(a), ""]
-full += ["## Radio", "", PAGES["/radio/"][1], ""] + [f"- {s['name']}, {s['freq']}: {s['line']}" for s in RADIO["stations"]] + [""]
+full += ["## Radio", "", PAGES["/radio/"][1], ""] + [f"- {s['name']}, {s['freq']}: {s['line']} ({', '.join(s.get('genres', []))})" for s in RADIO["stations"]] + [""]
 full += ["## News", ""]
 for slug, date, title, summary, paragraphs in NEWS:
     full += [f"### {title}", "", f"{news_date(date)}. {md_link(f'/idealistic.news/{slug}/')}", ""]
