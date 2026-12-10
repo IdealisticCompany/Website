@@ -2687,7 +2687,7 @@ VAGDEDES = [
     ("hcpvp", "Where I started.", [
         "I taught myself to program, more than ten years ago.",
         Raw(f'My first product was a Minecraft server, HCPVP (HardcorePvP), on <a href="https://hcpvp.net"{NOOPENER}>hcpvp.net</a> '
-            'and hcpvp.eu. It was considered the best Greek KitPvP server.'),
+            'and hcpvp.eu. It was considered the best Greek KitPvP server, thanks to its custom plugins.'),
         "I took ideas from MCPVP and old soup PvP, and later added pot PvP, MCSG, Build UHC and more. It created memories "
         "that the kid version of many of us will never forget.",
         Raw(f'hcpvp.net is still mine, and leads to my Discord server today. Its trailers: '
