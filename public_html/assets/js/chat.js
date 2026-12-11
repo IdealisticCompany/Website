@@ -592,6 +592,38 @@
       toBottom();
     }
   }
+  // a 🤖 helper typing in a channel: its own dots, under everything, gone when its line comes (or after a while)
+  const typers = {};
+  function typer(t) {
+    if (!t || !t.who) {
+      return;
+    }
+    const key = t.who + ' ' + t.channel;
+    const had = typers[key];
+    if (had) {
+      clearTimeout(had.timer);
+      had.el.remove();
+      delete typers[key];
+    }
+    if (!t.on) {
+      return;
+    }
+    const el = document.createElement('div');
+    el.className = 'msg typing helper-typing';
+    el.setAttribute('role', 'status');
+    el.appendChild(make('span', 'meta', t.who + ' · ' + chName(t.channel)));
+    const dots = make('span', 'bubble dots');
+    dots.setAttribute('aria-label', t.who + ' is typing');
+    dots.innerHTML = '<span></span><span></span><span></span>';
+    el.appendChild(dots);
+    const stick = nearBottom();
+    log.appendChild(el);
+    typers[key] = {el: el, who: t.who, timer: setTimeout(function () { typer({who: t.who, channel: t.channel, on: false}); }, 20000)};
+    if (stick) {
+      toBottom();
+    }
+  }
+
   const EMPTY = log.innerHTML;
   let socket = null;
   let retry = 0;
@@ -1122,6 +1154,14 @@
       }
     });
     choicesNow();
+    // a helper's line came: its dots go. the others' stay below everything
+    Object.keys(typers).forEach(function (k) {
+      if (list.some(function (m) { return !m.mine && String(m.html).indexOf(typers[k].who + ':') >= 0; })) {
+        typer({who: typers[k].who, channel: k.slice(typers[k].who.length + 1), on: false});
+      } else {
+        log.appendChild(typers[k].el);
+      }
+    });
     // still answering: the dots stay below everything
     if (typing.parentNode) {
       log.appendChild(typing);
@@ -3132,8 +3172,9 @@
       seats.appendChild(b);
     });
     bar.appendChild(seats);
-    // a channel that's a path: a way across to sheer.wtf, told as a spoiler only
-    if (/^\//.test(now)) {
+    // a channel that's a path: a way across to sheer.wtf, told as a spoiler only, and only in a browser that has its
+    // password (it isn't out yet)
+    if (/^\//.test(now) && sheerKey()) {
       const across = ctlButton('\u2726', 'plain across', function (b) {
         sure(b, {title: 'See ' + now + ' from sheer.wtf?', text: 'A spoiler of what we\'re making next. It\'s not out yet.', yes: 'Take a look'}, function () {
           crossTo('/try/?at=' + encodeURIComponent(now));
@@ -3148,6 +3189,14 @@
         ctlSend('Imute #' + now);
       });
     }));
+  }
+
+  function sheerKey() {
+    try {
+      return Boolean(localStorage.getItem('sheer-key'));
+    } catch (error) {
+      return false;
+    }
   }
 
   // crossing to sheer.wtf: the page goes dark and stars rush past, then it's there (a fade, if motion's turned down)
@@ -3428,6 +3477,10 @@
       }
       try {
         const frame = JSON.parse(event.data);
+        if (frame.typing) {
+          typer(frame.typing);
+          return;
+        }
         show(frame.said);
         if (frame.drift) {
           useDrift(frame.drift);
