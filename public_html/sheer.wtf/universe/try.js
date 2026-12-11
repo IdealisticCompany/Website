@@ -5502,6 +5502,18 @@
   // still finds something
   var DEEP_WIDE = 0.55;
   // inside the inner horizon, where the ring is: marked, or an arrow at the edge toward it
+  // what's said takes no more room than it needs: blank lines become one, and past 8 lines the rest flows on (the backend does the same)
+  function fewLines(s) {
+    var out = [], ls = String(s).replace(/[\u2800\u3164\u115F\u1160\uFFA0]/g, ' ').split(/\r\n|[\r\n\u2028\u2029]/), i, l;
+    for (i = 0; i < ls.length; i++) {
+      l = ls[i].replace(/[\s\u200B\u200C\u2060\uFEFF]/g, '') ? ls[i].replace(/\s+$/, '') : '';
+      if (!l && (!out.length || !out[out.length - 1])) continue;
+      out.push(l);
+    }
+    while (out.length && !out[out.length - 1]) out.pop();
+    if (out.length > 8) out.push(out.splice(7).filter(Boolean).map(function (x) { return x.trim(); }).join(' '));
+    return out.join('\n');
+  }
   function drawRingMark() {
     if (!deep || deep.zone !== 'free') return;
     var h = deep.h, on = proj(h.x, h.y, h.z) && P.x > 30 && P.x < W - 30 && P.y > 90 && P.y < H - 60;
@@ -5973,7 +5985,7 @@
       if (po.ex) meta.appendChild(el('span', 'tag', 'example'));
       if (po.grp) meta.appendChild(el('span', 'tag', 'published from a doremi.chat group (all members agreed)'));
       a.appendChild(meta);
-      if (po.text) a.appendChild(el('p', null, po.text));
+      if (po.text) a.appendChild(el('p', null, fewLines(po.text)));
       if (po.files && po.files.length && b.hole && plan !== 'blue') {
         a.appendChild(el('div', 'small', po.files.length + (po.files.length === 1 ? ' file' : ' files') + ': with blue'));
       } else if (po.files && po.files.length) {
@@ -5989,7 +6001,7 @@
       if (!c.lines.length) box.appendChild(el('p', 'small', 'its words show here once doremi.chat lets open channels be read'));
       c.lines.forEach(function (l) {
         var a = el('article', 'post'), pp = el('p');
-        whoLine(pp, l[0], chanLabel(b, c)); pp.appendChild(document.createTextNode(l[1])); a.appendChild(pp); box.appendChild(a);
+        whoLine(pp, l[0], chanLabel(b, c)); pp.appendChild(document.createTextNode(fewLines(l[1]))); a.appendChild(pp); box.appendChild(a);
       });
     });
     if (LIVE_ON && !b.hole && !b.centre) { var tt = totalOf(b.path); if (tt) $('p-stats').textContent += ' · ' + countText(tt); }
@@ -6072,7 +6084,7 @@
         // when: how long ago, and the newest and the oldest said in words
         var when = el('div', 'when', (rank === 1 ? 'newest · ' : rank === total && total > 1 ? 'oldest · ' : '') + (l[3] ? ago(l[3]) : ''));
         if (when.textContent) a.appendChild(when);
-        var p = el('p'); whoLine(p, l[0], chanLabel(b, x)); p.appendChild(document.createTextNode(l[1]));
+        var p = el('p'); whoLine(p, l[0], chanLabel(b, x)); p.appendChild(document.createTextNode(fewLines(l[1])));
         a.appendChild(p);
         // comments: they're counted in doremi.chat, read here
         var cm = x.comments && x.comments[li];

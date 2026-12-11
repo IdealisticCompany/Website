@@ -645,7 +645,8 @@
     (function copy(from, to) {
       from.childNodes.forEach(function (node) {
         if (node.nodeType === 3) {
-          node.textContent.split('\n').forEach(function (line, i) {
+          // blank lines become one: a message can't push everyone else's off the screen (the backend keeps it to 8 lines)
+          node.textContent.replace(/\n[\s\u2800\u3164\u200B]*\n(?:[\s\u2800\u3164\u200B]*\n)+/g, '\n\n').split('\n').forEach(function (line, i) {
             if (i) {
               to.appendChild(document.createElement('br'));
             }
