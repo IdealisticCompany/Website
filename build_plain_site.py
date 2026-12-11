@@ -5129,7 +5129,7 @@ chat = f"""<div id="chat" data-api="{API}" data-live>
 
 page("/", f"doremi.chat | {BRAND}", DOREMI_ABOUT,
      "doremi", gap(8) + chat, extra=APP_HEAD + ld({"@graph": [ORGANIZATION, WEBSITE, DOREMI_APP]}),
-     scripts=("chat", "install", "radio"), also=("/doremi.chat/",), look="chat-page")
+     scripts=("voice", "chat", "install", "radio"), also=("/doremi.chat/",), look="chat-page")
 
 # ---------- your account: its own page, the person at the top ----------
 # signed out, it signs you in (your email, or none: then the account is deleted after 24 hours, and it counts down).

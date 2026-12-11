@@ -1132,6 +1132,9 @@
       if (m.images && m.images.length) {
         row.text.appendChild(pictures(m.images));
       }
+      if (m.voice) {
+        voiceMessage(row, m);
+      }
       // your own message arrived: its waiting copy goes (one written in another browser has none here)
       if (m.mine) {
         const waiting = Array.prototype.filter.call(log.querySelectorAll('[data-pending]'), function (w) {
@@ -1189,6 +1192,164 @@
     }
   }
 
+
+  // ---------- voice messages: new ones in the channel you're in play by themselves, one after another ----------
+  // (on unless switched off on the account). browsers let sound start only after a tap: until then they wait, and the
+  // first tap plays them. the radio, or the reading aloud, waits while one plays and comes back after. the sound from
+  // space is made once, when one is recorded (voice.js)
+  const VOICE_READY = false; // sending them isn't there yet: the switch shows once it is
+  const VOICE_KEY = 'doremi-voiceplay';
+  const voiceSince = Date.now();
+  const voiceQueue = []; // [{a, ch}]
+  let voicePlaying = null;
+  let voiceHeld = ''; // 'speech' or 'radio': who waits for it
+  let voiceBlocked = false; // the browser said not before a tap
+
+  function voiceOn() {
+    if (ctl && typeof ctl.voice === 'boolean') {
+      return ctl.voice;
+    }
+    try {
+      return localStorage.getItem(VOICE_KEY) !== 'off';
+    } catch (e) {
+      return true;
+    }
+  }
+
+  function voiceKeep(on) {
+    try {
+      localStorage.setItem(VOICE_KEY, on ? 'on' : 'off');
+    } catch (e) {}
+  }
+
+  function voiceMessage(row, m) {
+    if (!/^(https?:|blob:)/.test(m.voice)) {
+      return;
+    }
+    const a = document.createElement('audio');
+    a.controls = true;
+    a.preload = 'none';
+    a.src = m.voice;
+    a.style.cssText = 'display:block;width:240px;max-width:100%;height:40px;margin-top:6px';
+    a.setAttribute('aria-label', 'Voice message');
+    // pressed by them: it plays like one from the queue, and the queue waits for it
+    a.addEventListener('play', function () {
+      if (voicePlaying && voicePlaying !== a) {
+        voicePlaying.pause();
+      }
+      voicePlaying = a;
+      voiceHold();
+    });
+    a.addEventListener('pause', function () {
+      if (voicePlaying === a && !a.ended) {
+        voicePlaying = null;
+        voiceRelease();
+      }
+    });
+    a.addEventListener('ended', voiceDone);
+    a.addEventListener('error', voiceDone);
+    row.text.appendChild(a);
+    // new, someone else's, in the channel open now
+    if (!m.mine && m.channel && m.channel === currentChannel() && m.at >= voiceSince - 2000 && voiceOn()) {
+      voiceQueue.push({a: a, ch: m.channel});
+      // once it's on the page
+      setTimeout(voiceNext, 0);
+    }
+  }
+
+  function voiceDone() {
+    if (voicePlaying === this) {
+      voicePlaying = null;
+    }
+    voiceNext();
+  }
+
+  function voiceNext() {
+    if (voicePlaying) {
+      return;
+    }
+    while (voiceQueue.length) {
+      const q = voiceQueue[0];
+      if (!q.a.isConnected || q.ch !== currentChannel() || !voiceOn()) {
+        voiceQueue.shift();
+        continue;
+      }
+      // not now: the page is away, or the browser waits for a tap. it waits too
+      if (voiceBlocked || !here() || document.visibilityState !== 'visible') {
+        break;
+      }
+      voiceQueue.shift();
+      voicePlaying = q.a;
+      const p = q.a.play();
+      // the radio waits once it really plays (a play refused leaves it be)
+      if (p && p.then) {
+        p.then(voiceHold, function (e) {
+          if (voicePlaying === q.a) {
+            voicePlaying = null;
+          }
+          // the browser wants a tap first: back at the front until one comes
+          if (e && e.name === 'NotAllowedError') {
+            voiceBlocked = true;
+            voiceQueue.unshift(q);
+            voiceRelease();
+          } else {
+            voiceNext();
+          }
+        });
+      } else {
+        voiceHold();
+      }
+      return;
+    }
+    voiceRelease();
+  }
+
+  function voiceHold() {
+    if (voiceHeld) {
+      return;
+    }
+    if (window.idealisticSpeech && window.idealisticSpeech.hold(true)) {
+      voiceHeld = 'speech';
+    } else {
+      voiceHeld = 'radio';
+      if (window.idealisticRadio && window.idealisticRadio.hold) {
+        window.idealisticRadio.hold(true, 'Back after the voice message.');
+      }
+    }
+  }
+
+  function voiceRelease() {
+    if (voiceHeld === 'speech' && window.idealisticSpeech) {
+      window.idealisticSpeech.hold(false);
+    } else if (voiceHeld === 'radio' && window.idealisticRadio && window.idealisticRadio.hold) {
+      window.idealisticRadio.hold(false);
+    }
+    voiceHeld = '';
+  }
+
+  function voiceTap() {
+    if (voiceBlocked) {
+      voiceBlocked = false;
+      voiceNext();
+    }
+  }
+
+  ['pointerdown', 'keydown', 'touchend'].forEach(function (type) {
+    document.addEventListener(type, voiceTap, true);
+  });
+  document.addEventListener('visibilitychange', function () { voiceNext(); });
+
+  function voiceSwitch() {
+    const on = ctl.voice !== false;
+    voiceKeep(on);
+    return ctlSwitch('Play voice messages by themselves', on, function (now) {
+      voiceKeep(now);
+      if (!now) {
+        voiceQueue.length = 0;
+      }
+      post('/web/voiceplay', {inbox: session.inbox, token: session.token, off: !now}).then(fetchCtl);
+    });
+  }
 
   // ---------- sharing: your message with its channel's card, or a channel a message came in, as an invite ----------
   // (never anyone else's words). on phones the system's share sheet, on computers a menu of places to post it
@@ -3683,6 +3844,9 @@
       rows.push(how);
     }
     rows.push(ctlRow('Your devices', n.devices.length ? n.devices.join(', ') : 'None yet: the bell turns them on here'));
+    if (VOICE_READY) {
+      rows.push(voiceSwitch());
+    }
     group(into, 'Notifications', rows);
     group(into, 'Who can reach you', [
       ctlSwitch('Strangers can ask to be your contact', ctl.requestsFrom === 'all', function (on) { ctlSend(on ? '*all' : '*nobody'); }),
