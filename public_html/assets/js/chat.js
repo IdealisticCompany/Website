@@ -815,6 +815,50 @@
     return box;
   }
 
+  // a real picture with a helper's line (never made by an ai): our copy of it, loaded when it's near, and its credit
+  // under it (author, licence, where it's from), linking to the file's own page
+  function helperPic(pic) {
+    const box = document.createElement('div');
+    box.className = 'hpic';
+    const page = /^https:\/\//.test(pic.page || '') ? pic.page : '';
+    const img = document.createElement('img');
+    img.src = (/^\//.test(pic.u) ? api : '') + pic.u;
+    img.alt = pic.t || 'Photo';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    if (pic.w && pic.h) {
+      img.width = pic.w;
+      img.height = pic.h;
+    }
+    img.addEventListener('load', function () {
+      if (nearBottom()) {
+        toBottom();
+      }
+    });
+    const credit = document.createElement('small');
+    credit.className = 'credit';
+    const words = 'Photo: ' + [pic.by, pic.lic, pic.src].filter(Boolean).join(' \u00b7 ');
+    if (page) {
+      const a = document.createElement('a');
+      a.href = page;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.appendChild(img);
+      box.appendChild(a);
+      const c = document.createElement('a');
+      c.href = page;
+      c.target = '_blank';
+      c.rel = 'noopener';
+      c.textContent = words;
+      credit.appendChild(c);
+    } else {
+      box.appendChild(img);
+      credit.textContent = words;
+    }
+    box.appendChild(credit);
+    return box;
+  }
+
   // one message: a bubble, yours on the right in blue, the bot's on the left, who and when above it
   function line(mine, at) {
     const empty = log.querySelector('[data-empty]');
@@ -1131,6 +1175,9 @@
       }
       if (m.images && m.images.length) {
         row.text.appendChild(pictures(m.images));
+      }
+      if (m.pic && m.pic.u) {
+        row.text.appendChild(helperPic(m.pic));
       }
       // your own message arrived: its waiting copy goes (one written in another browser has none here)
       if (m.mine) {

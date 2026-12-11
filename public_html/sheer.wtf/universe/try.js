@@ -177,7 +177,7 @@
       var p = livePath(h.path); if (!p) return;
       add(p, h.at);
       LIVE_ROOMS.push({ id: 'w' + h.v, path: p, open: 1, helpers: true, title: h.title, at: h.at, people: (h.helpers || []).slice(),
-        lines: (h.lines || []).map(function (l, i) { return [l[0], l[1], i ? i - 1 : -1]; }) });
+        lines: (h.lines || []).map(function (l, i) { return [l[0], l[1], i ? i - 1 : -1, 0, h.pics && h.pics[i] || null]; }) });
     });
     (LIVE.holes || []).forEach(function (h) {
       var p = livePath(h.path);
@@ -1088,7 +1088,7 @@
       fetch(LIVE_API + '/sheer/room?path=/' + c.path).then(function (r) { return r.json(); }).then(function (d) {
         c.loaded = Date.now();
         // the helpers come as "🤖 Plus": theirs, drawn as theirs
-        c.lines = (d.messages || []).map(function (m) { var hk = /^🤖 /.test(m.who) ? m.who.slice(3).toLowerCase() : null; return [hk && HELPER_KEYS.indexOf(hk) >= 0 ? hk : m.who, m.text, -1, m.at || 0]; });
+        c.lines = (d.messages || []).map(function (m) { var hk = /^🤖 /.test(m.who) ? m.who.slice(3).toLowerCase() : null; return [hk && HELPER_KEYS.indexOf(hk) >= 0 ? hk : m.who, m.text, -1, m.at || 0, hk && m.pic || null]; });
         c.people = []; c.lines.forEach(function (l) { if (c.people.indexOf(l[0]) < 0) c.people.push(l[0]); });
         // signed in: each writer by their username (the public sees seats), and who's around, as dots
         return meNow() ? mePost('/web/roomdots', { path: c.path }).then(function (r) {
@@ -5948,6 +5948,21 @@
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
+  // a real picture with a helper's line (never made by an ai): our copy, loaded when it's near, credited under it
+  // (author, licence, where it's from) with a link to the file's own page
+  function picView(pic) {
+    var box = el('div', 'hpic'), page = /^https:\/\//.test(pic.page || '') ? pic.page : '', img = el('img');
+    img.src = (/^\//.test(pic.u) ? LIVE_API : '') + pic.u; img.alt = pic.t || 'Photo'; img.loading = 'lazy'; img.decoding = 'async';
+    if (pic.w && pic.h) { img.width = pic.w; img.height = pic.h; }
+    var words = 'Photo: ' + [pic.by, pic.lic, pic.src].filter(Boolean).join(' \u00b7 '), credit = el('small', 'credit');
+    if (page) {
+      var a = el('a'); a.href = page; a.target = '_blank'; a.rel = 'noopener'; a.appendChild(img); box.appendChild(a);
+      var c = el('a', null, words); c.href = page; c.target = '_blank'; c.rel = 'noopener'; credit.appendChild(c);
+    } else { box.appendChild(img); credit.textContent = words; }
+    box.appendChild(credit);
+    return box;
+  }
+
   // today, from wikipedia: what's in the news or most read about this star's topic (or its galaxy's)
   function showNews(b) {
     var box = $('p-news'), N = LIVE && LIVE.news && LIVE.news.items || {}, own = N['/' + b.path], root = '/' + String(b.path).split('/')[0];
@@ -6043,7 +6058,9 @@
       if (!c.lines.length) box.appendChild(el('p', 'small', 'its words show here once doremi.chat lets open channels be read'));
       c.lines.forEach(function (l) {
         var a = el('article', 'post'), pp = el('p');
-        whoLine(pp, l[0], chanLabel(b, c)); pp.appendChild(document.createTextNode(fewLines(l[1]))); a.appendChild(pp); box.appendChild(a);
+        whoLine(pp, l[0], chanLabel(b, c)); pp.appendChild(document.createTextNode(fewLines(l[1]))); a.appendChild(pp);
+        if (l[4] && l[4].u) a.appendChild(picView(l[4]));
+        box.appendChild(a);
       });
     });
     if (LIVE_ON && !b.hole && !b.centre) { var tt = totalOf(b.path); if (tt) $('p-stats').textContent += ' · ' + countText(tt); }
@@ -6128,6 +6145,7 @@
         if (when.textContent) a.appendChild(when);
         var p = el('p'); whoLine(p, l[0], chanLabel(b, x)); p.appendChild(document.createTextNode(fewLines(l[1])));
         a.appendChild(p);
+        if (l[4] && l[4].u) a.appendChild(picView(l[4]));
         // comments: they're counted in doremi.chat, read here
         var cm = x.comments && x.comments[li];
         if (cm) {
