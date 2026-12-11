@@ -79,4 +79,4 @@ html[data-os] .wave-col { color: var(--label); }
 html[data-os] .wave-pct .up { color: var(--green, #1f8a4c); }
 html[data-os] .wave-pct .down { color: var(--red, #c62828); }
 /* less motion asked for: the discovery just shows or hides, its boxes just change */
-@media (prefers-reduced-motion: reduce) { .drift, .wave-box { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .drift, .wave-box, .room > .writing-now { transition: none; } }

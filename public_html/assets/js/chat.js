@@ -2983,7 +2983,7 @@
   });
   setInterval(function () {
     if (session && document.visibilityState === 'visible' && Date.now() - usedAt < 300000) {
-      post('/web/here', {inbox: session.inbox, token: session.token, where: 'chat'}).catch(function () {});
+      post('/web/here', {inbox: session.inbox, token: session.token, where: 'chat', channel: currentChannel()}).then(useRoom).catch(function () {});
     }
   }, 120000);
 
@@ -3327,6 +3327,7 @@
   function drawBar() {
     const now = session ? currentChannel() : '';
     bar.hidden = !now || Boolean(area);
+    writingPlace();
     if (!now) {
       barFor = '';
       return;
@@ -3343,7 +3344,7 @@
     const name = make('div', 'chan-name');
     name.appendChild(make('b', null, chName(now)));
     const mine = (hints.channels.filter(function (x) { return x.current; })[0] || {}).seat;
-    name.appendChild(make('span', 'muted small', (mine ? 'you\'re ' + mine : '') + (c ? (mine ? ' · ' : '') + (c.count === 1 ? 'just you' : c.count + ' here') : '')));
+    name.appendChild(make('span', 'muted small', (mine ? 'you\'re ' + mine : '') + (c ? (mine ? ' · ' : '') + (c.count === 1 ? 'just you' : c.count + ' people' + hereNow(c)) : '')));
     bar.appendChild(name);
     const seats = make('div', 'chan-seats');
     (c ? c.people : []).forEach(function (p) {
@@ -3386,6 +3387,110 @@
     } catch (error) {
       return false;
     }
+  }
+
+  // ---------- who's here now in the channel on top, and who's writing (the web app only) ----------
+  // here now: a green or blue dot, the last few minutes. none when your dot's hidden (others' are hidden from you too)
+  function hereNow(c) {
+    return c && c.here ? ' · ' + c.here + ' here now' : '';
+  }
+
+  // the page's here (every 2 minutes while it's used) brings the channel on top's dots and how many are here now
+  function useRoom(r) {
+    const room = r && r.status === 200 && r.data ? r.data.room : null;
+    const c = room && ctl ? ctl.channels.filter(function (x) { return x.name === room.name; })[0] : null;
+    if (!c) {
+      return;
+    }
+    let changed = c.here !== room.here;
+    c.here = room.here;
+    c.people.forEach(function (p) {
+      if (p.seat in room.dots && p.dot !== room.dots[p.seat]) {
+        p.dot = room.dots[p.seat];
+        changed = true;
+      }
+    });
+    if (changed) {
+      drawBar();
+    }
+  }
+
+  // you writing in a channel: the others there see it for a moment. at most one every 4 seconds, not for commands,
+  // not to one person or the AI, and not with your dot hidden
+  let wroteAt = 0;
+  field.addEventListener('input', function () {
+    const t = field.value.trim();
+    const ch = replyTo ? replyTo.channel : (pathTo || currentChannel());
+    if (!session || !t || !ch || dmTo || aiOn || isCommand(t) || (ctl && ctl.dot && ctl.dot.hidden) || Date.now() - wroteAt < 4000) {
+      return;
+    }
+    wroteAt = Date.now();
+    post('/web/writing', {inbox: session.inbox, token: session.token, channel: ch}).catch(function () {});
+  });
+
+  // someone writing: a quiet line under the conversation, gone a few seconds after the last word (or when it comes).
+  // var: the bar may draw before this line has run
+  var writingLine = make('div', 'writing-now muted small');
+  writingLine.hidden = true;
+  log.parentNode.insertBefore(writingLine, log.nextSibling);
+  var writers = {};
+
+  // its room only while a channel's on top
+  function writingPlace() {
+    if (writingLine) {
+      writingLine.hidden = bar.hidden;
+    }
+  }
+
+  function writingNow(w) {
+    if (!w || !w.who || !w.channel) {
+      return;
+    }
+    // a seat you muted: not shown (the backend doesn't send it either)
+    const c = ctl ? ctl.channels.filter(function (x) { return x.name === w.channel; })[0] : null;
+    if (c && c.people.some(function (p) { return p.seat === w.seat && p.muted; })) {
+      return;
+    }
+    const key = w.channel + ' ' + w.seat;
+    if (writers[key]) {
+      clearTimeout(writers[key].timer);
+    }
+    writers[key] = {who: w.who, seat: w.seat, channel: w.channel, timer: setTimeout(function () {
+      delete writers[key];
+      drawWriting();
+    }, 6000)};
+    drawWriting();
+  }
+
+  // their message came: they're done writing it
+  function writingHeard(list) {
+    (list || []).forEach(function (m) {
+      Object.keys(writers).forEach(function (k) {
+        const w = writers[k];
+        const html = String(m.html || '');
+        if (!m.mine && m.channel === w.channel && (html.indexOf('\n' + w.seat + ':') >= 0 || html.indexOf('\n' + w.seat + '\u2063') >= 0)) {
+          clearTimeout(w.timer);
+          delete writers[k];
+        }
+      });
+    });
+    drawWriting();
+  }
+
+  function drawWriting() {
+    const now = currentChannel();
+    const all = Object.keys(writers).map(function (k) { return writers[k]; });
+    const mine = all.filter(function (w) { return w.channel === now; });
+    const list = mine.length ? mine : all;
+    if (!list.length) {
+      writingLine.classList.remove('on');
+      return;
+    }
+    const ch = list[0].channel;
+    const names = list.filter(function (w) { return w.channel === ch; }).map(function (w) { return w.who; });
+    writingLine.textContent = (names.length === 1 ? names[0] + ' is' : names.length === 2 ? names[0] + ' and ' + names[1] + ' are' : names.length + ' people are') +
+      ' writing' + (ch === now ? '' : ' in ' + chName(ch)) + '…';
+    writingLine.classList.add('on');
   }
 
   // crossing to sheer.wtf: the page goes dark and stars rush past, then it's there (a fade, if motion's turned down)
@@ -3774,7 +3879,12 @@
           typer(frame.typing);
           return;
         }
+        if (frame.writing) {
+          writingNow(frame.writing);
+          return;
+        }
         show(frame.said);
+        writingHeard(frame.said);
         if (frame.drift) {
           useDrift(frame.drift);
         }

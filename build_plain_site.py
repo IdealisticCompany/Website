@@ -1355,6 +1355,10 @@ html .status-warn a, html .status-warn a:visited, html[data-os] .status-warn a {
 .chan-seats {{ flex: 0 1 auto; }}
 .chan-seats .who-btn {{ margin: 2px 4px 2px 0; padding: 2px 8px; }}
 .room.ctl-open > .chan-bar {{ display: none; }}
+/* someone writing in it: one quiet line under the conversation, fading in and out (chat.js) */
+.room > .writing-now {{ height: 16px; margin: -8px 6px 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 16px; font-size: 12px; opacity: 0; transition: opacity 0.4s; }}
+.room > .writing-now.on {{ opacity: 1; }}
+.room.ctl-open > .writing-now {{ display: none; }}
 /* help: the helper's answer, the apps' commands folded */
 .help-said {{ margin: 0 0 16px; line-height: 1.45; }}
 .help-said details, .bubble details {{ margin: 8px 0 0; }}
