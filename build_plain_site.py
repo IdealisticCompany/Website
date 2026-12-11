@@ -2104,7 +2104,7 @@ SYSTEM_DETECT = """(function () {
     oneui: ['#f6f6f6', '#000000'], harmony: ['#f1f3f5', '#000000'], chromeos: ['#ffffff', '#202124'], fedora: ['#ffffff', '#242424'],
     kde: ['#eff0f1', '#202326'], mint: ['#f0f0f0', '#2f2f2f'], elementary: ['#fafafa', '#333333'], xfce: ['#f5f5f5', '#2b2b2b'],
     tvos: ['#e6e6e6', '#000000'], googletv: ['#111318', '#111318'], tizen: ['#000000', '#000000'], lgtv: ['#1c1c1e', '#1c1c1e'],
-    playstation: ['#00439c', '#00439c'], xbox: ['#107c10', '#107c10'], 'switch': ['#ebebeb', '#2d2d2d'],
+    playstation: ['#0a1022', '#0a1022'], xbox: ['#107c10', '#107c10'], 'switch': ['#ebebeb', '#2d2d2d'],
     winphone: ['#000000', '#000000'], blackberry: ['#1a1a1a', '#1a1a1a'], symbian: ['#0b4ea2', '#0b4ea2'], palm: ['#2b2b2b', '#2b2b2b'],
     mac9: ['#cccccc', '#cccccc'], system7: ['#ffffff', '#ffffff'], windows8: ['#1d1d1d', '#1d1d1d'], vista: ['#1c2a3a', '#1c2a3a'],
     windows98: ['#008080', '#008080'], windows95: ['#008080', '#008080'], kindle: ['#ffffff', '#ffffff'],

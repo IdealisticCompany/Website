@@ -51,11 +51,11 @@ html[data-era="tvos"] { --chat-bg: transparent; }
 html[data-era="googletv"] { --chat-bg: var(--bg); --in: #2b2f36; --on-in: #e2e2e9; --out: #c4d7f8; --on-out: #111318; --composer: #2b2f36; --composer-line: transparent; }
 html[data-era="tizen"] { --chat-bg: #000000; --in: #262626; --on-in: #ffffff; --out: #1428a0; --on-out: #ffffff; --composer: #1a1a1a; --composer-line: #333333; }
 html[data-era="lgtv"] { --chat-bg: #000000; --in: #2a2c30; --on-in: #e6e6e6; --out: #4c5059; --on-out: #ffffff; --composer: #1e1f22; --composer-line: #3b3e44; }
-html[data-era="playstation"] { --chat-bg: transparent; --in: rgba(255, 255, 255, 0.14); --on-in: #ffffff; --out: #ffffff; --on-out: #00439c; --composer: rgba(0, 31, 77, 0.6); --composer-line: rgba(255, 255, 255, 0.25); }
+html[data-era="playstation"] { --chat-bg: transparent; --in: rgba(255, 255, 255, 0.14); --on-in: #ffffff; --out: #ffffff; --on-out: #0a1022; --composer: rgba(10, 16, 34, 0.7); --composer-line: rgba(255, 255, 255, 0.25); }
 html[data-era="xbox"] { --chat-bg: var(--bg); --in: #2b2b2b; --on-in: #ffffff; --out: #107c10; --on-out: #ffffff; --composer: #1f1f1f; --composer-line: #3a3a3a; }
 html[data-era="switch"] { --chat-bg: var(--bg); --in: #ffffff; --on-in: #2d2d2d; --out: #00a6d6; --on-out: #ffffff; --composer: #ffffff; --composer-line: #d0d0d0; }
 @media (prefers-color-scheme: dark) { html[data-era="switch"] { --in: #3c3c3c; --on-in: #ffffff; --composer: #3c3c3c; --composer-line: #4a4a4a; } }
-html[data-era="playstation"] body.chat-page { background: linear-gradient(160deg, #004c9c 0, #00439c 45%, #001f4d 100%) fixed; }
+html[data-era="playstation"] body.chat-page { background: radial-gradient(120% 85% at 12% -12%, #0b3d91 0, rgba(11, 61, 145, 0) 58%), linear-gradient(180deg, #0a1430 0, #070b1a 55%, #04060d 100%) fixed; }
 html[data-era="tvos"] body.chat-page { background: linear-gradient(180deg, #f2f2f4 0, #dcdce0 100%) fixed; }
 @media (prefers-color-scheme: dark) { html[data-era="tvos"] body.chat-page { background: linear-gradient(180deg, #1c1c1e 0, #000000 100%) fixed; } }
 
@@ -95,6 +95,14 @@ html:is([data-era="tvos"], [data-era="googletv"], [data-era="playstation"], [dat
   display: block; position: absolute; left: calc(0px - var(--tv-lead, 76px)); top: 50%; transform: translateY(-50%); padding: 0; font-size: var(--small); font-weight: 700; color: var(--label2);
 }
 html:is([data-era="tvos"], [data-era="googletv"], [data-era="playstation"], [data-era="switch"]) .sys-side .sys-gap { display: none; }
+/* in a row, the groups' names would crowd it: a thin line between the groups says the same */
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="playstation"], [data-era="switch"])[data-mode="page"]:not([data-form="phone"]) .sys-side .sys-group { flex: none; width: 1px; height: 18px; margin: 0 10px; padding: 0; overflow: hidden; font-size: 0; background: var(--sep); }
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="playstation"], [data-era="switch"])[data-mode="page"]:not([data-form="phone"]) .sys-side .sys-brand + .sys-group { display: none; }
+/* the radio in the row: its two buttons side by side, small, like the row's other places, never floating over it */
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="playstation"], [data-era="switch"])[data-mode="page"]:not([data-form="phone"]) .sys-side .radio-mini { position: static; flex: none; width: auto; height: auto; margin: 0 0 0 10px; padding: 0; background: none; box-shadow: none; border: 0; }
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="playstation"], [data-era="switch"])[data-mode="page"]:not([data-form="phone"]) .sys-side .radio-mini-row { flex-direction: row; align-items: center; gap: 4px; }
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="playstation"], [data-era="switch"])[data-mode="page"]:not([data-form="phone"]) .sys-side .radio-mini :is(.round, .radio-chip) { width: 30px; height: 30px; margin: 0; }
+html:is([data-era="tvos"], [data-era="googletv"], [data-era="playstation"], [data-era="switch"])[data-mode="page"]:not([data-form="phone"]) .sys-side .radio-mini .radio-mini-words { display: none; }
 html:is([data-era="tvos"], [data-era="googletv"], [data-era="playstation"], [data-era="switch"]) .sys-side a {
   flex: none; flex-direction: row; justify-content: center; width: auto; min-height: 0; margin: 0; padding: 0; border-radius: 999px;
   background: none; color: var(--label2); font-size: var(--tv-tab, 12px); font-weight: 500; text-align: center; white-space: nowrap;
@@ -251,11 +259,11 @@ html[data-era="playstation"] .sys-side a svg { display: none; }
 html[data-era="playstation"] .sys-side a[aria-current] { color: #ffffff; font-weight: 600; }
 html[data-era="playstation"] .sys-side a:focus-visible, html[data-era="playstation"] .sys-side a:hover { color: #ffffff; box-shadow: 0 0 0 2px #ffffff, 0 0 14px rgba(255, 255, 255, 0.55); }
 html[data-era="playstation"] :is(a, button).btn, html[data-era="playstation"] :is(a, button).btn.soft { background: rgba(255, 255, 255, 0.14); color: #ffffff; box-shadow: none; font-weight: 500; }
-html[data-era="playstation"] :is(a, button).btn.solid { background: #ffffff; color: #00439c; }
+html[data-era="playstation"] :is(a, button).btn.solid, html[data-era="playstation"] .round.solid { background: #ffffff; color: #0a1022; }
 html[data-era="playstation"] :is(a, button).btn:focus-visible, html[data-era="playstation"] .chip:focus-visible, html[data-era="playstation"] .round:focus-visible, html[data-era="playstation"] .sys-home:focus-visible {
-  background: #ffffff; color: #000000; box-shadow: 0 0 0 2px #00439c, 0 0 0 4px #ffffff, 0 0 18px rgba(255, 255, 255, 0.6);
+  background: #ffffff; color: #000000; box-shadow: 0 0 0 2px #0a1022, 0 0 0 4px #ffffff, 0 0 18px rgba(255, 255, 255, 0.6);
 }
-html[data-era="playstation"] .card:has(:focus-visible) { transform: scale(1.04); box-shadow: 0 0 0 3px rgba(0, 31, 77, 0.9), 0 0 0 5px #ffffff, 0 0 24px rgba(255, 255, 255, 0.5); }
+html[data-era="playstation"] .card:has(:focus-visible) { transform: scale(1.04); box-shadow: 0 0 0 3px rgba(10, 16, 34, 0.9), 0 0 0 5px #ffffff, 0 0 24px rgba(255, 255, 255, 0.5); }
 html[data-era="playstation"] .field:focus-visible { box-shadow: 0 0 0 2px #ffffff, 0 0 14px rgba(255, 255, 255, 0.5); }
 
 /* ======================================================================================================================
@@ -357,7 +365,7 @@ html[data-era="googletv"][data-form] .top .bell-panel { border-radius: 24px 0 0 
 html[data-era="tizen"][data-form] .top .bell-panel { background: #1a1a1a; }
 html[data-era="lgtv"][data-form] .top .bell-panel { background: #575e66; color: #e6e6e6; }
 html[data-era="lgtv"] .bell-panel .muted, html[data-era="lgtv"] .bell-panel > .label { color: #e6e6e6; }
-html[data-era="playstation"][data-form] .top .bell-panel { background: rgba(0, 24, 66, 0.86); -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); }
+html[data-era="playstation"][data-form] .top .bell-panel { background: rgba(10, 16, 34, 0.9); -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); }
 html[data-era="xbox"][data-form] .top .bell-panel {
   right: auto; left: 0; padding: var(--tv-y) 22px var(--tv-y) var(--tv-x); background: #1f1f1f;
   box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.45), 12px 0 40px rgba(0, 0, 0, 0.5);
@@ -455,3 +463,11 @@ html[data-era="switch"] .section { padding-top: 39px; }
 html[data-era="switch"] .grid { margin: -9px; }
 html[data-era="switch"] .grid > .cell { padding: 9px; }
 html[data-era="switch"] .link-row { margin-bottom: 12px; }
+/* the radio's play button on the playstation: a white circle and a dark sign, like its own buttons (the station's
+   colour would leave a white sign on white before one is picked) */
+html[data-era="playstation"][data-os] .tuner-keys .round.solid { background: #ffffff; color: #0a1022; }
+/* the radio in the rails down the left (samsung, lg, the xbox): one more row of the rail, after the places, never
+   floating over the account at its foot */
+html:is([data-era="tizen"], [data-era="lgtv"], [data-era="xbox"])[data-mode="page"]:not([data-form="phone"]) .sys-side .radio-mini { position: static; flex: none; width: auto; margin: 10px 0; }
+html:is([data-era="tizen"], [data-era="lgtv"], [data-era="xbox"])[data-mode="page"]:not([data-form="phone"]) .sys-side .radio-mini-row { flex-direction: row; align-items: center; }
+html:is([data-era="tizen"], [data-era="lgtv"], [data-era="xbox"])[data-mode="page"]:not([data-form="phone"]) .sys-side .radio-mini-words { display: block; }

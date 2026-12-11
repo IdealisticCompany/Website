@@ -969,13 +969,13 @@ html[data-era="tizen"], html[data-era="lgtv"] {
   --title: 42px; --font: "SamsungOne", "Samsung Sans", Roboto, system-ui, sans-serif; color-scheme: dark;
 }
 html[data-era="lgtv"] { --accent: #a50034; --tonal: #a50034; --link: #ff7aa3; --surface: #1c1c1e; --bg: #1c1c1e; --font: "LG Smart", "LG EI Text", Roboto, system-ui, sans-serif; }
-/* playstation: the deep blue, white type, the tiles that light up when chosen */
+/* playstation 5: near black with a deep blue glow, white type, the tiles that light up white when chosen */
 html[data-era="playstation"] {
-  --bg: #00439c; --surface: rgba(255, 255, 255, 0.1); --fill: rgba(255, 255, 255, 0.14); --field: rgba(255, 255, 255, 0.14); --label: #ffffff; --label2: rgba(255, 255, 255, 0.92); --sep: rgba(255, 255, 255, 0.15);
-  --accent: #ffffff; --on-accent: #00439c; --link: #ffffff; --tonal: rgba(255, 255, 255, 0.2); --on-tonal: #ffffff; --bar: #002d6a; --glass: rgba(0, 45, 106, 0.9); --soft: rgba(255, 255, 255, 0.14); --on-soft: #ffffff;
+  --bg: #0a1022; --surface: rgba(255, 255, 255, 0.07); --fill: rgba(255, 255, 255, 0.1); --field: rgba(255, 255, 255, 0.1); --label: #ffffff; --label2: rgba(255, 255, 255, 0.78); --sep: rgba(255, 255, 255, 0.12);
+  --accent: #ffffff; --on-accent: #0a1022; --link: #ffffff; --tonal: rgba(255, 255, 255, 0.16); --on-tonal: #ffffff; --bar: #070b18; --glass: rgba(10, 16, 34, 0.9); --soft: rgba(255, 255, 255, 0.14); --on-soft: #ffffff;
   --font: "SST", "Helvetica Neue", Roboto, system-ui, sans-serif; --title-w: 300; --r-card: 6px; --r-btn: 999px; color-scheme: dark;
 }
-html[data-era="playstation"] body { background: linear-gradient(160deg, #004c9c 0, #00439c 45%, #001f4d 100%) fixed; }
+html[data-era="playstation"] body { background: radial-gradient(120% 85% at 12% -12%, #0b3d91 0, rgba(11, 61, 145, 0) 58%), linear-gradient(180deg, #0a1430 0, #070b1a 55%, #04060d 100%) fixed; }
 /* xbox: its green, black behind, the square tiles of the dashboard */
 html[data-era="xbox"] {
   --bg: #0e0e0e; --surface: #1f1f1f; --fill: #2b2b2b; --field: #2b2b2b; --label: #ffffff; --label2: #b3b3b3; --sep: #333333;
