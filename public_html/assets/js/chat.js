@@ -3292,9 +3292,15 @@
     cv.height = Math.round(h * dp);
     const c = cv.getContext('2d');
     const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // the same stars sheer.wtf picks up as it opens, so the crossing doesn't jump
     const stars = [];
-    for (let i = 0; i < 220; i++) {
-      stars.push({a: Math.random() * 6.283, r: Math.random(), s: 0.4 + Math.random()});
+    let seed = 12345;
+    const rnd = function () {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return seed / 2147483648;
+    };
+    for (let i = 0; i < 240; i++) {
+      stars.push({a: rnd() * 6.283, r: rnd(), s: 0.4 + rnd()});
     }
     const t0 = performance.now();
     const dur = calm ? 400 : 1200;
@@ -3309,7 +3315,7 @@
       if (!calm) {
         stars.forEach(function (s) {
           const d0 = (s.r * 0.9 + k * s.s * 1.6) % 1.4 * R;
-          const d1 = d0 + (6 + k * 170) * s.s;
+          const d1 = d0 + (8 + k * 160) * s.s;
           c.strokeStyle = 'rgba(200,220,255,' + (0.2 + 0.7 * k) * Math.min(1, u * 3) + ')';
           c.lineWidth = 1 + k;
           c.beginPath();

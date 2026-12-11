@@ -779,6 +779,9 @@ html[data-form="phone"] .qr-open, html[data-form="tablet"] .qr-open {{ display: 
 /* arriving from one of our links: the page stays in that gray until it's all there, then comes in slowly (site.js) */
 .arriving body:after {{ content: ""; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 900; background: #dbdbdb; opacity: 0.9; pointer-events: none; transition: opacity 1.2s ease; }}
 .arriving.arrived body:after {{ opacity: 0; }}
+/* back from sheer.wtf: dark, the stars still rushing over it (site.js), until the page is all there */
+html.from-space {{ background: #03040a; }}
+.from-space body {{ visibility: hidden; }}
 .calm body:after {{ transition: none; }}
 /* a tap anywhere on the bell is the bell's */
 #bell * {{ pointer-events: none; }}

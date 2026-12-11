@@ -69,6 +69,100 @@ window.idealisticHasApp = function () {
     }, 60);
   }
 
+  // back from sheer.wtf: it left with the stars rushing. they go on rushing here, the same ones, until the page is
+  // all there, then slow down and the page comes through
+  var SPACE = 'idealistic-space';
+
+  function spaceIn() {
+    var cv = document.createElement('canvas');
+    var w = window.innerWidth;
+    var h = window.innerHeight;
+    var dp = window.devicePixelRatio || 1;
+    var R = Math.sqrt(w * w + h * h) / 2;
+    var stars = [];
+    var seed = 12345;
+    var drift = 0;
+    var last = new Date().getTime();
+    var slowing = 0;
+    var c;
+    var i;
+    var ready = false;
+
+    function rnd() {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return seed / 2147483648;
+    }
+    for (i = 0; i < 240; i++) {
+      stars.push({a: rnd() * 6.283, r: rnd(), s: 0.4 + rnd()});
+    }
+    if (!cv.getContext || !window.requestAnimationFrame) {
+      root.className = root.className.replace(/\s*\bfrom-space\b/g, '');
+      return;
+    }
+    cv.setAttribute('aria-hidden', 'true');
+    cv.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;z-index:950;pointer-events:none;visibility:visible';
+    cv.width = Math.round(w * dp);
+    cv.height = Math.round(h * dp);
+    document.body.appendChild(cv);
+    c = cv.getContext('2d');
+    function go() {
+      ready = true;
+    }
+    if (document.readyState === 'complete') {
+      go();
+    } else {
+      window.addEventListener('load', go);
+    }
+    setTimeout(go, 3000);
+    (function frame() {
+      var now = new Date().getTime();
+      var k = 1;
+      var u = 0;
+
+      if (ready && !slowing) {
+        slowing = now;
+        root.className = root.className.replace(/\s*\bfrom-space\b/g, '');
+      }
+      if (slowing) {
+        u = Math.min(1, (now - slowing) / 1400);
+        k = 1 - u;
+      }
+      drift += (now - last) / 1000 * 0.9 * k;
+      last = now;
+      c.setTransform(dp, 0, 0, dp, 0, 0);
+      c.clearRect(0, 0, w, h);
+      c.fillStyle = 'rgba(3,4,10,' + (1 - u) + ')';
+      c.fillRect(0, 0, w, h);
+      c.strokeStyle = 'rgba(200,220,255,' + ((0.3 + 0.6 * k) * (1 - u * u)) + ')';
+      c.lineWidth = 1 + k;
+      for (i = 0; i < stars.length; i++) {
+        var s = stars[i];
+        var d0 = (s.r * 0.9 + k * s.s * 1.6 + drift * s.s) % 1.4 * R;
+        var d1 = d0 + (8 + k * 160) * s.s;
+
+        c.beginPath();
+        c.moveTo(w / 2 + Math.cos(s.a) * d0, h / 2 + Math.sin(s.a) * d0);
+        c.lineTo(w / 2 + Math.cos(s.a) * d1, h / 2 + Math.sin(s.a) * d1);
+        c.stroke();
+      }
+      if (u < 1) {
+        window.requestAnimationFrame(frame);
+      } else if (cv.parentNode) {
+        cv.parentNode.removeChild(cv);
+      }
+    })();
+  }
+
+  try {
+    if (Date.now() - Number(window.sessionStorage.getItem(SPACE) || 0) < 10000 && root.className.indexOf('calm') === -1) {
+      root.className += ' from-space';
+      document.addEventListener('DOMContentLoaded', spaceIn);
+    }
+    window.sessionStorage.removeItem(SPACE);
+  } catch (error) {
+    // no storage: no stars
+  }
+
   // a first visit (from an address or another site) waits in the gray too, when the page has something to load first:
   // your account (signed in) or the prices in your currency (until your country is known)
   function loadsFirst() {
