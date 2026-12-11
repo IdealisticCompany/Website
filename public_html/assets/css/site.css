@@ -703,7 +703,17 @@ html .status-warn a, html .status-warn a:visited, html[data-os] .status-warn a {
 .where-row:first-child { border-top: 0; }
 .where-row b, .where-row .muted { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .where-row.on { background: #c7d2fe; border-radius: 8px; }
-.where-own { display: flex; margin: 8px 0 0; }
+.where-own { display: block; margin: 4px 0 10px; padding: 8px 10px; border-radius: 8px; background: #eef0fb; }
+.where-own-head { display: block; margin: 0 0 2px; font-size: 14px; }
+.where-own-how, .where-own-said { display: block; margin: 0 0 6px; }
+.where-own-said { margin: 6px 0 0; color: #1e2a8a; font-weight: 600; }
+.where-own-row { display: flex; align-items: center; }
+.where-own-slash { margin: 0 4px 0 0; font-weight: 700; color: #1e2a8a; }
+.where-own-in { margin: 6px 0 0; }
+.where-own-chip { margin: 2px 4px 0 0; padding: 2px 8px; border: 0; border-radius: 999px; background: #dfe3fb; color: #1e2a8a; font: inherit; font-size: 13px; cursor: pointer; }
+.where-or { margin: 4px 0 4px; font-size: 13px; color: #3b4160; }
+.send-to-new { flex: 0 0 auto; margin: 0 0 0 6px; padding: 3px 10px; border: 0; border-radius: 999px; background: #e0e3f5; color: #1e2a8a; font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.send-to-new:hover, .send-to-new:focus { background: #c7d2fe; }
 .where-own .field { flex: 1 1 auto; min-width: 0; margin: 0 6px 0 0; padding: 5px 8px; border: 1px solid #6d7693; border-radius: 8px; background: #e6e6e6; color: inherit; font: inherit; font-size: 14px; }
 /* someone, tapped: who they are to you, and what you can do */
 .person { margin: -6px 0 14px; padding: 10px 12px; border-radius: 20px; background: #dbdbdb; box-shadow: 0 1px 3px rgba(0, 0, 80, 0.18); font-size: 14px; text-align: left; }

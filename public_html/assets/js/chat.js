@@ -1663,7 +1663,8 @@
       return;
     }
     const now = pathTo || currentChannel();
-    const pick = make('button', 'send-to-pick', '→ ' + (now ? chName(now) : 'a new place, picked by meaning'));
+    const fresh = pathTo && !known(pathTo);
+    const pick = make('button', 'send-to-pick', '→ ' + (now ? (fresh ? 'new channel ' : '') + chName(now) + (fresh ? ' · your message starts it' : '') : 'a new place, picked by meaning'));
     pick.type = 'button';
     pick.setAttribute('aria-expanded', String(!where.hidden));
     pick.setAttribute('aria-controls', 'chat-where');
@@ -1672,8 +1673,22 @@
     toLine.appendChild(pick);
     if (pathTo) {
       toLine.appendChild(off('Back to where you talk now'));
+    } else {
+      // short on a small screen, so where it goes still shows beside it
+      const start = make('button', 'send-to-new', window.innerWidth < 480 ? '＋ New' : '＋ New channel');
+      start.type = 'button';
+      start.setAttribute('aria-label', 'New channel');
+      start.title = 'Start a channel of your own, like /music/jazz';
+      start.addEventListener('click', function () { startNew = true; wherePick(true); });
+      toLine.appendChild(start);
     }
   }
+
+  // a channel you're in, or one that reached you: joining it, not starting it
+  function known(name) {
+    return ((hints && hints.channels) || []).concat(ctl ? ctl.channels : []).some(function (c) { return c.name === name; });
+  }
+  let startNew = false;
 
   // the picker: your channels, the ones that reached you, and a path of your own
   function wherePick(open) {
@@ -1736,22 +1751,67 @@
     }
     const list = make('div', 'where-list');
     rows.forEach(function (r) { list.appendChild(r); });
-    where.appendChild(list);
-    // a path of their own: /music/jazz, a new one if nobody's there yet
+    // a channel of their own: a path like a folder's, /music/jazz. a new one if nobody's there yet, joined if there is
     const own = make('form', 'where-own');
     own.setAttribute('data-no-veil', '');
+    own.appendChild(make('b', 'where-own-head', 'Start a channel'));
+    own.appendChild(make('span', 'muted small where-own-how', 'Name it like a folder, the topic first and then narrower: music/jazz. Your next message starts it, and people who write about it find it.'));
+    const row = make('div', 'where-own-row');
+    row.appendChild(make('span', 'where-own-slash', '/'));
     const typed = document.createElement('input');
     typed.className = 'field';
     typed.type = 'text';
-    typed.placeholder = 'Or a path, like /music/jazz';
-    typed.setAttribute('aria-label', 'A path, like /music/jazz');
+    typed.placeholder = 'music/jazz';
+    typed.setAttribute('aria-label', 'The new channel, like music/jazz');
     typed.maxLength = 120;
     typed.autocomplete = 'off';
     typed.setAttribute('autocapitalize', 'none');
-    const ok = make('button', 'btn s soft', 'Go');
+    typed.setAttribute('spellcheck', 'false');
+    const ok = make('button', 'btn s', 'Start');
     ok.type = 'submit';
-    own.appendChild(typed);
-    own.appendChild(ok);
+    ok.disabled = true;
+    row.appendChild(typed);
+    row.appendChild(ok);
+    own.appendChild(row);
+    const said = make('span', 'small where-own-said', '');
+    own.appendChild(said);
+    // inside one you know: its name as a start, to go narrower
+    const tops = {};
+    ((hints && hints.channels) || []).concat(ctl ? ctl.channels : []).forEach(function (c) {
+      if (/^\//.test(c.name)) {
+        tops[c.name] = true;
+      }
+    });
+    const inside = Object.keys(tops).slice(0, 4);
+    if (inside.length) {
+      const chips = make('div', 'where-own-in');
+      chips.appendChild(make('span', 'muted small', 'Inside: '));
+      inside.forEach(function (name) {
+        const c = make('button', 'where-own-chip', name + '/…');
+        c.type = 'button';
+        c.addEventListener('click', function () { typed.value = name.slice(1) + '/'; typed.focus(); shown(); });
+        chips.appendChild(c);
+      });
+      own.appendChild(chips);
+    }
+    const shown = function () {
+      const p = pathOf(typed.value);
+      ok.disabled = !p;
+      if (!p) {
+        ok.textContent = 'Start';
+        said.textContent = typed.value.trim() ? 'Letters, numbers and dashes, with a / between: music/jazz' : '';
+        return;
+      }
+      const parent = p.split('/').slice(0, -1).join('/');
+      if (known(p)) {
+        ok.textContent = 'Go';
+        said.textContent = p + ' is there already: your message joins it.';
+      } else {
+        ok.textContent = 'Start';
+        said.textContent = 'New: ' + p + (parent ? ', inside ' + parent : ', a topic of its own') + '.';
+      }
+    };
+    typed.addEventListener('input', shown);
     own.addEventListener('submit', function (event) {
       event.preventDefault();
       const p = pathOf(typed.value);
@@ -1762,6 +1822,12 @@
       }
     });
     where.appendChild(own);
+    where.appendChild(make('b', 'where-own-head where-or', 'Or one you know'));
+    where.appendChild(list);
+    if (startNew) {
+      startNew = false;
+      typed.focus({preventScroll: true});
+    }
   }
 
   // what's typed as a path: lowercase words, a slash between them (music jazz, /Music/Jazz, music/jazz sax...)
