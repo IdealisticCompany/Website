@@ -150,15 +150,15 @@
   // ---------- live: what doremi.chat has right now (api.doremi.chat/sheer, read before this starts, index.html).
   // nothing made up: the fixed topics are the galaxies; directories with people in them, closed ones (black holes for
   // a month), the week's real moves, and the 🤖 helpers' talks where it's quiet. a galaxy is a first directory, a star
-  // a second, a planet a third; on a planet its fourth are regions, a fifth only numbers them ----------
+  // a second, a planet a third, a moon of it a fourth; a number after one only numbers its rooms ----------
   var LIVE = window.SHEER_LIVE || null, LIVE_ON = true, LIVE_API = 'https://api.doremi.chat';
   var ROOT_TOPICS = ['music', 'film', 'books', 'food', 'sport', 'fitness', 'health', 'tech', 'code', 'games', 'art', 'design', 'photo',
     'fashion', 'travel', 'nature', 'animals', 'space', 'science', 'history', 'politics', 'work', 'money', 'ideas', 'mind', 'faith',
     'learning', 'languages', 'family', 'love', 'home', 'crafts', 'cars', 'humour'];
   var LIVE_DIRS = {}, LIVE_ROOMS = [], LIVE_TOTAL = {}, LIVE_MOVES = [], LIVE_BUSY = {};
   function livePath(p) { return String(p || '').toLowerCase().replace(/^\/+|\/+$/g, '').split('/').filter(Boolean).join('/'); }
-  // a body's path: three directories at most (deeper ones are regions on the planet)
-  function bodyPath(p) { return livePath(p).split('/').slice(0, 3).join('/'); }
+  // a body's path: four directories at most (a word fourth is a moon of the planet; a number, a room on it)
+  function bodyPath(p) { var a = livePath(p).split('/'); return a.slice(0, a.length > 3 && /^[a-z]/.test(a[3]) ? 4 : 3).join('/'); }
   (function () {
     var now = Date.now(), n = 2e6;
     function add(p, at) {
@@ -514,7 +514,7 @@
     Object.keys(CHUNK_DIRS).forEach(function (q) { all[q] = CHUNK_DIRS[q]; });
     Object.keys(LIVE_DIRS).forEach(function (q) { all[q] = LIVE_DIRS[q]; });
     Object.keys(state.dirs).forEach(function (q) { all[q] = state.dirs[q]; });
-    var paths = Object.keys(all).filter(function (q) { return !LIVE_ON || q.split('/').length <= 3; }).sort(function (a, b) { return all[a].n - all[b].n; });
+    var paths = Object.keys(all).filter(function (q) { return !LIVE_ON || q.split('/').length <= 4; }).sort(function (a, b) { return all[a].n - all[b].n; });
     bodies = [];
     paths.forEach(function (p) {
       var parts = p.split('/');
@@ -538,8 +538,9 @@
       // cluster; what a directory holds makes it bigger and brighter. planets are its channels (below)
       b.busy = !!BUSY[b.path];
       var w = b.weight + (b.busy ? 8 : 0), s = Math.sqrt(w), was = b.kind;
-      // a third directory is a planet (its size and talk come with its rooms, below)
+      // a third directory is a planet, a fourth a moon round it (their size and talk come with their rooms, below)
       b.kind = LIVE_ON && b.depth >= 3 ? 'planet' : 'core';
+      b.moon = LIVE_ON && b.depth === 4;
       b.R = b.depth === 1 ? 20 + 5 * s : Math.max(6, (10 + 3 * s) * Math.pow(0.8, b.depth - 2));
       b.lum = 0.45 + 0.55 * Math.min(1, w / 14);
       b.ringed = false;
@@ -884,21 +885,20 @@
     c.lines = [[w[0], w[1], -1]].concat(c.lines.map(function (l) { return [l[0], l[1], l[2] >= 0 ? l[2] + 1 : -1]; }));
     if (c.comments) { var cm = {}; Object.keys(c.comments).forEach(function (k) { cm[+k + 1] = c.comments[k]; }); c.comments = cm; }
   }
-  // live: each planet's rooms (its own, then its regions: fourth directories, numbered fifths with their word), a
-  // star's talk on the star itself
+  // live: each planet's and moon's rooms (its own, then numbered ones), a star's talk on the star itself
   function addLiveRooms() {
     bodies.forEach(function (b) { b.talks = null; });
     var groups = {};
     LIVE_ROOMS.forEach(function (c) {
-      var parts = c.path.split('/'), key = parts.slice(0, 3).join('/');
+      var parts = c.path.split('/'), key = bodyPath(c.path), kn = key.split('/').length;
       if (parts.length < 3) { var s = byPath[c.path]; if (s && !s.hole) (s.talks = s.talks || []).push(c); return; }
-      c.name = parts.length > 3 ? parts.slice(3).join(' · ') : 'here';
+      c.name = parts.length > kn ? parts.slice(kn).join(' · ') : 'here';
       (groups[key] = groups[key] || []).push(c);
     });
-    bodies.forEach(function (b) { if (b.depth === 3 && !b.hole && !groups[b.path]) groups[b.path] = []; });
+    bodies.forEach(function (b) { if (b.depth >= 3 && !b.hole && !groups[b.path]) groups[b.path] = []; });
     Object.keys(groups).forEach(function (key) {
       var b = byPath[key];
-      if (!b || b.hole || b.depth !== 3) return;
+      if (!b || b.hole || b.depth < 3 || b.depth > 4) return;
       var cs = groups[key].slice().sort(function (a, c) { return (a.path === key ? -1 : 0) - (c.path === key ? -1 : 0) || (c.n || 0) - (a.n || 0); });
       if (!cs.length) cs = [{ id: 'r:' + key, path: key, name: 'here', open: 0, closed: 0, lines: [], people: [] }];
       var lines = 0, folk = [];
@@ -910,8 +910,10 @@
       b.chans = cs; b.chan = cs[0]; b.folk = folk; b.meaning = null; b.total = tot;
       b.kind = 'planet'; b.weight = Math.max(lines, tot / 4); b.busy = cs.some(function (x) { return x.open; }); b.cool = !b.busy;
       b.R = Math.min(13, 4 + 1.2 * Math.sqrt(b.weight * 2 + 1)); b.lum = 0.8; b.ringed = folk.length >= 5;
+      // a moon: smaller, no rings, lit by the planet's star
+      if (b.moon) { b.R = Math.min(6, 2.5 + 0.6 * Math.sqrt(b.weight * 2 + 1)); b.ringed = false; }
       if (b.dR == null) b.dR = b.R;
-      b.hole = null; b.GM = 300 * b.R * b.R; b.star = b.parent; b.ph = Math.round(hueOfV(worldMeaning(b)));
+      b.hole = null; b.GM = 300 * b.R * b.R; b.star = b.moon ? byPath[key.split('/').slice(0, 2).join('/')] || b.parent : b.parent; b.ph = Math.round(hueOfV(worldMeaning(b)));
     });
   }
   // ---------- you, signed in to doremi.chat in this browser: where you've been shapes your discovery, your
@@ -1224,7 +1226,7 @@
     function ext(b) {
       if (b.ext != null) return b.ext;
       var kids = b.kids.filter(function (k) { return !k.d.pos; }).sort(function (a, c) { return (a.hole ? 1 : 0) - (c.hole ? 1 : 0) || (a.chan ? 0 : 1) - (c.chan ? 0 : 1) || a.d.n - c.d.n; });
-      var r = b.hole ? b.warnR * 1.15 : b.kind === 'core' ? b.R * 2.5 + 40 : b.R * 2.2 + 6;
+      var r = b.hole ? b.warnR * 1.15 : b.kind === 'core' ? b.R * 2.5 + 40 : b.moon || !kids.length ? b.R * 2.2 + 6 : standoff(b) + 6;
       // a top star next to its galaxy's middle: its planets go round outside the hole's reach
       if (b.hub) r = Math.max(r, b.hubOff + b.hub.warnR * 1.3);
       var gap = b.kind === 'core' ? 26 : b.kind === 'planet' ? 8 : 4;
@@ -2593,7 +2595,7 @@
   }
   function drawPlanet(b) {
     var fog = Math.exp(-P.z / 6000), pr = b.dR * P.s, x = P.x, y = P.y;
-    var moon = b.kind === 'moon';
+    var moon = b.kind === 'moon' || b.moon;
     if (pr < 1.1) {
       g.globalAlpha = fog;
       g.fillStyle = moon ? 'hsl(' + b.ph + ',15%,75%)' : 'hsl(' + b.ph + ',60%,70%)';
@@ -3574,6 +3576,7 @@
       var b = list[i].b, near = b === nearBody, far = list[i].far;
       var t1 = b.chan ? (b.chans.length > 1 ? '#' + b.chans[facingChan(b, C.x, C.y, C.z)].name + ' · this side of ' + b.chans.length : b.name) : b.centre ? b.name : '/' + b.path, t2 = '';
       if (b.slot && near) t1 += ' · ' + b.slot;
+      if (b.moon && near && b.parent) t1 += ' · a moon of ' + b.parent.name;
       if (b.centre) t2 = 'spinning black hole · fall in to come out at the ' + hopTo(b) + ' galaxy';
       else if (b.hole) t2 = 'still black hole, it eats what falls in · ' + (b.hole.kind === 'dead' ? 'dead: nobody posted here for a long time' : 'it reached its limit') + (near ? ' · docking to read its archive' : '');
       else if (b.wild) t2 = near ? 'empty, found out here · docking' : 'empty, found out here';
@@ -6018,6 +6021,7 @@
     if (!b.parent && !b.kids.length) subs.appendChild(el('span', 'small', 'no subdirectories yet'));
     if (b.parent && !b.centre) suggest(b, subs);
     $('p-meet').hidden = !!b.centre;
+    renderNew(b);
     $('p-name').disabled = b.depth >= DEPTH_MAX;
     $('p-name').placeholder = b.depth >= DEPTH_MAX ? DEPTH_MAX + ' levels deep, the most' : 'make a subdirectory';
     count();
@@ -6092,15 +6096,22 @@
     var cs = b.chans || [b.chan], c = b.chan, many = cs.length > 1, msgs = 0, live = 0;
     cs.forEach(function (x) { msgs += x.lines.length; if (x.open) live++; });
     $('p-kind').textContent = (b.slot ? b.slot + ': ' : '') + (many ? cs.length + ' channels' : kindName(b)) + ' around /' + c.path;
-    if (LIVE_ON) { var nr = cs.filter(function (x) { return x.name !== 'here'; }).length; $('p-kind').textContent = (b.slot ? b.slot + ', ' : '') + 'a planet of /' + (b.parent ? b.parent.path : b.fam) + (nr ? ', ' + nr + (nr === 1 ? ' region' : ' regions') : ''); }
+    if (LIVE_ON) { var nr = cs.filter(function (x) { return x.name !== 'here'; }).length, nm = b.kids.filter(function (k) { return !k.hole; }).length; $('p-kind').textContent = (b.slot ? b.slot + ', ' : '') + (b.moon ? 'a moon of /' : 'a planet of /') + (b.parent ? b.parent.path : b.fam) + (nr ? ', ' + nr + (nr === 1 ? ' region' : ' regions') : '') + (nm ? ', ' + nm + (nm === 1 ? ' moon' : ' moons') : ''); }
     $('p-path').textContent = LIVE_ON ? '/' + b.path : many ? cs.map(function (x) { return '#' + x.name; }).join(' · ') : '#' + c.name;
     $('p-stats').textContent = 'weighs ' + earthsText(earths(b)) + ' · ' + (many ? live + ' live · ' + msgs + ' messages · each channel a continent' : '') + (many ? '' : chanState(c) + ' · ' + c.lines.length + ' messages' + (c.open ? '' : ' · read only, like everything here'));
     if (LIVE_ON) $('p-stats').textContent = countText(b.total || 0) + ' · ' + (many ? live + ' of ' + cs.length + ' places live' : chanState(c)) + (msgs ? ' · ' + msgs + ' to read here' : '');
     var subs = $('p-subs'); subs.textContent = '';
     var up = el('button', null, '↑ /' + (LIVE_ON && b.parent ? b.parent.path : c.path)); up.type = 'button';
     up.addEventListener('click', function () { flyTo(b.parent); }); subs.appendChild(up);
+    // its moons
+    if (LIVE_ON) b.kids.forEach(function (k) {
+      if (k.hole) return;
+      var bt = el('button', null, '/' + k.name + ' · moon'); bt.type = 'button';
+      bt.addEventListener('click', function () { flyTo(k); }); subs.appendChild(bt);
+    });
     suggest(b, subs);
     $('p-meet').hidden = !c.open;
+    renderNew(b);
     $('p-postsh').textContent = many ? 'channels · newest first' : 'messages · newest first'; $('p-postsh').className = 'postsh';
     $('p-lock').hidden = true;
     $('p-off').textContent = 'fly off';
@@ -6335,6 +6346,38 @@
     try { localStorage.setItem(MY_CHAN, to); } catch (e) {}
     // where you docked, on your account before you go (doremi.chat takes you in by it)
     travelled(to.slice(1), 'dock'); clearTimeout(travelTimer); travelSend();
+    warpOut('#dbdbdb', function () { location.href = '/?to=' + encodeURIComponent(to); });
+  });
+  // anyone makes a planet round a star, or a moon round a planet: named here, opened in doremi.chat (the directory
+  // alone opens it, or joins it when someone got there first)
+  var PART_OK = /^[a-z][a-z0-9-]{0,18}[a-z0-9]$/;
+  function renderNew(b) {
+    var what = !LIVE_ON || b.hole || b.centre || b.wild ? '' : b.depth === 2 && !b.chan ? 'planet' : b.depth === 3 && b.chan && !b.moon ? 'moon' : '';
+    $('p-new').hidden = !what; $('p-new-form').hidden = true; $('p-new-msg').textContent = ''; $('p-new-name').value = '';
+    if (what) { $('p-new-btn').textContent = 'make a ' + what + ' here'; $('p-new-btn').hidden = false; $('p-new').setAttribute('data-what', what); }
+  }
+  $('p-new-btn').addEventListener('click', function () {
+    if (!open) return;
+    var what = $('p-new').getAttribute('data-what');
+    if (!meNow()) { $('p-new-msg').textContent = 'sign in at doremi.chat in this browser first, then make it here'; return; }
+    $('p-new-btn').hidden = true; $('p-new-form').hidden = false;
+    $('p-new-name').placeholder = 'name it, like ' + (what === 'moon' ? 'late-sets' : 'organ-trios');
+    $('p-new-name').setAttribute('aria-label', 'the ' + what + '\'s name');
+    $('p-new-name').focus();
+  });
+  $('p-new-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!open) return;
+    var name = $('p-new-name').value.toLowerCase().trim().replace(/[\s_]+/g, '-').replace(/^\/+|\/+$/g, '');
+    if (!name) return;
+    if (!PART_OK.test(name) || /--/.test(name)) { $('p-new-msg').textContent = 'lowercase words joined by hyphens, 2 to 20 letters, starting with a letter'; return; }
+    if (!meNow()) { $('p-new-msg').textContent = 'sign in at doremi.chat in this browser first, then make it here'; return; }
+    var to = '/' + open.path.split('#')[0] + '/' + name, there = byPath[to.slice(1)];
+    if (there && there.hole) { $('p-new-msg').textContent = to + ' closed a while ago. pick another name'; return; }
+    try { localStorage.setItem(MY_CHAN, to); } catch (er) {}
+    // docked there first, on your account, so doremi.chat takes you in
+    travelled(to.slice(1), 'dock'); clearTimeout(travelTimer); travelSend();
+    $('p-new-msg').textContent = there ? to + ' is already here: you\'re joining it' : 'opening ' + to + ' in doremi.chat';
     warpOut('#dbdbdb', function () { location.href = '/?to=' + encodeURIComponent(to); });
   });
   // replying is how you move into a channel: doremi.chat opens with where it's at already written
@@ -9564,4 +9607,9 @@
   if (/[?&]debug\b/.test(location.search)) window.light = { well: function (x, y, z) { return wellAt(x, y, z); }, here: function () { return [Math.round(wellAt(ship.x, ship.y, ship.z)), +hyperMax(ship.x, ship.y, ship.z).toFixed(1)]; }, on: function (k) { return hyperOn(k); }, off: function () { hyperOff('test'); }, st: function () { return ship.hyper && { k: +ship.hyper.k.toFixed(2), swept: Math.round(ship.hyper.swept) }; }, c: function () { return [document.getElementById('speedC').textContent, document.getElementById('clockNote').textContent]; } };
   if (/[?&]debug\b/.test(location.search)) window.solar = { probe: function (la, lo) { var m = earthAt(la, lo); return { mtn: +m.mtn.toFixed(2), land: +m.land.toFixed(2), h: surf && surf.P ? +solHeight(surf.P, ll2v(la, lo)).toFixed(1) : null }; }, sol: function () { return solSetup(); }, eggs: function () { solSetup(); return solEggs(); }, ac: function () { return AC && { state: AC.state, rec: amb ? Object.keys(amb.rec).map(function (k) { var r = amb.rec[k]; return [k, !r.el.paused, r.el.readyState, +r.g.gain.value.toFixed(3)]; }) : null, eng: engine ? +engine.g.gain.value.toFixed(3) : null }; }, land: function (n) { if (surf) { endSurface(); ship.landed = null; } var S = solSetup(); solMove(); var o = n === 'Moon' ? S.moon : S.planets.filter(function (p) { return p.name === n; })[0]; ship.x = o.x + 300; ship.y = o.y; ship.z = o.z; solArrive(o); return !!surf; }, go: function (n) { var S = solSetup(); var o = n === 'Sun' ? S : n === 'Moon' ? S.moon : S.planets.filter(function (p) { return p.name === n; })[0]; ship.x = o.x + 200; ship.y = o.y + 60; ship.z = o.z + 200; flyTo(o); }, surf: function () { return surf && surf.sol && { name: surf.sol.name, alt: Math.round(vlen(surf.p) - PL_R), form: surf.form, over: surf.overC && surf.overC.n, hits: (surf.solHits || []).length, thru: surf.thru }; }, set: function (alt, la, lo, pitch) { var d = ll2v(la, lo); surf.p = vscale(d, plGround(surf.P, d) + alt); var t3 = tangents(d); surf.h = t3.e1; surf.pitch = pitch == null ? -0.3 : pitch; surf.t = 5; }, tap: function (x, y) { tapSurface(x, y); }, hitsAt: function () { return (surf.solHits || []).map(function (h) { return [h.n, Math.round(h.x), Math.round(h.y)]; }); } };
   if (/[?&]debug\b/.test(location.search)) window.universe = { holes: function () { return HOLES_W; }, holeAt: function (still) { var h = bodies.filter(function (o) { return o.hole && (!still || !o.spin); })[0]; return h && { x: h.x, y: h.y, z: h.z, Rh: h.Rh, warnR: h.warnR }; }, stype: function (path, k) { var b = byPath[path]; if (b) b.stype = k; return !!b; }, at: function (x, y, z, yaw, pitch, spd) { ship.landed = null; ship.trip = null; ship.x = x; ship.y = y; ship.z = z; ship.yaw = yaw || 0; ship.pitch = pitch || 0; var f = forward(ship.yaw, ship.pitch); ship.spd = ship.cruise = spd || 0; ship.vx = f.x * ship.spd; ship.vy = f.y * ship.spd; ship.vz = f.z * ship.spd; }, where: function () { var c = chunkNear(ship); return { x: ship.x, y: ship.y, z: ship.z, k: c.k, d: Math.round(c.d), spd: Math.round(Math.sqrt(ship.vx * ship.vx + ship.vy * ship.vy + ship.vz * ship.vz)), yaw: +ship.yaw.toFixed(2) }; }, land: function (i) { var S = solSetup(); if (!S) return 'no'; var b = S.planets[i]; solMove(); var out = norm({ x: 0.3, y: 0.4, z: 0.8 }), off = standoff(b); b.vx = b.vy = b.vz = 0; b.GM = 0; ship.landed = { b: b, ox: out.x * off, oy: out.y * off, oz: out.z * off }; ship.x = b.x + ship.landed.ox; ship.y = b.y + ship.landed.oy; ship.z = b.z + ship.landed.oz; return solStart(b, null) ? 'ok' : 'no'; }, landAt: function (path) { var b = bodies.filter(function (x) { return x.chans && x.chans.length && (!path || x.path === path); })[0]; if (!b) return 'no such'; startSurface(b); return surf ? 'ok ' + b.path : 'no'; }, feats: function () { return surf && surf.P.places ? surf.P.places.filter(function (p) { return p.kind === 'mark'; }).map(function (p) { return p.n + (p.m3 ? '*' : ''); }).join(', ') : ''; }, fall: function () { var h = bodies.filter(function (b) { return b.hole; })[0]; if (!h) return 'no hole'; eat(h); return 'falling into /' + h.path; }, hAt: function (la, lo) { var d = ll2v(la, lo), m = earthAt(la, lo), out = { land: +m.land.toFixed(2), h: +plHeight(surf.P, d).toFixed(2), g: +(plGround(surf.P, d) - PL_R).toFixed(2) }; if (typeof elevKm === 'function' && ELEV) out.ek = +elevKm(la, lo).toFixed(2); return JSON.stringify(out); }, panel: function (mine, k) { var all = bodies.concat(Object.keys(chanBodies).map(function (q) { return chanBodies[q]; })).filter(function (x) { return x.chans && x.chans.length; }); var b = all[k || 0]; if (!b) { var c0 = { id: 'x1', name: '/music/jazz', path: 'music/jazz', open: 1, n: 2, lines: [['re', 'anyone up for some coltrane?', -1], ['plus', 'a love supreme, start to finish', -1]], people: ['re', 'plus'] }, c1 = { id: 'x2', name: '/music/jazz/bebop', path: 'music/jazz/bebop', open: 1, n: 1, lines: [['mi', 'bird or dizzy?', -1]], people: ['mi'] }; b = Object.assign({}, bodies.filter(function (x) { return x.path === 'music'; })[0] || bodies[0], { chans: [c0, c1], chan: c0, kind: 'planet', posts: [], kids: [] }); if (mine) localStorage.setItem(MY_CHAN, '/music/jazz'); openPanel(b); return 'made up'; } if (mine) localStorage.setItem(MY_CHAN, chanLabel(b, b.chans[0])); loadRooms(b.chans.concat(b.talks || []), function () { openPanel(b); }); openPanel(b); return b.path + ' of ' + all.length; }, approach: function (kind, d) { if (/^sol:/.test(kind)) { solSetup(); solMove(); } var b = /^sol:/.test(kind) ? SOL.planets.filter(function (q) { return q.name === kind.slice(4); })[0] : kind === 'hole' ? (window.__h = bodies.filter(function (o) { return o.hole; })[0]) : byPath[kind] ? byPath[kind] : kind === 'worm' ? HOLES_W.filter(function (w) { return w.from === chunkHere(ship) && !w.owner; })[0] : bodies.filter(function (o) { return o.kind === kind && !o.hole && !o.chan; }).sort(function (a, c) { return c.R - a.R; })[0]; if (!b) return null; ship.landed = null; ship.trip = null; ship.vx = ship.vy = ship.vz = 0; ship.x = b.x; ship.y = b.y; ship.z = b.z - d; faceTo(b.x, b.y, b.z); return { path: b.path || 'worm', R: b.R }; }, hopOut: function (yaw, pitch) { var h = bodies.filter(function (b) { return b.hole; })[0]; if (!h) return null; ship.yaw = yaw; ship.pitch = pitch; hop({ h: h, to: hopTo(h) }); var v = norm({ x: ship.vx, y: ship.vy, z: ship.vz }); return { yaw: +ship.yaw.toFixed(3), pitch: +ship.pitch.toFixed(3), v: [+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(3)], f: noseDir() }; }, comet: function (miss) { wanderNext = 0; stepWanderers(0); var c = wanderers[wanderers.length - 1]; if (c && miss != null) { var f0 = forward(ship.yaw, ship.pitch), off = norm(cross(c.d, f0)); c.d = norm(cross(off, f0)); c.x = ship.x + f0.x * 0 - c.d.x * c.v * 1.5 + off.x * miss; c.y = ship.y - c.d.y * c.v * 1.5 + off.y * miss; c.z = ship.z - c.d.z * c.v * 1.5 + off.z * miss; } return wanderers.length; }, say: say, clusters: function () { return CHUNKS.map(function (c, i) { return chunkName(i); }); }, solClear: function () { var S = solSetup(); if (!S) return 'no sol'; var inside = bodies.filter(function (b) { return dist(b, S) < 1700; }).map(function (b) { return b.path; }); return Math.round(Math.sqrt((S.x - ship.x) * (S.x - ship.x) + (S.y - ship.y) * (S.y - ship.y) + (S.z - ship.z) * (S.z - ship.z))) + ' away, inside: ' + (inside.length ? inside.slice(0, 8).join(' ') : 'nothing'); }, marks: function () { if (!surf || !surf.P) return 'none'; var P = surf.P, lm = P.lmGL, pt = surf.patch; return (P.m3 ? P.m3.length : 0) + ' landmarks (' + (lm ? lm.n / 3 : 0) + ' tris), patch ' + (pt ? pt.gnd.n / 3 + ' ground tris, ' + (pt.things ? pt.things.n / 3 : 0) + ' thing tris, ' + pt.life.length + ' life' : 'none') + (surf.pjob ? ', building ' + surf.pjob.phase : ''); }, goto: function (la, lo, h, back) { if (!surf) return 'not on a planet'; var d = ll2v(la, lo), b = ll2v(la - (back || 0.3), lo); surf.p = vscale(b, plGround(surf.P, b) + h); surf.h = vnorm(vadd(d, b, -vdot(d, b))); surf.pitch = -0.25; surf.v = 0; return 'ok'; }, who: function () { return about.map(function (a) { return a.h.key + ' ' + Math.round(dist(a, ship)) + ' ' + (a.hop ? a.hop.b.path + (a.hop.at ? ' (there)' : ' (flying)') : '-'); }); }, tvs: function () { return travelsHere().map(function (tv) { return tv.id + ' ' + tv.stops.join(' > '); }); }, sky: function () { return [meteors.length, flares.length, comets.length]; }, planet: function () { return surf && surf.gl && { alt: Math.round(vlen(surf.p) - PL_R), v: Math.round(surf.v), pitch: +surf.pitch.toFixed(2), feats: surf.P.feats.map(function (f) { return f.kind + ':' + f.s.text.slice(0, 18); }), bio: surf.P.bio.id + '+' + surf.P.bio.second + ' ' + surf.P.bio.k.toFixed(2), chans: surf.P.chans.map(function (c) { return c.c.name + (c.threads.some(function (th) { return th.island; }) ? ' (island)' : ''); }), rel: surf.P.rel.map(function (r) { return r.b.name + ' ' + r.s.toFixed(2); }), crit: surf.P.w.crit.map(function (c) { return c.name + ':' + c.style; }), over: surf.over && surf.over.c.name, hits: surf.hits.length, weather: surf.P.w.weather, day: surf.P.w.day }; }, setPlanet: function (o) { for (var k in o) surf[k] = o[k]; }, plGo: function (alt, pitch) { var ft = surf.P.feats[0]; var d = vnorm(vadd(ft.d, tangents(ft.d).e1, 0.25)); surf.p = vscale(d, PL_R + Math.max(plHeight(surf.P, d), PL_SEA) + alt); surf.h = vnorm(vadd(ft.d, d, -vdot(ft.d, d))); surf.pitch = pitch; surf.t = 5; }, plReady: function () { return plReady(); }, state: state, ship: ship, byPath: byPath, flyTo: flyTo, eat: eat, collapse: collapse, save: save, build: build, q: function () { return Q; }, ghosts: function () { return ghostList(); }, mine: function () { return mine; }, keepTrail: keepTrail, wilds: function () { return wilds; }, eaten: function () { return eaten; }, wormholes: function () { return HOLES_W; }, warp: function () { return warp; }, setMove: function (id, s) { var m = MOVES.filter(function (x) { return x.id === id; })[0]; moveShift += s - moveAt(m); }, stypes: function () { return bodies.filter(function (b) { return b.kind === 'core'; }).map(function (b) { return [b.path, b.stype]; }); }, moves: function () { return MOVES.map(function (m) { return [m.id, Math.round(moveAt(m) * 10) / 10]; }); }, travels: function () { return travelsHere().map(function (tv) { var a = travelAt(tv); return [tv.id, a.live, a.at, Math.round(tv.sx), Math.round(tv.sy)]; }); }, openTravel: function (id) { openTravel(TRAVELS.filter(function (tv) { return tv.id === id; })[0]); }, surf: function () { return surf && { name: surf.b.chan.name, t: Math.round(surf.t * 10) / 10, x: Math.round(surf.x), z: Math.round(surf.z), yaw: surf.yaw, alt: surf.alt, weather: surf.w.weather, day: surf.w.day, moons: surf.w.moons, shapes: surf.w.shapes.map(function (s) { return s.kind; }), crit: surf.w.crit.map(function (c) { return c.style; }), hatch: surf.w.hatch.map(function (h) { return h.kind; }), hits: (surf.hits || []).length }; }, surfHits: function () { return (surf.hits || []).map(function (h) { return [Math.round(h.x), Math.round(h.y), h.o.who]; }); }, surfRead: function () { return surf && surf.read; }, setSurf: function (o) { for (var k in o) surf[k] = o[k]; }, tap: tapAt, chan: function (k) { return chanBodies[k]; }, chans: function () { return CHANNELS.map(function (c) { var b = chanBodies[c.path + '#' + c.name]; return b && [b.path, Math.round(b.R), b.orbit && Math.round(b.orbit.r), b.cool]; }); }, contactsAt: function () { return PEOPLE.filter(function (pp) { return isContact(pp[0]); }).map(function (pp) { var a = contactAt(pp); return [pp[0], a, a && coordsOf(a)]; }); }, people: function () { return PEOPLE.map(function (pp) { return [pp[0], pp.spot, isContact(pp[0])]; }); }, coords: function () { return coordsText(ship); }, parseCoords: parseCoords, heading: function () { return [heading(), ahead()]; }, centre: function (f) { return centres[f]; }, leadTest: function (k, id) { var a = about.filter(function (x) { return x.h.key === k; })[0], st = talkOf(a.h); st.task = id; a.follow = 600; a.x = ship.x + 30; a.y = ship.y; a.z = ship.z + 30; a.lead = leadTo(a, a.h.n[id].task); return a.lead && a.lead.b.path; }, leadAt: function (k) { var a = about.filter(function (x) { return x.h.key === k; })[0]; return a && [Math.round(dist(a, ship)), a.lead && a.lead.wait, a.lead && a.lead.at]; }, deep: function () { return deep && { zone: deep.zone, r: Math.sqrt(deep.p.x * deep.p.x + deep.p.y * deep.p.y + deep.p.z * deep.p.z), tide: deep.tide, back: deep.back }; }, setDeep: function (o) { for (var k in o) deep[k] = o[k]; }, rings: function () { return bodies.filter(function (b) { return b.hole; }).map(function (b) { return [b.path, b.ring && b.ring.hue]; }); }, setT: function (v) { T = v; }, fallAt: function (s) { if (eaten) eaten.t = s; }, glOk: function () { return bhReady(); }, orbits: function () { return bodies.filter(function (b) { return b.orbit; }).map(function (b) { return [b.path, b.orbit.kind, +b.orbit.e.toFixed(2)]; }); }, lenses: function () { return L.map(function (l) { return [l.b.path, Math.round(Math.sqrt(l.e2))]; }); }, route: function () { return tvFollow && [tvFollow.tv.id, tvFollow.i, tvFollow.here]; }, follow: function (id) { openTravel(TRAVELS.filter(function (tv) { return tv.id === id; })[0]); $('t-follow').click(); }, travelOpen: function () { return tvOpen && tvOpen.id; }, tracks: function () { return tracks.map(function (tr) { return [tr.f.name, !!tr.el && !tr.el.paused, Math.round(tr.g.gain.value * 1000) / 1000]; }); }, putFiles: putFiles, audio: function () { return AC && { state: AC.state, voices: voices.map(function (v) { return [v.src && v.src.path, Math.round(v.o1.frequency.value), Math.round(v.out.gain.value * 1000) / 1000]; }) }; }, helpers: function () { return about; }, meet: meet, talks: function () { return talks; }, choose: function (k, to) { var a = about.filter(function (x) { return x.h.key === k; })[0] || met; choose(a, metNode, to); } };
+  // (tests: a body by its path, and docking at it)
+  if (window.universe) {
+    window.universe.body = function (path) { var b = byPath[path]; return b ? { x: b.x, y: b.y, z: b.z, R: b.R, kind: b.kind, moon: !!b.moon, parent: b.parent && b.parent.path, kids: b.kids.map(function (k) { return k.path; }), rooms: (b.chans || []).map(function (c) { return c.name; }), seen: b.seen, sr: b.sr } : null; };
+    window.universe.dock = function (path) { var b = byPath[path]; if (!b) return 'no such'; land(b); return 'ok'; };
+  }
 })();
