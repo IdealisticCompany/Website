@@ -1339,6 +1339,21 @@
 
   const arrivedAt = location.href;
 
+  // back from sheer.wtf (?to=/music/jazz): the channel's name already written, so what you write goes there
+  const toParam = /[?&]to=(%2F[^&#]{1,160}|\/[^&#]{1,160})/.exec(location.search);
+  if (toParam) {
+    const to = decodeURIComponent(toParam[1]).toLowerCase();
+    if (/^(\/[a-z0-9-]{1,40}){1,6}$/.test(to)) {
+      sharedNow = to + ' ';
+      try {
+        sessionStorage.setItem('doremi-shared', sharedNow);
+      } catch (error) {
+        // kept for this page only
+      }
+    }
+    history.replaceState(null, '', location.pathname + location.search.replace(/[?&]to=[^&#]*/, '').replace(/^&/, '?') + location.hash);
+  }
+
   if (keepShared(new URLSearchParams(location.search))) {
     // what was shared isn't kept in the address
     const left = new URLSearchParams(location.search);
@@ -3117,11 +3132,69 @@
       seats.appendChild(b);
     });
     bar.appendChild(seats);
+    // a channel that's a path: a way across to sheer.wtf, told as a spoiler only
+    if (/^\//.test(now)) {
+      const across = ctlButton('\u2726', 'plain across', function (b) {
+        sure(b, {title: 'See ' + now + ' from sheer.wtf?', text: 'A spoiler of what we\'re making next. It\'s not out yet.', yes: 'Take a look'}, function () {
+          crossTo('/try/?at=' + encodeURIComponent(now));
+        });
+      });
+      across.title = now + ', seen from sheer.wtf';
+      across.setAttribute('aria-label', across.title);
+      bar.appendChild(across);
+    }
     bar.appendChild(ctlButton('Mute', 'plain', function (b) {
       sure(b, {title: 'Mute ' + chName(now) + '?', text: 'Its messages stop coming, nearby ones too, and you\'re out of it. Muting it again lets them come.', yes: 'Mute'}, function () {
         ctlSend('Imute #' + now);
       });
     }));
+  }
+
+  // crossing to sheer.wtf: the page goes dark and stars rush past, then it's there (a fade, if motion's turned down)
+  function crossTo(url) {
+    const cv = document.createElement('canvas');
+    cv.setAttribute('aria-hidden', 'true');
+    cv.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;z-index:950;pointer-events:none';
+    document.body.appendChild(cv);
+    const w = innerWidth;
+    const h = innerHeight;
+    const dp = window.devicePixelRatio || 1;
+    cv.width = Math.round(w * dp);
+    cv.height = Math.round(h * dp);
+    const c = cv.getContext('2d');
+    const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const stars = [];
+    for (let i = 0; i < 220; i++) {
+      stars.push({a: Math.random() * 6.283, r: Math.random(), s: 0.4 + Math.random()});
+    }
+    const t0 = performance.now();
+    const dur = calm ? 400 : 1200;
+    (function frame() {
+      const u = Math.min(1, (performance.now() - t0) / dur);
+      const k = u * u;
+      const R = Math.sqrt(w * w + h * h) / 2;
+      c.setTransform(dp, 0, 0, dp, 0, 0);
+      c.clearRect(0, 0, w, h);
+      c.fillStyle = 'rgba(3,4,10,' + Math.min(1, u * 1.5) + ')';
+      c.fillRect(0, 0, w, h);
+      if (!calm) {
+        stars.forEach(function (s) {
+          const d0 = (s.r * 0.9 + k * s.s * 1.6) % 1.4 * R;
+          const d1 = d0 + (6 + k * 170) * s.s;
+          c.strokeStyle = 'rgba(200,220,255,' + (0.2 + 0.7 * k) * Math.min(1, u * 3) + ')';
+          c.lineWidth = 1 + k;
+          c.beginPath();
+          c.moveTo(w / 2 + Math.cos(s.a) * d0, h / 2 + Math.sin(s.a) * d0);
+          c.lineTo(w / 2 + Math.cos(s.a) * d1, h / 2 + Math.sin(s.a) * d1);
+          c.stroke();
+        });
+      }
+      if (u < 1) {
+        requestAnimationFrame(frame);
+      } else {
+        location.href = url;
+      }
+    })();
   }
 
   // channels: yours (who sits where in each), and the ones that reached you, to join
