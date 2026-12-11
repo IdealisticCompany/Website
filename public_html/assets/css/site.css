@@ -1055,6 +1055,9 @@ html[data-perk] .credits li[data-track]:hover cite { text-decoration: underline;
 .radio-mini { margin: 0 0 8px; padding: 6px; border-radius: 16px; background: #dbdbdb; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }
 .radio-mini[hidden] { display: none; }
 .radio-mini-row { display: flex; align-items: center; }
+/* the radio's own loudness, not the device's */
+.radio-level-row { display: block; margin: 10px 4px 4px; }
+.radio-level { display: block; width: 100%; margin: 6px 0 0; }
 .radio-pick { display: flex; flex: 1 1 auto; align-items: center; min-width: 0; margin: 0; padding: 0; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; background: transparent; }
 .radio-chip { flex: none; width: 40px; height: 40px; margin-right: 10px; border-radius: 11px; color: #ffffff; font-size: 11px; font-weight: 800; line-height: 40px; text-align: center; background: #6e6e73; }
 .radio-chip svg { display: block; width: 22px; height: 22px; margin: 9px auto; }

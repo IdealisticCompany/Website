@@ -374,12 +374,84 @@
   }
 
   // ---------- playing ----------
+  // how loud the radio is, its own and not the device's, kept in this browser. some phones (iphones) won't let a page
+  // set an audio's volume: there it goes through the audio graph instead, once it's turned down
+  var level = 1, fadeK = 1, gainNode = null, fixedVolume = null;
+
+  try {
+    level = parseFloat(localStorage.getItem('radio-level'));
+  } catch (error) {}
+  if (!(level >= 0 && level <= 1)) {
+    level = 1;
+  }
+
+  function loud(k) {
+    var a = player(), c, source;
+
+    if (fixedVolume === null) {
+      try {
+        a.volume = 0.5;
+      } catch (error) {}
+      fixedVolume = a.volume === 1;
+    }
+    if (!fixedVolume) {
+      a.volume = Math.max(0, Math.min(1, k));
+      return;
+    }
+    if (!gainNode && k < 1) {
+      c = wake();
+      if (c && c.createMediaElementSource && c.createGain) {
+        try {
+          source = c.createMediaElementSource(a);
+          gainNode = c.createGain();
+          source.connect(gainNode);
+          gainNode.connect(c.destination);
+        } catch (error) {
+          gainNode = null;
+        }
+      }
+    }
+    if (gainNode) {
+      gainNode.gain.value = Math.max(0, Math.min(1, k));
+    }
+  }
+
+  function levelShown() {
+    var inputs = document.querySelectorAll ? document.querySelectorAll('.radio-level') : [], i;
+
+    for (i = 0; i < inputs.length; i++) {
+      inputs[i].value = Math.round(level * 100);
+    }
+  }
+
+  function setLevel(value) {
+    level = Math.max(0, Math.min(1, value));
+    try {
+      localStorage.setItem('radio-level', String(level));
+    } catch (error) {}
+    loud(level * fadeK);
+    levelShown();
+  }
+
+  function levelMoved(event) {
+    var target = event.target || event.srcElement;
+
+    if (target && target.className && (' ' + target.className + ' ').indexOf(' radio-level ') >= 0) {
+      setLevel(parseFloat(target.value) / 100);
+    }
+  }
+
   function player() {
     if (audio) {
       return audio;
     }
     audio = document.createElement('audio');
     audio.preload = 'auto';
+    // our songs allow it: so the audio graph can turn them down where a page can't set the volume
+    audio.crossOrigin = 'anonymous';
+    if (level < 1) {
+      loud(level);
+    }
     audio.addEventListener('loadedmetadata', function () {
       if (startAt > 1 && Math.abs(audio.currentTime - startAt) > 2) {
         try {
@@ -489,11 +561,13 @@
     live(true);
     if (byHand) {
       notes(tuned);
-      player().volume = 0.3;
+      fadeK = 0.3;
+      loud(level * fadeK);
       clearInterval(fading);
       fading = setInterval(function () {
-        audio.volume = Math.min(1, audio.volume + 0.1);
-        if (audio.volume >= 1) {
+        fadeK = Math.min(1, fadeK + 0.1);
+        loud(level * fadeK);
+        if (fadeK >= 1) {
           clearInterval(fading);
         }
       }, 120);
@@ -926,6 +1000,7 @@
 
     page = $('radio');
     mini = $('radio-mini');
+    levelShown();
     if (!mini) {
       root.removeAttribute('data-radio');
     }
@@ -999,9 +1074,18 @@
       return station ? {id: station.id, name: station.name, freq: station.freq, line: station.line,
         title: spot && spot.gap <= 0 ? spot.track.title : '', artist: spot && spot.gap <= 0 ? spot.track.artist : ''} : null;
     },
-    mount: mount
+    mount: mount,
+    // the radio's loudness, 0 to 1: asked, or set
+    level: function (value) {
+      if (value != null) {
+        setLevel(value);
+      }
+      return level;
+    }
   };
   document.addEventListener('click', pressed);
+  document.addEventListener('input', levelMoved);
+  document.addEventListener('change', levelMoved);
   window.addEventListener('resize', place);
   window.addEventListener('pageshow', resume);
   // the perk came, or went (signed in or out): theirs only with it

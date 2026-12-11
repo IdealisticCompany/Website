@@ -1665,6 +1665,9 @@ html[data-perk] .credits li[data-track]:hover cite {{ text-decoration: underline
 .radio-mini {{ margin: 0 0 8px; padding: 6px; border-radius: 16px; background: #dbdbdb; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }}
 .radio-mini[hidden] {{ display: none; }}
 .radio-mini-row {{ display: flex; align-items: center; }}
+/* the radio's own loudness, not the device's */
+.radio-level-row {{ display: block; margin: 10px 4px 4px; }}
+.radio-level {{ display: block; width: 100%; margin: 6px 0 0; }}
 .radio-pick {{ display: flex; flex: 1 1 auto; align-items: center; min-width: 0; margin: 0; padding: 0; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; background: transparent; }}
 .radio-chip {{ flex: none; width: 40px; height: 40px; margin-right: 10px; border-radius: 11px; color: #ffffff; font-size: 11px; font-weight: 800; line-height: 40px; text-align: center; background: #6e6e73; }}
 .radio-chip svg {{ display: block; width: 22px; height: 22px; margin: 9px auto; }}
@@ -2854,6 +2857,7 @@ def radio_mini(chat=False):
             + round_button("next", "Next station", ' id="radio-next"', "page")
             + round_button("stop", "Turn the radio off", ' id="radio-off" hidden', "page") + '</div>'
             + f'<div class="radio-presets" id="radio-presets" hidden>{presets(True)}'
+            + '<label class="radio-level-row small">Volume <input type="range" class="radio-level" min="0" max="100" step="1" value="100" aria-label="Radio volume"></label>'
             + '<a class="radio-more small" href="/radio/">Open Radio</a></div></div>'
             + ("" if chat else '\n<div class="radio-room"></div>'))
 
@@ -3221,6 +3225,7 @@ tuner = f"""<div class="tuner" id="radio" data-src="{RADIO_SRC}">
 </div>
 <div class="tuner-keys">{round_button("prev", "Previous station", ' id="radio-prev"')}{round_button("play", "Play", ' id="radio-play"', "solid")}{round_button("next", "Next station", ' id="radio-next"')}</div>
 </div>
+<label class="radio-level-row small">Volume <input type="range" class="radio-level" min="0" max="100" step="1" value="100" aria-label="Radio volume"></label>
 </div>"""
 page("/radio/", f"Radio | {BRAND}",
      f"Radio: {RADIO_COUNT} stations of free music, playing live. {RADIO_GENRES}. No ads, no hosts.",
