@@ -3844,7 +3844,10 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
           "understood too, a language model (Gemma 4, with Llama 4 Scout when it's busy, also run by Cloudflare) "
           "writes one line in plain words about what your message means, and it is turned into numbers with it. That "
           "line is never kept, never shown to anyone, and is not an answer to you. We use the embeddings to find people and channels with "
-          "similar interests, keep them in Cloudflare, and never show them to anyone. When your discoveries are close "
+          "similar interests, keep them in Cloudflare, and never show them to anyone. To put the closest channels in "
+          "order, the same model then reads your message as a question and each one's name and latest messages as the "
+          "answer, to see which conversation it belongs in; nothing of that is kept. Messages of people who turned the "
+          "AI off are never read this way, theirs or others'. When your discoveries are close "
           "to someone else's, either of you may be told, now and then, which channel the other is in: never who they "
           "are, at most a couple of times a day, and never while your notifications are paused. Cloudflare’s terms for "
           "Workers AI say that it does not use what we send it to train AI models.",
