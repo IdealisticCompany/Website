@@ -961,8 +961,50 @@
   }
   // passing close: the nearest place within reach, counted once you've gone on from it without docking
   var nearBest = null, nearAcc = 0;
+  // your cluster (the solar system's until you fly to another), kept for doremi.chat's list of the helpers
+  var myChunk = -1, myChunkKey = '';
+  function keepCluster() {
+    var k = chunkHere(ship) || 0, key = k + ':' + famList.length;
+    if (key === myChunkKey) return;
+    myChunk = k; myChunkKey = key;
+    try { localStorage.setItem('sheer-cluster', JSON.stringify({ k: k, name: chunkName(k), fams: famList.filter(function (f) { return CHUNK_OF[f] === k; }), at: Date.now() })); } catch (e) {}
+  }
+  // each 🤖 helper: what it's talking about, where it is (here in your cluster or another), what it's been into lately
+  function helperNow(key) {
+    var at = LIVE && LIVE.helpersAt && LIVE.helpersAt[key], mine = (LIVE && LIVE.helpers || []).filter(function (p) { return p.helpers.indexOf(key) >= 0; })
+      .sort(function (a, b) { return b.at - a.at; });
+    // talking only about what's where it is now
+    var talk = at ? mine.filter(function (p) { return p.path === at.path; })[0] || null : mine[0], lately = [];
+    mine.forEach(function (p) { var r = p.path.split('/')[1]; if (r && lately.indexOf(r) < 0 && lately.length < 3) lately.push(r); });
+    return { path: at ? at.path : talk ? talk.path : '', talk: talk || null, lately: lately };
+  }
+  function renderHelpers() {
+    var box = $('helperList'); if (!box) return;
+    box.textContent = '';
+    keepCluster();
+    var rows = HELPERS.map(function (h) {
+      var n = helperNow(h.key), b = n.path ? bodyAt(n.path) : null, k = b ? chunkHere(b) : -1;
+      return { h: h, n: n, b: b, here: k === myChunk, k: k };
+    }).sort(function (a, b) { return (b.here ? 1 : 0) - (a.here ? 1 : 0); });
+    rows.forEach(function (r) {
+      var row = el('div', 'place helper-row'), sp = el('span');
+      sp.appendChild(dotEl('purple')); sp.appendChild(document.createTextNode('🤖 ' + r.h.name + ' · ' + r.h.who));
+      var line = r.n.talk ? 'talking about ' + (r.n.talk.title || r.n.talk.path) : r.n.path ? 'quiet for now' : 'between places';
+      sp.appendChild(el('span', 'small coord', line));
+      if (r.n.path) sp.appendChild(el('span', 'small coord', r.n.path + (r.here ? ' · your cluster' : r.b ? ' · ' + chunkName(r.k) : '')));
+      if (r.n.lately.length) sp.appendChild(el('span', 'small coord', 'lately: ' + r.n.lately.join(', ')));
+      row.appendChild(sp);
+      if (r.b) {
+        var go = el('button', null, 'go'); go.type = 'button';
+        go.addEventListener('click', function () { var b = bodyAt(r.n.path); if (b) { closeMenus(); flyTo(b); } else say('it moved on'); });
+        row.appendChild(go);
+      }
+      box.appendChild(row);
+    });
+  }
   function nearTick(dt) {
     nearAcc += dt; if (nearAcc < 0.5) return; nearAcc = 0;
+    keepCluster();
     if (ship.landed || eaten) { nearBest = null; return; }
     if (nearBest) {
       var d0 = dist(nearBest.b, ship) - nearBest.b.R;
@@ -6447,7 +6489,7 @@
     });
   }
   function renderPlaces() {
-    renderContacts(); renderTravelled(); loadWaypoints();
+    renderContacts(); renderHelpers(); renderTravelled(); loadWaypoints();
     var box = $('placeList');
     box.textContent = '';
     var home = el('div', 'place sol'), hb = el('button', null, 'go');

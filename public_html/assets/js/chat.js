@@ -860,6 +860,9 @@
     if ((m = /^Imute\s+#(\S+)$/i.exec(t))) {
       return 'Mute ' + chName(m[1]) + ', or let it back';
     }
+    if ((m = /^Ireport\s+(.+)$/i.exec(t))) {
+      return 'Report ' + whoWords(m[1]) + '\'s last message as spam';
+    }
     if ((m = /^Imute\s+(.+?)\s+block$/i.exec(t))) {
       return 'Block ' + whoWords(m[1]) + ', or unblock';
     }
@@ -3307,6 +3310,12 @@
         send('Imute ' + arg + ' block');
       });
     }));
+    // spam: their last message here. a few people doing it hides it, nobody needs to look
+    acts.appendChild(ctlButton('Report spam', 'plain', function (b) {
+      sure(b, {title: 'Report ' + who.seat + '\'s last message?', text: 'As spam. Once a few people report it, it\'s hidden for everyone.', yes: 'Report'}, function () {
+        send('Ireport ' + arg);
+      });
+    }));
     box.appendChild(acts);
   }
 
@@ -3479,6 +3488,74 @@
   }
 
   // contacts: who's asking, who you know (and what they are to you), and someone new by their username
+  // ---------- our 🤖 helpers: what each is talking about, where (your cluster first: the solar system's, or the one
+  // you last flew to in sheer.wtf), and what it's been into lately. the universe's own list says the same ----------
+  const HELPER_NAMES = {plus: ['Plus', 'the collector'], vip: ['Vip', 'the guest'], red: ['Red', 'the explorer'], navy: ['Navy', 'the priority'],
+    pro: ['Pro', 'the thinker'], pink: ['Pink', 'the open heart'], blue: ['Blue', 'the keeper']};
+  let helperFeed = null;
+  let helperAsked = 0;
+  function drawHelpers(into) {
+    if (!helperFeed || Date.now() - helperAsked > 60000) {
+      if (Date.now() - helperAsked > 15000) {
+        helperAsked = Date.now();
+        fetch(api + '/sheer').then(function (r) { return r.json(); }).then(function (d) {
+          helperFeed = d;
+          if (area === 'contacts') {
+            drawArea();
+          }
+        }).catch(function () {});
+      }
+      if (!helperFeed) {
+        return;
+      }
+    }
+    let mine = null;
+    try {
+      mine = JSON.parse(localStorage.getItem('sheer-cluster') || 'null');
+    } catch (error) {
+      mine = null;
+    }
+    const inMine = function (path) {
+      return Boolean(mine && mine.fams && path && mine.fams.indexOf(path.split('/')[1]) >= 0);
+    };
+    const rows = Object.keys(HELPER_NAMES).map(function (key) {
+      const at = helperFeed.helpersAt && helperFeed.helpersAt[key];
+      const talks = (helperFeed.helpers || []).filter(function (p) { return p.helpers.indexOf(key) >= 0; })
+        .sort(function (a, b) { return b.at - a.at; });
+      // talking only about what's where it is now
+      const talk = at ? talks.filter(function (p) { return p.path === at.path; })[0] || null : talks[0] || null;
+      const path = at ? at.path : talk ? talk.path : '';
+      const lately = [];
+      talks.forEach(function (p) {
+        const r = p.path.split('/')[1];
+        if (r && lately.indexOf(r) < 0 && lately.length < 3) {
+          lately.push(r);
+        }
+      });
+      return {key: key, path: path, talk: talk, lately: lately, here: inMine(path)};
+    }).sort(function (a, b) { return (b.here ? 1 : 0) - (a.here ? 1 : 0); });
+    group(into, 'Our helpers' + (mine ? ', ' + (mine.name || 'your cluster') + ' first' : ''), rows.map(function (r) {
+      const n = HELPER_NAMES[r.key];
+      const sub = (r.talk ? 'talking about ' + (r.talk.title || r.talk.path) : r.path ? 'quiet for now' : 'between places') +
+        (r.path ? ' · ' + chName(r.path) + (r.here ? ' · your cluster' : '') : '') +
+        (r.lately.length ? ' · lately: ' + r.lately.join(', ') : '');
+      const acts = [];
+      if (r.path) {
+        // its place written in the box: what you write next goes there (the backend's rules for joining apply)
+        acts.push(ctlButton('Write there', 'soft', function () {
+          openArea('');
+          field.value = r.path + ' ';
+          field.dispatchEvent(new Event('input', {bubbles: true}));
+          field.focus();
+        }));
+        if (sheerKey()) {
+          acts.push(ctlButton('Fly there', 'plain', function () { crossTo('/sheer.wtf/universe/?at=' + encodeURIComponent(r.path)); }));
+        }
+      }
+      return ctlRow('🤖 ' + n[0] + ' · ' + n[1], sub, acts, '', 'purple');
+    }), 'Helpers show here once they\'re talking somewhere.');
+  }
+
   function drawContacts(into) {
     const seatOf = function (q) { return q.seat ? q.seat + (q.channel ? ' ' + q.channel : '') : String(q.handle || '').replace(/^@/, ''); };
     const named = function (q) { return q.seat ? q.seat + (q.channel ? ' in ' + chName(q.channel) : '') : q.handle || 'someone'; };
@@ -3510,6 +3587,7 @@
     if (ctl.asked.length) {
       group(into, 'Waiting for them', ctl.asked.map(function (q) { return ctlRow(named(q), 'you asked to be their contact'); }));
     }
+    drawHelpers(into);
     // someone by their username or number
     const add = make('form', 'ctl-row');
     add.setAttribute('data-no-veil', '');
