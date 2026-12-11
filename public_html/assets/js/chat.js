@@ -1394,10 +1394,14 @@
   const arrivedAt = location.href;
 
   // back from sheer.wtf (?to=/music/jazz): the channel's name already written, so what you write goes there
+  // signed in, you're taken there as the page opens (where you docked counts as found, even without red)
   const toParam = /[?&]to=(%2F[^&#]{1,160}|\/[^&#]{1,160})/.exec(location.search);
+  let arriveTo = '';
   if (toParam) {
     const to = decodeURIComponent(toParam[1]).toLowerCase();
-    if (/^(\/[a-z0-9-]{1,40}){1,6}$/.test(to)) {
+    if (session && /^(\/[a-z0-9][a-z0-9_-]{0,40}){1,8}$/.test(to)) {
+      arriveTo = to;
+    } else if (/^(\/[a-z0-9][a-z0-9_-]{0,40}){1,8}$/.test(to)) {
       sharedNow = to + ' ';
       try {
         sessionStorage.setItem('doremi-shared', sharedNow);
@@ -3567,6 +3571,10 @@
         ctl.name.shown, function (on) {
           post('/web/name', {inbox: session.inbox, token: session.token, hide: !on}).then(fetchCtl);
         }),
+      // where you fly in sheer.wtf changing your discovery (the default), or only listed
+      ctlSwitch('Travelling in sheer.wtf changes your discovery', ctl.travel !== false, function (on) {
+        post('/web/travelshape', {inbox: session.inbox, token: session.token, off: !on}).then(fetchCtl);
+      }),
       // your dot: hidden, others' are hidden from you too (grey, no email yet, shows anyway)
       ctlSwitch('Show when you\'re here, and see when others are', !ctl.dot.hidden, function (on) {
         post('/web/dot', {inbox: session.inbox, token: session.token, hide: !on}).then(fetchCtl);
@@ -3690,6 +3698,15 @@
     signedView(true);
     who.textContent = session.email ? 'signed in as ' + session.email : 'signed in, no email yet';
     connect();
+    // from sheer.wtf: the place you docked at, yours on the account (once, if the universe hadn't told it yet), then
+    // into its channel
+    if (arriveTo) {
+      const go = arriveTo;
+      arriveTo = '';
+      post('/web/travel', {inbox: session.inbox, token: session.token, places: [{path: go.slice(1), kind: 'dock', at: Date.now()}]})
+        .catch(function () {})
+        .then(function () { ctlSend(go); });
+    }
     // the conversation so far, in one request (the socket brings the rest)
     post('/web/history', {inbox: session.inbox, token: session.token, after: last}).then(function (r) {
       if (r.status === 401) {

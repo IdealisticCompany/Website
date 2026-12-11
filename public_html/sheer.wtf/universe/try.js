@@ -923,7 +923,7 @@
   function mePost(path, body) {
     var s = meNow(); if (!s || !LIVE_ON) return Promise.resolve(null);
     body = body || {}; body.inbox = s.inbox; body.token = s.token;
-    return fetch(LIVE_API + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+    return fetch(LIVE_API + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), keepalive: true })
       .then(function (r) { return r.status === 200 ? r.json() : null; }).catch(function () { return null; });
   }
   function dotEl(colour) {
@@ -998,6 +998,7 @@
     var last = travels[0], back = el('button', 'solid', 'to doremi.chat, in /' + last.path); back.type = 'button';
     back.addEventListener('click', function () {
       try { localStorage.setItem(MY_CHAN, '/' + last.path); } catch (e) {}
+      clearTimeout(travelTimer); travelSend();
       warpOut('#dbdbdb', function () { location.href = '/?to=' + encodeURIComponent('/' + last.path); });
     });
     box.appendChild(back);
@@ -1047,10 +1048,13 @@
         // the helpers come as "🤖 Plus": theirs, drawn as theirs
         c.lines = (d.messages || []).map(function (m) { var hk = /^🤖 /.test(m.who) ? m.who.slice(3).toLowerCase() : null; return [hk && HELPER_KEYS.indexOf(hk) >= 0 ? hk : m.who, m.text, -1, m.at || 0]; });
         c.people = []; c.lines.forEach(function (l) { if (c.people.indexOf(l[0]) < 0) c.people.push(l[0]); });
-        // signed in: who's around, as dots
+        // signed in: each writer by their username (the public sees seats), and who's around, as dots
         return meNow() ? mePost('/web/roomdots', { path: c.path }).then(function (r) {
-          var dots = r && r.dots || {};
+          var dots = r && r.dots || {}, byAt = {};
           Object.keys(dots).forEach(function (k) { ROOM_DOTS[k] = dots[k]; });
+          (r && r.names || []).forEach(function (n) { byAt[n.at] = n.who; });
+          c.lines.forEach(function (l) { if (HELPER_KEYS.indexOf(l[0]) < 0 && byAt[l[3]]) l[0] = byAt[l[3]]; });
+          c.people = []; c.lines.forEach(function (l) { if (c.people.indexOf(l[0]) < 0) c.people.push(l[0]); });
         }) : null;
       }).catch(function () {}).then(function () { if (--left === 0 && then) then(); });
     });
@@ -6249,6 +6253,8 @@
     if (!open) return;
     var to = '/' + open.path.split('#')[0];
     try { localStorage.setItem(MY_CHAN, to); } catch (e) {}
+    // where you docked, on your account before you go (doremi.chat takes you in by it)
+    travelled(to.slice(1), 'dock'); clearTimeout(travelTimer); travelSend();
     warpOut('#dbdbdb', function () { location.href = '/?to=' + encodeURIComponent(to); });
   });
   // replying is how you move into a channel: doremi.chat opens with where it's at already written
@@ -6256,6 +6262,7 @@
     if (!tvOpen) return;
     var at = travelAt(tvOpen), to = '/' + tvOpen.stops[Math.max(0, Math.min(tvOpen.stops.length - 1, at.at || 0))];
     try { localStorage.setItem(MY_CHAN, to); } catch (e) {}
+    travelled(to.slice(1), 'dock'); clearTimeout(travelTimer); travelSend();
     warpOut('#dbdbdb', function () { location.href = '/?to=' + encodeURIComponent(to); });
   });
 

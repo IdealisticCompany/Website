@@ -456,8 +456,9 @@ DOREMI_PRIVACY_LINES = [
           "and the 🤖 helpers read a quiet channel's latest messages to answer you there. Ibot off keeps yours from both.")),
     ('<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
      "Open channels can be read on another site of ours.",
-     hint("An open channel's recent messages may show there, each under its writer's plan (or free) and their "
-          "username with its letters shuffled: never your name, number or email. Messages between contacts never show.")),
+     hint("An open channel's recent messages may show there, each under its writer's seat (do, re…): signed in, "
+          "people see the username instead, unless you turned yours off. Never your name, number or email. Messages "
+          "between contacts never show.")),
     ('<path d="M12 4v10M8 10l4 4 4-4"/><path d="M5 19h14"/>',
      "Your account: a copy of what you pick, or delete it all.",
      hint("Signed in here, Your account downloads a file with what you tick: your account, discoveries, devices, and "
@@ -2525,7 +2526,7 @@ def footer(scripts=(), current="", path="", end="") -> str:
 <div class="card">
 <nav class="foot-links" aria-label="More"><ul class="foot-list">{links(FOOT_NAV)}</ul><ul class="foot-list">{links(LEGAL_NAV)}</ul></nav>
 <p>&copy; {YEAR} {e(COMPANY)}, a private limited company registered in Estonia under registry code {REGISTRY_CODE}, {e(ADDRESS)}. All rights reserved.</p>
-<p>{BRAND} is a trademark of {e(COMPANY)}, registered with the European Union Intellectual Property Office under no. {TRADEMARK_NUMBER}.</p>
+<p>{BRAND} is a trademark of {e(COMPANY)}, registered with the European Union Intellectual Property Office under no. {TRADEMARK_NUMBER}. Other companies' names, logos and looks belong to them; we are not affiliated with them.</p>
 <p>In tribute to <a href="/vagdedes/">our creator</a>: <a href="https://vagdedes.com"{NOOPENER}>Spartan AntiCheat</a>.</p>
 <p>This website takes each device's own look, installs as an app, and works back to Internet Explorer 11: <a href="/about/#website">how</a>.</p>
 </div>
@@ -3180,7 +3181,7 @@ def rent_page(domain):
 {label("Then")}
 <p class="muted">Renting opens soon. Once a name is yours, you pick where it leads, on <a href="/account/">your account page</a> or with <code>Iname</code> in doremi.chat, and change it whenever you like: we check it each time.</p>
 {label("Rules")}
-<p class="muted">Names of brands, official bodies and ours aren't for rent, nor ones made to look like a sign-in. A name that misleads or harms anyone is taken down.</p>
+<p class="muted">Names of brands, official bodies and ours aren't for rent, nor ones made to look like a sign-in, nor well-known people's full names. A name may not point at, mock or pass for a real person: one that does, or misleads or harms anyone, is taken down, without a refund. Who rents a name is known to us only, never shown.</p>
 <p class="muted">See a name on {e(domain)} misused? <a href="/idealistic.help/?subject={quote("Report a name on " + domain)}">Report it</a>: we look at every report within 24 hours.</p>"""
     more = cards([f"""<span class="title"><a href="/shop/{e(d)}/">{e(d)}</a></span>
 <p class="muted small">{EXAMPLE_NAME}.{e(d)}</p>
@@ -3792,6 +3793,14 @@ legal("terms_of_use", "/legal/terms_of_use/", "Terms of Use",
           "WhatsApp, Telegram, Messenger, Instagram and Discord are run by other companies, and their own terms apply "
           "when you use them. We are not affiliated with them. If one of them limits or ends our access, doremi.chat "
           "may stop working there, and you can connect another app by sending it your email address.",
+          "Other companies' names, logos and the looks of their systems (Apple, Microsoft, Google, Sony, Samsung, LG "
+          "and others) belong to them. We are not affiliated with them: our pages take their look only so they feel "
+          "at home on your device.",
+      ]),
+       ("names", "Names you rent", [
+          "A name on one of our domains is yours to use while you pay for it. It may not point at, mock or pass for a "
+          "real person, nor use a well-known person's full name, a brand's or an official body's. A name that does, or "
+          "that misleads or harms anyone, is taken down without a refund. Who rents a name is known to us only.",
       ]),
        ("changes", "Changes and availability", [
           "doremi.chat is new, and we keep improving it, so features may be added, changed or removed. If a change "
@@ -3894,6 +3903,10 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
              "<strong>To let people you share a channel with ask AI about your messages there</strong>, and the "
              "\U0001F916 helpers answer you in a quiet channel: our legitimate interest in offering these features, which "
              "you can turn off with <code>Ibot off</code> at any time.",
+             "<strong>To match you by where you travel in sheer.wtf</strong> (the places you dock at or fly close "
+             "past change your discovery, as messages do), and <strong>to show your username and your dot</strong> to "
+             "the people in your channels: our legitimate interest in helping people meet. Turn each off in settings: "
+             "travel then still lists where you've been, without changing your discovery.",
              "<strong>To keep doremi.chat and our websites safe</strong>, stop abuse and handle reports: our legitimate "
              "interest, and our duties under the EU Digital Services Act.",
              "<strong>To find and fix what goes wrong</strong>, and to look back at what happened when something did: "
@@ -3956,13 +3969,19 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
           "people whose interests are close to it. Removing idealistic.chat from the group stops all of this.",
       ]),
        ("who-sees-it", "Who can see your data", [
-          "<strong>Other people:</strong> the people in a channel see what you post there, but not your phone "
-          "number, username or email address. Once you and someone add each other as contacts, you both see each "
-          "other’s username, or phone number on WhatsApp, so add only people you trust. We never show your email "
-          "address to anyone.",
-          "<strong>Visitors to another website of ours:</strong> anyone there can read the recent messages of an "
-          "open channel, each shown under its writer's plan (or free) and their username with its letters shuffled, "
-          "never your name, phone number or email address. Messages between contacts never show there.",
+          "<strong>Other people:</strong> the people in a channel see what you post there, under your username, "
+          "or only your seat (do, re…) if you turn that off (<code>Iprofile name off</code>, or the switch in "
+          "settings). They never see your phone number or email address. Once you and someone add each other as "
+          "contacts, you both see each other’s username, or phone number on WhatsApp, so add only people you trust. "
+          "We never show your email address to anyone.",
+          "<strong>Your dot:</strong> the people in your channels and your contacts see a dot by your name: green "
+          "while you're here, blue while you fly in sheer.wtf, yellow within a day, red after that, orange while "
+          "paused, grey without an email. We keep only when you were last here, and where, for it. Hide it in "
+          "settings, and then you don't see others' either.",
+          "<strong>Visitors to sheer.wtf:</strong> anyone there can read the recent messages of an open channel, "
+          "each shown under its writer's seat (do, re…). Signed in, people see the usernames there as in the "
+          "channel, unless the writer turned theirs off. Never your name, phone number or email address. Messages "
+          "between contacts never show there.",
           "<strong>Service providers</strong> who process data for us, under contracts that protect it. doremi.chat "
           "runs on Cloudflare, and your account, messages, embeddings and photos are stored and processed there. "
           "Apart from Cloudflare, only these receive anything:",
@@ -4014,8 +4033,9 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
              '<strong>Delete</strong> it: on the <a href="/account/">Your account</a> page, or see <a href="/legal/user_data_deletion/">Data deletion</a>.',
              "<strong>Correct</strong> it: change your email by sending your current one, a space and the new "
              "one, or ask us.",
-             "<strong>Object:</strong> turn off AI use of your messages with <code>Ibot off</code>, or object to anything we do based on "
-             "our legitimate interest.",
+             "<strong>Object:</strong> turn off AI use of your messages with <code>Ibot off</code>; your username, "
+             "your dot and travel changing your discovery in settings; or object to anything we do based on our "
+             "legitimate interest.",
              "<strong>Withdraw your consent:</strong> delete your account, on the <a href=\"/account/\">Your account</a> page. This does not affect what we did "
              "before.",
              "<strong>Restrict</strong> how we use your data, or <strong>move</strong> it elsewhere: email us."),
@@ -4080,7 +4100,7 @@ def about_cards():
         return "".join(f'<li><a href="{e(href)}">{e(text)}</a></li>' for key, text, href in items)
     lists = f'<nav class="foot-links" aria-label="More"><ul class="foot-list">{links(FOOT_NAV)}</ul><ul class="foot-list">{links(LEGAL_NAV)}</ul></nav>'
     words = (f"<p>&copy; {YEAR} {e(COMPANY)}, a private limited company registered in Estonia under registry code {REGISTRY_CODE}, {e(ADDRESS)}. All rights reserved.</p>\n"
-             f"<p>{BRAND} is a trademark of {e(COMPANY)}, registered with the European Union Intellectual Property Office under no. {TRADEMARK_NUMBER}.</p>\n"
+             f"<p>{BRAND} is a trademark of {e(COMPANY)}, registered with the European Union Intellectual Property Office under no. {TRADEMARK_NUMBER}. Other companies' names, logos and looks belong to them; we are not affiliated with them.</p>\n"
              f'<p>In tribute to <a href="/vagdedes/">our creator</a>: <a href="https://vagdedes.com"{NOOPENER}>Spartan AntiCheat</a>.</p>')
     return f'<section class="section"><div class="about-app">{cards([lists, words], 420, "raised")}</div></section>'
 
