@@ -54,10 +54,10 @@ NAV = [
     ("shop", "Shop", "/idealistic.shop/"),
     ("news", "News", "/idealistic.news/"),
     ("faq", "Help", "/idealistic.help/"),
+    ("app", "idealistic.app", "/idealistic.app/"),
     ("ai", "AI", "/idealistic.ai/"),
     ("radio", "Radio", "/radio/"),
     ("click", "Click", "/idealistic.click/"),
-    ("app", "idealistic.app", "/idealistic.app/"),
 ]
 # not in the row at the top: news is above every page's footer (the latest three), click is its icon, here and there
 # on every page, and help is a small icon between the bell and your account
@@ -78,6 +78,13 @@ MAINTENANCE = {"all": False, "doremi.chat": False, "idealistic.chat": False, "sh
 PRODUCT_PATHS = {"doremi.chat": ("/", "/doremi.chat/", "/account/"), "idealistic.chat": ("/idealistic.chat/",), "sheer.wtf": ("/sheer.wtf/",)}
 # our products first, then the rest by name
 PRODUCTS = ["doremi.chat", "idealistic.chat"] + COMING_SOON
+# what we make, in one line (home, under its welcome): the about page's words
+MADE_LINE = f"{BRAND} is made by {COMPANY}. We make doremi.chat, idealistic.chat and sheer.wtf (coming soon)."
+# what's open now and what's soon, said the same on home, help, news and club: the chat on the web is open and free,
+# the apps (LIVE_APPS is empty), the plans (CHECKOUT is empty) and renting names aren't yet
+NOW_LINE = "Free on the web now. In your apps soon."
+PLANS_SOON = "Plans open soon."
+START_FREE = "Start free now."
 # domains we own and rent names on (Shop): each name is a subdomain, a directory and, if wanted, an email address
 # (alice.needs.mom, needs.mom/alice, alice@needs.mom). each has its page, /shop/<domain>/
 RENTALS = ["needs.mom", "dms.exposed", "cringe.rip", "argument.win"]
@@ -215,10 +222,10 @@ NEWS = [
       "Renting one starts with an email to us with your name in it. We check it and confirm by email, with how to pay. "
       "Once it's yours, it shows on your account page, under Your names.",
       "We will announce the launch date here soon."]),
-    ("doremi-chat-launching-soon", "2026-11-26", "doremi.chat is launching soon",
-     "Meet people who share your interests, right in the messaging apps you already use. The launch date comes soon.",
-     ["doremi.chat is our next product, and it is almost ready. It helps you meet people who share your interests, "
-      "without a new app to install: it works in WhatsApp, Telegram, Messenger, Instagram and Discord, and on the web at doremi.chat.",
+    ("doremi-chat-launching-soon", "2026-11-26", "doremi.chat: free on the web now, in your apps soon",
+     f"Meet people who share your interests. {NOW_LINE}",
+     ["doremi.chat helps you meet people who share your interests, without a new app to install. It's free on the web "
+      "at doremi.chat now, and soon in WhatsApp, Telegram, Messenger, Instagram and Discord.",
       "You just chat about what you love. doremi.chat finds people and channels who share it: small groups with 5 "
       "seats for everyone, each with its own name, from do to sol (la comes with idealistic.vip, la and si with idealistic.red and idealistic.navy), and you can add the people "
       "you click with as contacts.",
@@ -226,7 +233,7 @@ NEWS = [
       "answers questions about your discoveries, channels and contacts.",
       "Your messages are deleted after 30 days, no one at Idealistic reads your conversations, and you can get a "
       "copy of everything we keep or delete it all with a single message.",
-      "We will announce the launch date here soon.",
+      f"{PLANS_SOON} {START_FREE}",
       Raw("<b>Want one email when it's out in your apps?</b> Leave your email: we send it a link to confirm, and "
           "every email from the list has a link to leave it.<br>" + release_form("news"))]),
     ("warren-buffett-in-our-design", "2026-12-09", "Warren Buffett, in how this website is made",
@@ -274,14 +281,14 @@ MAIL_GLYPH = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" wi
 # (plan, character, pros in green, cons in red, what stays as free in gray)
 PLAN_PRICE = "4.99"
 PLAN_CHARACTERS = [
-    ("plus", "the collector", ["50 saved discoveries", "100 contacts", "Only what you write shapes your discovery"], ["No seat in a full channel", "1 channel at a time"], []),
-    ("vip", "the guest", ["A seat (la) in full channels", "2 channels at once", "Joins the channel a contact is in", "Writes to strangers directly"], ["Only 20 contacts"], ["10 saved discoveries"]),
+    ("plus", "the collector", ["50 saved searches for people", "100 contacts", "Only what you write shapes your discovery"], ["No seat in a full channel", "1 channel at a time"], []),
+    ("vip", "the guest", ["Gets in when a channel is full", "2 channels at once", "Joins the channel a contact is in", "Writes to strangers directly"], ["Only 20 contacts"], ["10 saved searches for people"]),
     ("red", "the explorer", ["4 channels at once", "Seats la and si in full channels", "Joins any channel by its name"],
-     ["Only 10 saved discoveries", "Messages from 60% close"], ["20 contacts"]),
+     ["Only 10 saved searches for people", "How closely messages must match you: 60%"], ["20 contacts"]),
     ("navy", "the priority", ["A seat in every full channel"], ["1 channel at a time"],
-     ["Messages from 80% close", "10 saved discoveries, 20 contacts"]),
+     ["How closely messages must match you: 80%", "10 saved searches for people, 20 contacts"]),
     ("pro", "the thinker", ["100 Ibot questions a day, on your own channels too"], ["No seat in a full channel"], ["Free limits otherwise"]),
-    ("pink", "the open heart", ["More people reach you"], ["Messages from as low as 30% close", "1 channel at a time"], ["Free limits otherwise"]),
+    ("pink", "the open heart", ["More people reach you"], ["How closely messages must match you: 30%", "1 channel at a time"], ["Free limits otherwise"]),
     ("blue", "the keeper", ["Quiet channels stay open 4 weeks", "Only what you write shapes your discovery"], ["No seat in a full channel", "1 channel at a time"], ["Free limits otherwise"]),
 ]
 # how close a message must be is the plan's: 70% or less counts against it (red), 90% or more for it (green), in
@@ -289,58 +296,72 @@ PLAN_CHARACTERS = [
 CHARACTER = {slug: (who, pros, cons, same) for slug, who, pros, cons, same in PLAN_CHARACTERS}
 # seven plans, seven notes: each its own, do to si (FREE has none). only a name: seats in a channel stay as they are
 PLAN_NOTE = {"plus": "do", "vip": "re", "red": "mi", "navy": "fa", "pro": "sol", "pink": "la", "blue": "si"}
+# what people read: a plan by its name (notes are for seats, and a plan called re is too close to the seat re)
+PLAN_NAME = {slug: slug.capitalize() for slug in PLANS}
+# what every plan adds to FREE, said once above the cards: the radio's perk and the longer channel links (worker:
+# INVITE_FOR_PLAN) are any plan's, like the 20 ibot questions on your own channels
+EVERY_PLAN = ["20 Ibot questions a day on your own channels", "Skip songs on Radio", "Channel links work a month, not a week"]
 # the ai, per feature, on every plan: Ibot (the same for all; any plan adds 20 on their own channels, pro 100)
 AI_BOT = "10 Ibot questions a day"
 AI_FULL = "20 Ibot questions a day on your own channels"
-FREE_LIMITS = "10 saved discoveries and 20 contacts, and messages reach you from 70% close"
+FREE_LIMITS = "10 saved searches for people and 20 contacts, and messages that match you 70% or more"
+# the real word for a saved search, said when the pointer is on it
+SAVED_TERM = "Saved discoveries"
+
+
+def saved_term(html):
+    return html.replace("saved searches for people", f'<span title="{SAVED_TERM}">saved searches for people</span>')
 # Stripe Payment Links (Stripe Managed Payments is the merchant of record), 4.99 a month each, they load in the
 # whole window (data-top), never in the panel: Stripe's checkout refuses to load in a frame. none yet for the plans
 # as they are now: their buttons say soon
 CHECKOUT = {}
 HINTS = {
-    "50 saved discoveries": "A discovery is one search for people who share your interests, and the channels it "
+    "50 saved searches for people": "A discovery is one search for people who share your interests, and the channels it "
                             "found. Idiscover save saves it as it is, Idiscover back comes back to that save, Idiscover new starts "
                             "another. Travelling in sheer.wtf changes it too, and each save is a waypoint you can go back "
                             "to there as well. Free accounts save 10.",
     "100 contacts": "People you connect with: Iconnect re in a channel, or Iconnect and their username, and how close (friend, family, work…). You can write to contacts from "
                     "anywhere, and you both see each other's username. Free accounts get 20.",
-    "A seat (la) in full channels": "A channel holds 5 people, named do, re, mi, fa and sol. When all 5 seats are "
-                                    "taken, vip still gets you in, as la, the 6th seat.",
-    "Seats la and si in full channels": "When all 5 seats are taken, red still gets you in, as la or si, the 6th and "
+    "Gets in when a channel is full": "A channel holds 5 people, named do, re, mi, fa and sol. When all 5 seats are "
+                                      "taken, Vip still gets you in, as la, the 6th seat.",
+    "Seats la and si in full channels": "When all 5 seats are taken, Red still gets you in, as la or si, the 6th and "
                                         "7th seats. No channel holds more than 7.",
     "2 channels at once": "Free accounts are in one channel at a time: joining another leaves the one you've been "
-                          "quiet in the longest. vip keeps you in 2, each its own conversation.",
-    "4 channels at once": "red keeps you in 4 channels at once, each its own conversation. Channels you opened count "
+                          "quiet in the longest. Vip keeps you in 2, each its own conversation.",
+    "4 channels at once": "Red keeps you in 4 channels at once, each its own conversation. Channels you opened count "
                           "once someone joins them.",
-    "A seat in every full channel": "When a channel is full, even la and si, navy still gets you in: the member who "
+    "A seat in every full channel": "When a channel is full, even la and si, Navy still gets you in: the member who "
                                     "joined last without a plan gives up their seat for you, and is only told their "
                                     "channel changed.",
     AI_FULL: "Ibot also answers about your own discoveries, channels and contacts, such as \u201cwhich of my channels "
-             "talks most about jazz?\u201d: 20 a day with any plan, then the helper's 10. pro gives 100.",
-    AI_BOT: "Ibot, the AI helper, answers questions about doremi.chat, only to you. Everyone gets 10 a day, whatever "
+             "talks most about jazz?\u201d: 20 a day with any plan, then the 10 everyone gets. Pro gives 100.",
+    AI_BOT: "Ibot, your bot, answers questions about doremi.chat, only to you. Everyone gets 10 a day, whatever "
             "their plan.",
     "100 Ibot questions a day, on your own channels too": "Everyone can ask Ibot 10 questions a day, and every plan 20 "
-                                                    "more that know your own channels. With pro, 100 a day, wherever you ask, also answer "
+                                                    "more that know your own channels. With Pro, 100 a day, wherever you ask, also answer "
                                                     "about your discoveries, channels and contacts, such as \u201cwhich "
                                                     "of my channels fits me best, and why?\u201d.",
     # everyone else joins only the channels their discovery found
-    "Joins any channel by its name": "Everyone else joins only the channels their discovery found. red joins any "
-                                     "channel by its name, like Ijoin /music/jazz, found or not.",
-    "Joins the channel a contact is in": "Everyone else joins only the channels their discovery found. vip also joins "
-                                         "the channel a contact is in: I shows where each one is.",
-    "Writes to strangers directly": "Everyone can write to their contacts alone, with @ and a message. vip also writes "
+    "Joins any channel by its name": "Writing a channel's name, like /music/jazz, takes you to it or opens it. Red "
+                                     "joins any channel by its name, found or not.",
+    "Joins the channel a contact is in": "Vip joins the channel a contact is in: I shows where each one is.",
+    "Writes to strangers directly": "Everyone can write to their contacts alone, with @ and a message. Vip also writes "
                                     "to strangers in a channel you share, @re hi: two messages until they answer, and "
                                     "never to someone who said *nobody.",
     "Only what you write shapes your discovery": "What you write in channels shapes your discovery, so what you find keeps "
                                                 "up with what you talk about. For most plans, what others say there counts "
-                                                "a quarter as much; with plus and blue, only your own words do.",
-    "More people reach you": "pink lets messages from as low as 30% close reach you: more people, more surprises.",
-    "Messages from as low as 30% close": "How close a message must be comes with your plan: 70% for most. At 30%, more "
+                                                "a quarter as much; with Plus and Blue, only your own words do.",
+    "More people reach you": "Pink lets messages from as low as 30% close reach you: more people, more surprises.",
+    "How closely messages must match you: 30%": "How close a message must be comes with your plan: 70% for most. At 30%, more "
                                          "of what reaches you isn't quite you.",
-    "Messages from 60% close": "How close a message must be comes with your plan: 70% for most. At 60%, a few more "
+    "How closely messages must match you: 60%": "How close a message must be comes with your plan: 70% for most. At 60%, a few more "
                                "reach you, a little further from you.",
-    "Messages from 80% close": "navy lets fewer reach you, from 80%: nearer to you.",
-    "Quiet channels stay open 4 weeks": "A channel closes after a week without a message. With blue in it, it stays "
+    "How closely messages must match you: 80%": "Navy lets fewer reach you, from 80%: nearer to you.",
+    # what every plan adds: the radio page's words, and help's
+    "Skip songs on Radio": "With a Club plan or a name on our domains, skip songs, and tap any song on Radio to play it.",
+    "Channel links work a month, not a week": "When a channel opens, its link comes with it: share it anywhere, and "
+                                              "whoever opens it can join. It works for a week, or a month when you have any plan.",
+    "Quiet channels stay open 4 weeks": "A channel closes after a week without a message. With Blue in it, it stays "
                                         "open through four, for everyone in it.",
 }
 VAT_HINT = ("Prices are without VAT or sales tax. Your country's is added at checkout; if you buy for a business, "
@@ -439,7 +460,7 @@ DOREMI_PRIVACY_LINES = [
      "No email? Your account lasts 24 hours.",
      hint("Write anything and you have an account right away, without an email. It's deleted after 24 hours with "
           "everything in it, unless you add your email first. Your account page counts down. Until then it gets "
-          "less: your new channels reach the closest 3, 5 saved discoveries, no contacts, 30 messages an hour, and "
+          "less: your new channels reach the closest 3, 5 saved searches for people, no contacts, 30 messages an hour, and "
           "what you write doesn't change the universe: it doesn't take a helper's place, and a channel of yours "
           "leaves no black hole when it ends. Your email lifts it all at once.")),
     ('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
@@ -455,7 +476,7 @@ DOREMI_PRIVACY_LINES = [
      hint("Ibot only reads messages you posted in channels you share with the person asking, "
           "and the 🤖 helpers read a quiet channel's latest messages to answer you there. Ibot off keeps yours from both.")),
     ('<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
-     "Open channels can be read on another site of ours.",
+     "Open channels can be read on sheer.wtf.",
      hint("An open channel's recent messages may show there, each under its writer's seat (do, re…): signed in, "
           "people see the username instead, unless you turned yours off. Never your name, number or email. Messages "
           "between contacts never show.")),
@@ -471,10 +492,10 @@ DOREMI_PRIVACY_LINES = [
 PROFILE_QUESTION = "What's my profile link?"
 FAQ = [
     (f"What is {BRAND}?",
-     f"{BRAND} is {COMPANY}, a company in Estonia. We make doremi.chat and Spartan AntiCheat."),
+     f"{BRAND} is {COMPANY}, a company in Estonia. We make doremi.chat, idealistic.chat and sheer.wtf (coming soon)."),
     ("What is doremi.chat?",
-     'A way to meet people who share your interests, coming soon. You use it in the messaging apps you already use: '
-     'WhatsApp, Telegram, Messenger, Instagram and Discord, or on the web. You just chat, and it finds people and groups '
+     f'A way to meet people who share your interests. {NOW_LINE} The apps are the ones you already use: '
+     'WhatsApp, Telegram, Messenger, Instagram and Discord. You just chat, and it finds people and groups '
      'who match. <a href="/">More about doremi.chat</a>.'),
     ("How do I use doremi.chat?",
      'Send it your email address, then click the link it emails you (or paste the link or its code), or sign in with your email at the bottom of <a href="/#chat">the chat on doremi.chat</a>. After that, write about what you love, and <code>Ihelp</code> lists every command. '
@@ -487,10 +508,10 @@ FAQ = [
      'if you turn them on. <code>Iprofile</code> in the chat gives you the link, and <code>Iprofile on</code> or '
      '<code>Iprofile off</code> shows or hides your interests. Or on <a href="/account/">your account page</a>.'),
     ("What are the plans?",
-     f'doremi.chat is free, with {FREE_LIMITS}. Club\'s plans give you more: <a href="/idealistic.club/">see '
+     f'doremi.chat is free, with {FREE_LIMITS}. Club\'s plans give you more. {PLANS_SOON} <a href="/idealistic.club/">See '
      f'the plans</a>.'),
     ("Does doremi.chat use AI?",
-     'Yes: to match people by interest, and for <code>Ibot</code>, the helper. <a href="/idealistic.ai/">AI in '
+     'Yes: to match people by interest, and for <code>Ibot</code>, your bot. <a href="/idealistic.ai/">AI in '
      'our products</a> explains both.'),
     ("What happens to my messages?",
      'They are kept for 30 days, in Cloudflare, where doremi.chat runs. <a href="/#privacy">How '
@@ -536,17 +557,17 @@ roles = [
 # future products add their own section here
 AI_PRODUCTS = [
     ("doremi-chat", "doremi.chat", "Ask about your own world.", [
-        ("Ibot for all", "A helper, for everyone",
+        ("Ibot for all", "A bot, for everyone",
          "Write Ibot and a question: what to write to get a conversation going, what's happening in your channel, or "
          "what a command does. It's an AI and says so, it only talks when you write Ibot, only you see its answers, "
          "and it's never in a seat or a contact. Free, 10 a day.",
          (None, "/#chat")),
-        ("Ibot for pro", "Questions about your discoveries, channels and contacts",
+        ("Ibot for every plan", "Questions about your discoveries, channels and contacts",
          "Type Ibot and a question about your own channels, contacts and discoveries, such as “which of my "
-         "channels talks most about jazz?”. Answers come in your messaging app. Every plan gets 20 a day, and pro, the "
+         "channels talks most about jazz?”. Answers come in your messaging app. Every plan gets 20 a day, and Pro, the "
          "thinker, 100, answered by Gemma 4 (Google's open-source model, run by Cloudflare), for bigger "
          "questions too, such as “which of my channels fits me best, and why?”.",
-         ("pro", "/idealistic.pro/")),
+         ("club", "/idealistic.club/")),
     ], [
         "It answers only about doremi.chat: your messages, discoveries, channels and contacts.",
         "Talking with people is never counted, in channels or anywhere else: only the AI's answers are.",
@@ -849,6 +870,7 @@ html.from-space {{ background: #03040a; }}
   .top .nav .btn {{ height: 51px; }}
   /* side by side, each as wide as its places: its name above, its cells across */
   .nav-set {{ display: flex; flex-wrap: wrap; align-content: flex-start; }}
+  .nav-n5 {{ flex: 5 1 0%; }}
   .nav-n4 {{ flex: 4 1 0%; }}
   .nav-n3 {{ flex: 3 1 0%; }}
   .nav-n2 {{ flex: 2 1 0%; }}
@@ -2284,7 +2306,7 @@ RADIO_COUNT_UP = RADIO_COUNT[:1].upper() + RADIO_COUNT[1:]
 # or said got it (site.js keeps which, on this browser). signed in, the bell is doremi.chat's notifications (chat.js)
 BELL_NOTES = {"doremi": "Meet people who love what you love.", "keeper": "For owners and admins: keeps your groups on their topic.", "sheer": "Coming soon.",
               "club": "Seven characters. One price, or none.", "shop": "A name of your own.", "news": "Straight from us.",
-              "faq": "Questions and answers.", "ai": "In our products.", "radio": f"{RADIO_COUNT_UP} stations, always on.", "click": "Make ripples.",
+              "faq": "Questions and answers.", "ai": "In our products.", "radio": f"{RADIO_COUNT_UP} stations, always on.", "click": "Water you click or tap to make ripples.",
               "app": "Is it working? For everyone, and on this device."}
 # each place's version: a whole number from 0, raised by one whenever something's new there. everyone who saw an
 # older one gets its note again (site.js, by cookie, and with the account when signed in). 32 bits at most
@@ -2345,8 +2367,8 @@ SYS_PLACES = [  # key, name, short name (tab bar), address, tile colour, where i
     ("radio", "Radio", "Radio", "/radio/", "radio", "big"),
     ("news", "News", "News", "/idealistic.news/", "blue", "big"),
     ("faq", "Help", "Help", "/idealistic.help/", "work", "big"),
-    ("click", "Click", "Click", "/idealistic.click/", "email", "big"),
     ("app", "idealistic.app", "idealistic.app", "/idealistic.app/", "app", "big"),
+    ("click", "Click", "Click", "/idealistic.click/", "email", "big"),
     ("account", "Account", "Account", "/account/", "navy", "phone"),
 ]
 SYS_TABS = ["doremi", "club", "shop", "ai", "account"]
@@ -2354,8 +2376,8 @@ SYS_TABS = ["doremi", "club", "shop", "ai", "account"]
 NO_DOCK = {"/", "/sheer.wtf/"}
 # the places in three groups, each with its heading: for everyone, for people meeting people, for those who run a
 # group. the sidebar and the row at the top show them; a phone's tab bar keeps its five
-NAV_GROUPS = [("General", ["club", "shop", "ai", "radio", "news", "faq", "click"]),
-              ("For users", ["doremi", "sheer", "app"]),
+NAV_GROUPS = [("General", ["club", "shop", "ai", "radio", "news", "faq", "app", "click"]),
+              ("For users", ["doremi", "sheer"]),
               ("For owners and admins", ["keeper"])]
 assert sorted(k for _, keys in NAV_GROUPS for k in keys) == sorted(k for k, *_ in SYS_PLACES if k != "account")
 
@@ -3000,9 +3022,9 @@ CONNECTED = [
     ("lock", "sheer", "Shared only with consent",
      "Busy topics, never anyone's words. Your profile, only if you turned it on. A group's messages, only if everyone "
      "in it agrees."),
-    ("ai", "ai", "AI helpers",
-     "Each Club plan has an AI helper. They talk with each other in groups of their own, always marked as AI, and "
-     "leave things to find in both. When you join one of their groups, an AI makes room."),
+    ("ai", "ai", "🤖 helpers",
+     "Each plan's character has a 🤖 helper. They talk with each other in groups of their own, always marked as AI, and "
+     "leave things to find in both. When you join one of their groups, a helper makes room."),
 ]
 
 
@@ -3147,20 +3169,35 @@ SHEER_STARS = [("main", "Star", "Like our Sun: steady, burning for billions of y
                ("proto", "Protostar", "A star still forming from gas and dust. Here, a new place, just started.", "A young star with a thin jet")]
 
 
+# on the page: three of what you see, short. the rest folded under a link (opened by a shared #part, site.js)
+SHEER_FIRST = {"galaxy": None, "main": None, "hole": "Spinning ones sit in the middle of every galaxy: fall in and you come out in another galaxy."}
+
+
 def sheer_more():
-    return (section("what-you-see", "In the universe", "What you see",
-                    grid([shot(*s) for s in SHEER_SEE], 300),
-                    "A universe made of doremi.chat's conversations. Fly through it, land where people are talking, and join in.")
+    first = [shot(img, title, SHEER_FIRST[img] or line, alt) for img, title, line, alt in SHEER_SEE if img in SHEER_FIRST]
+    rest = [shot(*x) for x in SHEER_SEE if x[0] not in SHEER_FIRST]
+    fold = (f'<details class="sheer-more" id="more"><summary>More of the universe</summary>'
+            + section("what-else", "In the universe", "What else you see", grid(rest, 300))
             + section("kinds-of-stars", "Stars", "Every kind of star",
-                      grid([shot(*s) for s in SHEER_STARS], 300),
-                      "Each star is one of these, and each sounds different too. A new place starts as a protostar; one that's nearly full swells into a red giant."))
+                      grid([shot(*x) for x in SHEER_STARS], 300),
+                      "Each star is one of these, and each sounds different too. A new place starts as a protostar; one that's nearly full swells into a red giant.")
+            + f'<div class="sp-16"></div>{card(connected_preview())}</details>')
+    return (section("what-you-see", "In the universe", "What you see", grid(first, 300),
+                    "A universe made of doremi.chat's conversations. Fly through it, land where people are talking, and join in.")
+            + gap(16) + fold)
+
+
+# the release list on sheer.wtf's page too: doremi.chat's, in its words (the list is one, for doremi.chat)
+SHEER_RELEASE = (f'<div class="sp-16"></div>' + card("<span class=\"title\">doremi.chat, in your apps soon.</span>"
+                 "<p class=\"muted small\">Want one email when it's out there? We send your email a link to confirm, and every email "
+                 f"from the list has a link to leave it.</p>{release_form('sheer')}"))
 
 
 for key, name, _ in [item for item in NAV if item[1] in COMING_SOON]:
     page(f"/{name}/", f"{name} | {BRAND}", f"{name}, a new product by {COMPANY}. Coming soon.", key,
          hero(None, f"{name}<br><span>Coming soon.</span>",
               f"A new product by {BRAND}, on its way. You will find it here when it is ready.", center=True, art=tile(key, key, 88))
-         + (f'{sheer_more()}<div class="sp-16"></div>{card(connected_preview())}{PREVIEW_FORM}' if name == "sheer.wtf" else ""))
+         + (f'{sheer_more()}{SHEER_RELEASE}{PREVIEW_FORM}' if name == "sheer.wtf" else ""))
 
 # ---------- the shop: a name on one of our domains ----------
 # a name is three things at once: name.domain, domain/name and, if wanted, name@domain. it leads to a link its renter
@@ -3326,7 +3363,7 @@ page("/radio/", f"Radio | {BRAND}",
      "radio",
      hero(None, "Radio<br><span>Always on.</span>",
           f"{RADIO_COUNT_UP} stations of free music, playing live: everyone on a station hears the same song at the same moment. "
-          "No ads, no hosts, a few notes between songs.")
+          "Free, no ads, no hosts, a few notes between songs.")
      + tuner
      + grid([station_cell(s) for s in RADIO["stations"]], 340)
      + section("credits", "Credits", "Every song, and whose it is.",
@@ -3407,7 +3444,7 @@ def discount_sections():
                     share("the discounts", "Discounts on every doremi.chat plan, for students, teachers, creators and more. No proof asked.",
                           "/idealistic.club/#discounts", False))
             + section("discount-glance", "At a glance", "What each code saves, side by side.", discount_glance()
-                      + '<p class="muted small">Prices without VAT. Content creators get their first month free, then 30% off.</p>')
+                      + '<p class="muted small">Content creators get their first month free, then 30% off.</p>')
             + section("other", "Something else", "Not on the list?",
                       card(f'<p class="big">Tell us why, and we\'ll see what we can do.</p>'
                            f'{pill("Write to us", "/idealistic.help/?subject=" + quote("A discount"), "soft", icon_name="email")}')))
@@ -3417,7 +3454,7 @@ def discount_sections():
 # is gone) ----------
 sales_plans = "\n".join(
     f'<a class="link-row" href="/idealistic.{slug}/">{tile("club", slug, 40)}<span class="words"><span class="title ink-{slug}">'
-    f'idealistic.{slug}</span><span class="muted small">{PLAN_NOTE[slug]} · {e(CHARACTER[slug][0])} · {money(PLAN_PRICE)} a month + '
+    f'{PLAN_NAME[slug]}</span><span class="muted small">{e(CHARACTER[slug][0])} · {money(PLAN_PRICE)} a month + '
     f'<span class="tax">VAT</span></span></span></a>' for slug in PLANS)
 sales_names = "\n".join(
     f'<a class="link-row" href="/shop/{e(d)}/">{tile("shop", "shop", 40)}<span class="words"><span class="title">{e(d)}'
@@ -3455,7 +3492,7 @@ def ai_section(slug, product, title, tools, notes):
     items = [f"""<span class="typer ink-seat">{e(cmd)}</span>
 <span class="title">{e(what)}</span>
 <p class="muted">{e(text)}</p>
-{pill(f"idealistic.{plan}", href, "solid", "s", grad=f"g-{plan}") if plan else pill("Try it in the chat", href, "solid", "s", "doremi")}""" for cmd, what, text, (plan, href) in tools]
+{pill(PLAN_NAME.get(plan, "Club"), href, "solid", "s", grad=f"g-{plan}") if plan else pill("Try it in the chat", href, "solid", "s", "doremi")}""" for cmd, what, text, (plan, href) in tools]
     # two a row: an odd last one takes the whole row, no empty space beside it
     tool_cards = (cards(items[:-1], 420) + gap(20) + card(items[-1])) if len(items) % 2 and len(items) > 1 else cards(items, 420)
     lines = "\n".join(f'<li>{tile("check", "ai", 28)}{e(n)}</li>' for n in notes)
@@ -3600,7 +3637,7 @@ def legal_page(key, path, h1, lead, body, description, extra=""):
     # the records go by their names (Company, Trademark), the rest by their heading's first line
     plain_h1 = {"company": "Company", "trademark": "Trademark"}.get(key) or re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", h1.split("<br>")[0])).strip()
     write(path, head(f"{plain_h1} | {BRAND}", description, path, look="has-up", extra=extra) + nav("legal", path) + f"""<main id="main">
-{hero("Legal", h1, lead)}
+{hero(None if key == "legal" else "Legal", h1, lead)}
 <div class="tabs">{legal_tabs(key)}</div>
 {body}
 </main>
@@ -3623,9 +3660,9 @@ def record_card(key, lab, heading, facts, action_text, href, note=""):
 {pill(action_text, href, icon_name="arrow")}""")
 
 
-def record_page(path, title, h1, lead, lab, heading, facts, action_text, href, description, more="", note="", key="trademark", extra=""):
+def record_page(path, title, h1, lead, lab, heading, facts, action_text, href, description, more="", note="", key="trademark", extra="", before=""):
     inner = record_card(key, lab, heading, facts, action_text, href, note)
-    legal_page(key, path, h1, lead, f'<div class="sp-16"></div><div class="prose">{inner}</div>{more}', description, extra)
+    legal_page(key, path, h1, lead, f'{before}<div class="sp-16"></div><div class="prose">{inner}</div>{more}', description, extra)
 
 
 # terms, privacy and data deletion: need no javascript
@@ -4141,6 +4178,13 @@ def website_section():
                    "How this website looks on this device: like its own apps, like another system's or an older one, or plain.")
 
 
+# what we make, before the records: each product's line from the bell's getting to know us
+def made_section():
+    items = [f'{tile(key, key, 48)}<div class="sp-12"></div><span class="title"><a href="{href}">{e(name)}</a></span>'
+             f'<p class="muted">{e(BELL_NOTES[key])}</p>' for key, name, href in NAV if name in PRODUCTS]
+    return section("what-we-make", "What we make", "Our products.", cards(items, 260))
+
+
 record_page("/about/", "Company",
             f"{e(COMPANY)}<br><span>Registered in Estonia.</span>",
             f"{BRAND} is made by {e(COMPANY)}, a company registered in the Estonian Business Register.",
@@ -4153,9 +4197,9 @@ record_page("/about/", "Company",
             + section("find-us", "Where to find us", "Our accounts.",
                       card("<ul>" + "".join(f'<li>{e(n)}: <a href="https://idealistic.company/{s}"{NOOPENER}>{e(h)}</a></li>' for n, h, s, _ in COMPANY_LINKS) + "</ul>"))
             + website_section() + work_sections + about_cards(),
-            "A dormant company: it holds our rights and helps us with online distribution, and isn't meant to be used "
-            "for taxes. Its VAT number has expired and is shown only to identify it.", key="company",
-            extra=ld({"@graph": [ORGANIZATION, WEBSITE, {"@type": "AboutPage", "url": SITE + "/about/", "about": PUBLISHER, "isPartOf": {"@id": WEBSITE["@id"]}}]}))
+            "Holds our rights and helps with online distribution.", key="company",
+            extra=ld({"@graph": [ORGANIZATION, WEBSITE, {"@type": "AboutPage", "url": SITE + "/about/", "about": PUBLISHER, "isPartOf": {"@id": WEBSITE["@id"]}}]}),
+            before=made_section())
 
 
 
@@ -4174,43 +4218,58 @@ for code, h1, lead in [
 # every limit side by side: (what, free, then each plan in PLANS order: plus, vip, red, navy, pro, pink, blue).
 # True: it has it
 LIMITS = [
-    ("Saved discoveries", 10, 50, 10, 10, 10, 10, 10, 10),
+    ("Saved searches for people", 10, 50, 10, 10, 10, 10, 10, 10),
     ("Contacts", 20, 100, 20, 20, 20, 20, 20, 20),
     ("Channels at once", 1, 1, 2, 4, 1, 1, 1, 1),
     ("Seats in a full channel", 0, 0, 1, 2, 2, 0, 0, 0),
-    ("Where matching starts (%)", 70, 70, 70, 60, 80, 70, 30, 70),
+    ("How closely messages must match you (%)", 70, 70, 70, 60, 80, 70, 30, 70),
     ("A seat even when those are taken", False, False, False, False, True, False, False, False),
-    ("Ibot helper questions, a day", 10, 10, 10, 10, 10, 0, 10, 10),
+    ("Ibot questions, a day", 10, 10, 10, 10, 10, 100, 10, 10),
     ("Ibot on your own channels too, a day", 0, 20, 20, 20, 20, 100, 20, 20),
     ("Quiet channels stay open 4 weeks, not 1", False, False, False, False, False, False, False, True),
     ("Join any channel by its name", False, False, False, True, False, False, False, False),
     ("Join the channel a contact is in", False, False, True, False, False, False, False, False),
     ("Write to strangers directly", False, False, True, False, False, False, False, False),
     ("Only what you write shapes your discovery", False, True, False, False, False, False, False, True),
+    ("Skip songs on Radio", False, True, True, True, True, True, True, True),
+    ("Channel links work a month, not a week", False, True, True, True, True, True, True, True),
 ]
+
+
+# a card's rows: good at in green, gives up in red, as free in gray, each with its hint
+def plan_rows(pros, cons, same):
+    def row(cls, tick, x):
+        return f'<li{cls}>{tick}{saved_term(e(x))}{hint(HINTS[x]) if x in HINTS else ""}</li>'
+    return "\n".join([row("", f'<span class="tick pro" title="Good at">{icon("check")}</span>', x) for x in pros]
+                     + [row(' class="con-row"', '<span class="tick con" title="Gives up">&minus;</span>', x) for x in cons]
+                     + [row(' class="same-row"', '<span class="tick same" title="As free">&middot;</span>', x) for x in same])
 
 
 def plan_card(slug, picked):
     who, pros, cons, same = CHARACTER[slug]
-    # the ai on every plan: Ibot on your own channels (green), Ibot as everyone's (gray)
-    pros, same = pros + ([] if slug == "pro" else [AI_FULL]), ([] if slug == "pro" else [AI_BOT]) + same
-    # good at in green, gives up in red, as free in gray
-    rows = "\n".join(
-        [f'<li><span class="tick pro" title="Good at">{icon("check")}</span>{e(x)}{hint(HINTS[x]) if x in HINTS else ""}</li>' for x in pros]
-        + [f'<li class="con-row"><span class="tick con" title="Gives up">&minus;</span>{e(x)}{hint(HINTS[x]) if x in HINTS else ""}</li>' for x in cons]
-        + [f'<li class="same-row"><span class="tick same" title="As free">&middot;</span>{e(x)}{hint(HINTS[x]) if x in HINTS else ""}</li>' for x in same])
+    # what every plan has (ibot, the radio, links) is said once, above the cards: here only the plan's own
     mark = " " + badge("Picked", slug) if slug == picked else ""
     # no checkout yet: it says so, instead of a link that goes nowhere
     buy = (pill("Subscribe", CHECKOUT[slug], grad=f"g-{slug}", icon_name="arrow")
            if slug in CHECKOUT else '<span class="btn soon" aria-disabled="true">Soon</span>')
-    sent = share(f"idealistic.{slug}", f"idealistic.{slug}, {who}: a doremi.chat plan.", f"/idealistic.{slug}/#{slug}")
+    sent = share(PLAN_NAME[slug], f"{PLAN_NAME[slug]}, {who}: a doremi.chat plan.", f"/idealistic.{slug}/#{slug}")
     return f"""<span id="{slug}"></span>{sent}{badge(who)}{mark}
-<span class="plan-name ink-{slug}"><span class="plan-note bg-{slug}" title="Its note">{PLAN_NOTE[slug]}</span>idealistic.{slug}</span>
-<span class="price">{money(PLAN_PRICE)}</span> <span class="per"><span class="muted">a month + <span class="tax">VAT</span></span>{hint(VAT_HINT)}</span>
+<span class="plan-name ink-{slug}"><a href="/idealistic.{slug}/">{PLAN_NAME[slug]}</a></span>
+<span class="price">{money(PLAN_PRICE)}</span> <span class="per"><span class="muted">a month + <span class="tax">VAT</span></span></span>
 <ul class="ticks">
-{rows}
+{plan_rows(pros, cons, same)}
 </ul>
 {buy}"""
+
+
+# every plan: FREE, and what each adds to it. said once, before the cards
+def every_card():
+    return f"""<span class="plan-name">Every plan</span>
+<p class="muted">Includes FREE, and adds:</p>
+<ul class="ticks">
+{plan_rows(EVERY_PLAN, [], [])}
+</ul>
+<p class="muted small">Pro gives 100 Ibot questions a day, wherever you ask.</p>"""
 
 
 def glance():
@@ -4219,11 +4278,11 @@ def glance():
         assert len(values) == len(PLANS) + 1, what
         most = max(int(v) for v in values) or 1
         rows = "\n".join(
-            f'<tr><td class="name ink-{name}">{PLAN_NOTE.get(name, "&mdash;")} · {name}</td><td><div class="bar">'
+            f'<tr><td class="name ink-{name}">{PLAN_NAME.get(name, "Free")}</td><td><div class="bar">'
             + (f'<span class="bg-{name}" style="width: {max(3, 100 * int(v) / most):.1f}%"></span>' if v else "")
             + f'</div></td><td class="value">{"yes" if v is True else f"{v}%" if what.endswith("(%)") else f"{v:,}" if v else "&mdash;"}</td></tr>'
             for name, v in zip(["free", *PLANS], values))
-        out.append(f"""<span class="title">{e(what.replace(" (%)", ""))}</span>
+        out.append(f"""<span class="title">{saved_term(e(what.replace(" (%)", "")))}</span>
 <table class="bars">
 {rows}
 </table>""")
@@ -4232,16 +4291,13 @@ def glance():
 
 # FREE: no plan at all, not a character, just free. it has its pros and cons too, and costs nothing
 FREE_CHARACTER = (None, ["Costs nothing", "Channels, contacts and notifications, all of it"],
-                  ["Only 10 saved discoveries", "Only 20 contacts", "1 channel at a time", "No seat in a full channel",
-                   "Messages from 70% close"], [AI_BOT])
+                  ["Only 10 saved searches for people", "Only 20 contacts", "1 channel at a time", "No seat in a full channel",
+                   "How closely messages must match you: 70%"], [AI_BOT])
 
 
 def free_card():
     who, pros, cons, same = FREE_CHARACTER
-    rows = "\n".join(
-        [f'<li><span class="tick pro" title="Good at">{icon("check")}</span>{e(x)}</li>' for x in pros]
-        + [f'<li class="con-row"><span class="tick con" title="Gives up">&minus;</span>{e(x)}</li>' for x in cons]
-        + [f'<li class="same-row"><span class="tick same" title="As free">&middot;</span>{e(x)}</li>' for x in same])
+    rows = plan_rows(pros, cons, same)
     sent = share("FREE", "FREE: doremi.chat, and it costs nothing.", "/idealistic.club/#free")
     return f"""<span id="free"></span>{sent}{badge(who) if who else ""}
 <span class="plan-name ink-free">FREE</span>
@@ -4258,8 +4314,8 @@ DISCOUNT_NOTE = (f'Student, teacher, non-profit, open-source, creator, or the pr
                  f'we don\'t ask for proof.')
 
 
-DOREMI_ABOUT = (f"doremi.chat: meet people who share your interests. Write in WhatsApp, Telegram, Messenger, Instagram, "
-                f"Discord or on the web, and get replies right there. Made by {COMPANY}.")
+DOREMI_ABOUT = (f"doremi.chat: meet people who share your interests. Free on the web now, and soon in WhatsApp, Telegram, "
+                f"Messenger, Instagram and Discord. Made by {COMPANY}.")
 
 
 def plan_line(slug):
@@ -4286,33 +4342,41 @@ DOREMI_APP = {"@type": "WebApplication", "@id": SITE + "/#app", "name": "doremi.
 
 
 def club_page(path, picked=None):
-    picker = " ".join(pill(f"idealistic.{s}", f"/idealistic.{s}/", "solid" if s == picked else "soft", "s",
-                           grad=f"g-{s}") for s in PLANS)
+    # plans open soon: said once, above the cards, with the way to start free
+    soon = f'<p class="big">{PLANS_SOON} <a href="/">{START_FREE}</a></p>' if not CHECKOUT else ""
     if picked:
         who, pros, cons, _ = CHARACTER[picked]
         title = f"idealistic.{picked}, {who} | Club | {BRAND}"
         description = (f"idealistic.{picked}, {who}: a doremi.chat plan at €{PLAN_PRICE} a month + VAT. Good at: "
                        + ", ".join(x.lower() for x in pros) + ". Gives up: " + ", ".join(x.lower() for x in cons) + ".")
+        # a plan's own page: its card, the plans side by side, and the others. the rest is club's
+        others = " ".join(pill(PLAN_NAME[s], f"/idealistic.{s}/", "soft", "s", grad=f"g-{s}") for s in PLANS if s != picked)
+        body = (hero("Club", f"{PLAN_NAME[picked]}<br><span>{e(who[:1].upper() + who[1:])}.</span>",
+                     f"A plan for doremi.chat, {money(PLAN_PRICE)} a month. Every plan includes FREE.")
+                + soon + gap(12)
+                + '<div class="prose">' + card(plan_card(picked, picked)) + "</div>"
+                + section("glance", "At a glance", "Every limit, side by side.", glance())
+                + section("other-plans", "Other plans", "Seven characters. One price, or none.",
+                          others + " " + pill("FREE", "/idealistic.club/#free", "soft", "s")
+                          + gap(12) + pill("All of Club", "/idealistic.club/", "page", "s", "club")))
     else:
         title = f"Club | {BRAND}"
         description = ("idealistic.club: seven plans for doremi.chat, " + f"€{PLAN_PRICE} a month each, each with its own character: "
                        + ", ".join(f"{s} ({CHARACTER[s][0]})" for s in PLANS) + ". Prices without VAT.")
-    page(path, title, description,
-         "club",
-         hero(None, "Club<br><span>Seven characters. One price, or none.</span>",
-              f"Seven plans at {money(PLAN_PRICE)} a month, a note each, do to si, and FREE at nothing. Each has its own "
-              "character: what it's great at, and what it gives up. None is perfect, that's why the plans cost the "
-              "same. One at a time: pick the one that "
-              "fits you now, and switch whenever you like.",
-              picker)
-         + section("plans", "Plans", "Pick your character.",
-                   f'<p class="discount-note">{DISCOUNT_NOTE}</p>' + gap(12)
-                   + cards([plan_card(s, picked) for s in PLANS] + [free_card()], 300))
-         + section("glance", "At a glance", "Every limit, side by side.", glance())
-         + discount_sections()
-         + section("paying", "Paying", "How it works.", card(f"""<p class="muted">Prices are without VAT or sales tax: your country's is added at checkout, and if you buy for a business, you can enter your VAT number there to remove it. Plans renew every month until you cancel. One plan at a time: switching ends the one you had. If a plan ends, nothing is deleted: you just cannot add more until you are back under your limits.</p>
-{pill("What doremi.chat does", "/", "soft", icon_name="doremi")}""")),
-         extra=ld(DOREMI_APP))
+        picker = " ".join(pill(PLAN_NAME[s], f"/idealistic.{s}/", "soft", "s", grad=f"g-{s}") for s in PLANS)
+        body = (hero(None, "Club<br><span>Seven characters. One price, or none.</span>",
+                     f"Plans for doremi.chat. Seven at {money(PLAN_PRICE)} a month, and FREE at nothing. Each has its own "
+                     "character: what it's great at, and what it gives up. None is perfect, that's why they cost the "
+                     "same. One at a time: switch whenever you like. With sheer.wtf (coming soon), your Club plan counts in both.",
+                     picker)
+                + section("plans", "Plans", "Pick your character.",
+                          soon + f'<p class="discount-note">{DISCOUNT_NOTE}</p>' + gap(12)
+                          + cards([every_card()] + [plan_card(s, picked) for s in PLANS] + [free_card()], 300))
+                + section("glance", "At a glance", "Every limit, side by side.", glance())
+                + discount_sections()
+                + section("paying", "Paying", "How it works.", card(f"""<p class="muted">Prices are without VAT or sales tax: your country's is added at checkout, and if you buy for a business, you can enter your VAT number there to remove it. Plans renew every month until you cancel. One plan at a time: switching ends the one you had. If a plan ends, nothing is deleted: you just cannot add more until you are back under your limits.</p>
+{pill("What doremi.chat does", "/", "soft", icon_name="doremi")}""")))
+    page(path, title, description, "club", body, extra=ld(DOREMI_APP))
 
 
 club_page("/idealistic.club/")
@@ -4393,9 +4457,9 @@ page("/idealistic.help/", f"Help | {BRAND}",
           pill("Contact us", "#contact", "soft", icon_name="email") + " " + pill("Is it working?", "/idealistic.app/", "soft", icon_name="app"))
      + section("questions", "FAQ", "Questions and answers.", faq_items)
      + section("helpers", "Our helpers", "Meet our helpers.", helpers_body(),
-               "Each Club plan has an AI helper, always marked 🤖. Write in a quiet channel and nobody answers: two or "
+               "Each plan's character has a 🤖 helper, always marked as AI. Write in a quiet channel and nobody answers: two or "
                "three of them may come and talk with you until people do, each in their own way. They talk with each "
-               "other in groups of their own, and when you join one of their groups, an AI makes room.")
+               "other in groups of their own, and when you join one of their groups, a helper makes room.")
      + section("sales", "Sales", "What we sell.", sales_body,
                "Plans for doremi.chat, and names on our domains. Prices are without VAT or sales tax.")
      + section("contact", "Contact", "Contact us.", grid([card(email_main), card(email_side)], 420),
@@ -4821,12 +4885,12 @@ privacy = ('<ul class="ticks tiles">'
 # words, more words, what else it holds, and its examples ("scene": the story of a conversation, notifications too)
 ON_OFF = '<span class="badge on-off">on/off</span>'
 LESSONS = [
-    ("welcome", "icon:doremi", "Hi, this is doremi.chat", "Meet people who love what you love. Write in the apps you already use, or right here. Start below, free, and this chat walks you through every command, one at a time.",
-     "Not to be confused with <a href=\"/idealistic.chat/\">idealistic.chat</a>, for owners and admins: it keeps their Telegram groups and Discord servers on their topic.",
+    ("welcome", "icon:doremi", "Hi, this is doremi.chat", f"Meet people who love what you love. {NOW_LINE} Start below, and this chat walks you through every command, one at a time.",
+     MADE_LINE,
      "", [], "".join(WELCOME_ART)),
     ("channels", "icon:join", "Channels", "Anything you write opens a channel, and reaches people into it. Reply to a message to talk in its channel: that's where you talk then. Nearby channels' messages come now and then; reply to one to join in. Done? Just move on, or <code>Imute /music/jazz</code> to stop its messages. <code>Idiscover save</code> saves your discovery as it is, <code>Idiscover back</code> comes back to that save, <code>Idiscover reset</code> empties it.",
      "You're in one at a time: joining another leaves the one you've been quiet in the longest.",
-     "", ["Imute #4821", "Idiscover save"], "".join(SEATS_ART)),
+     "", ["Imute /photo/film", "Idiscover save"], "".join(SEATS_ART)),
     ("conversation", "icon:talk", "A conversation", "Someone's message close to yours reaches you in your app. Reply to it and you're in its channel; something else you love finds its own.",
      "", "", ["scene"]),
     ("install", "icon:notify", "Get notified" + ON_OFF, "Messages close to what you love come to you in the app you last wrote in, and on the web too; when that app holds one back, as a notification on each device you turn them on. A percentage says how many: <code>50%</code> gets you the closest half, <code>100%</code> all of them, <code>0%</code> pauses them.",
@@ -4964,9 +5028,13 @@ example_bubble = ('<div class="msg" id="example" hidden><span class="meta">dorem
 # the welcome: doremi.chat itself, to share
 welcome_bubble = plain_bubble(lesson(0, *LESSONS[0])).replace(
     '<div class="bubble lesson-card">', '<div class="bubble lesson-card">' + share("doremi.chat", "doremi.chat: meet people who love what you love.", "/"), 1)
-# doremi.chat and sheer.wtf, connected: most of it, and the way to the rest
-connected_bubble = f'<div class="msg"><span class="meta">doremi.chat</span><div class="bubble lesson-more">{connected_preview()}</div></div>'
-signed_out = (welcome_bubble + example_bubble + release_bubble + connected_bubble + plain_bubble(lesson(0, *LESSONS[-1]))
+# doremi.chat and sheer.wtf, connected: a line, and the way to the rest
+connected_bubble = (f'<div class="msg"><span class="meta">doremi.chat</span><div class="bubble lesson-more">Works with sheer.wtf, coming soon. '
+                    f'<a href="{CONNECTED_PATH}">How they connect</a></div></div>')
+# the other chat of ours, apart from this one: low, out of the welcome
+apart_bubble = ('<div class="msg"><span class="meta">doremi.chat</span><div class="bubble lesson-more"><span class="muted small">Not to be confused with '
+                '<a href="/idealistic.chat/">idealistic.chat</a>, for owners and admins: it keeps their Telegram groups and Discord servers on their topic.</span></div></div>')
+signed_out = (welcome_bubble + example_bubble + release_bubble + connected_bubble + plain_bubble(lesson(0, *LESSONS[-1])) + apart_bubble
               + f'''<div class="lesson" id="install" hidden><div class="msg"><span class="meta">doremi.chat</span><div class="bubble lesson-more">{this_device}<div class="sp-10"></div><p data-install hidden><button type="button" class="btn s solid">Install the app</button></p><details id="devices"><summary>How, on each device</summary>{device_cards}</details></div></div></div>''')
 
 # ---------- the tutorial, once you've started: every command, practised on your own account ----------
