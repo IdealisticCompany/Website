@@ -2502,7 +2502,7 @@ def nav(current: str = "", path: str = "") -> str:
 LEGAL_ICONS = {"terms_of_use": ("doc", "doc"), "privacy_policy": ("doc", "doc"), "user_data_deletion": ("doc", "doc"),
                "company": ("company", "company"), "trademark": ("trademark", "trademark")}
 # the footer: only what the law and the record ask for, plainly. the legal pages, the company, its trademark, and
-# spartan anticheat, kept in tribute to our creator. warren buffett is remembered in his story on news
+# spartan anticheat, about our creator. warren buffett is remembered in his story on news
 # help and status: in the footer, before the legal pages (lit on their own page)
 FOOT_NAV = [("faq", "Help", "/idealistic.help/"), ("status", "Status", "/idealistic.app/")]
 
@@ -2527,7 +2527,7 @@ def footer(scripts=(), current="", path="", end="") -> str:
 <nav class="foot-links" aria-label="More"><ul class="foot-list">{links(FOOT_NAV)}</ul><ul class="foot-list">{links(LEGAL_NAV)}</ul></nav>
 <p>&copy; {YEAR} {e(COMPANY)}, a private limited company registered in Estonia under registry code {REGISTRY_CODE}, {e(ADDRESS)}. All rights reserved.</p>
 <p>{BRAND} is a trademark of {e(COMPANY)}, registered with the European Union Intellectual Property Office under no. {TRADEMARK_NUMBER}. Other companies' names, logos and looks belong to them; we are not affiliated with them.</p>
-<p>In tribute to <a href="/vagdedes/">our creator</a>: <a href="https://vagdedes.com"{NOOPENER}>Spartan AntiCheat</a>.</p>
+<p>About <a href="/vagdedes/">our creator</a>: <a href="https://vagdedes.com"{NOOPENER}>Spartan AntiCheat</a>.</p>
 <p>This website takes each device's own look, installs as an app, and works back to Internet Explorer 11: <a href="/about/#website">how</a>.</p>
 </div>
 </footer>
@@ -3035,7 +3035,7 @@ VAGDEDES = [
     ("hcpvp", "Where I started.", [
         "I taught myself to program, more than ten years ago.",
         Raw(f'My first product was a Minecraft server, HCPVP (HardcorePvP), on <a href="https://hcpvp.net"{NOOPENER}>hcpvp.net</a> '
-            'and hcpvp.eu. It was considered the best Greek KitPvP server, thanks to its custom plugins.'),
+            'and hcpvp.eu. It became one of the best-loved Greek KitPvP servers, thanks to its custom plugins.'),
         "I took ideas from MCPVP and old soup PvP, and later added pot PvP, MCSG, Build UHC and more. It created memories "
         "that the kid version of many of us will never forget.",
         Raw(f'hcpvp.net is still mine, and leads to my Discord server today. Its trailers: '
@@ -3043,8 +3043,8 @@ VAGDEDES = [
             f'<a href="https://www.youtube.com/watch?v=1chkPnoqryw"{NOOPENER}>2016</a>.'),
     ]),
     ("spartan", "Spartan AntiCheat.", [
-        "My second was Spartan AntiCheat, an anti-cheat for Minecraft servers. For about 5 years, it sold more than any "
-        "other anti-cheat: over 15,000 times around the world, and I answered over 100,000 support messages myself.",
+        "My second was Spartan AntiCheat, an anti-cheat for Minecraft servers. For about 5 years, it was one of the "
+        "best-selling anti-cheats: over 15,000 sold around the world, and I answered over 100,000 support messages myself.",
         "That's why support here is answered by humans.",
     ]),
     ("adhd", "ADHD.", [
@@ -3058,8 +3058,7 @@ VAGDEDES = [
     ]),
     ("why", f"Why {BRAND}.", [
         "I want people to meet over what they love, and to keep what they write theirs.",
-        "I don't let abusers in. If they try, we catch them, and if one slips through, we make sure it isn't worth "
-        "coming back.",
+        "I don't let abusers in. If one gets through, they're out, and stay out.",
     ]),
     ("work", "How I work.", [
         "One person, with AI. Ideas come fast and I work in bursts, but every detail is checked before it goes out.",
@@ -3070,11 +3069,28 @@ VAGDEDES = [
     ("personality", "My personality.", [
         Raw("<b>MBTI</b>: INTJ.<br><b>Enneagram</b>: 5w6, the Investigator with a 6 wing.<br><b>Big Five</b>: high in openness and "
             "conscientiousness; reserved and direct, so lower in extraversion and agreeableness."),
-        "From tests, my own read of myself, and how others see me. Google's AI search came to the same: INTJ and 5w6.",
+        "From tests, my own read of myself, and how others see me.",
     ]),
     ("never", "What I won't do.", [
         "No ads. No selling your data. No fake people: an AI here is always marked as one. No abusers.",
     ]),
+    ("now", "What I'm making now.", [
+        Raw('<a href="/doremi.chat/">doremi.chat</a>: meet people who love what you love.'),
+        Raw('<a href="/sheer.wtf/">sheer.wtf</a>: a universe made of doremi.chat\'s conversations.'),
+        Raw(f'<a href="/radio/">Radio</a>: {RADIO_COUNT} stations of free music, playing live.'),
+    ]),
+]
+# the page in three parts, after a short timeline: the story, how I work, what I stand for
+VAGDEDES_GROUPS = [
+    ("story", "The story", "Where it comes from.", ["name", "hcpvp", "spartan"]),
+    ("how", "How I work", "With it, not against it.", ["adhd", "buffett", "work", "personality"]),
+    ("stand", "What I stand for", "And what I'm making.", ["why", "never", "now"]),
+]
+VAGDEDES_TIMELINE = [
+    ("More than ten years ago", "Taught myself to program."),
+    ("2015", "HCPVP, my Minecraft server."),
+    ("Then", "Spartan AntiCheat, for about 5 years."),
+    ("2026", f"{BRAND}: doremi.chat first."),
 ]
 
 
@@ -3087,7 +3103,10 @@ page("/vagdedes/", f"Vagdedes | {BRAND}",
      "",
      hero(None, f"Vagdedes<br><span>I make {BRAND}.</span>", "A realist, raised by an idealist.", center=True,
           art='<img class="vagdedes" src="/assets/img/vagdedes.png" width="120" height="120" alt="Vagdedes">')
-     + cards([f'<span class="title">{e(title)}</span><div class="prose">{vagdedes_part(said)}</div>' for _, title, said in VAGDEDES], 340)
+     + cards([f'<span class="label">{e(when)}</span><span class="title">{e(what)}</span>' for when, what in VAGDEDES_TIMELINE], 200)
+     + "".join(section(sid, lab, title, cards([f'<span class="title">{e(t_)}</span><div class="prose">{vagdedes_part(said)}</div>'
+                                               for k, t_, said in VAGDEDES if k in keys], 340))
+               for sid, lab, title, keys in VAGDEDES_GROUPS)
      + '<div class="sp-16"></div>'
      + card(f'<span class="title">Where to find me</span><p>On <a href="https://idealistic.company/discord"{NOOPENER}>my Discord server</a>.</p>'
             f'<p class="muted small">And <a href="https://www.linkedin.com/in/vagdedes"{NOOPENER}>LinkedIn</a>, if you need it. '
@@ -4101,7 +4120,7 @@ def about_cards():
     lists = f'<nav class="foot-links" aria-label="More"><ul class="foot-list">{links(FOOT_NAV)}</ul><ul class="foot-list">{links(LEGAL_NAV)}</ul></nav>'
     words = (f"<p>&copy; {YEAR} {e(COMPANY)}, a private limited company registered in Estonia under registry code {REGISTRY_CODE}, {e(ADDRESS)}. All rights reserved.</p>\n"
              f"<p>{BRAND} is a trademark of {e(COMPANY)}, registered with the European Union Intellectual Property Office under no. {TRADEMARK_NUMBER}. Other companies' names, logos and looks belong to them; we are not affiliated with them.</p>\n"
-             f'<p>In tribute to <a href="/vagdedes/">our creator</a>: <a href="https://vagdedes.com"{NOOPENER}>Spartan AntiCheat</a>.</p>')
+             f'<p>About <a href="/vagdedes/">our creator</a>: <a href="https://vagdedes.com"{NOOPENER}>Spartan AntiCheat</a>.</p>')
     return f'<section class="section"><div class="about-app">{cards([lists, words], 420, "raised")}</div></section>'
 
 
