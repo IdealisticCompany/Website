@@ -1072,11 +1072,11 @@
     }
   }
 
-  // read aloud (speech.js): the radio waits while it reads, then comes back where the station is (not kept: the radio
-  // is still on for the other pages)
+  // read aloud (speech.js), or a voice message (chat.js): the radio waits while it reads, then comes back where the
+  // station is (not kept: the radio is still on for the other pages). why: what it says meanwhile
   var held = false;
 
-  function hold(wait) {
+  function hold(wait, why) {
     if (wait && on && !blocked) {
       held = true;
       on = false;
@@ -1084,7 +1084,7 @@
       if (audio) {
         audio.pause();
       }
-      show(tuned ? 'Back after the reading.' : '');
+      show(tuned ? why || 'Back after the reading.' : '');
     } else if (!wait && held) {
       held = false;
       if (tuned) {

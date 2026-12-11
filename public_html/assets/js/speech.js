@@ -25,6 +25,7 @@
   var at = -1;
   var reading = false;
   var paused = false;
+  var heldFor = false; // a voice message is playing (chat.js): it reads on after
 
   function voice() {
     var v = '';
@@ -204,7 +205,12 @@
   }
 
   function playIt() {
-    var p = audio.play();
+    var p;
+
+    if (heldFor) {
+      return;
+    }
+    p = audio.play();
 
     if (p && p.then) {
       p.then(null, function (error) {
@@ -293,6 +299,7 @@
   function stop(said) {
     reading = false;
     paused = false;
+    heldFor = false;
     clearTimeout(slow);
     audio.pause();
     audio.removeAttribute('src');
@@ -426,6 +433,25 @@
       open(false);
     }
   });
+  // a voice message playing (chat.js): the reading waits and the radio stays held, then it reads on. true: it was
+  // reading, so giving the radio back is the reading's
+  window.idealisticSpeech = {
+    hold: function (wait) {
+      if (wait && reading && !paused) {
+        heldFor = true;
+        audio.pause();
+        return true;
+      }
+      if (!wait && heldFor) {
+        heldFor = false;
+        if (reading && !paused && audio.getAttribute('src')) {
+          playIt();
+        }
+      }
+      return false;
+    }
+  };
+
   // another page coming in its place (site.js): what was read was this one's
   window.addEventListener('idealistic-page', function () {
     if (reading) {
