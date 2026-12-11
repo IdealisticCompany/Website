@@ -738,6 +738,31 @@ html .status-warn a, html .status-warn a:visited, html[data-os] .status-warn a {
 .chan-seats { flex: 0 1 auto; }
 .chan-seats .who-btn { margin: 2px 4px 2px 0; padding: 2px 8px; }
 .room.ctl-open > .chan-bar { display: none; }
+/* what's on now (chat.js): one slim line above the chat, turning slowly; today's starters over the box; busy channels
+   nearby in the chat while yours is quiet */
+.live-strip { display: flex; align-items: center; margin: 0 0 6px; padding: 0 4px; overflow: hidden; white-space: nowrap; font-size: 13px; line-height: 22px; color: #3b4160; transition: opacity 0.25s ease; }
+.live-strip.turning { opacity: 0; }
+.live-dot { flex: none; width: 7px; height: 7px; margin: 0 7px 0 2px; border-radius: 50%; background: #1a7f37; animation: live-pulse 2.4s ease-in-out infinite; }
+@keyframes live-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.live-item { flex: 0 1 auto; min-width: 0; padding: 0 4px; border: 0; border-radius: 999px; background: none; color: #1e2a8a; font: inherit; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; cursor: pointer; }
+.live-item:hover, .live-item:focus { background: #e0e3f5; }
+.live-sep { flex: none; margin: 0 3px; color: #6d7693; }
+.room.ctl-open > .live-strip, .room.ctl-open .starters { display: none; }
+.starters-say { margin: 0 6px 0 4px; font-size: 12px; font-weight: 700; color: #4b5170; }
+.busy-near { margin: 10px 0 6px; padding: 6px 12px 8px; border-radius: 20px; background: #dbdbdb; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }
+.busy-head { display: flex; align-items: center; justify-content: space-between; }
+.busy-room { padding: 6px 0; border-top: 1px solid #c2c2c2; }
+.busy-head + .busy-room { border-top: 0; }
+.busy-top { display: flex; align-items: center; justify-content: space-between; }
+.busy-name { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.busy-top .btn { flex: none; margin: 2px 0 2px 8px; }
+.busy-line { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; line-height: 19px; color: #343434; }
+/* a phone: smaller, the busiest channel only, its last two lines */
+@media (max-width: 400px) {
+  .live-strip { font-size: 12px; }
+  .starters .chip { padding: 4px 10px; font-size: 13px; }
+  .starters-say, .busy-room + .busy-room, .busy-room .busy-line:nth-last-child(n+3) { display: none; }
+}
 /* help: the helper's answer, the apps' commands folded */
 .help-said { margin: 0 0 16px; line-height: 1.45; }
 .help-said details, .bubble details { margin: 8px 0 0; }

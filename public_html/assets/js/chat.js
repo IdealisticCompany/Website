@@ -831,6 +831,7 @@
 
     if (at) {
       wrap.title = new Date(at).toLocaleString();
+      wrap.setAttribute('data-at', at);
     }
     return {tr: wrap, text: text};
   }
@@ -4004,6 +4005,320 @@
     });
     return true;
   }
+
+  // ---------- what's on now (the live strip, today's starters, busy channels nearby) ----------
+  // a slim line above the chat, what's on right now, turning slowly: who's talking where, where a 🤖 helper is, what
+  // just opened. a tap writes that directory in the box. under it, when the box is empty and you're not mid-talk, a
+  // few things from today's wikipedia to start with (a tap fills the box, never sends). and when your channel's been
+  // quiet a while, the last lines of the busiest channels near your discovery, read-only, a tap to go there. one
+  // feed for all of it (the helpers' list shares it), asked at most every 45 seconds, and nothing while the tab's hidden
+  const LIVE_EVERY = 45000;
+  const LIVE_TURN = 6000;
+  const LIVE_TALKING = 30 * 60000; // a directory's newest message this recent: they're talking
+  const LIVE_OPENED = 15 * 60000;
+  const STARTERS_AFTER = 10 * 60000; // your last message this long ago: not mid-talk
+  const BUSY_AFTER = 15 * 60000; // this quiet: busy channels nearby
+  const BUSY_EVERY = 3 * 60000;
+  const liveCalm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const liveStrip = make('div', 'live-strip');
+  liveStrip.hidden = true;
+  liveStrip.setAttribute('role', 'region');
+  liveStrip.setAttribute('aria-label', 'On now');
+  room.insertBefore(liveStrip, byId('chat-log'));
+  const starters = make('div', 'hints starters');
+  starters.hidden = true;
+  starters.setAttribute('role', 'group');
+  starters.setAttribute('aria-label', 'Things to start with');
+  tray.parentNode.insertBefore(starters, tray);
+  let liveItems = [];
+  let liveFrom = 0;
+  let liveTurner = null;
+  let liveTicker = null;
+  let lastTalk = 0;
+  let busyCard = null;
+  let busyAsked = 0;
+  let busyOff = 0;
+
+  // the directory (and a few words) in the box, the cursor after it: what you write next goes there
+  function liveFill(words) {
+    if (area) {
+      openArea('');
+    }
+    field.value = words;
+    field.dispatchEvent(new Event('input', {bubbles: true}));
+    field.focus();
+    try {
+      field.setSelectionRange(words.length, words.length);
+    } catch (error) {
+      // a box that can't place it: the end anyway
+    }
+  }
+
+  function liveOn() {
+    return Boolean(session) && here() && document.visibilityState === 'visible';
+  }
+
+  function liveFeed(then) {
+    if (helperFeed && Date.now() - helperAsked < LIVE_EVERY - 5000) {
+      then(helperFeed);
+      return;
+    }
+    helperAsked = Date.now();
+    fetch(api + '/sheer').then(function (r) { return r.json(); }).then(function (d) {
+      helperFeed = d;
+      then(d);
+    }).catch(function () {});
+  }
+
+  // the feed in a few short items, mixed: talking, helpers, just opened
+  function liveList(d) {
+    const now = Date.now();
+    const dirs = (d.dirs || []).slice();
+    const talking = dirs.filter(function (x) { return x.people >= 2; })
+      .sort(function (a, b) { return b.people - a.people || b.at - a.at; }).slice(0, 4)
+      .map(function (x) { return {path: x.path, words: x.people + (now - x.at < LIVE_TALKING ? ' talking in ' : ' in ') + x.path}; });
+    const helpers = Object.keys(d.helpersAt || {}).map(function (k) { return [k, d.helpersAt[k]]; })
+      .filter(function (h) { return HELPER_NAMES[h[0]] && h[1] && h[1].path; })
+      .sort(function (a, b) { return b[1].at - a[1].at; }).slice(0, 3)
+      .map(function (h) { return {path: h[1].path, words: '🤖 ' + HELPER_NAMES[h[0]][0] + ' in ' + h[1].path}; });
+    const totals = d.totals || {};
+    const opened = dirs.filter(function (x) { return now - x.at < LIVE_OPENED && (totals[x.path] || 0) <= 3; })
+      .sort(function (a, b) { return b.at - a.at; }).slice(0, 2)
+      .map(function (x) { return {path: x.path, words: x.path + ' just opened'}; });
+    const out = [];
+    // not the one you're in
+    const seen = {};
+    const mine = currentChannel();
+    for (let i = 0; i < 4; i++) {
+      [talking[i], helpers[i], opened[i]].forEach(function (it) {
+        if (it && !seen[it.words] && it.path !== mine) {
+          seen[it.words] = true;
+          out.push(it);
+        }
+      });
+    }
+    return out;
+  }
+
+  // as many as fit on one line, from where it's turned to (a phone shows one)
+  function liveDraw() {
+    liveStrip.textContent = '';
+    const show = liveItems.length > 0 && Boolean(session);
+    liveStrip.hidden = !show;
+    if (!show) {
+      return;
+    }
+    liveStrip.appendChild(make('span', 'live-dot'));
+    const width = liveStrip.clientWidth;
+    for (let i = 0; i < liveItems.length; i++) {
+      const it = liveItems[(liveFrom + i) % liveItems.length];
+      const sep = i ? liveStrip.appendChild(make('span', 'live-sep', '·')) : null;
+      const b = make('button', 'live-item', it.words);
+      b.type = 'button';
+      b.title = 'Write in ' + it.path;
+      b.addEventListener('click', function () { liveFill(it.path + ' '); });
+      liveStrip.appendChild(b);
+      if (i && b.offsetLeft + b.offsetWidth > width - 4) {
+        liveStrip.removeChild(b);
+        liveStrip.removeChild(sep);
+        break;
+      }
+    }
+  }
+
+  // one step on, faded (no fade with less motion); still while you point at it or it's not on screen
+  function liveTurn() {
+    if (!liveOn() || liveItems.length < 2 || liveStrip.hidden || liveStrip.matches(':hover') || liveStrip.contains(document.activeElement)) {
+      return;
+    }
+    liveFrom = (liveFrom + 1) % liveItems.length;
+    if (liveCalm) {
+      liveDraw();
+      return;
+    }
+    liveStrip.classList.add('turning');
+    setTimeout(function () {
+      liveDraw();
+      liveStrip.classList.remove('turning');
+    }, 250);
+  }
+
+  // ---------- today's starters ----------
+  function startersDraw() {
+    starters.textContent = '';
+    const news = helperFeed && helperFeed.news && helperFeed.news.items;
+    const tour = byId('tour-card');
+    const show = Boolean(session) && Boolean(news) && !field.value && tray.hidden && (!tour || tour.hidden) &&
+      Date.now() - lastTalk > STARTERS_AFTER;
+    const picks = show ? starterPicks(news) : [];
+    starters.hidden = !picks.length;
+    picks.forEach(function (p) {
+      const b = make('button', 'chip', p.t.length > 34 ? p.t.slice(0, 32) + '…' : p.t);
+      b.type = 'button';
+      b.title = p.d || p.t;
+      b.appendChild(make('span', 'about', p.path));
+      b.addEventListener('click', function () { liveFill(p.path + ' ' + p.t + ' '); });
+      starters.appendChild(b);
+    });
+    if (picks.length) {
+      starters.insertBefore(make('span', 'starters-say', 'Today'), starters.firstChild);
+    }
+  }
+
+  // three from different directories: ones near your channels first, the rest in a daily order of their own
+  function starterPicks(items) {
+    const mine = {};
+    (hints.channels || []).forEach(function (c) {
+      const root = String(c.name).split('/')[1];
+      if (root) {
+        mine[root] = true;
+      }
+    });
+    const day = Math.floor(Date.now() / 86400000);
+    const turn = function (s) {
+      let h = day;
+      for (let i = 0; i < s.length; i++) {
+        h = (h * 31 + s.charCodeAt(i)) % 100003;
+      }
+      return h;
+    };
+    return Object.keys(items).filter(function (p) { return items[p] && items[p][0]; })
+      .sort(function (a, b) { return (mine[b.split('/')[1]] ? 1 : 0) - (mine[a.split('/')[1]] ? 1 : 0) || turn(a) - turn(b); })
+      .slice(0, 3).map(function (p) { return {path: p, t: items[p][0].t, d: items[p][0].d}; });
+  }
+
+  // ---------- busy channels nearby, while yours is quiet ----------
+  function busyGone() {
+    if (busyCard && busyCard.parentNode) {
+      busyCard.parentNode.removeChild(busyCard);
+    }
+    busyCard = null;
+  }
+
+  function busyCheck() {
+    const quiet = Date.now() - lastTalk > BUSY_AFTER;
+    if (!quiet || !liveOn() || area || Date.now() < busyOff || Date.now() - busyAsked < BUSY_EVERY) {
+      return;
+    }
+    busyAsked = Date.now();
+    post('/web/nearby', {inbox: session.inbox, token: session.token}).then(function (r) {
+      const list = r.status === 200 && r.data.busy ? r.data.busy : [];
+      if (!list.length || Date.now() - lastTalk <= BUSY_AFTER) {
+        busyGone();
+        return;
+      }
+      busyDraw(list);
+    }).catch(function () {});
+  }
+
+  function busyDraw(list) {
+    const stick = nearBottom();
+    busyGone();
+    busyCard = make('div', 'busy-near');
+    busyCard.setAttribute('role', 'region');
+    busyCard.setAttribute('aria-label', 'Busy nearby');
+    const head = make('div', 'busy-head');
+    head.appendChild(make('span', 'label', 'Busy nearby'));
+    const off = make('button', 'send-to-off', '×');
+    off.type = 'button';
+    off.setAttribute('aria-label', 'Not now');
+    off.addEventListener('click', function () {
+      busyOff = Date.now() + 30 * 60000;
+      busyGone();
+    });
+    head.appendChild(off);
+    busyCard.appendChild(head);
+    list.forEach(function (c) {
+      const box = make('div', 'busy-room');
+      const top = make('div', 'busy-top');
+      const name = make('span', 'busy-name');
+      name.appendChild(make('b', null, chName(c.path)));
+      name.appendChild(make('span', 'muted small', ' · ' + c.people + ' here'));
+      top.appendChild(name);
+      const go = make('button', 'btn s soft', 'Write there');
+      go.type = 'button';
+      go.addEventListener('click', function () { liveFill(c.path + ' '); });
+      top.appendChild(go);
+      box.appendChild(top);
+      c.lines.forEach(function (l) {
+        const row = make('div', 'busy-line');
+        row.appendChild(make('b', null, l.who + ' '));
+        row.appendChild(document.createTextNode(l.text));
+        box.appendChild(row);
+      });
+      busyCard.appendChild(box);
+    });
+    log.appendChild(busyCard);
+    appear(busyCard);
+    if (stick) {
+      toBottom();
+    }
+  }
+
+  // when someone last said something here (a message's own time; yours, waiting, now). a new one: the card goes
+  new MutationObserver(function (changes) {
+    let fresh = false;
+    changes.forEach(function (c) {
+      Array.prototype.forEach.call(c.addedNodes, function (n) {
+        if (n.nodeType !== 1 || n === busyCard) {
+          return;
+        }
+        const at = n.hasAttribute('data-pending') ? Date.now() : Number(n.getAttribute('data-at')) || 0;
+        if (at) {
+          lastTalk = Math.max(lastTalk, Math.min(at, Date.now()));
+          fresh = fresh || Date.now() - at < BUSY_AFTER;
+        }
+      });
+    });
+    if (fresh) {
+      busyGone();
+      startersDraw();
+    }
+  }).observe(log, {childList: true});
+  // the suggestions' row or the tutorial showing: the starters step aside
+  new MutationObserver(startersDraw).observe(tray, {attributes: true, attributeFilter: ['hidden']});
+  field.addEventListener('input', startersDraw);
+
+  function liveTick() {
+    if (!liveOn()) {
+      return;
+    }
+    liveFeed(function (d) {
+      liveItems = liveList(d);
+      liveFrom = liveItems.length ? liveFrom % liveItems.length : 0;
+      liveDraw();
+      startersDraw();
+    });
+    busyCheck();
+  }
+
+  function liveStart() {
+    clearInterval(liveTicker);
+    clearInterval(liveTurner);
+    liveTicker = null;
+    liveTurner = null;
+    if (!liveOn()) {
+      return;
+    }
+    liveTick();
+    liveTicker = setInterval(liveTick, LIVE_EVERY);
+    liveTurner = setInterval(liveTurn, liveCalm ? LIVE_TURN * 2 : LIVE_TURN);
+  }
+
+  document.addEventListener('visibilitychange', liveStart);
+  window.addEventListener('idealistic-account', function () {
+    if (!session) {
+      liveItems = [];
+      liveDraw();
+      startersDraw();
+      busyGone();
+    }
+    liveStart();
+  });
+  window.addEventListener('idealistic-page', liveStart);
+  write.addEventListener('submit', function () { setTimeout(startersDraw, 0); });
+  setTimeout(liveStart, 1500);
+  // ---------- end of what's on now ----------
 
   // back on the page after others came in its place: the page's footer as signed in or out, the room's height in it,
   // the newest message (or the part after #). left: said, for when it's back
