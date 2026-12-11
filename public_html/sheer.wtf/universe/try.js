@@ -5516,6 +5516,14 @@
     g.strokeStyle = 'rgba(7,8,13,.85)'; g.lineWidth = 3; g.strokeText(text, x, y);
     g.fillStyle = '#ffd9a8'; g.fillText(text, x, y); g.textAlign = 'left';
   }
+  // the scene the lens bends, at the size the lens draws it, not the screen's every pixel (a phone's is 12 MB a frame)
+  var sceneCv = null, sceneG = null;
+  function sceneUpload(w, h) {
+    if (!sceneCv) { sceneCv = document.createElement('canvas'); sceneG = sceneCv.getContext('2d'); }
+    if (sceneCv.width !== w || sceneCv.height !== h) { sceneCv.width = w; sceneCv.height = h; }
+    sceneG.drawImage(canvas, 0, 0, w, h);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sceneCv);
+  }
   function drawDeepGL(Fs) {
     if (!deep || !bhReady()) return false;
     var Ft = F; F = Fs;
@@ -5528,7 +5536,7 @@
     }
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, sceneTex);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+    sceneUpload(vp.w, vp.h);
     var cam = { x: (C.x - h.x) / h.Rh, y: (C.y - h.y) / h.Rh, z: (C.z - h.z) / h.Rh }, r = Math.sqrt(cam.x * cam.x + cam.y * cam.y + cam.z * cam.z);
     // inside a spinning one, what you see is from where the ship is (the camera can be just outside)
     var rs = Math.sqrt(deep.p.x * deep.p.x + deep.p.y * deep.p.y + deep.p.z * deep.p.z);
@@ -5583,7 +5591,7 @@
     }
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, sceneTex);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+    sceneUpload(vp.w, vp.h);
     var N = h.centre ? h.axis : ringAxis(h), ring = h.ring, rc = ring ? hslRgb(ring.hue, 90, 60) : [0, 0, 0];
     gl.useProgram(bhProg);
     var u = bhProg.u;
