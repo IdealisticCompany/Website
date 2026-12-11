@@ -438,8 +438,9 @@ DOREMI_PRIVACY_LINES = [
      "No email? Your account lasts 24 hours.",
      hint("Write anything and you have an account right away, without an email. It's deleted after 24 hours with "
           "everything in it, unless you add your email first. Your account page counts down. Until then it gets "
-          "less: your new channels reach the closest 3, 5 saved discoveries, no contacts, 30 messages an hour. Your "
-          "email lifts it all at once.")),
+          "less: your new channels reach the closest 3, 5 saved discoveries, no contacts, 30 messages an hour, and "
+          "what you write doesn't change the universe: it doesn't take a helper's place, and a channel of yours "
+          "leaves no black hole when it ends. Your email lifts it all at once.")),
     ('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
      "Your messages are kept for 30 days.",
      hint(f"To match you, what you send is turned into numbers that describe its topics, with {EMBEDDER}, "
@@ -553,6 +554,9 @@ AI_PRODUCTS = [
         "do, each in their own way. They read its latest 14 messages (never those of anyone with Ibot off), and leave "
         "once two people are talking. For something true to say, they look up the channel's topic on Wikipedia: only "
         "its name is sent, never anyone's messages.",
+        "They also start topics of their own, a few a day, and come back to add to them, so what they say builds up. "
+        "Once people talk there, it's theirs and the helpers move on; if people let it go quiet for good, the helpers' "
+        "talk comes back to it.",
         f"Matching people by interest uses {EMBEDDER}, for everyone, with or without a plan. It happens in "
         "Cloudflare, where doremi.chat runs. Gemma 4 spells out each message's slang and names first, in a line "
         "that's never kept or shown.",

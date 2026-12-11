@@ -319,6 +319,22 @@ html[data-os] .composer .btn { height: 36px; min-height: 36px; padding: 0 14px; 
 html[data-os] .hints .chip, html[data-os] .chip { background: var(--soft); color: var(--on-soft); box-shadow: var(--soft-line); border: 0; }
 html[data-os] .chip.on { background: var(--tonal); color: var(--on-tonal); }
 html[data-os] .chat-page .top .round, html[data-os] .chat-page .top .btn.soft { background: transparent; box-shadow: none; }
+/* where a message goes, starting a channel, and the channel beside each name: in the look's own colours, light or
+   dark, not the plain page's */
+html[data-os] .send-to { color: var(--label2); }
+html[data-os] .send-to span { border-left-color: var(--accent); background: var(--tonal); color: var(--on-tonal); }
+html[data-os] .send-to-pick { color: var(--link); }
+html[data-os] .send-to-pick:hover, html[data-os] .send-to-pick:focus { background: var(--fill); }
+html[data-os] .send-to-new, html[data-os] .where-own-chip { background: var(--tonal); color: var(--on-tonal); }
+html[data-os] .send-to-new:hover, html[data-os] .send-to-new:focus, html[data-os] .where-own-chip:hover, html[data-os] .where-own-chip:focus { background: var(--accent); color: var(--on-accent); }
+html[data-os] .where-own { background: var(--fill); }
+html[data-os] .where-own-head { color: var(--label); }
+html[data-os] .where-own-how, html[data-os] .where-or { color: var(--label2); }
+html[data-os] .where-own-said, html[data-os] .where-own-slash { color: var(--link); }
+html[data-os] .where-row { border-top-color: var(--sep); color: var(--label); }
+html[data-os] .where-row.on { background: var(--tonal); color: var(--on-tonal); }
+html[data-os] .who-in { background: var(--fill); color: var(--label2); }
+html[data-os] .who-in.mine { background: var(--tonal); color: var(--on-tonal); }
 html[data-os] .chat-page .foot .card { background: var(--surface); box-shadow: var(--card-line), var(--card-shadow); }
 
 /* ---------- switches: a setting that's on or off is the system's own switch (safari draws its own for [switch]; the
