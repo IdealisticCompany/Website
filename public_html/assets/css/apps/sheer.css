@@ -66,3 +66,6 @@ html[data-retro] .hero.center { text-align: left; }
 html[data-retro] .hero.center .hero-art { float: left; margin: 0 14px 6px 0; padding: 0; }
 html[data-retro] .hero.center .lead { clear: both; padding-top: 10px; }
 html[data-retro] .hero.center h1, html[data-retro] .hero.center .by { text-align: left; }
+
+/* the pictures of what you see, each on top of its card */
+.shot-card .shot { display: block; width: 100%; height: auto; margin: 0 0 12px; border-radius: 10px; background: #05060c; }

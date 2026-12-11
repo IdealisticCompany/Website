@@ -300,7 +300,8 @@ CHECKOUT = {}
 HINTS = {
     "50 saved discoveries": "A discovery is one search for people who share your interests, and the channels it "
                             "found. Idiscover save saves it as it is, Idiscover back comes back to that save, Idiscover new starts "
-                            "another. Free accounts save 10.",
+                            "another. Travelling in sheer.wtf changes it too, and each save is a waypoint you can go back "
+                            "to there as well. Free accounts save 10.",
     "100 contacts": "People you connect with: Iconnect re in a channel, or Iconnect and their username, and how close (friend, family, work…). You can write to contacts from "
                     "anywhere, and you both see each other's username. Free accounts get 20.",
     "A seat (la) in full channels": "A channel holds 5 people, named do, re, mi, fa and sol. When all 5 seats are "
@@ -2967,11 +2968,14 @@ ErrorDocument 500 /idealistic.news/500/index.html
 """, encoding="utf-8")
 
 # ---------- doremi.chat and sheer.wtf, connected: one page, each product shows most of it ----------
-# only how they connect: sheer.wtf itself stays coming soon. the last point is on the page only, so the previews lead
+# how they connect (sheer.wtf's own page shows what's in it). the last point is on the page only, so the previews lead
 # there
 CONNECTED_PATH = "/connected/"
 CONNECTED = [
     ("user", "navy", "One account", "Sign in once for both. Your Club plan counts in both."),
+    ("compass", "sheer", "One discovery",
+     "Talking in doremi.chat and travelling in sheer.wtf both change your discovery. Each discovery you save is a "
+     "waypoint: go back to it in either."),
     ("talk", "doremi", "Meet from what you find",
      "From anything in sheer.wtf, one tap opens a doremi.chat group about it. Now and then doremi.chat points you to "
      "something new there, close to what you love, and you can mute it."),
@@ -3080,11 +3084,46 @@ PREVIEW_FORM = (f'<div class="sp-16"></div>' + card(
     '<input class="field" id="preview-pass" type="password" autocomplete="current-password" maxlength="60" placeholder="Password" aria-label="Password">'
     f'<div class="sp-8"></div>{action("Play", "solid", "m", "arrow", " data-submit")}'
     '<p class="muted small" id="preview-said" role="status"></p></form>'))
+# what it looks like, in pictures from the preview (no words on them, nobody's names or places): what you see and
+# every kind of star, a line each
+def shot(img, title, line, alt):
+    return card(f'<img class="shot" src="/assets/img/sheer/{img}.jpg" width="960" height="540" alt="{e(alt)}" loading="lazy">'
+                f'<span class="title">{title}</span><p class="muted">{line}</p>', "shot-card")
+
+
+SHEER_SEE = [("galaxy", "Galaxies", "The topics, like /music. Topics close in meaning sit close together.", "A galaxy of stars and coloured gas"),
+             ("main", "Stars", "What's inside a topic, like /music/jazz. Fly close to one to read what people say there.", "A star glowing in space"),
+             ("planet", "Planets", "Deeper still, like /music/jazz/piano. Fly down and land on one.", "A blue planet with clouds, seen from space"),
+             ("hole", "Black holes", "Spinning ones sit in the middle of every galaxy, jets streaming from them: fall in and you come out in another galaxy. Still ones are places that went quiet: come too close and you fall in, back away at full power to get out.", "A spinning black hole with a glowing disk and two jets"),
+             ("wormhole", "Wormholes", "Shortcuts to other clusters of topics.", "A ring in space with stars seen through it"),
+             ("comet", "Comets", "They cross the universe. Pass close and they pull you a little off course.", "A comet's long trail across the stars"),
+             ("saturn", "Our solar system", "The Sun and its planets are here too, each with what we know about it.", "Saturn and its rings"),
+             ("earth", "Earth", "Fly down to Earth and over the real places on it.", "Earth's curve and atmosphere from above")]
+SHEER_STARS = [("main", "Star", "Like our Sun: steady, burning for billions of years.", "A white star"),
+               ("giant", "Red giant", "An old star, swollen huge and cool. Here, a place close to full.", "A large orange-red star"),
+               ("blue", "Blue supergiant", "Huge, hot and bright. It burns out fast.", "A bright blue star"),
+               ("dwarf", "White dwarf", "What's left of a star like the Sun: small, hot, slowly cooling.", "A small white star"),
+               ("pulsar", "Pulsar", "A spinning neutron star, its beams sweeping past like a lighthouse.", "A tiny star with two long beams"),
+               ("magnetar", "Magnetar", "A neutron star with the strongest magnetism we know of.", "A tiny purple star with beams and rings"),
+               ("binary", "Binary star", "Two stars going round each other.", "Two stars side by side"),
+               ("variable", "Variable star", "A star whose brightness rises and falls.", "A yellow star"),
+               ("proto", "Protostar", "A star still forming from gas and dust. Here, a new place, just started.", "A young star with a thin jet")]
+
+
+def sheer_more():
+    return (section("what-you-see", "In the universe", "What you see",
+                    grid([shot(*s) for s in SHEER_SEE], 300),
+                    "A universe made of doremi.chat's conversations. Fly through it, land where people are talking, and join in.")
+            + section("kinds-of-stars", "Stars", "Every kind of star",
+                      grid([shot(*s) for s in SHEER_STARS], 300),
+                      "Each star is one of these, and each sounds different too. A new place starts as a protostar; one that's nearly full swells into a red giant."))
+
+
 for key, name, _ in [item for item in NAV if item[1] in COMING_SOON]:
     page(f"/{name}/", f"{name} | {BRAND}", f"{name}, a new product by {COMPANY}. Coming soon.", key,
          hero(None, f"{name}<br><span>Coming soon.</span>",
               f"A new product by {BRAND}, on its way. You will find it here when it is ready.", center=True, art=tile(key, key, 88))
-         + (f'<div class="sp-16"></div>{card(connected_preview())}{PREVIEW_FORM}' if name == "sheer.wtf" else ""))
+         + (f'{sheer_more()}<div class="sp-16"></div>{card(connected_preview())}{PREVIEW_FORM}' if name == "sheer.wtf" else ""))
 
 # ---------- the shop: a name on one of our domains ----------
 # a name is three things at once: name.domain, domain/name and, if wanted, name@domain. it leads to a link its renter
@@ -3630,7 +3669,8 @@ legal("terms_of_use", "/legal/terms_of_use/", "Terms of Use",
        ("how-it-works", "How doremi.chat works", [
           "doremi.chat works inside messaging apps you already use: WhatsApp, Telegram, Messenger, Instagram and Discord, "
           "and on the web at doremi.chat. You talk to it by message, and it answers in the same chat.",
-          "As you chat, doremi.chat looks for people who share your interests. That search is your discovery. It can "
+          "As you chat, doremi.chat looks for people who share your interests. That search is your discovery, and "
+          "travelling in sheer.wtf changes it too. It can "
           "lead you to channels: groups around a shared interest, made by doremi.chat. A channel has 5 seats, and each "
           "person in it gets a free name: do, re, mi, fa or sol. That name is how the others in the channel see you. "
           "With vip you can also take a 6th seat (la) in a full channel, and with red or navy a 6th or 7th seat (la or si). "
