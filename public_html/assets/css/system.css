@@ -327,6 +327,15 @@ html[data-os] .send-to-pick { color: var(--link); }
 html[data-os] .send-to-pick:hover, html[data-os] .send-to-pick:focus { background: var(--fill); }
 html[data-os] .send-to-new, html[data-os] .where-own-chip { background: var(--tonal); color: var(--on-tonal); }
 html[data-os] .send-to-new:hover, html[data-os] .send-to-new:focus, html[data-os] .where-own-chip:hover, html[data-os] .where-own-chip:focus { background: var(--accent); color: var(--on-accent); }
+/* what's on now: the strip, the starters, busy channels nearby, in the look's own colours */
+html[data-os] .live-strip { color: var(--label2); font-size: var(--small); }
+html[data-os] .live-item { color: var(--link); }
+html[data-os] .live-item:hover, html[data-os] .live-item:focus { background: var(--fill); }
+html[data-os] .live-sep, html[data-os] .starters-say { color: var(--label2); }
+html[data-os] .live-dot { background: #34c759; }
+html[data-os] .busy-near { background: var(--surface); box-shadow: var(--card-shadow); }
+html[data-os] .busy-room { border-top-color: var(--sep); }
+html[data-os] .busy-line { color: var(--label); }
 html[data-os] .where-own { background: var(--fill); }
 html[data-os] .where-own-head { color: var(--label); }
 html[data-os] .where-own-how, html[data-os] .where-or { color: var(--label2); }
