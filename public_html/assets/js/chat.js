@@ -951,7 +951,7 @@
 
   // a channel's message starts with who wrote it (re: hello): their name is a button, it opens what you can do
   // with them
-  function seatName(bubble, ch) {
+  function seatName(bubble, ch, near) {
     for (let i = 0; i < bubble.childNodes.length; i++) {
       const node = bubble.childNodes[i];
       const m = node.nodeType === 3 ? /^(do|re|mi|fa|sol|la|si): /.exec(node.textContent) : null;
@@ -964,8 +964,21 @@
       b.addEventListener('click', function () { person(b, {seat: m[1], channel: ch}); });
       node.textContent = node.textContent.slice(m[1].length);
       bubble.insertBefore(b, node);
+      // and where they are: your channel (with you) or another, close to yours
+      const at = make('span', 'who-in', '');
+      at.setAttribute('data-ch', ch);
+      at.setAttribute('data-near', near ? '1' : '');
+      bubble.insertBefore(at, node);
+      whereNow(at);
       return;
     }
+  }
+
+  // a name's channel: with you while it's the one you talk in, nearby otherwise. it changes as you move
+  function whereNow(at) {
+    const ch = at.getAttribute('data-ch'), mine = ch === currentChannel();
+    at.textContent = chName(ch) + (mine ? ' · with you' : ' · nearby');
+    at.className = 'who-in' + (mine ? ' mine' : '');
   }
 
   // a message only to you: its "(answer: @re #jazz42 and a message)" becomes a button that writes back to them alone
@@ -1107,7 +1120,7 @@
       if (m.mine) {
         dress(row, raw, m.control);
       } else if (m.channel && !ask) {
-        seatName(row.text, m.channel);
+        seatName(row.text, m.channel, /^nearby\b/.test(raw));
       } else if (!m.channel) {
         dmReply(row.tr, row.text);
       }
@@ -2098,6 +2111,7 @@
       };
       suggest();
       requestsNow();
+      log.querySelectorAll('.who-in').forEach(whereNow);
       drawBar();
       drawTo();
       drawWhere();

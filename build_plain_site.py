@@ -1292,6 +1292,9 @@ html .status-warn a, html .status-warn a:visited, html[data-os] .status-warn a {
 .who-btn:hover, .who-btn:focus {{ background: #a5b4fc; }}
 .who-btn.contact {{ background: #bfe3c8; color: #14532d; }}
 .who-btn.muted {{ opacity: 0.6; }}
+/* where they are: the channel beside the name, yours marked */
+.who-in {{ display: inline-block; margin: 0 4px 0 3px; padding: 0 6px; border-radius: {R_S}px; background: #e5e7eb; color: #374151; font-size: 12px; font-weight: 600; }}
+.who-in.mine {{ background: #d1fae5; color: #065f46; }}
 /* a tap on the controls, said in words: a small line on your side, not a bubble */
 .msg.action .bubble {{ padding: 4px 12px; border-radius: 999px; background: #d9dcec; color: #2b2f45; font-size: 13px; box-shadow: none; }}
 .room .msg.mine.action .bubble {{ background: #d9dcec; color: #2b2f45; }}
