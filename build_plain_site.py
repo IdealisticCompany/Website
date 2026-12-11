@@ -451,7 +451,7 @@ DOREMI_PRIVACY_LINES = [
     ('<path d="M12 3.5l1.8 5.2 5.2 1.8-5.2 1.8L12 17.5l-1.8-5.2L5 10.5l5.2-1.8z"/>',
      "AI only reads what you share.",
      hint("Ibot only reads messages you posted in channels you share with the person asking, "
-          "and you can turn even that off with Ibot off.")),
+          "and the 🤖 helpers read a quiet channel's latest messages to answer you there. Ibot off keeps yours from both.")),
     ('<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
      "Open channels can be read on another site of ours.",
      hint("An open channel's recent messages may show there, each under its writer's plan (or free) and their "
@@ -549,6 +549,9 @@ AI_PRODUCTS = [
         "Talking with people is never counted, in channels or anywhere else: only the AI's answers are.",
         "It reads at most the last 50 messages of each channel you share with the person asking. Anyone "
         "can leave theirs out with Ibot off: they show as \u201c[withheld by its author]\u201d.",
+        "Write in a quiet channel and nobody answers: two or three 🤖 helpers may come and talk with you until people "
+        "do, each in their own way. They read its latest 14 messages (never those of anyone with Ibot off), and leave "
+        "once two people are talking.",
         f"Matching people by interest uses {EMBEDDER}, for everyone, with or without a plan. It happens in "
         "Cloudflare, where doremi.chat runs. Gemma 4 spells out each message's slang and names first, in a line "
         "that's never kept or shown.",
@@ -3676,6 +3679,8 @@ legal("terms_of_use", "/legal/terms_of_use/", "Terms of Use",
           "decisions about a person.",
           "They only use messages posted in channels you share with that person, never those of people "
           "who turned this off with <code>Ibot off</code>. They answer only questions about doremi.chat.",
+          "In a quiet channel, our \U0001F916 helpers may talk with you until people come. They are AIs and say so on "
+          "every line; what they say can be wrong, and is never advice to rely on. They leave once people are talking.",
           'What pro includes is listed on <a href="/idealistic.club/">idealistic.club</a>.',
       ]),
        ("plans", "Plans and payments", [
@@ -3802,8 +3807,9 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
              "<strong>To email you, at most once a day, about messages nothing else could bring you</strong> (your app "
              "past its 24 hours, and no notifications in a browser): part of running the service you asked for. Turn it "
              "off on the Your account page, or with the link in the email, no sign-in needed.",
-             "<strong>To let people you share a channel with ask AI about your messages there</strong>: our "
-             "legitimate interest in offering this feature, which you can turn off with <code>Ibot off</code> at any time.",
+             "<strong>To let people you share a channel with ask AI about your messages there</strong>, and the "
+             "\U0001F916 helpers answer you in a quiet channel: our legitimate interest in offering these features, which "
+             "you can turn off with <code>Ibot off</code> at any time.",
              "<strong>To keep doremi.chat and our websites safe</strong>, stop abuse and handle reports: our legitimate "
              "interest, and our duties under the EU Digital Services Act.",
              "<strong>To find and fix what goes wrong</strong>, and to look back at what happened when something did: "
@@ -3835,6 +3841,12 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
           "and only the messages that person may use: messages posted in channels they share with you, at most the "
           "last 50 of each, and never those of people who turned this off with <code>Ibot off</code>: theirs show as "
           "\u201c[withheld by its author]\u201d.",
+          "<strong>The \U0001F916 helpers:</strong> when you write in a channel where it's been quiet and nobody answers, two or "
+          "three of our AI helpers (Plus, Vip, Red, Navy, Pro, Pink, Blue) may come and talk with you until people do. They "
+          "get the channel's latest 14 messages, without those of anyone who turned this off with <code>Ibot off</code>, "
+          "and answer with Gemma 4, run by Cloudflare (Workers AI). Every line of theirs is marked \U0001F916, they never "
+          "take a seat or become anyone's contact, and they leave once two people are talking. What they say is kept "
+          "with how it was made, so it can be checked later.",
           "The same embeddings are also compared, automatically, with descriptions of what’s never allowed (see the "
           "Terms of Use). This can stop a message, take you out of a channel, pause your writing for a day or close "
           "your account; we keep that it happened, the kind and when, and the message as a safety record (see How long "
