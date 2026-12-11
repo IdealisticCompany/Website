@@ -551,7 +551,8 @@ AI_PRODUCTS = [
         "can leave theirs out with Ibot off: they show as \u201c[withheld by its author]\u201d.",
         "Write in a quiet channel and nobody answers: two or three 🤖 helpers may come and talk with you until people "
         "do, each in their own way. They read its latest 14 messages (never those of anyone with Ibot off), and leave "
-        "once two people are talking.",
+        "once two people are talking. For something true to say, they look up the channel's topic on Wikipedia: only "
+        "its name is sent, never anyone's messages.",
         f"Matching people by interest uses {EMBEDDER}, for everyone, with or without a plan. It happens in "
         "Cloudflare, where doremi.chat runs. Gemma 4 spells out each message's slang and names first, in a line "
         "that's never kept or shown.",
@@ -3866,8 +3867,9 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
           "three of our AI helpers (Plus, Vip, Red, Navy, Pro, Pink, Blue) may come and talk with you until people do. They "
           "get the channel's latest 14 messages, without those of anyone who turned this off with <code>Ibot off</code>, "
           "and answer with Gemma 4, run by Cloudflare (Workers AI). Every line of theirs is marked \U0001F916, they never "
-          "take a seat or become anyone's contact, and they leave once two people are talking. What they say is kept "
-          "with how it was made, so it can be checked later.",
+          "take a seat or become anyone's contact, and they leave once two people are talking. For something true to "
+          "say, they look up the channel's topic on Wikipedia (Wikimedia Foundation): only the channel's name is sent, "
+          "never anyone's messages. What they say is kept with how it was made, so it can be checked later.",
           "The same embeddings are also compared, automatically, with descriptions of what’s never allowed (see the "
           "Terms of Use). This can stop a message, take you out of a channel, pause your writing for a day or close "
           "your account; we keep that it happened, the kind and when, and the message as a safety record (see How long "
