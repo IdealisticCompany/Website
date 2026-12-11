@@ -2498,7 +2498,7 @@ def latest_news(path=""):
     if path == "/idealistic.news/":
         return ""
     picks = [s for s in NEWS if f"/idealistic.news/{s[0]}/" != path][:3]
-    return section("latest", "News", "The latest from us.", cards([story(*s, shared=False) for s in picks], 340)) if picks else ""
+    return section("latest", "News", "The latest from us.", cards([story(*s) for s in picks], 340)) if picks else ""
 
 
 def footer(scripts=(), current="", path="", end="") -> str:
@@ -2605,9 +2605,9 @@ def spoken(text):
     return t
 
 
-# big cards are the ones worth sending: any card with a title and a good deal to read (SHARE_BIG characters) gets the
-# share button the stations and plans have, and an #id from its title if it has none. not forms, not ones with one
-SHARE_BIG = 220
+# cards are worth sending: any card with a title and a line or more to read (SHARE_BIG characters) gets the share
+# button the stations and plans have, and an #id from its title if it has none. not forms, not ones with one
+SHARE_BIG = 40
 _CARD_OPEN = re.compile(r'<div class="card(?:\s[^"]*)?"([^>]*)>')
 _DIV = re.compile(r"<div\b|</div>")
 
@@ -2925,7 +2925,7 @@ def read_time(*parts):
 
 
 def story(slug, date, title, summary, paragraphs=(), shared=True):
-    # shared from the news' own list, not from the latest above every footer
+    # shared from the news' own list and from the latest above every footer
     sent = share("this story", title, f"/idealistic.news/{slug}/") if shared else ""
     return f"""{sent}<span class="muted small"><time datetime="{e(date)}">{e(news_date(date))}</time> · {read_time(title, summary, *paragraphs)}</span>
 <span class="title"><a href="/idealistic.news/{e(slug)}/">{e(title)}</a></span>
