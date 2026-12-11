@@ -222,6 +222,9 @@ a.btn, a.btn:visited { color: #ffffff; }
 .share-part:hover, .share-part:focus { background: #c4c4cc; }
 .share-part .i { display: none; pointer-events: none; }
 .share-part.corner { position: relative; z-index: 1; float: right; margin: -8px -12px 4px 8px; }
+/* a card with its buttons at the end is a column, where nothing floats: the share sits in the corner all the same, the
+   next line starting beside it */
+.card.ends > .share-part.corner { -ms-flex-item-align: end; align-self: flex-end; margin: -8px -12px -22px 8px; }
 .section > .share-part { float: right; margin: -4px 0 0 8px; }
 .hero .share-part { margin-left: -10px; }
 /* on the radio's player: in its own colours */
@@ -779,6 +782,17 @@ html .status-warn a, html .status-warn a:visited, html[data-os] .status-warn a {
 .saved-row { margin: 0 0 14px; }
 /* sharing: under a message, and the places to post it */
 .share-line { display: block; }
+/* status dots: here (green), flying in the universe (blue), here today (yellow), away longer (red), paused (orange),
+   no email yet (grey), an ai helper (purple). each says its words too (chat.js) */
+.dot { display: inline-block; width: 8px; height: 8px; margin: 0 6px 1px 0; border-radius: 50%; vertical-align: middle; background: #9ca3af; }
+.dot-green { background: #22c55e; }
+.dot-blue { background: #3b82f6; }
+.dot-yellow { background: #eab308; }
+.dot-red { background: #ef4444; }
+.dot-orange { background: #f97316; }
+.dot-grey { background: #9ca3af; }
+.dot-purple { background: #a855f7; }
+.who-btn .dot { width: 7px; height: 7px; margin-right: 4px; }
 .msg .share { display: inline-block; margin: 4px 8px 0; padding: 2px 8px; border: 0; border-radius: 8px; background: transparent; color: #4f46e5; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
 .msg .share:hover, .msg .share:focus { background: #e6e6f2; }
 .share-menu { display: block; margin: 6px 8px 0; }

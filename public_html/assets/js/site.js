@@ -1221,7 +1221,7 @@ window.idealisticHasApp = function () {
     return null;
   }
 
-  // sheer.wtf's preview: its password, kept in a cookie for /try/ alone (the server checks it there; a wrong one
+  // sheer.wtf's preview: its password, kept in a cookie for /sheer.wtf/universe/ alone (the server checks it there; a wrong one
   // comes back with ?preview=wrong)
   document.addEventListener('submit', function (event) {
     var form = event.target;
@@ -1236,14 +1236,14 @@ window.idealisticHasApp = function () {
       document.getElementById('preview-said').textContent = 'That isn\'t the password.';
       return;
     }
-    document.cookie = 'sheer_preview=' + pass + '; path=/try/; max-age=' + 30 * 86400 + '; samesite=lax' + (location.protocol === 'https:' ? '; secure' : '');
+    document.cookie = 'sheer_preview=' + pass + '; path=/sheer.wtf/universe/; max-age=' + 30 * 86400 + '; samesite=lax' + (location.protocol === 'https:' ? '; secure' : '');
     // the chat shows its way across (the ✦) in this browser too (chat.js)
     try {
       window.localStorage.setItem('sheer-key', '1');
     } catch (error) {
       // just the preview, then
     }
-    location.href = '/try/';
+    location.href = '/sheer.wtf/universe/';
   });
 
   function previewSaid() {
@@ -1251,7 +1251,7 @@ window.idealisticHasApp = function () {
 
     if (said && /[?&]preview=wrong\b/.test(location.search)) {
       said.textContent = 'That isn\'t the password.';
-      document.cookie = 'sheer_preview=; path=/try/; max-age=0';
+      document.cookie = 'sheer_preview=; path=/sheer.wtf/universe/; max-age=0';
       try {
         window.localStorage.removeItem('sheer-key');
       } catch (error) {

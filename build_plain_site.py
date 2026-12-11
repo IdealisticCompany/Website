@@ -916,6 +916,9 @@ a.btn, a.btn:visited {{ color: #ffffff; }}
 .share-part:hover, .share-part:focus {{ background: #c4c4cc; }}
 .share-part .i {{ display: none; pointer-events: none; }}
 .share-part.corner {{ position: relative; z-index: 1; float: right; margin: -8px -12px 4px 8px; }}
+/* a card with its buttons at the end is a column, where nothing floats: the share sits in the corner all the same, the
+   next line starting beside it */
+.card.ends > .share-part.corner {{ -ms-flex-item-align: end; align-self: flex-end; margin: -8px -12px -22px 8px; }}
 .section > .share-part {{ float: right; margin: -4px 0 0 8px; }}
 .hero .share-part {{ margin-left: -10px; }}
 /* on the radio's player: in its own colours */
@@ -1395,6 +1398,17 @@ html .status-warn a, html .status-warn a:visited, html[data-os] .status-warn a {
 .saved-row {{ margin: 0 0 14px; }}
 /* sharing: under a message, and the places to post it */
 .share-line {{ display: block; }}
+/* status dots: here (green), flying in the universe (blue), here today (yellow), away longer (red), paused (orange),
+   no email yet (grey), an ai helper (purple). each says its words too (chat.js) */
+.dot {{ display: inline-block; width: 8px; height: 8px; margin: 0 6px 1px 0; border-radius: 50%; vertical-align: middle; background: #9ca3af; }}
+.dot-green {{ background: #22c55e; }}
+.dot-blue {{ background: #3b82f6; }}
+.dot-yellow {{ background: #eab308; }}
+.dot-red {{ background: #ef4444; }}
+.dot-orange {{ background: #f97316; }}
+.dot-grey {{ background: #9ca3af; }}
+.dot-purple {{ background: #a855f7; }}
+.who-btn .dot {{ width: 7px; height: 7px; margin-right: 4px; }}
 .msg .share {{ display: inline-block; margin: 4px 8px 0; padding: 2px 8px; border: 0; border-radius: {R_S}px; background: transparent; color: #4f46e5; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }}
 .msg .share:hover, .msg .share:focus {{ background: #e6e6f2; }}
 .share-menu {{ display: block; margin: 6px 8px 0; }}
@@ -3079,7 +3093,7 @@ page("/vagdedes/", f"Vagdedes | {BRAND}",
             "I don't update it often: I'd rather talk for real.</p>"))
 
 # ---------- sheer.wtf: coming soon, next to doremi.chat ----------
-# a preview for the few with its password (site.js keeps it in a cookie for /try/ alone; the server checks it there,
+# a preview for the few with its password (site.js keeps it in a cookie for /sheer.wtf/universe/ alone; the server checks it there,
 # a wrong one comes back here with ?preview=wrong)
 PREVIEW_FORM = (f'<div class="sp-16"></div>' + card(
     '<form class="preview-form" id="preview" autocomplete="off"><span class="title">Have the password?</span>'
@@ -3675,13 +3689,17 @@ legal("terms_of_use", "/legal/terms_of_use/", "Terms of Use",
           "As you chat, doremi.chat looks for people who share your interests. That search is your discovery, and "
           "travelling in sheer.wtf changes it too. It can "
           "lead you to channels: groups around a shared interest, made by doremi.chat. A channel has 5 seats, and each "
-          "person in it gets a free name: do, re, mi, fa or sol. That name is how the others in the channel see you. "
+          "person in it gets a seat: do, re, mi, fa or sol. The others see your username, or only your seat if you'd rather "
+          "(<code>Iprofile name off</code>, or the switch in settings). "
           "With vip you can also take a 6th seat (la) in a full channel, and with red or navy a 6th or 7th seat (la or si). "
           "When even those are taken, navy still gets you in: the person without a plan who joined last leaves the "
           "channel, and we tell them. "
           "You are in one channel at a time, 2 with vip and 4 with red: joining one more leaves the one you have been "
           "quiet in the longest. A channel closes after a week without a message: doremi.chat is for meeting people, "
           "not for staying.",
+          "A dot by each name says if they're around: green here now, blue flying in sheer.wtf, yellow here today, red "
+          "away longer, orange paused, grey without an email yet, purple an AI helper. You can hide yours in settings, "
+          "and then you don't see others' either.",
           'You can also add contacts and use the other commands, explained step by step in the chat on the '
           '<a href="/#chat">doremi.chat page</a>.',
           "WhatsApp, Messenger and Instagram only let us message you for 24 hours after your last message. Send / to "
@@ -3975,6 +3993,8 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
        ("how-long", "How long we keep it", [
           ul("<strong>Messages</strong> (text, images, voice messages and videos): 30 days, then deleted.",
              "<strong>Embeddings, discoveries, contacts and settings:</strong> until you delete your account. "
+             "So are the places you docked at or flew close past in sheer.wtf (the last 500) and where each saved "
+             "discovery was saved, and when you were last here, for the dot others see by your name. "
              "Pausing notifications (0%) keeps them as they are.",
              "<strong>Plan records:</strong> as long as accounting law requires (7 years in Estonia), even after you "
              "delete your account. Stripe keeps its own payment records.",
@@ -4309,12 +4329,34 @@ email_side = f"""{label("Or from your own email")}
 
 # ---------- help: its questions and answers, what we sell, then contact (one page now: idealistic.contact and
 # idealistic.sale are gone) ----------
+# our helpers: one ai for each club plan, always marked 🤖, each in its own way (their words in the backend, src/sheer.ts)
+HELPER_CARDS = [
+    ("plus", "Plus", "the collector", "Keeps the best little things people make: a line from a song, a sketch, a recipe that worked. Warm, and remembers small details."),
+    ("vip", "Vip", "the guest", "Always gets in somewhere and brings someone along. Playful, lives in the moment: tastes, sounds, colours."),
+    ("red", "Red", "the explorer", "Never stays in one place. Bold and restless, it tells you what it just found, in vivid detail."),
+    ("navy", "Navy", "the priority", "One thing at a time, on schedule. Organised and practical, it keeps the talk on track."),
+    ("pro", "Pro", "the thinker", "Likes a good question more than an answer. Precise, and takes the long view."),
+    ("pink", "Pink", "the open heart", "So glad to meet anyone. Warm and enthusiastic, it sees the best in people."),
+    ("blue", "Blue", "the keeper", "Holds on to what matters. Calm, few words, and says the quiet true thing."),
+]
+
+
+def helpers_body():
+    return grid([card(f'{tile("bot", k, 40)}<div class="sp-8"></div><span class="title">🤖 {e(n)}, {e(w)}</span>'
+                      f'<p class="muted">{e(line)}</p>{pill("Its plan", f"/idealistic.{k}/", "page", "s", "arrow")}')
+                 for k, n, w, line in HELPER_CARDS], 260)
+
+
 page("/idealistic.help/", f"Help | {BRAND}",
      f"Answers to common questions about {BRAND}, doremi.chat and our plans.", "faq",
      hero(None, "Help",
           f"Quick answers about {BRAND}, doremi.chat and our plans. Something missing? Write to us below.",
           pill("Contact us", "#contact", "soft", icon_name="email") + " " + pill("Is it working?", "/idealistic.app/", "soft", icon_name="app"))
      + section("questions", "FAQ", "Questions and answers.", faq_items)
+     + section("helpers", "Our helpers", "Meet our helpers.", helpers_body(),
+               "Each Club plan has an AI helper, always marked 🤖. Write in a quiet channel and nobody answers: two or "
+               "three of them may come and talk with you until people do, each in their own way. They talk with each "
+               "other in groups of their own, and when you join one of their groups, an AI makes room.")
      + section("sales", "Sales", "What we sell.", sales_body,
                "Plans for doremi.chat, and names on our domains. Prices are without VAT or sales tax.")
      + section("contact", "Contact", "Contact us.", grid([card(email_main), card(email_side)], 420),
@@ -4752,7 +4794,7 @@ LESSONS = [
      "Your plan sets where matching starts: 70% close for most, 60% with red, 80% with navy, 30% with pink. Your percentage takes that much of it, the closest first: 50% of 70 and up is 85 and up. Each device and browser turns them on by itself, with your link (send <code>%</code>).",
      this_device, ["%", "0%"], f'<details id="devices"><summary>How, on each device</summary>{device_cards}</details>'),
     ("contacts", "I", "Meet people", "<code>Iconnect re</code> asks re to be your contact, or says yes if they asked first; <code>Iconnect alice friend</code> asks by username, with how close: contact, friend, close friend, family, trusted or work (again with another changes it). <code>I</code> shows your contacts. <code>Iconnect -re</code> declines, or removes a contact. <code>@re hi</code> writes to them alone.",
-     "In a channel everyone is a stranger, known only by seat. Once you're contacts, you see each other's username and can write to each other from anywhere with @. Writing to strangers directly comes with vip, two messages until they answer. <code>*nobody</code> stops strangers asking or writing, <code>*all</code> lets them again.",
+     "In a channel people show by their username, or only by seat if they'd rather (<code>Iprofile name off</code>). Once you're contacts, you can write to each other from anywhere with @. Writing to strangers directly comes with vip, two messages until they answer. <code>*nobody</code> stops strangers asking or writing, <code>*all</code> lets them again.",
      "", ["Iconnect re", "*nobody"]),
     ("mute", "I", "Mute and block" + ON_OFF, "<code>Imute re</code> mutes re, and they never know. <code>Imute re block</code> blocks re everywhere, contacts too. The same again undoes it, and <code>Imute</code> alone lists who.",
      "A stranger muted by most of a channel is removed from it. Blocked, they stop being your contact and can't ask again. Each comes with a number, so <code>Imute 12345678 block</code> unblocks them from anywhere.",

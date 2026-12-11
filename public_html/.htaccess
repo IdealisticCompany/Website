@@ -66,6 +66,8 @@ ErrorDocument 500 /500/index.html
     RewriteRule ^idealistic\.email(/.*)?$ /idealistic.help/ [R=301,L]
     RewriteRule ^email(/.*)?$ /idealistic.help/ [R=301,L]
     RewriteRule ^help/?$ /idealistic.help/ [R=301,L]
+    # the universe's old place (a preview at /try/ until 2026-12-11): its own folder now, beside its page
+    RewriteRule ^try(?:/(.*))?$ /sheer.wtf/universe/$1 [R=301,L]
     # the status is on idealistic.app's page now, above the device's checks
     RewriteRule ^status/?$ /idealistic.app/#status [R=301,NE,L]
     RewriteRule ^idealistic\.business(/.*)?$ /about/ [R=301,L]

@@ -949,20 +949,21 @@
     acts.insertBefore(button, acts.firstChild);
   }
 
-  // a channel's message starts with who wrote it (re: hello): their name is a button, it opens what you can do
-  // with them
+  // a channel's message starts with who wrote it (re: hello, or re and an invisible mark then @lena: hello when they
+  // show their username): their name is a button, it opens what you can do with them, by their seat
   function seatName(bubble, ch, near) {
     for (let i = 0; i < bubble.childNodes.length; i++) {
       const node = bubble.childNodes[i];
-      const m = node.nodeType === 3 ? /^(do|re|mi|fa|sol|la|si): /.exec(node.textContent) : null;
+      const m = node.nodeType === 3 ? /^(do|re|mi|fa|sol|la|si)(?:\u2063(@[\w.-]+))?: /.exec(node.textContent) : null;
       if (!m) {
         continue;
       }
-      const b = make('button', 'who-btn', m[1]);
+      const shown = m[2] || m[1];
+      const b = make('button', 'who-btn', shown);
       b.type = 'button';
-      b.setAttribute('aria-label', m[1] + ': connect, mute, block or write to them');
-      b.addEventListener('click', function () { person(b, {seat: m[1], channel: ch}); });
-      node.textContent = node.textContent.slice(m[1].length);
+      b.setAttribute('aria-label', shown + ': connect, mute, block or write to them');
+      b.addEventListener('click', function () { person(b, {seat: m[1], channel: ch, shown: m[2] || ''}); });
+      node.textContent = node.textContent.slice(m[0].length - 2);
       bubble.insertBefore(b, node);
       // and where they are: your channel (with you) or another, close to yours
       const at = make('span', 'who-in', '');
@@ -2909,7 +2910,31 @@
     drawBar();
     drawPerson();
     drawWhere();
+    drawMyDot();
   }
+
+  // your own dot, beside who you're signed in as: what others see (hidden, nothing)
+  function drawMyDot() {
+    const old = who.querySelector('.dot');
+    if (old) {
+      who.removeChild(old);
+    }
+    const mine = ctl && ctl.dot && !(ctl.dot.hidden && ctl.dot.mine !== 'grey') ? ctl.dot.mine : null;
+    if (session && mine && DOTS[mine]) {
+      who.insertBefore(dot(mine), who.firstChild);
+    }
+  }
+
+  // here: while this page is open and used, it says so every 2 minutes, so your dot stays green
+  let usedAt = Date.now();
+  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (type) {
+    window.addEventListener(type, function () { usedAt = Date.now(); }, {passive: true, capture: true});
+  });
+  setInterval(function () {
+    if (session && document.visibilityState === 'visible' && Date.now() - usedAt < 300000) {
+      post('/web/here', {inbox: session.inbox, token: session.token, where: 'chat'}).catch(function () {});
+    }
+  }, 120000);
 
   // a change: its command goes as your message (said in words in the chat), the lists wait for the answer
   function ctlSend(text) {
@@ -3002,10 +3027,30 @@
   }
 
   // a row: what it is (and a quieter line under it), and what you can do with it
-  function ctlRow(main, sub, actions, cls) {
+  // status dots, each said in words too, for anyone who can't tell the colours apart
+  const DOTS = {
+    green: 'here now', blue: 'flying in sheer.wtf', yellow: 'away, here today', red: 'away a day or more',
+    orange: 'paused', grey: 'no email yet', purple: 'an AI helper'
+  };
+  function dot(colour) {
+    const d = make('span', 'dot dot-' + colour);
+    d.title = DOTS[colour];
+    d.setAttribute('role', 'img');
+    d.setAttribute('aria-label', DOTS[colour]);
+    return d;
+  }
+  function dotted(main, colour) {
+    const b = make('b', null, main);
+    if (colour && DOTS[colour]) {
+      b.insertBefore(dot(colour), b.firstChild);
+    }
+    return b;
+  }
+
+  function ctlRow(main, sub, actions, cls, colour) {
     const row = make('div', 'ctl-row' + (cls ? ' ' + cls : ''));
     const what = make('div', 'ctl-what');
-    what.appendChild(make('b', null, main));
+    what.appendChild(dotted(main, colour));
     if (sub) {
       what.appendChild(make('span', 'muted small', sub));
     }
@@ -3147,7 +3192,10 @@
     box.textContent = '';
     const head = make('div', 'person-head');
     const name = make('div', 'ctl-what');
-    name.appendChild(make('b', null, who.seat));
+    // their username when they show it (from the message, or the channel's list), their seat otherwise
+    const shownNow = who.shown || ((ctl && ctl.channels.filter(function (c) { return c.name === who.channel; })[0] || {people: []}).people
+      .filter(function (x) { return x.seat === who.seat; })[0] || {}).shown;
+    name.appendChild(make('b', null, shownNow || who.seat));
     const ch = ctl ? ctl.channels.filter(function (c) { return c.name === who.channel; })[0] : null;
     const p = ch ? ch.people.filter(function (x) { return x.seat === who.seat; })[0] : null;
     const asked = ctl ? ctl.requests.filter(function (q) { return q.seat === who.seat && q.channel === who.channel; })[0] : null;
@@ -3245,10 +3293,14 @@
       if (p.you) {
         return;
       }
-      const b = make('button', 'who-btn' + (p.contact !== null ? ' contact' : '') + (p.muted ? ' muted' : ''), p.seat);
+      const b = make('button', 'who-btn' + (p.contact !== null ? ' contact' : '') + (p.muted ? ' muted' : ''), p.shown || p.seat);
       b.type = 'button';
-      b.title = p.seat + (p.contact ? ', ' + p.contact : p.contact !== null ? ', your contact' : '') + (p.muted ? ', muted' : '');
-      b.addEventListener('click', function () { person(b, {seat: p.seat, channel: now}); });
+      b.title = (p.shown ? p.shown + ', ' : '') + p.seat + (p.contact ? ', ' + p.contact : p.contact !== null ? ', your contact' : '') + (p.muted ? ', muted' : '') +
+        (p.dot ? ', ' + DOTS[p.dot] : '');
+      if (p.dot && DOTS[p.dot]) {
+        b.insertBefore(dot(p.dot), b.firstChild);
+      }
+      b.addEventListener('click', function () { person(b, {seat: p.seat, channel: now, shown: p.shown || ''}); });
       seats.appendChild(b);
     });
     bar.appendChild(seats);
@@ -3257,7 +3309,7 @@
     if (/^\//.test(now) && sheerKey()) {
       const across = ctlButton('\u2726', 'plain across', function (b) {
         sure(b, {title: 'See ' + now + ' from sheer.wtf?', text: 'A spoiler of what we\'re making next. It\'s not out yet.', yes: 'Take a look'}, function () {
-          crossTo('/try/?at=' + encodeURIComponent(now));
+          crossTo('/sheer.wtf/universe/?at=' + encodeURIComponent(now));
         });
       });
       across.title = now + ', seen from sheer.wtf';
@@ -3367,7 +3419,7 @@
           }
           acts2.push(ctlButton(p.muted ? 'Unmute' : 'Mute', 'plain', function () { ctlSend('Imute ' + seat); }));
         }
-        rows.push(ctlRow(p.seat, said + (p.muted ? ' · muted' : ''), acts2, 'inner'));
+        rows.push(ctlRow(p.shown || p.seat, (p.shown ? p.seat + ' · ' : '') + said + (p.muted ? ' · muted' : '') + (p.dot ? ' · ' + DOTS[p.dot] : ''), acts2, 'inner', p.dot));
       });
     });
     group(into, 'Yours', rows, 'None yet. Write about what you love: a channel opens for it.');
@@ -3394,7 +3446,8 @@
       const who = c.handle ? c.handle.replace(/^@/, '') : c.number;
       const tier = tierPick(c.tier, 'What ' + (c.handle || c.number) + ' is to you');
       tier.addEventListener('change', function () { ctlSend('Iconnect ' + who + ' ' + tier.value.toLowerCase()); });
-      return ctlRow(c.handle || '@' + c.number, (c.channel ? 'in ' + chName(c.channel) : 'not in a channel') + (c.muted ? ' · muted' : ''), [tier,
+      return ctlRow(c.handle || '@' + c.number, (c.dot ? DOTS[c.dot] + ' · ' : '') + (c.channel ? 'in ' + chName(c.channel) : 'not in a channel') +
+        (c.muted ? ' · muted' : ''), [tier,
         ctlButton('Write', 'soft', function () {
           openArea('');
           writeAlone(who, c.handle || '@' + c.number);
@@ -3404,7 +3457,7 @@
           sure(b, {title: 'Remove ' + (c.handle || c.number) + '?', text: 'They\'re not your contact any more.', yes: 'Remove'}, function () {
             ctlSend('Iconnect -' + who);
           });
-        })]);
+        })], '', c.dot);
     }), 'None yet. In a channel, tap someone\'s name, then Connect.');
     if (ctl.asked.length) {
       group(into, 'Waiting for them', ctl.asked.map(function (q) { return ctlRow(named(q), 'you asked to be their contact'); }));
@@ -3446,8 +3499,18 @@
   function drawDiscoveries(into) {
     const now = ctl.discoveries.filter(function (d) { return d.active; })[0];
     group(into, 'Your discoveries', ctl.discoveries.map(function (d) {
-      const what = d.messages + (d.messages === 1 ? ' message' : ' messages') + (d.saved ? ' · saved' : '') + (d.active ? ' · in use' : '');
-      return ctlRow(d.name || 'Discovery ' + d.id, what, d.active ? [] : [ctlButton('Use', 'soft', function () { ctlSend('Idiscover ' + d.id); })]);
+      const what = d.messages + (d.messages === 1 ? ' message' : ' messages') + (d.saved ? ' · saved' : '') + (d.active ? ' · in use' : '') +
+        (d.place ? ' · waypoint /' + d.place : '');
+      const acts = d.active ? [] : [ctlButton('Use', 'soft', function () { ctlSend('Idiscover ' + d.id); })];
+      // a waypoint: back to this save, and flown to where you were in sheer.wtf when you saved it
+      if (d.saved && d.place && sheerKey()) {
+        const fly = ctlButton('\u2726 Fly back', 'plain across', function () {
+          crossTo('/sheer.wtf/universe/?at=' + encodeURIComponent('/' + d.place) + '&wp=' + d.id);
+        });
+        fly.title = 'Back to this save, at /' + d.place + ' in sheer.wtf';
+        acts.push(fly);
+      }
+      return ctlRow(d.name || 'Discovery ' + d.id, what, acts);
     }), 'None yet. Write a message and your first discovery starts.');
     const rows = [];
     if (now) {
@@ -3498,7 +3561,21 @@
     group(into, 'Who can reach you', [
       ctlSwitch('Strangers can ask to be your contact', ctl.requestsFrom === 'all', function (on) { ctlSend(on ? '*all' : '*nobody'); }),
       ctlSwitch('Others\' AI can read your messages', ctl.bot, function (on) { ctlSend(on ? 'Ibot on' : 'Ibot off'); })
-    ]);
+    ].concat(ctl.name && ctl.dot ? [
+      // your username in channels (the default), or only your seat
+      ctlSwitch('Show your username' + (ctl.name.handle ? ' (' + ctl.name.handle + ')' : '') + ' in channels, not only your seat',
+        ctl.name.shown, function (on) {
+          post('/web/name', {inbox: session.inbox, token: session.token, hide: !on}).then(fetchCtl);
+        }),
+      // your dot: hidden, others' are hidden from you too (grey, no email yet, shows anyway)
+      ctlSwitch('Show when you\'re here, and see when others are', !ctl.dot.hidden, function (on) {
+        post('/web/dot', {inbox: session.inbox, token: session.token, hide: !on}).then(fetchCtl);
+      }),
+      ctlRow('Your dot', ctl.dot.hidden ? 'hidden' + (ctl.dot.mine === 'grey' ? ', but grey shows: ' + DOTS.grey : '') : DOTS[ctl.dot.mine] || '', null, '',
+        ctl.dot.hidden && ctl.dot.mine !== 'grey' ? null : ctl.dot.mine),
+      ctlRow('The dots', 'green here now, blue flying in sheer.wtf, yellow here today, red away longer, orange paused, ' +
+        'grey no email yet, purple an AI helper')
+    ] : []));
     // discoveries: here with the rest
     drawDiscoveries(into);
     const muted = ctl.muted.map(function (m) {

@@ -12,3 +12,6 @@
 # Custom
 .structure/private
 public_html/gf
+
+# the universe's password stays on the server alone
+public_html/sheer.wtf/universe/.htaccess
