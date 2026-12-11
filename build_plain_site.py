@@ -1229,6 +1229,11 @@ html .status-warn a, html .status-warn a:visited, html[data-os] .status-warn a {
 .msg.pending .bubble {{ opacity: 0.7; }}
 /* a card under an answer (a channel, the commands): its title and what it says, a tap opens it */
 .bubble img {{ display: inline-block; max-width: 180px; margin: 6px 4px 0 0; border-radius: {R_M}px; vertical-align: top; }}
+/* a real picture with a helper's line (chat.js): as wide as the bubble lets it, up to 280px, its credit under it */
+.bubble .hpic {{ display: block; margin: 8px 0 0; }}
+.bubble .hpic img {{ display: block; width: 100%; max-width: 280px; height: auto; margin: 0; background: #c4c4c4; }}
+.hpic .credit {{ display: block; max-width: 280px; margin: 4px 2px 0; font-size: 11px; line-height: 1.35; color: #3c3c3c; }}
+.hpic .credit a {{ color: inherit; }}
 .card .bubble {{ background: #dbdbdb; }}
 .room-head {{ display: flex; flex-wrap: wrap; align-items: center; }}
 .room-head .who {{ flex: 0 1 auto; padding: 0; }}
