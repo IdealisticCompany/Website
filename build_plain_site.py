@@ -4972,9 +4972,9 @@ signed_out = (welcome_bubble + example_bubble + release_bubble + connected_bubbl
 # ---------- the tutorial, once you've started: every command, practised on your own account ----------
 # the backend says which step they're on (the hints, src/tour.ts has the same steps); here each is a card above the
 # box you write in, with a picture where the apps get an emoji. the commands in it are tapped into the box
-CH = '<span data-ch>/music/jazz</span>'
+CH = '<span data-ch>your channel</span>'
 NOTE_ART = (f'<div class="card plain note tour-note-art">{tile("doremi", "doremi", 28)}'
-            f'<span><b>film-cameras · 82%</b><br>re: welcome! what camera do you use?</span></div>')
+            f'<span><b data-ch>your channel</b><span data-said hidden><br><span></span></span></span></div>')
 SEATS_SMALL = seats_piece(0, 5, "Five seats: do, re, mi, fa and sol")
 # the web's cards teach taps, not commands (the apps' messages keep the commands): a button in a card goes where
 # the step is (data-open: a list; data-do="ai": the helper beside the box)

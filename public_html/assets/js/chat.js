@@ -1394,6 +1394,28 @@
 
   const arrivedAt = location.href;
 
+  // they came for something: a channel from sheer.wtf, a shared link, someone's profile, an invite, or something shared
+  // to the app. no tutorial in the way (the backend ends it quietly once they're signed in), kept through signing in
+  const cameFor = /[?&](to|shared|add|invite|title|text|url)=/.test(location.search) || /\/sheer\.wtf\//.test(document.referrer);
+  try {
+    if (cameFor) {
+      sessionStorage.setItem('doremi-came-for', '1');
+    }
+  } catch (error) {
+    // kept for this page only
+  }
+  if (/[?&]shared=1/.test(location.search)) {
+    history.replaceState(null, '', location.pathname + location.search.replace(/[?&]shared=1/, '').replace(/^&/, '?') + location.hash);
+  }
+  function cameForSomething() {
+    try {
+      return cameFor || sessionStorage.getItem('doremi-came-for') === '1';
+    } catch (error) {
+      return cameFor;
+    }
+  }
+  let tourEnding = false;
+
   // back from sheer.wtf (?to=/music/jazz): the channel's name already written, so what you write goes there
   // signed in, you're taken there as the page opens (where you docked counts as found, even without red)
   const toParam = /[?&]to=(%2F[^&#]{1,160}|\/[^&#]{1,160})/.exec(location.search);
@@ -2188,7 +2210,11 @@
       drawTo();
       drawWhere();
       // an invite on its way in ends the tutorial (the backend), so its card doesn't show meanwhile
-      useTour(inviting || pendingInvite() ? null : h.tour);
+      if (h.tour && cameForSomething() && !tourEnding) {
+        tourEnding = true;
+        post('/web/tourend', {inbox: session.inbox, token: session.token}).catch(function () {});
+      }
+      useTour(inviting || pendingInvite() || tourEnding ? null : h.tour);
       useDrift(h.drift);
     }
   }
@@ -2251,7 +2277,9 @@
       const mid = Math.floor((row.length - 1) / 2);
       const side = shape.skew < 0 ? row.slice(mid + 1) : row.slice(0, mid);
       const top = side.slice().sort(function (x, y) { return y[1] - x[1]; })[0];
-      if (top) {
+      const most = row.reduce(function (a, x) { return Math.max(a, x[1]); }, 0);
+      // only a side that's really there: with few topics the tail can be a 2% one
+      if (top && top[1] >= most / 2) {
         words.push('leans to ' + top[0]);
       }
     }
@@ -2447,7 +2475,22 @@
       n.className = 'tour-note' + (i === at ? ' on' : i < at ? ' done' : '');
     });
     byId('tour-count').textContent = t.note + ' · ' + (t.at + 1) + ' of ' + t.of;
-    tourCard.querySelectorAll('[data-ch]').forEach(function (c) { c.textContent = chName(t.channel || '/music/jazz'); });
+    // their real channel, never a made-up one; the picture of a notification shows what they last wrote there
+    tourCard.querySelectorAll('[data-ch]').forEach(function (c) { c.textContent = t.channel ? chName(t.channel) : 'your channel'; });
+    // (what they wrote, not a tapped control or a command)
+    const mine = log.querySelectorAll('.msg.mine');
+    let last = '';
+    for (let i = mine.length - 1; i >= 0 && !last; i--) {
+      const raw = (mine[i].getAttribute('data-said') || mine[i].textContent || '').trim();
+      if (raw && !/^(i[a-z]+\b|[%*&\/]|\d+\s*%)/i.test(raw)) {
+        const b = mine[i].querySelector('.bubble');
+        last = (b ? b.textContent : raw).replace(/\s+/g, ' ').trim().slice(0, 80);
+      }
+    }
+    tourCard.querySelectorAll('[data-said]').forEach(function (s) {
+      s.hidden = !last;
+      s.lastChild.textContent = last;
+    });
     const was = tourCard.hidden;
     tourCard.hidden = false;
 
