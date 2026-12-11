@@ -452,6 +452,10 @@ DOREMI_PRIVACY_LINES = [
      "AI only reads what you share.",
      hint("Ibot only reads messages you posted in channels you share with the person asking, "
           "and you can turn even that off with Ibot off.")),
+    ('<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+     "Open channels can be read on another site of ours.",
+     hint("An open channel's recent messages may show there, each under its writer's plan (or free) and their "
+          "username with its letters shuffled: never your name, number or email. Messages between contacts never show.")),
     ('<path d="M12 4v10M8 10l4 4 4-4"/><path d="M5 19h14"/>',
      "Your account: a copy of what you pick, or delete it all.",
      hint("Signed in here, Your account downloads a file with what you tick: your account, discoveries, devices, and "
@@ -3856,6 +3860,9 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
           "number, username or email address. Once you and someone add each other as contacts, you both see each "
           "other’s username, or phone number on WhatsApp, so add only people you trust. We never show your email "
           "address to anyone.",
+          "<strong>Visitors to another website of ours:</strong> anyone there can read the recent messages of an "
+          "open channel, each shown under its writer's plan (or free) and their username with its letters shuffled, "
+          "never your name, phone number or email address. Messages between contacts never show there.",
           "<strong>Service providers</strong> who process data for us, under contracts that protect it. doremi.chat "
           "runs on Cloudflare, and your account, messages, embeddings and photos are stored and processed there. "
           "Apart from Cloudflare, only these receive anything:",
