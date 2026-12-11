@@ -376,7 +376,7 @@
   // ---------- playing ----------
   // how loud the radio is, its own and not the device's, kept in this browser. some phones (iphones) won't let a page
   // set an audio's volume: there it goes through the audio graph instead, once it's turned down
-  var level = 1, fadeK = 1, gainNode = null, fixedVolume = null;
+  var level = 1, fadeK = 1, gainNode = null, fixedVolume = null, levelLater = false;
 
   try {
     level = parseFloat(localStorage.getItem('radio-level'));
@@ -400,6 +400,17 @@
     }
     if (!gainNode && k < 1) {
       c = wake();
+      // through the audio graph only once it's really running (a tap starts it), or it'd go quiet; and as media,
+      // so the ring switch doesn't silence it where the browser lets a page say so
+      try {
+        if (navigator.audioSession) {
+          navigator.audioSession.type = 'playback';
+        }
+      } catch (error) {}
+      if (c && c.state !== 'running') {
+        levelLater = true;
+        return;
+      }
       if (c && c.createMediaElementSource && c.createGain) {
         try {
           source = c.createMediaElementSource(a);
@@ -414,6 +425,28 @@
     if (gainNode) {
       gainNode.gain.value = Math.max(0, Math.min(1, k));
     }
+  }
+
+  // turned down before the audio graph could start: the next tap starts it and turns the radio down then
+  function levelTap() {
+    var c, started;
+
+    if (!levelLater) {
+      return;
+    }
+    c = wake();
+    started = c && c.state !== 'running' && c.resume ? c.resume() : null;
+    if (started && started.then) {
+      started.then(function () {
+        if (levelLater) {
+          levelLater = false;
+          loud(level * fadeK);
+        }
+      }, function () {});
+      return;
+    }
+    levelLater = false;
+    loud(level * fadeK);
   }
 
   function levelShown() {
@@ -1086,6 +1119,9 @@
   document.addEventListener('click', pressed);
   document.addEventListener('input', levelMoved);
   document.addEventListener('change', levelMoved);
+  document.addEventListener('touchend', levelTap, true);
+  document.addEventListener('pointerup', levelTap, true);
+  document.addEventListener('mouseup', levelTap, true);
   window.addEventListener('resize', place);
   window.addEventListener('pageshow', resume);
   // the perk came, or went (signed in or out): theirs only with it
