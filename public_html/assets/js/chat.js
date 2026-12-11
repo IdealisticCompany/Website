@@ -3548,6 +3548,389 @@
     })();
   }
 
+  // ---------- the universe behind the chat: a few faint stars behind the messages, drifting out from the middle like
+  // the crossing's (the same ones), lighting up a moment where people are writing right now (the public feed, at most
+  // every 45 seconds). one small canvas, drawn only while it's seen; still stars if motion's turned down ----------
+  (function sky() {
+    if (!window.ResizeObserver || !window.IntersectionObserver || !window.MutationObserver || !window.matchMedia) {
+      return;
+    }
+    const cv = document.createElement('canvas');
+    const c = cv.getContext('2d');
+
+    if (!c) {
+      return;
+    }
+    cv.className = 'chat-sky';
+    cv.setAttribute('aria-hidden', 'true');
+    cv.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;display:none';
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const darkQ = matchMedia('(prefers-color-scheme: dark)');
+    const MAX = 110;
+    const SPEED = 0.004; // the crossing's drift is 0.9 a second; this is a slow float
+    const EVERY = 45000;
+    // crossTo's stars, in its order (same seed), so going across starts from this sky
+    const stars = [];
+    let seed = 12345;
+    const rnd = function () {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return seed / 2147483648;
+    };
+    for (let i = 0; i < MAX; i++) {
+      const a = rnd() * 6.283;
+      const r = rnd();
+      const s = 0.4 + rnd();
+      stars.push({ca: Math.cos(a), sa: Math.sin(a), r: r, s: s, ph: a * 7, size: 0.8 + s * 0.5, dim: 0.45 + 0.4 * (s - 0.4)});
+    }
+    let w = 0;
+    let h = 0;
+    let dp = 1;
+    let n = 0;
+    let drift = 0;
+    let drew = 0;
+    let raf = 0;
+    let seen = false;
+    let usable = true;
+    let col = null;
+    const pulses = [];
+    let still = [];
+
+    function hash(t) {
+      let x = 2166136261;
+      for (let i = 0; i < t.length; i++) {
+        x ^= t.charCodeAt(i);
+        x = Math.imul(x, 16777619);
+      }
+      return x >>> 0;
+    }
+    function plain() {
+      return document.documentElement.hasAttribute('data-html');
+    }
+    function live() {
+      return seen && usable && w > 0 && !plain() && here() && document.visibilityState === 'visible';
+    }
+
+    // its colours from what's behind the log: light stars on a dark look, dim ink ones on a light look. a log with a
+    // background of its own would hide them, so then there's nothing to draw
+    function recolor() {
+      let el = log;
+      let rgb = [255, 255, 255];
+      usable = true;
+      while (el && el.nodeType === 1) {
+        const m = /rgba?\(([^)]+)\)/.exec(getComputedStyle(el).backgroundColor);
+        const p = m ? m[1].split(/[\s,/]+/).filter(Boolean).map(parseFloat) : [];
+        const a = p.length > 3 ? p[3] : 1;
+        if (p.length >= 3 && a > 0.05) {
+          rgb = p;
+          usable = !(el === log && a > 0.9);
+          break;
+        }
+        el = el.parentElement;
+      }
+      const dark = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255 < 0.5;
+      const glowRgb = dark ? '200,220,255' : '79,70,229';
+      const glow = document.createElement('canvas');
+      glow.width = glow.height = 32;
+      const g = glow.getContext('2d');
+      const grad = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+      grad.addColorStop(0, 'rgba(' + glowRgb + ',1)');
+      grad.addColorStop(0.15, 'rgba(' + glowRgb + ',0.6)');
+      grad.addColorStop(0.45, 'rgba(' + glowRgb + ',0.12)');
+      grad.addColorStop(1, 'rgba(' + glowRgb + ',0)');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 32, 32);
+      col = {star: dark ? 'rgb(200,220,255)' : 'rgb(40,48,110)', a: dark ? 0.55 : 0.4, glow: glow, glowA: dark ? 0.85 : 0.55};
+      shown();
+      paint(performance.now());
+    }
+
+    function shown() {
+      cv.style.display = seen && usable && !plain() ? '' : 'none';
+    }
+
+    // over the log's box exactly, under its messages (the log is positioned, so it paints after the canvas)
+    function layout() {
+      if (!here()) {
+        return;
+      }
+      if (cv.parentNode !== log.parentNode) {
+        log.parentNode.insertBefore(cv, log);
+      }
+      if (getComputedStyle(log).position === 'static') {
+        log.style.position = 'relative';
+      }
+      const W = log.offsetWidth;
+      const H = log.offsetHeight;
+      cv.style.left = log.offsetLeft + 'px';
+      cv.style.top = log.offsetTop + 'px';
+      let D = Math.min(window.devicePixelRatio || 1, 1.5);
+      // never more than about 1.5 million pixels to clear, however big the window
+      if (W * H * D * D > 1.5e6) {
+        D = Math.max(1, Math.sqrt(1.5e6 / Math.max(1, W * H)));
+      }
+      if (W === w && H === h && D === dp) {
+        return;
+      }
+      w = W;
+      h = H;
+      dp = D;
+      cv.width = Math.round(w * dp);
+      cv.height = Math.round(h * dp);
+      cv.style.width = w + 'px';
+      cv.style.height = h + 'px';
+      n = Math.max(36, Math.min(MAX, Math.round(w * h / 4000)));
+      paint(performance.now());
+      start();
+    }
+
+    // a star now: out from the middle, round again past the corners
+    function dist(s, R) {
+      return ((s.r * 0.9 + drift * s.s) % 1.4) * R;
+    }
+
+    // a lit place's star: one seen, not too near the middle or the edge, the same one for a place while it's there
+    function pick(code, R) {
+      for (let k = 0; k < n; k++) {
+        const i = (code + k) % n;
+        const d = dist(stars[i], R);
+        if (d > 0.15 * R && d < 0.85 * R) {
+          return i;
+        }
+      }
+      return code % n;
+    }
+
+    function glowAt(i, R, k, e) {
+      const s = stars[i];
+      const d = dist(s, R);
+      const r = 6 + 10 * k;
+      c.globalAlpha = col.glowA * k * e;
+      c.drawImage(col.glow, w / 2 + s.ca * d - r, h / 2 + s.sa * d - r, r * 2, r * 2);
+    }
+
+    function paint(now) {
+      if (!w || !col || !usable) {
+        return;
+      }
+      const quiet = calm.matches;
+      const R = Math.sqrt(w * w + h * h) / 2;
+      const born = 0.2 * R;
+      c.setTransform(dp, 0, 0, dp, 0, 0);
+      c.clearRect(0, 0, w, h);
+      c.fillStyle = col.star;
+      for (let i = 0; i < n; i++) {
+        const s = stars[i];
+        const d = dist(s, R);
+        if (d > R) {
+          continue;
+        }
+        // born faint in the middle, a slow twinkle
+        const tw = quiet ? 1 : 0.7 + 0.3 * Math.sin(now * 0.0011 * s.s + s.ph);
+        c.globalAlpha = col.a * (d < born ? d / born : 1) * tw * s.dim;
+        c.fillRect(w / 2 + s.ca * d - s.size / 2, h / 2 + s.sa * d - s.size / 2, s.size, s.size);
+      }
+      if (quiet) {
+        // no motion: where people write now just shows a little brighter, until the next look at the feed
+        for (let j = 0; j < still.length; j++) {
+          glowAt(pick(still[j], R), R, 0.5, 0.55);
+        }
+      } else {
+        for (let j = pulses.length - 1; j >= 0; j--) {
+          const q = pulses[j];
+          const u = (now - q.t0) / q.dur;
+          if (u >= 1) {
+            pulses.splice(j, 1);
+            continue;
+          }
+          if (u < 0) {
+            continue;
+          }
+          if (q.i === undefined) {
+            q.i = pick(q.code, R);
+          }
+          const e = Math.sin(Math.PI * u);
+          glowAt(q.i, R, q.k, e * e);
+        }
+      }
+      c.globalAlpha = 1;
+    }
+
+    // about 20 frames a second while only drifting (a timer between them, so the page isn't woken every frame), every
+    // frame while something lights up
+    let idle = 0;
+    function tick(now) {
+      raf = 0;
+      if (!live()) {
+        return;
+      }
+      let busy = false;
+      let next = 36;
+      for (let j = 0; j < pulses.length; j++) {
+        busy = busy || pulses[j].t0 <= now;
+        next = Math.min(next, Math.max(0, pulses[j].t0 - now));
+      }
+      if (busy || now - drew >= 30) {
+        drift += Math.min(now - drew, 100) / 1000 * SPEED;
+        drew = now;
+        paint(now);
+      }
+      if (busy) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        idle = setTimeout(function () {
+          idle = 0;
+          start();
+        }, next);
+      }
+    }
+
+    function start() {
+      if (calm.matches) {
+        cancelAnimationFrame(raf);
+        clearTimeout(idle);
+        raf = idle = 0;
+        return;
+      }
+      if (!raf && !idle && live()) {
+        if (!drew) {
+          drew = performance.now();
+        }
+        raf = requestAnimationFrame(tick);
+      }
+    }
+
+    function light(code, k, wait, dur) {
+      if (pulses.length < 40) {
+        pulses.push({code: code, k: k, t0: performance.now() + wait, dur: dur});
+      }
+    }
+
+    // the feed: a place whose newest message came since the last look, or whose count grew, lights up (up to three
+    // times), each at its own moment until the next look. where people moved to lights up once
+    let fed = null;
+    let asked = 0;
+    let asking = false;
+    let timer = 0;
+    function took(d) {
+      const since = fed ? fed.at : d.at - 120000;
+      const totals = d.totals || {};
+      const lit = [];
+      let budget = 24;
+      const spread = fed ? EVERY - 5000 : 20000;
+      (d.dirs || []).forEach(function (x) {
+        const more = fed ? (totals[x.path] || 0) - (fed.totals[x.path] || 0) : 0;
+        const times = Math.min(3, Math.max(x.at > since ? 1 : 0, more));
+        const k = Math.min(1, 0.45 + Math.log(1 + (x.people || 0)) / 6);
+        for (let i = 0; i < times && budget > 0; i++, budget--) {
+          light(hash(x.path), k, Math.random() * spread, 1800 + Math.random() * 1200);
+        }
+        if (times) {
+          lit.push(hash(x.path));
+        }
+      });
+      (d.moves || []).forEach(function (m) {
+        if (m.at > since && m.to && m.to[0] && budget > 0) {
+          budget--;
+          light(hash(m.to[0]), 0.5, Math.random() * spread, 2200);
+        }
+      });
+      fed = {at: d.at, totals: totals};
+      still = lit.slice(0, 12);
+      if (calm.matches) {
+        paint(performance.now());
+      }
+    }
+    function ask() {
+      clearTimeout(timer);
+      timer = 0;
+      if (asking || !seen || !here() || document.visibilityState !== 'visible') {
+        return;
+      }
+      if (Date.now() - asked < EVERY) {
+        timer = setTimeout(ask, EVERY - (Date.now() - asked));
+        return;
+      }
+      asking = true;
+      asked = Date.now();
+      fetch(api + '/sheer').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        if (d && d.dirs) {
+          took(d);
+        }
+      }).catch(function () {}).then(function () {
+        asking = false;
+        timer = setTimeout(ask, EVERY);
+      });
+    }
+
+    // your own channel: a message in it, or yours as you send it, lights its star at once; a helper writing, softly
+    const rows = new WeakSet();
+    let typedAt = 0;
+    new MutationObserver(function (records) {
+      const added = [];
+      records.forEach(function (rec) {
+        Array.prototype.forEach.call(rec.addedNodes, function (el) {
+          if (el.nodeType === 1 && el.classList.contains('msg') && !rows.has(el)) {
+            rows.add(el);
+            added.push(el);
+          }
+        });
+      });
+      // a pile at once is the conversation coming back, not someone writing
+      if (!added.length || added.length > 3 || !live()) {
+        return;
+      }
+      const code = hash(currentChannel() || 'you');
+      added.forEach(function (el) {
+        if (el.classList.contains('typing')) {
+          if (Date.now() - typedAt > 8000) {
+            typedAt = Date.now();
+            light(code, 0.35, 0, 2000);
+          }
+        } else if (el.classList.contains('theirs') ? el.hasAttribute('data-n') : el.hasAttribute('data-pending')) {
+          light(code, 1, 0, 2400);
+        }
+      });
+      start();
+    }).observe(log, {childList: true});
+
+    new ResizeObserver(layout).observe(log);
+    window.addEventListener('resize', layout);
+    new IntersectionObserver(function (entries) {
+      seen = entries[entries.length - 1].isIntersecting;
+      if (seen) {
+        layout();
+        recolor();
+      }
+      shown();
+      start();
+      ask();
+    }).observe(log);
+    document.addEventListener('visibilitychange', function () {
+      start();
+      ask();
+    });
+    // another look, light or dark, or plain html: its colours again
+    let again = 0;
+    const later = function () {
+      clearTimeout(again);
+      again = setTimeout(function () {
+        recolor();
+        layout();
+        start();
+      }, 60);
+    };
+    new MutationObserver(later).observe(document.documentElement, {attributes: true, attributeFilter: ['data-os', 'data-retro', 'data-era', 'data-html', 'data-looks']});
+    if (darkQ.addEventListener) {
+      darkQ.addEventListener('change', later);
+    }
+    if (calm.addEventListener) {
+      calm.addEventListener('change', function () {
+        paint(performance.now());
+        start();
+      });
+    }
+  })();
+
   // channels: yours (who sits where in each), and the ones that reached you, to join
   const opened = {}; // the channels whose people show
   function drawChannels(into) {
