@@ -342,8 +342,9 @@ HINTS = {
                                                     "about your discoveries, channels and contacts, such as \u201cwhich "
                                                     "of my channels fits me best, and why?\u201d.",
     # everyone else joins only the channels their discovery found
-    "Joins any channel by its name": "Writing a channel's name, like /music/jazz, takes you to it or opens it. Red "
-                                     "joins any channel by its name, found or not.",
+    "Joins any channel by its name": "Writing a channel's name, like /music/jazz, takes you to it or opens it. Anyone "
+                                     "opens a planet that way, three levels deep (/music/jazz/organ-trios), or a moon "
+                                     "of it, four. Red joins any channel by its name, found or not.",
     "Joins the channel a contact is in": "Vip joins the channel a contact is in: I shows where each one is.",
     "Writes to strangers directly": "Everyone can write to their contacts alone, with @ and a message. Vip also writes "
                                     "to strangers in a channel you share, @re hi: two messages until they answer, and "
@@ -3186,7 +3187,7 @@ def shot(img, title, line, alt):
 
 SHEER_SEE = [("galaxy", "Galaxies", "The topics, like /music. Topics close in meaning sit close together.", "A galaxy of stars and coloured gas"),
              ("main", "Stars", "What's inside a topic, like /music/jazz. Fly close to one to read what people say there.", "A star glowing in space"),
-             ("planet", "Planets", "Deeper still, like /music/jazz/piano. Fly down and land on one.", "A blue planet with clouds, seen from space"),
+             ("planet", "Planets", "Deeper still, like /music/jazz/piano, with moons a level deeper. Fly down and land on one. Anyone can make one: dock at a star or a planet and name it.", "A blue planet with clouds, seen from space"),
              ("hole", "Black holes", "Spinning ones sit in the middle of every galaxy, jets streaming from them: fall in and you come out in another galaxy. Still ones are places that went quiet: come too close and you fall in, back away at full power to get out.", "A spinning black hole with a glowing disk and two jets"),
              ("wormhole", "Wormholes", "Shortcuts to other clusters of topics.", "A ring in space with stars seen through it"),
              ("comet", "Comets", "They cross the universe. Pass close and they pull you a little off course.", "A comet's long trail across the stars"),

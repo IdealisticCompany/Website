@@ -231,6 +231,8 @@
   .subs { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 8px; }
   .subs button { font-size: 13px; padding: 5px 11px; border: 1px solid var(--line); background: rgba(255,255,255,.03); }
   .subs .hole { opacity: .5; }
+  .p-new { margin: 0 0 10px; }
+  .p-new > button { font-size: 13px; padding: 5px 11px; border: 1px dashed var(--line); background: rgba(255,255,255,.03); }
   .panel form { margin: 0; }
   .panel input { flex: 1; min-width: 0; }
   .write { margin-top: 14px; padding: 10px; border-radius: 14px; background: rgba(255,255,255,.04); }
@@ -477,6 +479,14 @@
     <button type="button" id="p-off">fly off</button>
   </div>
   <div class="subs" id="p-subs"></div>
+  <div class="p-new" id="p-new" hidden>
+    <button type="button" id="p-new-btn">make a planet here</button>
+    <form id="p-new-form" class="row" autocomplete="off" hidden>
+      <input id="p-new-name" maxlength="20" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="its name">
+      <button class="solid">open</button>
+    </form>
+    <div class="msg" id="p-new-msg"></div>
+  </div>
   <!-- read only: directories come from doremi.chat paths, posts and files from its channels -->
   <form id="p-make" class="row" autocomplete="off" hidden>
     <input id="p-name" placeholder="make a subdirectory" maxlength="40" aria-label="make a subdirectory">
