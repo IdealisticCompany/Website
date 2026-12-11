@@ -1143,6 +1143,12 @@ window.idealisticHasApp = function () {
       return;
     }
     document.cookie = 'sheer_preview=' + pass + '; path=/try/; max-age=' + 30 * 86400 + '; samesite=lax' + (location.protocol === 'https:' ? '; secure' : '');
+    // the chat shows its way across (the ✦) in this browser too (chat.js)
+    try {
+      window.localStorage.setItem('sheer-key', '1');
+    } catch (error) {
+      // just the preview, then
+    }
     location.href = '/try/';
   });
 
@@ -1152,6 +1158,11 @@ window.idealisticHasApp = function () {
     if (said && /[?&]preview=wrong\b/.test(location.search)) {
       said.textContent = 'That isn\'t the password.';
       document.cookie = 'sheer_preview=; path=/try/; max-age=0';
+      try {
+        window.localStorage.removeItem('sheer-key');
+      } catch (error) {
+        // nothing kept
+      }
     }
   }
   previewSaid();
