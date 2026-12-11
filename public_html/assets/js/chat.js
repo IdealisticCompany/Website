@@ -3443,7 +3443,8 @@
   }
 
   function writingNow(w) {
-    if (!w || !w.who || !w.channel) {
+    // your dot hidden: nobody's writing shows either (the backend doesn't send it)
+    if (!w || !w.who || !w.channel || (ctl && ctl.dot && ctl.dot.hidden)) {
       return;
     }
     // a seat you muted: not shown (the backend doesn't send it either)
