@@ -1,22 +1,22 @@
 # iDEALISTIC®
 
-> iDEALISTIC® is Idealistic OÜ, a company in Estonia. We make doremi.chat and Spartan AntiCheat.
+> iDEALISTIC® is Idealistic OÜ, a company in Estonia. We make doremi.chat, idealistic.chat and sheer.wtf (coming soon).
 
 Idealistic OÜ, registered in Estonia under registry code 17320016, Järvevana tee 9, Tallinn, 11314, Estonia. iDEALISTIC® is an EU trademark, no. 019353308. Our address is https://idealistic.company.
 
 ## Products and places
 
-- [doremi.chat](https://idealistic.company/): doremi.chat: meet people who share your interests. Write in WhatsApp, Telegram, Messenger, Instagram, Discord or on the web, and get replies right there. Made by Idealistic OÜ.
+- [doremi.chat](https://idealistic.company/): doremi.chat: meet people who share your interests. Free on the web now, and soon in WhatsApp, Telegram, Messenger, Instagram and Discord. Made by Idealistic OÜ.
 - [idealistic.chat](https://idealistic.company/idealistic.chat/): idealistic.chat, the topic keeper for owners and admins of Telegram groups and Discord servers: set a topic, and it keeps them on it. Free.
 - [sheer.wtf](https://idealistic.company/sheer.wtf/): sheer.wtf, a new product by Idealistic OÜ. Coming soon.
 - [Club](https://idealistic.company/idealistic.club/): idealistic.club: seven plans for doremi.chat, €4.99 a month each, each with its own character: plus (the collector), vip (the guest), red (the explorer), navy (the priority), pro (the thinker), pink (the open heart), blue (the keeper). Prices without VAT.
 - [Shop](https://idealistic.company/idealistic.shop/): Rent a name on one of our domains: needs.mom, dms.exposed, cringe.rip, argument.win. It leads to your profile or your group, and you change where whenever you like.
 - [News](https://idealistic.company/idealistic.news/): News and announcements from iDEALISTIC®.
 - [Help](https://idealistic.company/idealistic.help/): Answers to common questions about iDEALISTIC®, doremi.chat and our plans.
+- [idealistic.app](https://idealistic.company/idealistic.app/): Is it working? idealistic.app checks everything our products rely on, then this device and browser: it fixes what it can, and shows how to fix the rest.
 - [AI](https://idealistic.company/idealistic.ai/): The AI in our products: Ibot, the helper in doremi.chat, what it answers and what it reads.
 - [Radio](https://idealistic.company/radio/): Radio: seventeen stations of free music, playing live. Classical, funk, jazz, reggae, hip hop, Latin, world, rock, metal, cinematic, country, synthwave, indie pop, house, EDM, lo-fi and techno. No ads, no hosts.
 - [Click](https://idealistic.company/idealistic.click/): idealistic.click: water you click or tap to make ripples. It helped our creator deal with his ADHD.
-- [idealistic.app](https://idealistic.company/idealistic.app/): Is it working? idealistic.app checks everything our products rely on, then this device and browser: it fixes what it can, and shows how to fix the rest.
 
 ## This website
 
@@ -56,12 +56,12 @@ How to install it, device by device: https://idealistic.company/idealistic.app/#
 - [Privacy Policy](https://idealistic.company/legal/privacy_policy/): How Idealistic OÜ handles personal data on our websites, doremi.chat and the idealistic.club plans.
 - [User Data Deletion](https://idealistic.company/legal/user_data_deletion/): How to ask Idealistic OÜ to delete your data.
 - [Company](https://idealistic.company/about/): Idealistic OÜ, registry code 17320016, registered in Estonia, and iDEALISTIC®, EU trademark no. 019353308. And how this website is made: each device's own look, an app to install, back to Internet Explorer 11.
-- [idealistic.plus, the collector | Club](https://idealistic.company/idealistic.plus/): idealistic.plus, the collector: a doremi.chat plan at €4.99 a month + VAT. Good at: 50 saved discoveries, 100 contacts, only what you write shapes your discovery. Gives up: no seat in a full channel, 1 channel at a time.
-- [idealistic.vip, the guest | Club](https://idealistic.company/idealistic.vip/): idealistic.vip, the guest: a doremi.chat plan at €4.99 a month + VAT. Good at: a seat (la) in full channels, 2 channels at once, joins the channel a contact is in, writes to strangers directly. Gives up: only 20 contacts.
-- [idealistic.red, the explorer | Club](https://idealistic.company/idealistic.red/): idealistic.red, the explorer: a doremi.chat plan at €4.99 a month + VAT. Good at: 4 channels at once, seats la and si in full channels, joins any channel by its name. Gives up: only 10 saved discoveries, messages from 60% close.
+- [idealistic.plus, the collector | Club](https://idealistic.company/idealistic.plus/): idealistic.plus, the collector: a doremi.chat plan at €4.99 a month + VAT. Good at: 50 saved searches for people, 100 contacts, only what you write shapes your discovery. Gives up: no seat in a full channel, 1 channel at a time.
+- [idealistic.vip, the guest | Club](https://idealistic.company/idealistic.vip/): idealistic.vip, the guest: a doremi.chat plan at €4.99 a month + VAT. Good at: gets in when a channel is full, 2 channels at once, joins the channel a contact is in, writes to strangers directly. Gives up: only 20 contacts.
+- [idealistic.red, the explorer | Club](https://idealistic.company/idealistic.red/): idealistic.red, the explorer: a doremi.chat plan at €4.99 a month + VAT. Good at: 4 channels at once, seats la and si in full channels, joins any channel by its name. Gives up: only 10 saved searches for people, how closely messages must match you: 60%.
 - [idealistic.navy, the priority | Club](https://idealistic.company/idealistic.navy/): idealistic.navy, the priority: a doremi.chat plan at €4.99 a month + VAT. Good at: a seat in every full channel. Gives up: 1 channel at a time.
 - [idealistic.pro, the thinker | Club](https://idealistic.company/idealistic.pro/): idealistic.pro, the thinker: a doremi.chat plan at €4.99 a month + VAT. Good at: 100 ibot questions a day, on your own channels too. Gives up: no seat in a full channel.
-- [idealistic.pink, the open heart | Club](https://idealistic.company/idealistic.pink/): idealistic.pink, the open heart: a doremi.chat plan at €4.99 a month + VAT. Good at: more people reach you. Gives up: messages from as low as 30% close, 1 channel at a time.
+- [idealistic.pink, the open heart | Club](https://idealistic.company/idealistic.pink/): idealistic.pink, the open heart: a doremi.chat plan at €4.99 a month + VAT. Good at: more people reach you. Gives up: how closely messages must match you: 30%, 1 channel at a time.
 - [idealistic.blue, the keeper | Club](https://idealistic.company/idealistic.blue/): idealistic.blue, the keeper: a doremi.chat plan at €4.99 a month + VAT. Good at: quiet channels stay open 4 weeks, only what you write shapes your discovery. Gives up: no seat in a full channel, 1 channel at a time.
 - [Notifications | doremi.chat](https://idealistic.company/doremi.chat/notifications/): How to turn on doremi.chat's notifications on a phone, tablet or computer: the bell, the Home Screen on iPhone and iPad, and what to do when they're blocked.
 - [Blocked · Notifications | doremi.chat](https://idealistic.company/doremi.chat/notifications/blocked/): Said no when the browser asked, or blocked them later? The browser remembers it for this website until you allow them again.
@@ -76,4 +76,4 @@ How to install it, device by device: https://idealistic.company/idealistic.app/#
 - [idealistic.chat is launching soon](https://idealistic.company/idealistic.news/idealistic-chat-launching-soon/): For owners and admins: keeps your Telegram groups and Discord servers on their topic. Free for 5,000 messages a day.
 - [Warren Buffett, in how this website is made](https://idealistic.company/idealistic.news/warren-buffett-in-our-design/): Plain CSS, so this website works even in the oldest browsers: to him, the trajectory always mattered more than the speed.
 - [Shop is launching soon](https://idealistic.company/idealistic.news/shop-launching-soon/): Rent a name of your own on one of our domains: a website, a page and an email address, for one small price.
-- [doremi.chat is launching soon](https://idealistic.company/idealistic.news/doremi-chat-launching-soon/): Meet people who share your interests, right in the messaging apps you already use. The launch date comes soon.
+- [doremi.chat: free on the web now, in your apps soon](https://idealistic.company/idealistic.news/doremi-chat-launching-soon/): Meet people who share your interests. Free on the web now. In your apps soon.
