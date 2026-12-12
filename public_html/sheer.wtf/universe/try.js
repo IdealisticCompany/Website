@@ -5876,6 +5876,7 @@
     drawHelpers();
     drawTravels();
     drawMoves();
+    cpDraw(); // cosmos-people: belts, probes, stations, eclipses
     drawDust();
     // close to a black hole: all of it, bent round the hole
     if (!drawDeepGL(Fs)) drawHoleGL();
@@ -6952,6 +6953,7 @@
     if (surf) { tapSurface(x, y); return; }
     if (eaten || ship.trip) return;
     if (tapTravel(x, y)) return;
+    if (cpTap(x, y)) return; // cosmos-people
     // a helper tapped: talk with it, wherever you are
     for (var hi = 0; hi < about.length; hi++) {
       var ha = about[hi];
@@ -9809,4 +9811,313 @@
     window.universe.met = function () { return met ? met.h.key : null; };
     window.universe.dock = function (path) { var b = byPath[path]; if (!b) return 'no such'; land(b); return 'ok'; };
   }
+  // ---------- cosmos-people: four things tied to real people, only for the signed in (the worker's /web/belts,
+  // /web/probes, /web/stations, /web/eclipse, src/cosmos_people.ts). whoever hid their dot in doremi.chat is in none of
+  // them, and sees no stations or eclipses either ----------
+  //  - belts: messages round a star nobody answered yet, small rocks; tap one to read and answer it in doremi.chat
+  //  - probes: you write somewhere far off, a probe flies there; someone answers, one flies back with a soft light
+  //  - stations: where your contacts are talking, each with their dot
+  //  - eclipses: someone into what you're into talking near you right now (never who, now and then)
+  var CP = { belts: [], stations: [], fly: [], ecl: null, hits: [], ms: [] };
+  var CP_KEY = 'sheer-probes', CP_FAR = 1200, CP_WAIT_MOST = 6;
+  var CP_DOT = { green: '#22c55e', blue: '#3b82f6', yellow: '#eab308', red: '#ef4444', orange: '#f97316', grey: '#9ca3af', purple: '#a855f7' };
+  // what you've seen of your probes: up to when, and the replies still waiting by your ship
+  var cpKept = null;
+  try { cpKept = JSON.parse(localStorage.getItem(CP_KEY) || 'null'); } catch (e) { cpKept = null; }
+  function cpKeep() { try { localStorage.setItem(CP_KEY, JSON.stringify(cpKept)); } catch (e) {} }
+  function cpLoad(kind) {
+    if (!LIVE_ON || !meNow() || document.hidden) return;
+    if (kind === 'belts') mePost('/web/belts').then(function (r) { if (r && r.belts) cpBelts(r.belts); });
+    else if (kind === 'stations') mePost('/web/stations').then(function (r) { if (r && r.stations) cpStations(r.stations); });
+    else if (kind === 'probes') mePost('/web/probes').then(function (r) { if (r && r.mine) cpProbes(r); });
+    else if (kind === 'eclipse' && !CP.ecl && !eaten && !surf) mePost('/web/eclipse', { near: cpNear() }).then(cpEclipse);
+  }
+  setTimeout(function () { cpLoad('belts'); cpLoad('stations'); cpLoad('probes'); }, 2500);
+  setTimeout(function () { cpLoad('eclipse'); }, 20000);
+  setInterval(function () { cpLoad('belts'); }, 120000);
+  setInterval(function () { cpLoad('stations'); }, 60000);
+  setInterval(function () { cpLoad('probes'); }, 40000);
+  setInterval(function () { cpLoad('eclipse'); }, 75000);
+
+  // ---- belts ----
+  var cpRocks = [];
+  // a rock, lit from one side, with a crater or two (four shapes, made once)
+  function cpRock(i) {
+    if (cpRocks[i]) return cpRocks[i];
+    var c = document.createElement('canvas'), n = 32, x = c.getContext('2d'), r = seeded('rock shape ' + i), k = 7 + i % 3;
+    c.width = c.height = n;
+    x.beginPath();
+    for (var j = 0; j < k; j++) { var a = j / k * 6.283, rr = 10 + r() * 4.5; x[j ? 'lineTo' : 'moveTo'](16 + Math.cos(a) * rr, 16 + Math.sin(a) * rr * (0.75 + r() * 0.2)); }
+    x.closePath();
+    var gr = x.createRadialGradient(11, 10, 1, 16, 16, 16);
+    gr.addColorStop(0, '#d8cbb8'); gr.addColorStop(0.45, '#8e8172'); gr.addColorStop(1, '#3a332c');
+    x.fillStyle = gr; x.fill();
+    x.fillStyle = 'rgba(30,24,20,.45)'; x.beginPath(); x.arc(18 + r() * 4, 17 + r() * 4, 2.2 + r() * 1.5, 0, 6.283); x.fill();
+    x.fillStyle = 'rgba(30,24,20,.3)'; x.beginPath(); x.arc(12 + r() * 3, 19 + r() * 3, 1.4, 0, 6.283); x.fill();
+    return (cpRocks[i] = c);
+  }
+  function cpBelts(list) {
+    CP.belts = list.map(function (bt) {
+      var b = bodyAt(bt.star); if (!b || b.hole) return null;
+      var r0 = seeded('belt ' + bt.star), tilt = (r0() - 0.5) * 0.35, dust = [];
+      for (var i = 0; i < 36; i++) dust.push({ a: r0() * 6.283, f: 0.82 + r0() * 0.36, h: (r0() - 0.5) * 0.07 });
+      return { star: bt.star, b: b, tilt: tilt, dust: dust, rocks: bt.rocks.map(function (k) {
+        var r = seeded('rock ' + k.k);
+        return { k: k.k, path: k.path, at: k.at, who: k.who, text: k.text, a: r() * 6.283, f: 0.86 + r() * 0.28, h: (r() - 0.5) * 0.09, sz: 0.7 + r() * 0.7, s: Math.floor(r() * 4), w: 0.025 + r() * 0.02 };
+      }) };
+    }).filter(Boolean);
+  }
+  var CB = { x: 0, y: 0, z: 0 };
+  // a point of a ring round b: radius R, at angle a, lifted h of R, in its galaxy's plane tipped by tilt
+  function cpRing(b, R, a, h, tilt, out) {
+    var G = galaxies[b.fam], e1 = G.e1, e2 = G.e2, n = G.n, ct = Math.cos(tilt), st = Math.sin(tilt), c = Math.cos(a) * R, s = Math.sin(a) * R;
+    out.x = b.x + e1.x * c + (e2.x * ct + n.x * st) * s + n.x * R * h;
+    out.y = b.y + e1.y * c + (e2.y * ct + n.y * st) * s + n.y * R * h;
+    out.z = b.z + e1.z * c + (e2.z * ct + n.z * st) * s + n.z * R * h;
+    return out;
+  }
+  // behind its star, where the star covers it
+  function cpHidden(b) { return b.seen && P.z > b.sz && (P.x - b.sx) * (P.x - b.sx) + (P.y - b.sy) * (P.y - b.sy) < b.sr * b.sr * 1.1; }
+  function cpDrawBelts(small) {
+    CP.belts.forEach(function (bt) {
+      var b = bt.b; if (!galaxies[b.fam]) return;
+      var dS = dist(b, ship); if (dS > 4200) return;
+      var R = b.dR * 2.1 + 18, fog = clamp((4200 - dS) / 1400, 0, 1), spin = RM ? 0 : T, i, p;
+      if (!small && Q > 0) {
+        g.fillStyle = 'rgba(214,198,176,' + (0.5 * fog) + ')';
+        for (i = 0; i < bt.dust.length; i++) {
+          p = bt.dust[i]; cpRing(b, R * p.f, p.a + spin * 0.02, p.h, bt.tilt, CB);
+          if (!proj(CB.x, CB.y, CB.z) || cpHidden(b)) continue;
+          g.fillRect(P.x - 0.6, P.y - 0.6, 1.2, 1.2);
+        }
+      }
+      var lab = null;
+      for (i = 0; i < bt.rocks.length; i++) {
+        var r = bt.rocks[i];
+        cpRing(b, R * r.f, r.a + spin * r.w, r.h, bt.tilt, CB);
+        if (!proj(CB.x, CB.y, CB.z) || cpHidden(b) || !on(P.x, P.y)) continue;
+        var s = clamp(P.s * 4.4 * r.sz, 1.3, 15), x = P.x, y = P.y;
+        g.globalAlpha = fog;
+        if (s < 2.2) { g.fillStyle = '#bfb19c'; g.fillRect(x - 1, y - 1, 2, 2); }
+        else g.drawImage(cpRock(r.s), x - s, y - s, s * 2, s * 2);
+        // a warm glint: words waiting
+        if (Q > 0) {
+          g.globalCompositeOperation = 'lighter';
+          g.globalAlpha = fog * (RM ? 0.45 : 0.35 + 0.2 * Math.sin(T * 1.7 + r.a * 3));
+          var gr = Math.max(5, s * 2.2); g.drawImage(glowS(32), x - gr, y - gr, gr * 2, gr * 2);
+          g.globalCompositeOperation = 'source-over';
+        }
+        CP.hits.push({ x: x, y: y, r: Math.max(13, s * 1.6), z: P.z, kind: 'rock', o: r });
+        if (!lab || P.z < lab.z) lab = { x: x, y: y, z: P.z, s: s };
+      }
+      g.globalAlpha = 1;
+      if (lab && dS < 1400 && !noText && !small) {
+        g.font = '11px system-ui'; g.fillStyle = 'rgba(242,214,178,' + (0.8 * fog) + ')';
+        g.fillText(bt.rocks.length + ' waiting for an answer', lab.x + lab.s + 6, lab.y + 4);
+      }
+    });
+  }
+
+  // ---- probes ----
+  function cpProbes(r) {
+    var now = Date.now(), fresh = !cpKept;
+    if (fresh) cpKept = { mine: now - 600000, back: now - 600000, wait: [] };
+    var newest = cpKept.mine;
+    r.mine.forEach(function (m) {
+      if (m.at <= cpKept.mine) return;
+      newest = Math.max(newest, m.at);
+      var b = bodyAt(m.path);
+      // only somewhere far from where you are
+      if (!b || RM || dist(ship, b) < CP_FAR) return;
+      CP.fly.push({ out: true, b: b, path: m.path, from: { x: ship.x, y: ship.y, z: ship.z }, t0: performance.now(), dur: clamp(Math.sqrt(dist(ship, b)) / 8, 3, 12) });
+    });
+    cpKept.mine = newest;
+    var back = r.replies.filter(function (x) { return x.at > cpKept.back; }).sort(function (a, c) { return a.at - c.at; });
+    back.forEach(function (x, i) {
+      cpKept.back = Math.max(cpKept.back, x.at);
+      var item = { k: x.path + ' ' + x.at, path: x.path, at: x.at, who: x.who, text: x.text };
+      cpKept.wait.push(item);
+      var b = bodyAt(x.path);
+      if (b && !RM) CP.fly.push({ out: false, b: b, item: item, from: { x: b.x, y: b.y, z: b.z }, t0: performance.now() + i * 1500, dur: clamp(Math.sqrt(dist(ship, b)) / 8, 3, 12) });
+      else say('a reply from ' + x.path + '. tap the light by your ship', 4000);
+    });
+    if (cpKept.wait.length > CP_WAIT_MOST) cpKept.wait = cpKept.wait.slice(-CP_WAIT_MOST);
+    cpKeep();
+  }
+  var CF = { x: 0, y: 0, z: 0 };
+  function cpDrawProbes(now, shipX, shipY) {
+    var flying = {};
+    for (var i = CP.fly.length - 1; i >= 0; i--) {
+      var f = CP.fly[i], u = (now - f.t0) / 1000 / f.dur;
+      if (u < 0) { if (f.item) flying[f.item.k] = 1; continue; }
+      var to = f.out ? f.b : ship;
+      if (u >= 1) {
+        if (!f.out) { CP.fly.splice(i, 1); say('a reply from ' + f.item.path + '. tap the light by your ship', 4000); sfx('chime'); continue; }
+        // there: it stays a few seconds, circling, then it's gone
+        if (u > 1 + 5 / f.dur) { CP.fly.splice(i, 1); continue; }
+        cpRing(f.b, f.b.dR * 1.5 + 6, (now - f.t0) / 900, 0.1, 0.2, CF);
+      } else {
+        if (f.item) flying[f.item.k] = 1;
+        var e = u * u * (3 - 2 * u), D = dist(f.from, to), lift = Math.sin(Math.PI * e) * D * 0.12;
+        CF.x = f.from.x + (to.x - f.from.x) * e; CF.y = f.from.y + (to.y - f.from.y) * e + lift; CF.z = f.from.z + (to.z - f.from.z) * e;
+      }
+      if (!proj(CF.x, CF.y, CF.z) || P.z > 12000) continue;
+      var x = P.x, y = P.y, hue = f.out ? 200 : 40, gr = clamp(26 * P.s, 7, 18), a = u >= 1 ? clamp((1 + 5 / f.dur - u) * f.dur / 2, 0, 1) : 1;
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = a;
+      g.drawImage(glowS(hue), x - gr, y - gr, gr * 2, gr * 2);
+      g.globalCompositeOperation = 'source-over';
+      g.fillStyle = f.out ? '#e8f4ff' : '#fff3dc'; g.fillRect(x - 1.2, y - 1.2, 2.4, 2.4);
+      if (P.z < 3000 && !noText) { g.font = '11px system-ui'; g.fillStyle = f.out ? 'rgba(190,226,255,.85)' : 'rgba(255,226,180,.85)'; g.fillText(f.out ? 'your message, to ' + f.path : 'a reply, from ' + f.item.path, x + 9, y - 6); }
+      g.globalAlpha = 1;
+    }
+    // back: waiting by your ship, a soft light each, until you read them
+    if (!cpKept || !cpKept.wait.length) return;
+    var n = 0;
+    cpKept.wait.forEach(function (w) {
+      if (flying[w.k]) return;
+      var an = -2.2 + n * 0.5, R = 36, x = shipX + Math.cos(an) * R, y = shipY + Math.sin(an) * R + (RM ? 0 : Math.sin(T * 1.4 + n) * 2), p = RM ? 0.8 : 0.65 + 0.3 * Math.sin(T * 2 + n);
+      n++;
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = p;
+      g.drawImage(glowS(40), x - 17, y - 17, 34, 34);
+      g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+      g.fillStyle = '#fff3dc'; g.beginPath(); g.arc(x, y, 2, 0, 6.283); g.fill();
+      CP.hits.push({ x: x, y: y, r: 16, z: 0, kind: 'wait', o: w });
+    });
+  }
+
+  // ---- stations ----
+  function cpStations(list) {
+    CP.stations = list.map(function (s) { var b = bodyAt(s.path); return b && galaxies[b.fam] ? { path: s.path, people: s.people, b: b, a: seeded('station ' + s.path)() * 6.283 } : null; }).filter(Boolean);
+  }
+  function cpDrawStations(small) {
+    CP.stations.forEach(function (st) {
+      var b = st.b, dS = dist(b, ship); if (dS > 9000) return;
+      cpRing(b, b.dR * 1.7 + 12, st.a + (RM ? 0 : T * 0.25), 0.15, 0.5, CB);
+      if (!proj(CB.x, CB.y, CB.z) || cpHidden(b) || !on(P.x, P.y)) return;
+      var x = P.x, y = P.y, s = clamp(P.s * 5, 3, 14), fog = clamp((9000 - dS) / 2500, 0, 1);
+      g.globalAlpha = fog;
+      if (s < 4.5) {
+        g.globalCompositeOperation = 'lighter'; g.drawImage(glowS(210), x - 7, y - 7, 14, 14); g.globalCompositeOperation = 'source-over';
+        g.fillStyle = '#dfe6f0'; g.fillRect(x - 1.5, y - 1.5, 3, 3);
+      } else {
+        // a hub, a truss, two panels
+        g.strokeStyle = '#aeb8c6'; g.lineWidth = Math.max(1, s * 0.12); g.beginPath(); g.moveTo(x - s, y); g.lineTo(x + s, y); g.stroke();
+        g.fillStyle = '#5f86c4'; g.fillRect(x - s * 1.35, y - s * 0.32, s * 0.6, s * 0.64); g.fillRect(x + s * 0.75, y - s * 0.32, s * 0.6, s * 0.64);
+        g.fillStyle = '#dfe6f0'; g.beginPath(); g.arc(x, y, s * 0.3, 0, 6.283); g.fill();
+      }
+      // each contact's dot, under it
+      var k = Math.min(st.people.length, 6), d = s < 4.5 ? 1.8 : 2.4, w0 = x - (k - 1) * d * 1.4;
+      for (var i = 0; i < k; i++) {
+        g.fillStyle = '#05060a'; g.beginPath(); g.arc(w0 + i * d * 2.8, y + s * 0.7 + 5, d + 0.8, 0, 6.283); g.fill();
+        g.fillStyle = CP_DOT[st.people[i].dot] || CP_DOT.grey; g.beginPath(); g.arc(w0 + i * d * 2.8, y + s * 0.7 + 5, d, 0, 6.283); g.fill();
+      }
+      if (P.z < 2500 && !noText && !small) {
+        g.font = '11px system-ui'; g.fillStyle = 'rgba(214,226,244,.85)';
+        g.fillText(st.people.length === 1 ? '1 contact' : st.people.length + ' contacts', x + s * 1.5 + 4, y + 4);
+      }
+      g.globalAlpha = 1;
+      CP.hits.push({ x: x, y: y, r: Math.max(16, s * 1.5), z: P.z, kind: 'station', o: st });
+    });
+  }
+
+  // ---- eclipses ----
+  // the stars around you, for the worker to look near (/a/b)
+  function cpNear() {
+    var out = [];
+    bodies.filter(function (b) { return !b.hole && b.path && dist(b, ship) < 3500; }).sort(function (a, c) { return dist(a, ship) - dist(c, ship); }).forEach(function (b) {
+      var s = '/' + b.path.split('#')[0].split('/').slice(0, 2).join('/');
+      if (out.indexOf(s) < 0 && out.length < 16) out.push(s);
+    });
+    return out;
+  }
+  function cpEclipse(r) {
+    if (!r || !r.path) return;
+    var b = bodyAt(r.path); if (!b) return;
+    CP.ecl = { path: r.path, b: b, t0: performance.now() };
+    say('an eclipse: someone into what you\'re into is talking near here. tap it to go there', 5000);
+  }
+  function cpDrawEclipse(now, shipX, shipY) {
+    var e = CP.ecl; if (!e) return;
+    var age = (now - e.t0) / 1000; if (age > 40) { CP.ecl = null; return; }
+    // between you and where they are, when that's on screen; else up beside you
+    var cx = shipX + (W < 400 ? 56 : 96), cy = shipY - (W < 400 ? 74 : 86);
+    if (proj(e.b.x, e.b.y, e.b.z) && on(P.x, P.y)) { cx = shipX + (P.x - shipX) * 0.4; cy = shipY + (P.y - shipY) * 0.4 - 30; }
+    cx = clamp(cx, 30, W - 30); cy = clamp(cy, 70, H - 60);
+    var rs = W < 400 ? 10 : 13, u = RM ? 0.5 : clamp(age / 3.2, 0, 1), dx = rs * 2.3 * (1 - 2 * u), a = Math.min(1, age * 2) * (age > 3.2 ? clamp(1 - (age - 3.2) / 60, 0.35, 1) : 1);
+    var full = clamp(1 - Math.abs(dx) / (rs * 0.9), 0, 1);
+    g.globalCompositeOperation = 'lighter';
+    g.globalAlpha = a * (0.55 + 0.45 * (1 - full)); g.drawImage(glowS(42), cx - rs * 3, cy - rs * 3, rs * 6, rs * 6);
+    if (full > 0) { g.globalAlpha = a * full; g.drawImage(glowS('w'), cx - rs * 4.2, cy - rs * 4.2, rs * 8.4, rs * 8.4); }
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = a;
+    g.fillStyle = '#ffe9c4'; g.beginPath(); g.arc(cx, cy, rs, 0, 6.283); g.fill();
+    g.fillStyle = '#05060a'; g.beginPath(); g.arc(cx + dx, cy, rs * 0.99, 0, 6.283); g.fill();
+    if (full > 0.2) { g.strokeStyle = 'rgba(255,240,214,' + (a * full) + ')'; g.lineWidth = 1.2; g.beginPath(); g.arc(cx, cy, rs * 1.08, 0, 6.283); g.stroke(); }
+    g.globalAlpha = 1;
+    CP.hits.push({ x: cx, y: cy, r: rs * 2.4, z: 0, kind: 'ecl', o: e });
+  }
+
+  // ---- all of it, each frame, after the bodies ----
+  function cpDraw() {
+    if (!CP) return;
+    CP.hits = [];
+    if (eaten || deep || surf || (!CP.belts.length && !CP.stations.length && !CP.fly.length && !CP.ecl && !(cpKept && cpKept.wait.length))) return;
+    var t0 = performance.now(), small = W < 400;
+    var sx = CX, sy = CY;
+    if (proj(ship.x, ship.y, ship.z)) { sx = P.x; sy = P.y; }
+    cpDrawBelts(small);
+    cpDrawStations(small);
+    cpDrawProbes(t0, sx, sy);
+    cpDrawEclipse(t0, sx, sy);
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    if (window.universe) { CP.ms.push(performance.now() - t0); if (CP.ms.length > 600) CP.ms.shift(); }
+  }
+
+  // ---- tapping one, and its card ----
+  function cpTap(x, y) {
+    if (!CP) return false;
+    var best = null, bd = Infinity;
+    CP.hits.forEach(function (h) { var d = Math.sqrt((h.x - x) * (h.x - x) + (h.y - y) * (h.y - y)); if (d < h.r && d + h.z * 0.0001 < bd) { bd = d + h.z * 0.0001; best = h; } });
+    if (!best) return false;
+    var o = best.o;
+    if (best.kind === 'ecl') { CP.ecl = null; say('flying to where someone like you is talking', 3000); flyTo(o.b); return true; }
+    if (best.kind === 'station') {
+      cpCard({ title: o.path, colour: '#aecbf2', meta: o.people.length === 1 ? 'your contact is here' : 'your contacts are here', people: o.people,
+        buttons: [['Visit', function () { cpClose(); flyTo(o.b); }], ['Join in doremi.chat', function () { cpAnswer(o.path); }, true]] });
+      return true;
+    }
+    var wait = best.kind === 'wait';
+    if (wait) { cpKept.wait = cpKept.wait.filter(function (w) { return w !== o; }); cpKeep(); }
+    cpCard({ title: wait ? 'A reply to you' : o.path, colour: wait ? '#ffd9a0' : '#f2c48d', meta: (wait ? o.path + ' · ' : 'waiting for an answer · ') + agoText(o.at), who: o.who, text: o.text,
+      note: wait ? '' : 'Nobody has answered this yet. Answering opens it in doremi.chat.',
+      buttons: [['Answer in doremi.chat', function () { cpAnswer(o.path); }], ['Fly there', function () { var b = bodyAt(o.path); cpClose(); if (b) flyTo(b); else say('that place is gone'); }, true]] });
+    return true;
+  }
+  function cpCard(o) {
+    if (tvOpen) closeTravel();
+    if (met) closeMeet();
+    var c = $('cpCard'); c.hidden = false; c.style.setProperty('--c', o.colour); document.body.classList.add('docked-side'); sfx('open');
+    $('cp-name').textContent = o.title; $('cp-meta').textContent = o.meta || ''; $('cp-note').textContent = o.note || '';
+    var box = $('cp-lines'); box.textContent = '';
+    if (o.text) { var p = el('p'); p.appendChild(el('b', null, o.who + ': ')); p.appendChild(document.createTextNode(o.text)); box.appendChild(p); }
+    (o.people || []).forEach(function (pp) { var q = el('p'); q.appendChild(dotEl(pp.dot)); q.appendChild(document.createTextNode(pp.who + ' · ' + (DOT_WORDS[pp.dot] || ''))); box.appendChild(q); });
+    var bt = $('cp-btns'); bt.textContent = '';
+    o.buttons.forEach(function (x) { var b = el('button', 't-follow' + (x[2] ? ' t-alt' : ''), x[0]); b.type = 'button'; b.addEventListener('click', x[1]); bt.appendChild(b); });
+  }
+  function cpClose() { $('cpCard').hidden = true; if (!met && !tvOpen) document.body.classList.remove('docked-side'); }
+  $('cp-x').addEventListener('click', cpClose);
+  // answering crosses to doremi.chat, into that channel (where you docked counts as found there)
+  function cpAnswer(path) {
+    var to = '/' + livePath(path);
+    try { localStorage.setItem(MY_CHAN, to); } catch (e) {}
+    travelled(to.slice(1), 'dock'); clearTimeout(travelTimer); travelSend();
+    warpOut('#dbdbdb', function () { location.href = '/?to=' + encodeURIComponent(to); });
+  }
+  if (window.universe) window.universe.cp = {
+    load: cpLoad, tap: cpTap, near: cpNear, hits: function () { return CP.hits.map(function (h) { return { kind: h.kind, x: Math.round(h.x), y: Math.round(h.y) }; }); },
+    data: function () { return { belts: CP.belts.map(function (b) { return [b.star, b.rocks.length]; }), stations: CP.stations.map(function (s) { return [s.path, s.people.length]; }), fly: CP.fly.length, wait: cpKept ? cpKept.wait.length : 0, ecl: CP.ecl && CP.ecl.path }; },
+    ms: function () { var a = CP.ms.slice().sort(function (x, y) { return x - y; }); CP.ms = []; return a.length ? { n: a.length, median: a[a.length >> 1], p95: a[Math.floor(a.length * 0.95)], max: a[a.length - 1] } : null; },
+    rel: function () { var bt = CP.belts[0]; if (!bt) return null; var b = bt.b, R = b.dR * 2.1 + 18; return bt.rocks.map(function (r) { cpRing(b, R * r.f, r.a + (RM ? 0 : T) * r.w, r.h, bt.tilt, CB); return [+(CB.x - b.x).toFixed(2), +(CB.y - b.y).toFixed(2), +(CB.z - b.z).toFixed(2)]; }); },
+    belts: cpBelts, stations: cpStations, probes: cpProbes, eclipse: cpEclipse, kept: function () { return cpKept; }
+  };
+  // ---------- end cosmos-people ----------
 })();
