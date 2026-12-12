@@ -6984,20 +6984,24 @@
     if (!R.box || !document.body.contains(R.box) || R.box.offsetParent === null) { R.t = setTimeout(function () { replayNext(R); }, 500); return; }
     var l = R.by[R.q[R.at]], prev = R.at ? R.by[R.q[R.at - 1]] : null;
     if (!l) { R.at++; return replayNext(R); }
-    var gap = !prev ? 350 : prev[0] === l[0] ? 250 : 450 + Math.random() * 700;
+    // helper voices: the gap a conversation has (sayGap); after a voice, what its line left for this one
+    var gap = R.gap != null ? R.gap : Math.max(120, sayGap(prev, l, false));
+    R.gap = null;
     R.typing = false; replayShow(R, false);
     var paced = Math.min(5000, 1500 + 30 * l[1].length);
     function said() { R.typing = false; R.at++; seenMark(R.path, l); replayShow(R, true); }
     R.t = setTimeout(function () {
       R.typing = true; replayShow(R, true);
       if (!sayAuto()) { R.t = setTimeout(function () { said(); replayNext(R); }, paced); return; }
-      // read aloud: the line shows as its voice starts, the next once it's over. no voice: as text, paced
+      // read aloud: the line shows as its voice starts, the next once it's over (or just before, when it cuts in).
+      // no voice: as text, paced
       var t0 = Date.now(), voiced = false, step = ++R.step, mine = function () { return REPLAYS[R.path] === R && R.step === step; };
+      var nx = R.by[R.q[R.at + 1]], g = nx ? sayGap(l, nx, true) : 0;
       sayIt(R.path, l, function (on) { voiced = on; if (on && mine()) said(); }, function () {
         if (!mine()) return;
-        if (voiced) { R.t = setTimeout(function () { replayNext(R); }, 300); return; }
+        if (voiced) { R.gap = Math.max(0, g); replayNext(R); return; }
         R.t = setTimeout(function () { said(); replayNext(R); }, Math.max(0, paced - (Date.now() - t0)));
-      });
+      }, sayHow(R.c, l, nx, g));
     }, gap);
   }
   function replayEnd(R) {
@@ -7019,18 +7023,90 @@
   if (meNow()) mePost('/web/controls').then(function (r) { if (r && r.controls && r.controls.voice === false) SAY_ON = false; });
   function sayAuto() { return SAY_ON && soundOn && TAPPED && !document.hidden; }
   function voiceOf(k) { for (var i = 0; i < HELPERS.length; i++) if (HELPERS[i].key === k) return HELPERS[i].voice; return null; }
-  // one line: started() as its voice starts (or right away when there's none), done() once it's over
-  function sayIt(path, l, started, done) {
-    sayStop();
+
+  // ---------- helper voices: a conversation, not a reading. the gap before the next line (ms from the end of the
+  // last): quick after a question, a breath when the same one goes on, longer before a new thought. a line that
+  // reacts to the last one (oh, ha, right, their name) now and then cuts in just before it ends (below 0), never
+  // over a question. and while one talks, another there now and then goes "mm" or "yeah", quietly ----------
+  var SAY_REACT = /^(oh|ah|aw+|ha+|hah|haha|heh|hm+|mm+|huh|ooh|wow|right|yes|yeah|yep|no|nope|nah|wait|well|exactly|true|really|sure|okay|ok|see|so|fair|pretty much|something like|kind of|sort of|totally|definitely|maybe|of course|that's|thats|same|me too)\b/i;
+  var SAY_CUT = 0.3, SAY_BACK = 0.22, SAY_BACK_VOL = 0.3, SAY_BACK_N = 5;
+  var sayTails = [], sayBacks = [], sayPre = null, sayHeld = false, sayBackAt = 0;
+  function sayName(k) { for (var i = 0; i < HELPERS.length; i++) if (HELPERS[i].key === k) return HELPERS[i].name; return ''; }
+  // a question anywhere in it: answered quickly, never cut into
+  function sayAsks(l) { return /\?/.test(l[1]); }
+  function sayReacts(prev, l) {
+    var n = sayName(prev[0]);
+    return SAY_REACT.test(l[1]) || (!!n && new RegExp('\\b' + n + '\\b', 'i').test(l[1]));
+  }
+  function sayGap(prev, l, voiced) {
+    if (!prev) return 350;
+    var r = Math.random();
+    if (prev[0] === l[0]) return 250 + r * 200;
+    if (sayAsks(prev)) return 150 + r * 200;
+    if (sayReacts(prev, l)) return voiced && Math.random() < SAY_CUT ? -(150 + r * 150) : 200 + r * 300;
+    return 700 + r * 700;
+  }
+  // what goes with a line as it's said: how early the next one comes in, the next one fetched meanwhile (so it can),
+  // and who might be heard listening (another helper there, the one it answers first)
+  function sayHow(c, l, nx, g) {
+    var who = [], prev = c && c.lines ? c.lines[c.lines.indexOf(l) - 1] : null;
+    if (prev && prev[0] !== l[0]) who.push(prev[0]);
+    ((c && c.people) || []).concat(nx ? [nx[0]] : []).forEach(function (k) { if (k !== l[0] && who.indexOf(k) < 0 && voiceOf(k)) who.push(k); });
+    return { early: g < 0 ? -g : 0, next: nx && voiceOf(nx[0]) ? nx : null, back: who[0] || null };
+  }
+  function sayUrl(path, l) { return LIVE_API + '/sheer/say?path=' + encodeURIComponent('/' + path) + '&k=' + lineKey(l); }
+  // the radio waits while any helper talks
+  function sayHoldSync() {
+    var R = window.idealisticRadio, busy = !!(sayEl && sayEl.__on) || sayTails.length > 0;
+    if (busy !== sayHeld) { sayHeld = busy; if (R && R.hold) R.hold(busy); }
+  }
+  function sayDrop(list, a) { var i = list.indexOf(a); if (i >= 0) list.splice(i, 1); }
+  function sayQuiet(a) { try { a.pause(); } catch (e) {} }
+  // a listening sound, quiet, somewhere in the middle of the line: only when there's room before it ends
+  function sayBackOn(a, how, l, dur) {
+    if (!how.back || Date.now() - sayBackAt < 6000 || Math.random() >= SAY_BACK || dur < 2500) return;
+    var n = Math.floor(Math.random() * SAY_BACK_N);
+    if (n === SAY_BACK_N - 1 && sayAsks(l)) n = 1;
+    var b = new Audio(LIVE_API + '/sheer/say/back?h=' + how.back + '&n=' + n), at = dur * (0.35 + Math.random() * 0.25), room = sayAsks(l) ? 1400 : 1000;
+    b.volume = SAY_BACK_VOL;
+    sayBacks.push(b);
+    var gone = function () { sayDrop(sayBacks, b); };
+    b.addEventListener('ended', gone); b.addEventListener('error', gone);
+    setTimeout(function () {
+      var bd = isFinite(b.duration) && b.duration > 0 ? b.duration * 1000 : 700, left = (a.duration - a.currentTime) * 1000;
+      // not there yet, the line moved on, or too near its end: not this time
+      if (sayEl !== a || a.paused || b.readyState < 2 || !isFinite(left) || left - bd < room || !sayAuto()) { sayQuiet(b); gone(); return; }
+      sayBackAt = Date.now();
+      var p = b.play(); if (p && p.catch) p.catch(gone);
+    }, at);
+  }
+  // ---------- (end of helper voices' rhythm) ----------
+
+  // one line: started() as its voice starts (or right away when there's none), done() once it's over (how.early:
+  // that much before, its end still heard)
+  function sayIt(path, l, started, done, how) {
+    how = how || {};
+    sayMainStop();
     if (!voiceOf(l[0])) { started(false); done(); return; }
-    var a = new Audio(LIVE_API + '/sheer/say?path=' + encodeURIComponent('/' + path) + '&k=' + lineKey(l)), R = window.idealisticRadio, on = false, over = false, t = 0;
+    var url = sayUrl(path, l), a = sayPre && sayPre.url === url ? sayPre.a : new Audio(url), on = false, over = false, t = 0, te = 0;
+    if (sayPre && sayPre.a !== a) sayQuiet(sayPre.a);
+    sayPre = null;
     sayEl = a;
     function end() {
       if (over) return;
-      over = true; clearTimeout(t);
-      if (R && R.hold) R.hold(false);
+      over = true; clearTimeout(t); clearTimeout(te);
       if (sayEl === a) { sayEl = null; sayDone = null; }
+      a.__on = false; sayHoldSync();
       if (!on) started(false);
+      done();
+    }
+    // the next one comes in now: this one goes on to its end by itself
+    function cut() {
+      if (over || sayEl !== a) return;
+      sayTails.push(a);
+      var off = function () { sayDrop(sayTails, a); sayHoldSync(); };
+      a.addEventListener('ended', off); a.addEventListener('error', off); a.addEventListener('pause', off);
+      over = true; clearTimeout(t); sayEl = null; sayDone = null;
       done();
     }
     sayDone = end;
@@ -7041,21 +7117,33 @@
     var go = function () {
       if (over) return;
       on = true; clearTimeout(t);
-      // the radio waits while a helper talks
-      if (R && R.hold) R.hold(true);
+      a.__on = true; sayHoldSync();
       started(true);
-      t = setTimeout(end, (isFinite(a.duration) && a.duration > 0 ? a.duration * 1000 : Math.min(8000, 1500 + 60 * l[1].length)) + 1500);
+      var dur = isFinite(a.duration) && a.duration > 0 ? a.duration * 1000 : 0;
+      t = setTimeout(end, (dur || Math.min(8000, 1500 + 60 * l[1].length)) + 1500);
+      if (dur && how.early) te = setTimeout(cut, Math.max(0, dur - (a.currentTime || 0) * 1000 - how.early));
+      // the next line, fetched while this one plays (it's what you're listening to next)
+      if (how.next) sayPre = { url: sayUrl(path, how.next), a: new Audio(sayUrl(path, how.next)) };
+      if (dur) sayBackOn(a, how, l, dur);
     };
     if (p && p.then) p.then(go, end); else go();
   }
   // stopped from outside (leaving, show all, a second tap): any chain of lines waiting for the next one ends too
   var SAY_GEN = 0;
   function sayHalt() { SAY_GEN++; sayStop(); }
-  function sayStop() {
+  function sayMainStop() {
     var d = sayDone;
-    if (sayEl) { try { sayEl.pause(); } catch (e) {} }
+    if (sayEl) sayQuiet(sayEl);
     if (d) d();
     sayEl = null; sayDone = null;
+  }
+  // everything: the line, the end of the last one, the listening sounds, the next one fetched
+  function sayStop() {
+    sayMainStop();
+    sayTails.slice().forEach(sayQuiet); sayTails = [];
+    sayBacks.slice().forEach(sayQuiet); sayBacks = [];
+    if (sayPre) { sayQuiet(sayPre.a); sayPre = null; }
+    sayHoldSync();
   }
   // 🔊: a place's lines, one after another, in their voices (again: stop)
   function listenBtn(c, box) {
@@ -7068,11 +7156,25 @@
       bt.textContent = '■';
       (function next() {
         if (gen !== SAY_GEN || i >= c.lines.length || bt.textContent === '🔊' || !document.body.contains(bt) || $('panel').hidden) { bt.textContent = '🔊'; return; }
-        sayIt(c.path, c.lines[i++], function () {}, function () { if (gen === SAY_GEN && bt.textContent !== '🔊') setTimeout(next, 300); });
+        var l = c.lines[i++], nx = c.lines[i], g = nx ? sayGap(l, nx, true) : 0;
+        sayIt(c.path, l, function () {}, function () { if (gen === SAY_GEN && bt.textContent !== '🔊') setTimeout(next, Math.max(0, g)); }, sayHow(c, l, nx, g));
       })();
     });
     box.insertBefore(bt, box.firstChild);
   }
+  // (tests, with ?debug: a helper room in the panel, and its rhythm)
+  if (/[?&]debug\b/.test(location.search)) window.sayTest = {
+    room: function (c) {
+      var box = el('div'), els = {};
+      $('panel').appendChild(box);
+      c.lines.forEach(function (l) { var a = el('article', 'post'); a.appendChild(el('p', null, l[1])); box.appendChild(a); els[lineKey(l)] = a; });
+      try { localStorage.removeItem(SEEN_KEY); } catch (e) {}
+      replayRoom(c, els, box);
+      return Object.keys(els).length;
+    },
+    key: lineKey, gap: sayGap, close: closePanel, halt: replaysEnd, auto: sayAuto,
+    busy: function () { return { main: !!sayEl, tails: sayTails.length, backs: sayBacks.length, pre: !!sayPre, held: sayHeld }; }
+  };
 
   // today, from wikipedia: what's in the news or most read about this star's topic (or its galaxy's)
   function showNews(b) {
