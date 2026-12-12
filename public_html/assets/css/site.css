@@ -879,6 +879,15 @@ body.chat-page { background: #c6ccdf; }
 /* round buttons in a message box keep their size, however little room the box has */
 .composer .round { flex: none; margin: 0 0 0 8px; }
 .composer .round:first-child { margin: 0 8px 0 0; }
+.composer #chat-voice { touch-action: none; }
+.composer.recording textarea, .composer.recording .round { display: none; }
+.composer.recording #chat-voice { display: inline-block; }
+.recording-bar { flex: 1 1 auto; display: flex; align-items: center; min-width: 0; height: 40px; padding: 0 4px 0 12px; }
+.rec-dot { flex: none; width: 10px; height: 10px; margin-right: 10px; border-radius: 50%; background: #c62828; }
+.rec-time { flex: none; margin-right: 12px; font-weight: 600; }
+.rec-hint { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; opacity: .75; }
+.recording-bar.cancel .rec-hint { color: #c62828; opacity: 1; }
+.recording-bar .rec-cancel { flex: none; margin-left: 8px; }
 /* the tutorial, signed in: a card above the box you write in, the step they're on (its chapter lit, do to si), a
    picture and what to send. a command in it, tapped, goes into the box */
 .tour-card { margin: 0 0 8px; padding: 10px 12px; border-radius: 20px; border-left: 4px solid #4f46e5; background: #dbdbdb; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }

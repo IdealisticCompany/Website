@@ -623,6 +623,8 @@ ICONS.update({
     "arrow": '<path d="M5 12h14M13 6l6 6-6 6"/>',
     "back": '<path d="M19 12H5M11 6l-6 6 6 6"/>',
     "stop": '<rect x="7" y="7" width="10" height="10" rx="2"/>',
+    # a voice message: a few bars of sound
+    "voice": '<path d="M4 10.5v3M8 7.5v9M12 4.5v15M16 7.5v9M20 10.5v3"/>',
 })
 # idealistic.chat: a chat bubble, kept (a tick)
 ICONS["keeper"] = '<path d="M4 6.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-4 3.5v-3.5a2 2 0 0 1-2-2z"/><path d="m8.5 10.5 2.5 2.5 4.5-4.5"/>'
@@ -1518,6 +1520,15 @@ body.chat-page {{ background: #c6ccdf; }}
 /* round buttons in a message box keep their size, however little room the box has */
 .composer .round {{ flex: none; margin: 0 0 0 8px; }}
 .composer .round:first-child {{ margin: 0 8px 0 0; }}
+.composer #chat-voice {{ touch-action: none; }}
+.composer.recording textarea, .composer.recording .round {{ display: none; }}
+.composer.recording #chat-voice {{ display: inline-block; }}
+.recording-bar {{ flex: 1 1 auto; display: flex; align-items: center; min-width: 0; height: 40px; padding: 0 4px 0 12px; }}
+.rec-dot {{ flex: none; width: 10px; height: 10px; margin-right: 10px; border-radius: 50%; background: #c62828; }}
+.rec-time {{ flex: none; margin-right: 12px; font-weight: 600; }}
+.rec-hint {{ flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; opacity: .75; }}
+.recording-bar.cancel .rec-hint {{ color: #c62828; opacity: 1; }}
+.recording-bar .rec-cancel {{ flex: none; margin-left: 8px; }}
 /* the tutorial, signed in: a card above the box you write in, the step they're on (its chapter lit, do to si), a
    picture and what to send. a command in it, tapped, goes into the box */
 .tour-card {{ margin: 0 0 8px; padding: 10px 12px; border-radius: {R_L}px; border-left: 4px solid #4f46e5; background: #dbdbdb; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }}
@@ -3971,7 +3982,7 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
              "<strong>Request logs:</strong> a record of every request our servers receive, from the chat on the web "
              "or a messaging app: when it came, your IP address, country and network, your browser, which account it "
              "was for, and what it carried, including your messages. Never passwords, sign-in codes, keys or the "
-             "photos themselves.",
+             "photos and voice messages themselves.",
              "<strong>Safety records:</strong> when an account starts, at each sign-in, and when a message breaks the "
              "rules (a strike), writing is paused or an account is closed for harm: when, the account’s email and app "
              "accounts (Telegram, WhatsApp number, Discord, Instagram, Messenger), your IP address, rough location and "
@@ -3985,6 +3996,11 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
           "If you use the microphone in the chat on the web, your browser turns your speech into text before anything "
           "is sent. Depending on your browser, its maker may process your voice to do that (Google in Chrome, Apple in "
           "Safari, under their own privacy policies). We only receive the text, and only if you send it.",
+          "A voice message you record in the chat on the web is changed in your browser while it records (a different "
+          "pitch and a radio sound), so your voice as it was is never sent or kept. Only accounts with an email can send "
+          "them. On our side, an AI model run by Cloudflare turns it into text, only to check it against our rules and "
+          "to describe its topics, like a written message. That text is shown to no one and isn't kept once the message "
+          "is sent, except in a safety record when the message breaks the rules.",
           "We never ask for your real name. Please do not share sensitive things about yourself, like your health, "
           "beliefs or sexuality, unless you are happy for others to see them. If you do, they are part of what "
           "doremi.chat uses to match you: by confirming your email, you explicitly agree to that.",
@@ -5209,6 +5225,7 @@ chat = f"""<div id="chat" data-api="{API}" data-live>
 {round_button("mic", "Dictate", ' id="chat-mic" hidden', "page")}
 {round_button("smile", "Emoji", ' id="chat-emoji" aria-expanded="false" aria-controls="chat-emojis"', "page")}
 {round_button("bot", "Ask the AI helper", ' id="chat-ai" aria-pressed="false" title="Ask the AI helper: only you see its answers"', "page")}
+{round_button("voice", "Record a voice message", ' id="chat-voice" aria-pressed="false" hidden', "page")}
 {round_button("send", "Send", ' id="chat-send" data-submit', "solid")}
 </div>
 <input type="file" id="chat-files" accept="image/jpeg,image/png,image/webp" multiple hidden>
