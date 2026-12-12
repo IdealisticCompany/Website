@@ -306,6 +306,27 @@
   }
   @media (min-width: 1100px) and (max-width: 1600px) { .landed .say { left: 14px; top: 66px; transform: none; width: 300px; max-width: none; text-align: left; } .landed.saying .status { opacity: 0; } }
 
+  /* the tour (try.js): its 🤖 guide's line up top, under the search: clear of the ship, what it shows and the controls */
+  .tour { position: fixed; left: 14px; top: 66px; top: calc(66px + env(safe-area-inset-top)); width: min(440px, calc(100vw - 28px)); box-sizing: border-box; padding: 11px 14px 10px; border-radius: var(--r); z-index: 9; }
+  .tour p { margin: 0; }
+  .tour-who { display: flex; gap: 8px; align-items: baseline; font-size: 12px; color: var(--dim); }
+  .tour-who b { color: #fff; font-weight: 650; }
+  .tour-n { margin-left: auto; font-variant-numeric: tabular-nums; }
+  .tour .tour-line { margin: 4px 0 0; font-size: 15px; line-height: 1.4; }
+  .tour .tour-line.dim { color: var(--dim); }
+  .tour .tour-what { margin-top: 3px; font-size: 12px; color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tour-btns { display: flex; gap: 6px; align-items: center; margin-top: 9px; }
+  .tour-btns button { padding: 6px 14px; font-size: 13px; }
+  .tour-keys { margin-left: auto; font-size: 11px; color: var(--dim); }
+  .tour-ask { width: auto; display: flex; gap: 8px; align-items: center; padding: 7px 7px 7px 16px; border-radius: 999px; font-size: 14px; white-space: nowrap; }
+  .tour-ask button { padding: 6px 13px; font-size: 13px; }
+  #tourGo { display: block; width: 100%; margin: 0 0 4px; }
+  .touring .tip { opacity: 0 !important; }
+  /* the search bar saying something long under itself: the tour steps down for a moment */
+  .tell-below .tour { top: 128px; top: calc(128px + env(safe-area-inset-top)); }
+  @media (prefers-reduced-motion: no-preference) { .tour { animation: tour-in .25s ease-out; } }
+  @keyframes tour-in { from { opacity: 0; } }
+
   @media (max-width: 700px) {
     .top { left: 10px; right: 10px; gap: 6px; }
     .ib { width: 42px; padding: 0; justify-content: center; }
@@ -337,6 +358,10 @@
     .touchy .tip, .warn { bottom: 132px; bottom: calc(132px + env(safe-area-inset-bottom)); }
     .touchy .launch { bottom: 96px; bottom: calc(96px + env(safe-area-inset-bottom)); }
     .touchy .radar { bottom: 128px; bottom: calc(128px + env(safe-area-inset-bottom)); left: 14px; width: 96px; height: 96px; }
+    .tour { left: 10px; right: 10px; width: auto; top: 54px; top: calc(54px + env(safe-area-inset-top)); padding: 9px 12px 8px; }
+    .tour.tour-ask { right: auto; }
+    .tour .tour-line { font-size: 14px; }
+    .tell-below .tour { top: 118px; top: calc(118px + env(safe-area-inset-top)); }
   }
 </style>
 </head>
@@ -405,6 +430,7 @@
 </div>
 
 <div class="menu glass" id="settings" hidden>
+  <button type="button" id="tourGo" class="solid">Show me around</button>
   <h3>your contacts</h3>
   <div id="contactList"></div>
   <p class="small">only your contacts show here, and only to each other. an address is three words. share yours to meet: typed in search, it opens a wormhole there.</p>
@@ -477,6 +503,14 @@
   <button type="button" class="r-next" id="r-next">Next</button>
   <button type="button" class="m-x r-x" id="r-x" aria-label="Stop following">×</button>
 </div>
+<!-- the tour (try.js): a 🤖 helper's line at each stop, and where you are in it -->
+<div class="tour glass" id="tour" role="region" aria-label="the tour" hidden>
+  <p class="tour-who"><b>🤖 Red</b><span>an ai helper</span><span class="tour-n" id="tourN"></span></p>
+  <p class="tour-line" id="tourLine" aria-live="polite"></p>
+  <p class="tour-what" id="tourWhat" hidden></p>
+  <div class="tour-btns"><button type="button" id="tourBack" title="back (b)">‹ back</button><button type="button" id="tourNext" class="solid" title="next (enter)">next ›</button><button type="button" id="tourSkip" title="skip the tour (esc)">skip</button><span class="tour-keys" id="tourKeys">enter · b · esc</span></div>
+</div>
+<div class="tour tour-ask glass" id="tourAsk" hidden><span>Show me around?</span><button type="button" id="tourYes" class="solid">yes</button><button type="button" id="tourNo">not now</button></div>
 <div class="warn" id="warn" hidden>Black hole near</div>
 <div class="tip glass" id="tip"></div>
 

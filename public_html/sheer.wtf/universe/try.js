@@ -1764,6 +1764,7 @@
     if (eaten) { stepEaten(dt); return; }
     if (stepWarp(dt)) return;
     if (ship.hyper) { if (ship.landed || ship.trip || surf) ship.hyper = null; else { stepHyper(dt); return; } }
+    if (tourShip(dt)) return; // the tour: it flies you, until you take over
     // arrows steer, w boosts forward and s backward along the way you face
     var turnX = (keys.right ? 1 : 0) - (keys.left ? 1 : 0) + touch.sx;
     var turnY = (keys.up ? 1 : 0) - (keys.down ? 1 : 0) - touch.sy;
@@ -4252,6 +4253,7 @@
     for (var i = 0; i < about.length; i++) {
       var a = about[i], h = a.h;
       if (a.gone) continue;
+      if (tour && a.h === tour.h) continue; // the tour: it's with you
       if (!proj(a.x, a.y, a.z) || P.z > 7000) continue;
       var sx = P.x, sy = P.y, z = P.z, r = clamp(9 * P.s, 3, 16), fog = Math.exp(-z / 4000);
       // where it is on screen: a tap there talks with it
@@ -6322,6 +6324,7 @@
     drawMoves();
     drawPlacesFront();
     cpDraw(); // cosmos-people: belts, probes, stations, eclipses
+    tourDraw(); // the tour: its 🤖 guide
     drawDust();
     // close to a black hole: all of it, bent round the hole
     if (!drawDeepGL(Fs)) drawHoleGL();
@@ -10010,6 +10013,363 @@
     if (lit) lit.scrollIntoView({ block: 'center', behavior: 'smooth' });
     return true;
   }
+
+  // ---------- the tour: one of our 🤖 helpers flies you round what's out here and says what each thing is. each stop
+  // is a real one, the nearest (none out here: that stop is skipped, never made up). its lines are written once, here,
+  // and read aloud in its voice when helper lines would be (sayAuto: sound on, the voice switch, a first tap), from
+  // files made ahead (build_plain_site.py lists them in speech_tour.json, speech_sync.py makes them in that one
+  // voice). offered once on a first visit, any time from settings. kept to itself: the rest of the file only calls
+  // in (stepShip, renderScene, drawHelpers) ----------
+  var TOUR = /*tour*/{"guide": "red", "lines": {
+    "hello": "hey, i'm Red, one of the ai helpers here. i'll fly you round and show you what's out here.",
+    "steer": "arrows steer, or drag. w pushes you forward: hold it to go faster. s slows you down, then backs you up.",
+    "steerTouch": "your left thumb steers, or drag. boost pushes you forward: hold it to go faster. back slows you down, then backs you up.",
+    "speed": "the wave up top is your speed. drag it and you keep cruising at that speed. past its line, you warp.",
+    "dock": "fly close to anything and you dock with it. steer or boost to leave. or click a star and you fly straight there.",
+    "dockTouch": "fly close to anything and you dock with it. steer or boost to leave. or tap a star and you fly straight there.",
+    "galaxy": "this is a galaxy. each one is a topic, like music or food, and everything in it is talk about that.",
+    "star": "a star is a place within a topic. the more it holds, the bigger and brighter it is.",
+    "planet": "planets are doremi.chat channels, going round their star. lit while people talk, cooling once a channel closes.",
+    "moon": "a moon is a channel one level deeper, going round its planet.",
+    "centre": "every galaxy turns round a black hole in its middle. fall in and you come out in the galaxy closest in meaning.",
+    "hole": "this black hole is a place that closed. what was said there is kept inside, to read. too close and its pull beats your engine.",
+    "wormhole": "wormholes round a lively place lead down a level, up one, beside it, or somewhere close in meaning. the arrow on each says which.",
+    "comet": "a comet, on its way from one galaxy to another. it's only sky, not anyone's talk.",
+    "nebula": "a nebula: three or more new places opened here within a day. it fades as they settle.",
+    "supernova": "a supernova: a busy place that went deeper, or closed after a long run. it fades over two days.",
+    "quasar": "that beam is the quasar: today's busiest galaxy, by people talking. helpers never count. tap the beam to fly there.",
+    "rogue": "a rogue planet. its star closed, so it drifts between galaxies with its talk. dock with it and it stays where you met it, for you.",
+    "helper": "that's another of us helpers. we're ai, never people, and always marked with a robot. tap one to talk.",
+    "make": "docked at a star, you can make a planet round it: a new channel, opened in doremi.chat once you're signed in. at a planet, a moon.",
+    "belt": "a belt: messages round this star that nobody has answered yet. tap a rock to read one and answer it.",
+    "probe": "when you write somewhere far from where you are, a probe flies there. when someone answers, one flies back to you.",
+    "station": "a station: where your contacts are talking, each with their dot under it.",
+    "eclipse": "an eclipse: someone into what you're into is talking near here. it never says who. tap it to go there.",
+    "people": "belts, probes, stations and eclipses show what people you know are up to. sign in at doremi.chat in this browser and they show here.",
+    "waypoint": "signed in, each discovery you save in doremi.chat is a waypoint here. settings flies you back to it.",
+    "cross": "docked at a planet, reply in doremi.chat takes you across to talk there. out here, you read.",
+    "colours": "a star's colour comes from its galaxy, or from its kind. the kind mostly comes from its name, but a red giant is close to full.",
+    "sky": "now and then a star flares and meteors streak past. that's only sky too, not anyone's talk.",
+    "weather": "dock with a planet and you fly low over its land, grown from what's said there. its weather follows the mood: rain, snow once it's closed, an aurora when it's glad.",
+    "bye": "that's the tour. settings has it again any time. good flying."
+  }}/*end*/;
+  var TOUR_KEY = 'sheer-tour', tour = null, tourMs = [], tourEl = $('tour');
+  // a first visit: nothing of yours here yet (looked at once, before anything's flown)
+  var tourFirst = (function () { try { return !localStorage.getItem(TOUR_KEY) && !travels.length && !went && !Object.keys(talks).length; } catch (e) { return false; } })();
+  function tourGuide() { for (var i = 0; i < HELPERS.length; i++) if (HELPERS[i].key === TOUR.guide) return HELPERS[i]; return HELPERS[0]; }
+  function tourKeep(v) { try { localStorage.setItem(TOUR_KEY, v); } catch (e) {} }
+
+  // the nearest real one of each thing. a stop is { o: what (x, y, z, moving or not), r: how far off to look from,
+  // n: the side it looks best from, ring: how big a ring round it, what: its name, small }, or 'here' (where you are)
+  function tourNear(list, at) {
+    var best = null, bd = Infinity;
+    for (var i = 0; i < list.length; i++) { var p = at ? at(list[i]) : list[i]; if (!p) continue; var d = dist(p, ship); if (d < bd) { bd = d; best = list[i]; } }
+    return best;
+  }
+  function tourBody(test) { return tourNear(bodies.filter(function (b) { return b.path && !b.wild && !b.nebula && test(b); })); }
+  function tourStar(b) { return b.kind === 'core' && !b.hole && !b.centre && !b.chan && b.depth === 2; }
+  function tourPlanet(b) { return !!b.chans && !b.hole && !b.moon && !b.rogue; }
+  function atBody(b, r, what) { return b ? { o: b, r: r, ring: b.R * 1.9 + 6, what: what || '/' + String(b.path).split('#')[0] } : null; }
+  function tourCometAt(c, out) {
+    var u = c.t / c.life;
+    out.x = c.a.x + (c.b.x - c.a.x) * u; out.y = c.a.y + (c.b.y - c.a.y) * u + Math.sin(u * Math.PI) * 400; out.z = c.a.z + (c.b.z - c.a.z) * u;
+    return out;
+  }
+  var TOUR_STOPS = [
+    // flying, on keys and touch: where you are
+    { k: 'hello', here: true },
+    { k: 'steer', touch: 'steerTouch', here: true },
+    { k: 'speed', here: true },
+    { k: 'dock', touch: 'dockTouch', here: true },
+    // what things mean
+    { k: 'galaxy', find: function () {
+      var f = tourNear(famList.filter(function (x) { return galaxies[x]; }), function (x) { return galaxies[x]; }), G = f && galaxies[f];
+      return G ? { o: G, r: G.r * 1.9, n: G.n, what: 'the ' + f + ' galaxy' } : null;
+    } },
+    { k: 'star', find: function () { var b = tourBody(tourStar); return b && atBody(b, standoff(b) * 2.2 + 40); } },
+    { k: 'planet', find: function () { var b = tourBody(tourPlanet); return b && atBody(b, standoff(b) * 2 + 24); } },
+    { k: 'moon', find: function () { var b = tourBody(function (o) { return o.moon && o.chans && !o.hole; }); return b && atBody(b, standoff(b) * 2 + 20); } },
+    { k: 'centre', find: function () { var b = tourBody(function (o) { return o.centre; }); return b && { o: b, r: b.warnR * 1.6, ring: b.warnR * 0.45, what: b.name }; } },
+    { k: 'hole', find: function () { var b = tourBody(function (o) { return o.hole && !o.centre; }); return b && { o: b, r: b.warnR * 1.5, ring: b.Rh * 3, what: '/' + b.path + ', closed' }; } },
+    { k: 'wormhole', find: function () {
+      var here = chunkHere(ship), w = tourNear(HOLES_W.filter(function (x) { return x.small && x.owner && !x.temp && x.from === here; }));
+      return w ? { o: w, r: 240, ring: WR * 0.9, what: w.label } : null;
+    } },
+    { k: 'comet', find: function () {
+      var c = tourNear(comets.filter(function (x) { return x.life - x.t > 20; }), function (x) { return tourCometAt(x, {}); });
+      if (!c) return null;
+      var o = tourCometAt(c, { c: c }); o.upd = function () { if (o.c.t < o.c.life) tourCometAt(o.c, o); };
+      return { o: o, r: 420, ring: 40, what: '' };
+    } },
+    { k: 'nebula', find: function () {
+      var N = PL && tourNear(PL.neb.filter(function (x) { return x.k > 0.05; }), function (x) { return x.body; });
+      return N ? { o: N.body, r: Math.max(500, (N.r || 300) * 2), what: 'round /' + N.main } : null;
+    } },
+    { k: 'supernova', find: function () {
+      var S = PL && tourNear(PL.bursts, function (x) { return x.b; });
+      return S ? { o: S.b, r: S.rmax * 1.7, what: '/' + S.p } : null;
+    } },
+    { k: 'quasar', find: function () {
+      var Q0 = PL && PL.quasar, G = Q0 && Q0.G;
+      return G ? { o: G, r: G.r * 5, n: G.e1, what: 'the ' + Q0.fam + ' galaxy' } : null;
+    } },
+    { k: 'rogue', find: function () { var b = PL && tourNear(PL.rogues); return b && atBody(b, standoff(b) * 2 + 24); } },
+    // doing things
+    { k: 'helper', find: function () {
+      var a = tourNear(about.filter(function (x) { return !x.gone && x.h.key !== TOUR.guide; }));
+      return a ? { o: a, r: 150, ring: 22, what: '🤖 ' + a.h.name + ', ' + a.h.who } : null;
+    } },
+    { k: 'make', find: function () { var b = tourBody(tourStar); return b && atBody(b, standoff(b) * 2.2 + 40); } },
+    // people you know: signed in only; signed out, one line instead
+    { k: 'belt', people: true, find: function () {
+      var bt = tourNear(CP.belts, function (x) { return x.b; });
+      return bt ? { o: bt.b, r: (bt.b.dR * 2.1 + 18) * 2.6 + 60, ring: bt.b.dR * 2.1 + 18, what: '/' + bt.star + ', ' + bt.rocks.length + ' waiting' } : null;
+    } },
+    { k: 'probe', people: true, find: function () {
+      var f = tourNear(CP.fly.filter(function (x) { return x.out; }), function (x) { return x.b; });
+      if (f) return atBody(f.b, standoff(f.b) * 2.4 + 60);
+      return cpKept && cpKept.wait.length ? 'here' : null;
+    } },
+    { k: 'station', people: true, find: function () {
+      var st = tourNear(CP.stations, function (x) { return x.b; });
+      return st ? { o: st.b, r: (st.b.dR * 1.7 + 12) * 3 + 60, ring: st.b.dR * 1.7 + 12, what: '/' + st.path } : null;
+    } },
+    { k: 'eclipse', people: true, find: function () { return CP.ecl ? 'here' : null; } },
+    { k: 'people', people: false, here: true },
+    { k: 'waypoint', here: true },
+    { k: 'cross', find: function () { var b = tourBody(function (o) { return tourPlanet(o) && o.busy; }) || tourBody(tourPlanet); return b && atBody(b, standoff(b) * 2 + 24); } },
+    // looks and effects
+    { k: 'colours', find: function () { var b = tourBody(function (o) { return tourStar(o) && o.stype && o.stype !== 'main'; }) || tourBody(tourStar); return b && atBody(b, standoff(b) * 2.4 + 50, '/' + b.path + ', ' + STYPES[b.stype || 'main'].name); } },
+    { k: 'sky', here: true },
+    { k: 'weather', find: function () { var b = tourBody(tourPlanet); return b && atBody(b, standoff(b) * 2 + 24); } },
+    { k: 'bye', here: true }
+  ];
+  function tourStops() {
+    var me = !!meNow();
+    return TOUR_STOPS.filter(function (s) {
+      if (s.people === true && !me) return false;
+      if (s.people === false && me) return false;
+      return s.here || !!s.find();
+    });
+  }
+
+  // ---- starting, going on, ending ----
+  function tourStart() {
+    if (tour) return;
+    if (eaten || deep || warp || ship.hyper || !bodies.length) { say('the tour can start once you\'re back in open space', 3500); return; }
+    closeMenus(); if (met) closeMeet(); if (tvOpen) closeTravel(); cpClose(); $('tourAsk').hidden = true;
+    if (ship.landed) takeOff(true); else if (surf) endSurface();
+    ship.trip = null; ship.docking = null; ship.swing = null;
+    var h = tourGuide(), sp = helperSpot(h), f = forward(ship.yaw, ship.pitch);
+    // it comes over from where it really is, when that's not far; otherwise from just ahead
+    var from = sp && dist(sp, ship) < 2500 ? { x: sp.x - ship.x, y: sp.y - ship.y, z: sp.z - ship.z } : { x: f.x * 260, y: f.y * 260 + 40, z: f.z * 260 };
+    tour = { h: h, stops: tourStops(), i: -1, go: from, fly: null, at: null, free: false, voice: null, n: 0, ms: 0 };
+    tourKeep('seen'); tip.style.opacity = 0;
+    tourEl.querySelector('.tour-who b').textContent = '🤖 ' + h.name;
+    tourEl.hidden = false; document.body.classList.add('touring');
+    tourGo(0, 1);
+  }
+  function tourEnd() {
+    if (!tour) return;
+    tourHush(); tourKeep('done');
+    tour = null; tourEl.hidden = true; document.body.classList.remove('touring');
+    ship.thrust = 0;
+  }
+  // to stop i (going way: +1 or -1, past any that's gone meanwhile)
+  function tourGo(i, way) {
+    if (!tour) return;
+    if (i < 0) i = 0;
+    if (i >= tour.stops.length) { tourEnd(); return; }
+    var s = tour.stops[i], at = s.here ? 'here' : s.find();
+    if (!at) { if (i + way >= 0 && i + way < tour.stops.length) tourGo(i + way, way); else tourEnd(); return; }
+    tourHush();
+    tour.i = i; tour.free = false; tour.stop = s; tour.fly = null; tour.at = at === 'here' ? null : at; tour.said = false;
+    ship.trip = null; ship.docking = null; ship.cruise = 0; ship.spd = 0;
+    if (tour.at) {
+      var o = tour.at.o; if (o.upd) o.upd();
+      // looked at from your side of it, a little above, or from the side it shows best
+      var d = norm({ x: ship.x - o.x, y: ship.y - o.y, z: ship.z - o.z }), n = tour.at.n;
+      if (n) { var sd = d.x * n.x + d.y * n.y + d.z * n.z < 0 ? -1 : 1; d = norm({ x: d.x * 0.45 + n.x * sd, y: d.y * 0.45 + n.y * sd, z: d.z * 0.45 + n.z * sd }); }
+      d = norm({ x: d.x, y: d.y + 0.3, z: d.z });
+      tour.at.off = { x: d.x * tour.at.r, y: d.y * tour.at.r, z: d.z * tour.at.r };
+      var to = { x: o.x + tour.at.off.x, y: o.y + tour.at.off.y, z: o.z + tour.at.off.z }, D = dist(ship, to);
+      // reduced motion: a cut, not a swoop
+      if (RM || D < 5) { ship.x = to.x; ship.y = to.y; ship.z = to.z; upright(); faceTo(o.x, o.y, o.z); ship.vx = ship.vy = ship.vz = 0; }
+      else tour.fly = { p0: { x: ship.x, y: ship.y, z: ship.z }, t: 0, dur: clamp(1.4 + Math.sqrt(D) / 45, 1.6, 5.5), lift: Math.min(D * 0.1, 500) };
+    }
+    tourShow();
+    if (!tour.fly) tourArrive();
+  }
+  function tourArrive() {
+    tour.said = true;
+    tourShow();
+    tourVoice(tourLine(tour.stop));
+  }
+  function tourLine(s) { return TOUR.lines[touchy && s.touch ? s.touch : s.k]; }
+  function tourShow() {
+    var s = tour.stop, n = tour.stops.length;
+    $('tourN').textContent = (tour.i + 1) + ' of ' + n;
+    $('tourLine').textContent = tour.said ? tourLine(s) : 'on the way…';
+    $('tourLine').classList.toggle('dim', !tour.said);
+    var w = tour.said && tour.at && tour.at.what || '';
+    $('tourWhat').textContent = w; $('tourWhat').hidden = !w;
+    $('tourBack').disabled = tour.i === 0;
+    $('tourNext').textContent = tour.i === n - 1 ? 'done' : 'next ›';
+  }
+
+  // ---- the ship, while it shows you: flown there, then held a little way off, facing it. steer, boost, tap
+  // somewhere or dock yourself and you fly (next takes you on). true while it has the ship ----
+  function tourShip(dt) {
+    if (!tour) return false;
+    var t0 = performance.now();
+    tourGuideStep(dt);
+    if (tour.free) { tour.ms = performance.now() - t0; return false; }
+    warpCool = Math.max(warpCool, 0.5);
+    // while it flies you: no helper says hello over it, no talk going by opens, no wormhole takes you, and where it
+    // flies you isn't where you've been
+    var now = Date.now(), tvs = travelsHere();
+    for (var i = 0; i < about.length; i++) about[i].metAt = now;
+    for (var j = 0; j < tvs.length; j++) if (!(tvShut[tvs[j].id] > now + 1000)) tvShut[tvs[j].id] = now + 1500;
+    var you = keys.left || keys.right || keys.up || keys.down || keys.fwd || keys.rev || keys.sleft || keys.sright || touch.fwd || touch.rev || Math.abs(touch.sx) > 0.15 || Math.abs(touch.sy) > 0.15;
+    if (you || ship.trip || ship.docking || ship.landed || surf) {
+      tour.free = true; tour.fly = null; ship.spd = 0; ship.cruise = 0;
+      if (!tour.said) tourArrive();
+      return false;
+    }
+    nearBest = null;
+    var A = tour.at, o = A && A.o;
+    if (o && o.upd) o.upd();
+    if (tour.fly && o) {
+      var F = tour.fly; F.t += dt;
+      var u = Math.min(1, F.t / F.dur), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, lift = Math.sin(Math.PI * e) * F.lift;
+      var nx = F.p0.x + (o.x + A.off.x - F.p0.x) * e, ny = F.p0.y + (o.y + A.off.y - F.p0.y) * e + lift, nz = F.p0.z + (o.z + A.off.z - F.p0.z) * e;
+      ship.vx = (nx - ship.x) / dt; ship.vy = (ny - ship.y) / dt; ship.vz = (nz - ship.z) / dt;
+      var mv = Math.sqrt(ship.vx * ship.vx + ship.vy * ship.vy + ship.vz * ship.vz);
+      tourFace(u > 0.7 || mv < 1 ? { x: o.x - nx, y: o.y - ny, z: o.z - nz } : { x: ship.vx, y: ship.vy, z: ship.vz }, dt * 5);
+      ship.x = nx; ship.y = ny; ship.z = nz;
+      ship.thrust = u < 0.75 ? 1 : 0;
+      if (u >= 1) { tour.fly = null; tourArrive(); }
+    } else if (o) {
+      var k = Math.min(1, dt * 4), hx = ship.x + (o.x + A.off.x - ship.x) * k, hy = ship.y + (o.y + A.off.y - ship.y) * k, hz = ship.z + (o.z + A.off.z - ship.z) * k;
+      ship.vx = (hx - ship.x) / dt; ship.vy = (hy - ship.y) / dt; ship.vz = (hz - ship.z) / dt;
+      ship.x = hx; ship.y = hy; ship.z = hz;
+      tourFace({ x: o.x - hx, y: o.y - hy, z: o.z - hz }, dt * 4);
+      ship.thrust = 0;
+    } else { ship.vx = ship.vy = ship.vz = 0; ship.thrust = 0; }
+    ship.spd = 0;
+    tour.ms = performance.now() - t0;
+    return true;
+  }
+  function tourFace(v, k) {
+    upright();
+    var f = norm(v), wy = Math.atan2(f.x, f.z), wp = Math.asin(clamp(f.y, -1, 1)), dy = wy - ship.yaw;
+    while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2;
+    k = RM ? 1 : Math.min(1, k);
+    ship.yaw += dy * k; ship.pitch = clamp(ship.pitch + (wp - ship.pitch) * k, -1.45, 1.45);
+  }
+  // the guide: kept beside you, a little ahead on the way, toward what it shows once there (as an offset, so it
+  // never falls behind however fast you go)
+  function tourGuideStep(dt) {
+    // (closer in on a phone, so it stays on screen)
+    var f = forward(ship.yaw, ship.pitch), side = W < 500 ? 0.55 : 1, rx = Math.cos(ship.yaw) * side, rz = -Math.sin(ship.yaw) * side, w;
+    var o = tour.at && !tour.free && !tour.fly ? tour.at.o : null;
+    if (o) {
+      var d = dist(o, ship) || 1, a = Math.min(100, d * 0.4);
+      w = { x: (o.x - ship.x) / d * a + rx * 26, y: (o.y - ship.y) / d * a + 12, z: (o.z - ship.z) / d * a + rz * 26 };
+    } else w = { x: f.x * (tour.fly ? 85 : 70) + rx * 20, y: f.y * 70 + 10, z: f.z * (tour.fly ? 85 : 70) + rz * 20 };
+    var k = RM ? 1 : Math.min(1, dt * 2.5), g0 = tour.go;
+    g0.x += (w.x - g0.x) * k; g0.y += (w.y - g0.y) * k; g0.z += (w.z - g0.z) * k;
+  }
+
+  // ---- drawn: the guide (white, as helpers always are, with its 🤖 and name), and a soft ring round what it shows ----
+  function tourDraw() {
+    if (!tour || eaten || surf) return;
+    var t0 = performance.now(), A = tour.at, bob = RM ? 0 : Math.sin(T * 1.6) * 2;
+    if (A && A.ring && tour.said && !tour.free && proj(A.o.x, A.o.y, A.o.z)) {
+      var rr = clamp(A.ring * P.s, 16, Math.min(W, H) * 0.42);
+      g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = 1; g.setLineDash([3, 6]);
+      g.beginPath(); g.arc(P.x, P.y, rr, RM ? 0 : T * 0.3, (RM ? 0 : T * 0.3) + 6.283); g.stroke(); g.setLineDash([]);
+    }
+    var gx = ship.x + tour.go.x, gy = ship.y + tour.go.y + bob, gz = ship.z + tour.go.z;
+    if (proj(gx, gy, gz)) {
+      var x = P.x, y = P.y, r = clamp(9 * P.s, 4, 14), sp = RM ? 0 : T * 0.8;
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.8;
+      g.drawImage(glowS('w'), x - r * 4, y - r * 4, r * 8, r * 8);
+      g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+      g.fillStyle = '#fff'; g.strokeStyle = '#fff'; g.lineWidth = Math.max(1, r * 0.25);
+      g.beginPath(); g.arc(x, y, r * 0.8, 0, 6.283); g.fill();
+      // its shape: red's is a flare, rays turning
+      g.beginPath();
+      for (var s = 0; s < 6; s++) { var an = s * 1.047 + sp; g.moveTo(x + Math.cos(an) * r, y + Math.sin(an) * r); g.lineTo(x + Math.cos(an) * r * 1.7, y + Math.sin(an) * r * 1.7); }
+      g.stroke();
+      g.font = '600 12px system-ui, sans-serif'; g.textAlign = 'center';
+      g.strokeStyle = 'rgba(7,8,13,.85)'; g.lineWidth = 3; g.strokeText('🤖 ' + tour.h.name, x, y - r * 2 - 6);
+      g.fillStyle = 'rgba(235,240,252,.95)'; g.fillText('🤖 ' + tour.h.name, x, y - r * 2 - 6); g.textAlign = 'left';
+    }
+    // what it costs a frame, all of it (with ?debug: universe.tour.ms())
+    tourMs.push(tour.ms + performance.now() - t0); tour.ms = 0;
+    if (tourMs.length > 1200) tourMs.splice(0, 600);
+  }
+
+  // ---- its voice: the line's file, made ahead (by its text's hash, like the helpers' lines) ----
+  function tourVoice(text) {
+    if (!tour || !sayAuto() || !window.crypto || !crypto.subtle || !window.TextEncoder) return;
+    var me = ++tour.n;
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
+      if (!tour || tour.n !== me) return;
+      var b = new Uint8Array(buf), hx = '';
+      for (var i = 0; i < 8; i++) hx += (b[i] < 16 ? '0' : '') + b[i].toString(16);
+      var a = new Audio(SPEAK + tour.h.voice + '/' + hx + '.mp3'), R = window.idealisticRadio;
+      tour.voice = a;
+      // the radio waits while it talks
+      if (R && R.hold) { R.hold(true); var back = function () { if (!tour || tour.voice === a || a.ended) R.hold(false); }; a.addEventListener('ended', back); a.addEventListener('pause', back); a.addEventListener('error', back); }
+      var p = a.play(); if (p && p.catch) p.catch(function () {});
+    });
+  }
+  function tourHush() { if (!tour) return; tour.n++; if (tour.voice) { try { tour.voice.pause(); } catch (e) {} tour.voice = null; } }
+
+  // ---- next, back, skip: the buttons, and keys (enter or n, b, esc) ----
+  $('tourNext').addEventListener('click', function () { if (tour) tourGo(tour.i + 1, 1); });
+  $('tourBack').addEventListener('click', function () { if (tour) tourGo(tour.i - 1, -1); });
+  $('tourSkip').addEventListener('click', tourEnd);
+  $('tourGo').addEventListener('click', function () { closeMenus(); tourStart(); });
+  window.addEventListener('keydown', function (e) {
+    if (!tour || typing(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
+    var shut = ['results', 'settings', 'radioBox', 'meet', 'travel', 'cpCard', 'panel'].some(function (id) { return !$(id).hidden; });
+    if (e.key === 'Escape') { if (shut) return; tourEnd(); }
+    else if ((e.key === 'Enter' && !(e.target && e.target.tagName === 'BUTTON')) || e.code === 'KeyN') tourGo(tour.i + 1, 1);
+    else if (e.code === 'KeyB' || (e.key === 'Backspace' && !shut)) tourGo(tour.i - 1, -1);
+    else return;
+    e.preventDefault(); e.stopImmediatePropagation();
+  }, true);
+  $('tourKeys').hidden = touchy;
+
+  // ---- the first visit: "show me around?" once things are calm. arriving from a link or from doremi.chat, only
+  // after you've been at that place a little while ----
+  var tourAskT = 0, tourSettled = 0, tourBorn = performance.now();
+  $('tourYes').addEventListener('click', function () { tourStart(); });
+  $('tourNo').addEventListener('click', function () { tourKeep('no'); $('tourAsk').hidden = true; });
+  function tourAsk() {
+    var k = null; try { k = localStorage.getItem(TOUR_KEY); } catch (e) { k = 'x'; }
+    if (!tourFirst || k || tour) { clearInterval(tourAskT); if (!tour) $('tourAsk').hidden = true; return; }
+    var now = performance.now();
+    if (atQ && !tourSettled) { if (ship.landed && !ship.trip) tourSettled = now; return; }
+    // (and not while the search bar says something long under itself: it would move for it)
+    var calm = !document.hidden && now - tourBorn > 6000 && (!tourSettled || now - tourSettled > 8000) && !eaten && !deep && !warp && !ship.hyper && !ship.trip && !ship.docking && !surf &&
+      ['results', 'settings', 'radioBox', 'meet', 'travel', 'cpCard', 'panel'].every(function (id) { return $(id).hidden; }) && !document.body.classList.contains('tell-below');
+    if (!calm || !$('tourAsk').hidden) return;
+    tip.style.opacity = 0;
+    $('tourAsk').hidden = false;
+  }
+  if (tourFirst) tourAskT = setInterval(tourAsk, 1000);
+  // for poking at it, only with ?debug (made after this part of the file)
+  if (/[?&]debug\b/.test(location.search)) setTimeout(function () { if (window.universe) window.universe.tour = {
+    start: tourStart, end: tourEnd, go: function (i) { tourGo(i, 1); }, next: function () { if (tour) tourGo(tour.i + 1, 1); },
+    state: function () { return tour && { i: tour.i, n: tour.stops.length, k: tour.stop.k, stops: tour.stops.map(function (s) { return s.k; }), flying: !!tour.fly, said: tour.said, free: tour.free, what: tour.at && tour.at.what, d: tour.at ? Math.round(dist(tour.at.o, ship)) : 0 }; },
+    lines: function () { return TOUR.lines; }, first: function () { return tourFirst; },
+    ms: function () { var a = tourMs.slice().sort(function (x, y) { return x - y; }); tourMs = []; return a.length ? { n: a.length, median: a[a.length >> 1], p95: a[Math.floor(a.length * 0.95)], max: a[a.length - 1] } : null; }
+  }; }, 0);
+  // ---------- end of the tour ----------
 
   // ---------- the loop, paused when the tab is hidden ----------
   var last = performance.now(), running = true;
