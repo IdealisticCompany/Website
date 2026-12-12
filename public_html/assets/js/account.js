@@ -534,7 +534,8 @@
         done: 'Done: you\'re @' + name.toLowerCase() + ' now.',
         taken: 'Someone has that one already.',
         plan: 'Choosing your own comes with any plan.',
-        invalid: 'Letters, numbers and _, 2 to 30, starting with a letter.'
+        invalid: 'Letters, numbers and _, 2 to 30, starting with a letter.',
+        refused: 'That name isn\'t allowed here.'
       };
       nameStatus.textContent = said[r.data.result] || 'That didn\'t work. Try again in a moment.';
 
