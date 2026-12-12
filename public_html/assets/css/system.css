@@ -1211,6 +1211,11 @@ html[data-os="ios"][data-form="phone"] .chat-page .win-title {
   -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
 }
 html[data-era="ios18"][data-form="phone"] .chat-page .win-title { margin: 0; padding: 0; background: none; box-shadow: none; font-size: 17px; line-height: 40px; }
+/* a narrow iphone (320 to 400 wide): the name in the middle would run under the buttons on the right, so it takes the
+   middle of what's left of them */
+@media (max-width: 400px) {
+  html[data-os="ios"][data-form="phone"] .chat-page .sys-window { padding: 0 136px 0 8px; box-sizing: border-box; }
+}
 html[data-os="android"][data-form="phone"] .chat-page .sys-window { text-align: left; }
 html[data-os="android"][data-form="phone"] .chat-page .win-title { margin-left: 56px; font-size: 22px; font-weight: 400; line-height: 40px; }
 html[data-os][data-form="phone"] .chat-page .room { padding-top: calc(52px + env(safe-area-inset-top)); }
@@ -1565,3 +1570,14 @@ html[data-os].calm .shared-here { box-shadow: 0 0 0 3px var(--accent); }
 @keyframes shared-os { 0%, 35% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
 
 /* ---------- radio: each system's own music player, in native/radio.css ---------- */
+
+/* ---------- a computer's or tablet's window made narrow (under 600 wide, down to 320): the sidebar would leave the
+   page no room, so the tab bar takes its place, the page has the whole width, and the titles that sit beside the
+   sidebar give way (the page says where you are) ---------- */
+@media (max-width: 599px) {
+  html[data-os][data-mode="page"]:not([data-form="phone"]) .sys-side { display: none !important; }
+  html[data-os][data-mode="page"]:not([data-form="phone"]) .sys-tabs { display: flex !important; }
+  html[data-os][data-mode="page"]:not([data-form="phone"]) .page { margin-left: 0 !important; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  html[data-os]:not([data-form="phone"]) .chat-page .win-title,
+  html[data-os][data-mode="page"]:not([data-form="phone"]) .hero .h-title { display: none !important; }
+}
