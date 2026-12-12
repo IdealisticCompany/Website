@@ -11060,6 +11060,8 @@
     $('tourWhat').textContent = w; $('tourWhat').hidden = !w;
     $('tourBack').disabled = tour.i === 0;
     $('tourNext').textContent = tour.i === n - 1 ? 'done' : 'next ›';
+    // the last stop: done ends it, no skip next to it
+    $('tourSkip').hidden = tour.i === n - 1;
   }
 
   // ---- the ship, while it shows you: flown there, then held a little way off, facing it. steer, boost, tap
