@@ -2409,9 +2409,10 @@ SYS_PLACES = [  # key, name, short name (tab bar), address, tile colour, where i
 SYS_TABS = ["doremi", "club", "shop", "ai", "account"]
 # the chat and sheer.wtf fill the phone's screen: no tab bar there, a way back up top and every place in the bell
 NO_DOCK = {"/", "/sheer.wtf/"}
-# the places in three groups, each with its heading: for everyone, for people meeting people, for those who run a
-# group. the sidebar and the row at the top show them; a phone's tab bar keeps its five
-NAV_GROUPS = [("General", ["shop", "ai", "radio", "news", "faq", "app", "click"]),
+# the places in groups, each with its heading: general, the shop for everyone, for people meeting people, for those
+# who run a group. the sidebar and the row at the top show them; a phone's tab bar keeps its five
+NAV_GROUPS = [("General", ["ai", "radio", "news", "faq", "app", "click"]),
+              ("For everyone", ["shop"]),
               ("For users", ["doremi", "sheer", "club"]),
               ("For owners and admins", ["keeper"])]
 assert sorted(k for _, keys in NAV_GROUPS for k in keys) == sorted(k for k, *_ in SYS_PLACES if k != "account")
