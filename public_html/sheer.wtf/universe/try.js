@@ -2207,18 +2207,29 @@
     });
     return (spikes[h] = c);
   }
-  // lens ghosts: small soft circles on the line from the brightest star through the middle of the view
+  // lens ghosts: small soft circles on the line from the brightest star through the middle of the view. they fade
+  // in and out (kept where the star last was), only on bigger screens at full detail
   var flareOf = null;
   function drawFlare() {
-    var f = flareOf; flareOf = null;
-    if (!f || Q < 2 || eaten) return;
-    var mx = W / 2, my = H / 2;
-    g.globalCompositeOperation = 'lighter';
-    [[-0.35, 14, 0.12], [-0.75, 8, 0.16], [-1.2, 34, 0.07], [-1.6, 18, 0.1]].forEach(function (q) {
-      var x = mx + (f.x - mx) * q[0], y = my + (f.y - my) * q[0];
-      g.globalAlpha = q[2] * f.a; g.drawImage(glowS((f.h + 40) % 360), x - q[1], y - q[1], q[1] * 2, q[1] * 2);
-    });
-    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    var f = flareOf, fl = GX.fl, t0 = performance.now(), want = 0;
+    flareOf = null;
+    if (f && Q === 2 && !eaten && !gxSmall()) {
+      var off = Math.sqrt((f.x - W / 2) * (f.x - W / 2) + (f.y - H / 2) * (f.y - H / 2)) / (Math.min(W, H) * 0.6);
+      want = f.a * clamp(1 - off, 0, 1); fl.x = f.x; fl.y = f.y; fl.h = Math.round(f.h / 20) * 20 % 360;
+    }
+    fl.a += (want - fl.a) * Math.min(1, GX.dt * 5);
+    if (fl.a > 0.01 && !eaten && Q === 2) {
+      var mx = W / 2, my = H / 2, sc = Math.max(0.7, Math.min(W, H) / 800);
+      g.globalCompositeOperation = 'lighter';
+      for (var i = 0; i < GX_GHOSTS.length; i++) {
+        var q = GX_GHOSTS[i], x = mx + (fl.x - mx) * q[0], y = my + (fl.y - my) * q[0], r = q[1] * sc;
+        var gs = gxGhostS(q[3], (fl.h + q[4]) % 360);
+        if (gs) { g.globalAlpha = q[2] * fl.a; g.drawImage(gs, x - r, y - r, r * 2, r * 2); }
+      }
+      g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    }
+    GX.t += performance.now() - t0;
+    if (window.universe) { GX.ms.push(GX.t); if (GX.ms.length > 3000) GX.ms.length = 0; }
   }
   function glowS(h) {
     if (h === 'w') return sprite('gw', [[0, 'rgba(255,255,255,1)'], [0.07, 'rgba(255,255,255,.85)'], [0.22, 'rgba(235,240,255,.3)'], [0.55, 'rgba(220,228,255,.07)'], [1, 'rgba(220,228,255,0)']]);
@@ -2247,14 +2258,14 @@
   var DUST = [];
   (function () { var r = seeded('dust'); for (var i = 0; i < 230; i++) DUST.push(r() * 700, r() * 700, r() * 700); })();
 
-  var C = { x: 0, y: 0, z: 0, fx: 0, fy: 0, fz: 1, rx: 1, rz: 0, ux: 0, uy: 1, uz: 0 };
+  var C = { x: 0, y: 0, z: 0, fx: 0, fy: 0, fz: 1, rx: 1, ry: 0, rz: 0, ux: 0, uy: 1, uz: 0 };
   var P = { x: 0, y: 0, z: 0, s: 0 };
   function proj(x, y, z) {
     var dx = x - C.x, dy = y - C.y, dz = z - C.z;
     var cz = dx * C.fx + dy * C.fy + dz * C.fz;
     if (cz < 1) return false;
     P.s = F / cz; P.z = cz;
-    P.x = CX + (dx * C.rx + dz * C.rz) * P.s;
+    P.x = CX + (dx * C.rx + dy * C.ry + dz * C.rz) * P.s;
     P.y = CY - (dx * C.ux + dy * C.uy + dz * C.uz) * P.s;
     return true;
   }
@@ -2265,7 +2276,7 @@
   function camera() {
     var cy = Math.cos(ship.yaw), sy = Math.sin(ship.yaw), cp = Math.cos(ship.pitch), sp = Math.sin(ship.pitch);
     C.fx = sy * cp; C.fy = sp; C.fz = cy * cp;
-    C.rx = cy; C.rz = -sy;
+    C.rx = cy; C.ry = 0; C.rz = -sy;
     C.ux = -sp * sy; C.uy = cp; C.uz = -sp * cy;
     var back = deep ? deep.back : ship.back, up = back * 0.3;
     C.x = ship.x - C.fx * back + C.ux * up;
@@ -2410,7 +2421,7 @@
       // a few twinkle
       if (!RM && Q > 0 && i % 5 === 0 && Math.sin(T * (1.5 + i % 7 * 0.4) + i) > 0.75) k = Math.min(3, k + 1);
       var s = F / c;
-      put(CX + (x * C.rx + z * C.rz) * s, CY - (x * C.ux + y * C.uy + z * C.uz) * s, Infinity, SKYSZ[k], col * 4 + k);
+      put(CX + (x * C.rx + y * C.ry + z * C.rz) * s, CY - (x * C.ux + y * C.uy + z * C.uz) * s, Infinity, SKYSZ[k], col * 4 + k);
     }
     flush();
   }
@@ -2578,15 +2589,16 @@
     var dR = b.dR * k.size * (b.stype === 'variable' ? 0.9 + 0.1 * vary : 1), lum = b.lum * (b.stype === 'variable' ? vary : 1) * part;
     var fog = Math.exp(-P.z / 9000) * (b.wild ? b.fade : 1), pulse = RM ? 1 : 1 + 0.05 * Math.sin(T * (b.stype === 'giant' ? 0.4 : 1.7) + (hash(b.path) % 100));
     if (fog < 0.01) return;
-    var soft = b.stype === 'giant' ? 0.75 : b.stype === 'blue' ? 1.35 : 1;
+    var soft = b.stype === 'giant' ? 0.75 : b.stype === 'blue' ? 1.35 : 1, ht = gxHeat(b, part);
     var gr = Math.max(dR * (4 + 3 * lum) * P.s * pulse * soft, 2 + 5 * lum);
     if (b.stype === 'pulsar' || b.stype === 'magnetar' || b.stype === 'dwarf') gr = Math.max(b.dR * 2.2 * P.s * pulse, 2 + 4 * lum);
     g.globalCompositeOperation = 'lighter';
     if (b.stype === 'proto' && !b.wild) drawCocoon(b, P.x, P.y, Math.max(2, b.dR * P.s), fog);
     g.globalAlpha = fog * (0.55 + 0.45 * Math.min(1.3, lum));
-    g.drawImage(glowS(hue), P.x - gr, P.y - gr, gr * 2, gr * 2);
+    g.drawImage(gxGlowS(hue, ht), P.x - gr, P.y - gr, gr * 2, gr * 2);
     var cr = dR * P.s;
-    if (cr > 0.7) { g.globalAlpha = Math.min(1, fog * (b.wild ? 0.6 : 1.2)); g.drawImage(coreS(hue), P.x - cr * 1.12, P.y - cr * 1.12, cr * 2.24, cr * 2.24); }
+    if (part === 1) gxCorona(b, P.x, P.y, cr, hue, fog); // looks: corona
+    if (cr > 0.7) { g.globalAlpha = Math.min(1, fog * (b.wild ? 0.6 : 1.2)); g.drawImage(gxCoreS(hue, ht), P.x - cr * 1.12, P.y - cr * 1.12, cr * 2.24, cr * 2.24); }
     if (!b.wild && (b.stype === 'pulsar' || b.stype === 'magnetar')) {
       if (b.stype === 'magnetar' && Q > 0) drawField(b, P.x, P.y, Math.max(3, b.dR * 1.4 * P.s), fog);
       drawBeams(b, P.x, P.y, Math.min(Math.max(40, b.dR * 14 * P.s), 600), fog, k);
@@ -2613,7 +2625,7 @@
       return;
     }
     var s = b.star, L3 = norm({ x: s.x - b.x, y: s.y - b.y, z: s.z - b.z });
-    var lx = L3.x * C.rx + L3.z * C.rz, ly = -(L3.x * C.ux + L3.y * C.uy + L3.z * C.uz);
+    var lx = L3.x * C.rx + L3.y * C.ry + L3.z * C.rz, ly = -(L3.x * C.ux + L3.y * C.uy + L3.z * C.uz);
     var ll = Math.sqrt(lx * lx + ly * ly) || 1; lx /= ll; ly /= ll;
     var grd = g.createRadialGradient(x + lx * pr * 0.45, y + ly * pr * 0.45, pr * 0.05, x, y, pr);
     if (moon) { grd.addColorStop(0, 'hsl(' + b.ph + ',12%,86%)'); grd.addColorStop(0.7, 'hsl(' + b.ph + ',10%,45%)'); grd.addColorStop(1, 'hsl(' + b.ph + ',10%,14%)'); }
@@ -2622,7 +2634,7 @@
     var rot = (hash(b.path) % 60 - 30) / 100, rings = b.ringed && pr > 2;
     g.globalAlpha = fog;
     // the ring's far half first, so the planet hides it
-    if (rings) { g.strokeStyle = 'hsla(' + b.ph + ',35%,75%,.4)'; g.lineWidth = Math.max(1, pr * 0.22); g.beginPath(); g.ellipse(x, y, pr * 2, pr * 0.55, rot, Math.PI, Math.PI * 2); g.stroke(); }
+    if (rings) { g.strokeStyle = 'hsla(' + b.ph + ',35%,75%,.4)'; g.lineWidth = Math.max(1, pr * 0.22); g.beginPath(); g.ellipse(x, y, pr * 2, pr * 0.55, rot, Math.PI, Math.PI * 2); g.stroke(); gxLight(L3.x, L3.y, L3.z); gxRingShadow(x, y, pr * 2, pr * 0.55, rot, Math.max(1, pr * 0.22), 0.45, false); }
     g.fillStyle = grd;
     g.beginPath(); g.arc(x, y, pr, 0, Math.PI * 2); g.fill();
     if (pr > 2.5) {
@@ -2631,20 +2643,19 @@
       ng.addColorStop(0, 'rgba(0,0,0,0)'); ng.addColorStop(0.42, 'rgba(0,0,0,0)'); ng.addColorStop(0.6, 'rgba(2,3,8,.55)'); ng.addColorStop(1, 'rgba(2,3,8,.82)');
       g.fillStyle = ng; g.beginPath(); g.arc(x, y, pr, 0, Math.PI * 2); g.fill();
     }
+    if (rings) gxRingShade(x, y, pr, pr * 2, pr * 0.55, rot, lx, ly, pr * 0.2, true); // looks: the ring's shade
     var la = Math.atan2(ly, lx);
     if (!moon && !b.cool && pr > 3 && Q > 0) {
       // a thin atmosphere, glowing on the lit side
-      g.globalCompositeOperation = 'lighter';
-      g.strokeStyle = 'hsla(' + b.ph + ',85%,78%,.5)'; g.lineWidth = Math.max(1, pr * 0.07);
-      g.beginPath(); g.arc(x, y, pr * 1.03, la - 1.35, la + 1.35); g.stroke();
-      g.globalCompositeOperation = 'source-over';
+      gxRim(x, y, pr, la, b.ph, fog); // looks: rim light
     }
+    gxGlint(b, x, y, pr, L3, fog); // looks: a glint on water
+    g.globalAlpha = fog;
     if (rings) {
       g.strokeStyle = 'hsla(' + b.ph + ',35%,75%,.5)'; g.lineWidth = Math.max(1, pr * 0.22);
       g.beginPath(); g.ellipse(x, y, pr * 2, pr * 0.55, rot, 0, Math.PI); g.stroke();
       // the planet's shadow across the ring, away from its star
-      var sa = la + Math.PI - rot, tt = Math.atan2(2 * Math.sin(sa), 0.55 * Math.cos(sa));
-      if (Math.sin(tt) > -0.2) { g.strokeStyle = 'rgba(4,5,12,.7)'; g.beginPath(); g.ellipse(x, y, pr * 2, pr * 0.55, rot, tt - 0.3, tt + 0.3); g.stroke(); }
+      gxRingShadow(x, y, pr * 2, pr * 0.55, rot, Math.max(1, pr * 0.22), 0.45, true); // looks: ring shadow
     }
     if (Q > 0) {
       g.globalCompositeOperation = 'lighter';
@@ -2998,6 +3009,392 @@
     }
   }
 
+  // ---------- looks: a milky way per cluster, far star layers, no banding, coronas, rims and glints, ring shade,
+  // banking into turns, streaks at speed. what can be drawn once is drawn once; nothing is made per frame ----------
+  var GX = { mk: 0, band: null, bandK: -1, lay: null, layKey: 0, ty: 0, tp: 0, sx: 0, sy: 0, yaw0: null, pitch0: 0, yawB: null, roll: 0, dt: 0.016, fl: { x: 0, y: 0, h: 0, a: 0 }, ms: [] };
+  function gxSmall() { return Math.min(W, H) < 500; }
+  // no steps in soft gradients: a touch of fixed grain over the whole view, a tile made once and laid with one fill.
+  // it adds at most two levels, so it can't be seen, only the banding it breaks up. (put into each image instead, it
+  // would need reading them back from the graphics card, which stalls)
+  var gxGrainP = null;
+  function gxGrain() {
+    if (Q === 0) return;
+    if (!gxGrainP) {
+      var c = document.createElement('canvas'), x = c.getContext('2d'), im, d, s0 = 2463534242;
+      c.width = c.height = 128; im = x.createImageData(128, 128); d = im.data;
+      for (var i = 0; i < d.length; i += 4) { s0 ^= s0 << 13; s0 ^= s0 >>> 17; s0 ^= s0 << 5; d[i] = d[i + 1] = d[i + 2] = ((s0 >>> 8) & 255) % 3; d[i + 3] = 255; }
+      x.putImageData(im, 0, 0);
+      gxGrainP = g.createPattern(c, 'repeat');
+    }
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1;
+    g.fillStyle = gxGrainP; g.fillRect(0, 0, canvas.width, canvas.height);
+    g.setTransform(DPR, 0, 0, DPR, 0, 0); g.globalCompositeOperation = 'source-over';
+  }
+
+  // the milky way: a band of dust and far stars across the sky, its own in each cluster. made once per cluster as a
+  // long strip, then laid along its great circle in 48 short pieces (a great circle shows as a line on screen)
+  var BAND_N = 48, BAND_H = 0.5;
+  function gxBandMake(k) {
+    var r = seeded('band ' + k), small = Math.min(W, H) < 700, BW = small ? 1024 : 2048, BH = BW / 16, i, w, u, v, rad, gr;
+    var n = norm({ x: r() - 0.5, y: r() - 0.5, z: r() - 0.5 }), a = norm(cross(n, Math.abs(n.y) < 0.9 ? { x: 0, y: 1, z: 0 } : { x: 1, y: 0, z: 0 })), b = cross(n, a);
+    var c = document.createElement('canvas'); c.width = BW; c.height = BH;
+    var x = c.getContext('2d'), hue = Math.floor(r() * 360), core = r() * BW, tint = hslRgb(hue, 45, 78).map(function (q) { return Math.round(q * 255); }).join(',');
+    function blob(u0, v0, rr, sx, col, al) {
+      gr = x.createRadialGradient(0, 0, 0, 0, 0, rr);
+      gr.addColorStop(0, 'rgba(' + col + ',' + al + ')'); gr.addColorStop(1, 'rgba(' + col + ',0)');
+      x.fillStyle = gr;
+      for (w = -1; w <= 1; w++) {
+        var cx0 = u0 + w * BW;
+        if (cx0 + rr * sx < 0 || cx0 - rr * sx > BW) continue;
+        x.setTransform(sx, 0, 0, 1, cx0, v0); x.fillRect(-rr, -rr, rr * 2, rr * 2);
+      }
+    }
+    x.globalCompositeOperation = 'lighter';
+    // the glow: soft clouds along it, thicker and warmer toward its middle
+    for (i = 0; i < 240; i++) {
+      u = r() * BW; var near = Math.cos((u - core) / BW * Math.PI * 2) * 0.5 + 0.5;
+      v = BH / 2 + (r() + r() + r() - 1.5) * BH * 0.2 * (1 + near * 0.5);
+      rad = BH * (0.12 + r() * 0.28) * (0.8 + near * 0.6);
+      blob(u, v, rad, 2.5, r() < 0.25 + near * 0.5 ? '255,226,192' : tint, (0.05 + near * 0.07).toFixed(3));
+    }
+    // dark lanes of dust down its middle
+    x.globalCompositeOperation = 'destination-out';
+    for (i = 0; i < 150; i++) {
+      u = r() * BW;
+      v = BH / 2 + Math.sin(u / BW * Math.PI * 6 + hue) * BH * 0.06 + (r() - 0.5) * BH * 0.12;
+      blob(u, v, BH * (0.04 + r() * 0.1), 3, '0,0,0', (0.25 + r() * 0.35).toFixed(2));
+    }
+    // far stars, crowded toward its middle
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.globalCompositeOperation = 'lighter';
+    [0.1, 0.16, 0.24].forEach(function (al) {
+      x.fillStyle = 'rgba(235,240,255,' + al + ')'; x.beginPath();
+      for (var j = 0; j < BW * 0.35; j++) x.rect(r() * BW, BH / 2 + (r() + r() + r() + r() - 2) * BH * 0.22, 1, 1);
+      x.fill();
+    });
+    // soft top and bottom edges
+    x.globalCompositeOperation = 'destination-in';
+    var lg = x.createLinearGradient(0, 0, 0, BH);
+    lg.addColorStop(0, 'rgba(0,0,0,0)'); lg.addColorStop(0.32, 'rgba(0,0,0,1)'); lg.addColorStop(0.68, 'rgba(0,0,0,1)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = lg; x.fillRect(0, 0, BW, BH);
+    // the piece ends on the sky, each piece's middle, and a point just off its middle (which way is across)
+    var D = new Float32Array((BAND_N + 1) * 3), M = new Float32Array(BAND_N * 3), U = new Float32Array(BAND_N * 3), ch = Math.cos(BAND_H / 2), sh = Math.sin(BAND_H / 2);
+    for (i = 0; i <= BAND_N; i++) {
+      var p = i / BAND_N * Math.PI * 2, cp = Math.cos(p), sp = Math.sin(p);
+      D[i * 3] = a.x * cp + b.x * sp; D[i * 3 + 1] = a.y * cp + b.y * sp; D[i * 3 + 2] = a.z * cp + b.z * sp;
+      if (i === BAND_N) break;
+      var pm = (i + 0.5) / BAND_N * Math.PI * 2, cm = Math.cos(pm), sm = Math.sin(pm);
+      M[i * 3] = a.x * cm + b.x * sm; M[i * 3 + 1] = a.y * cm + b.y * sm; M[i * 3 + 2] = a.z * cm + b.z * sm;
+      U[i * 3] = M[i * 3] * ch + n.x * sh; U[i * 3 + 1] = M[i * 3 + 1] * ch + n.y * sh; U[i * 3 + 2] = M[i * 3 + 2] * ch + n.z * sh;
+    }
+    return { c: c, D: D, M: M, U: U };
+  }
+  // a direction on the sky to the screen, into GXP (false when it's well off to the side: past the edge of the view,
+  // where a straight piece would stretch wrong)
+  var GXP = { x: 0, y: 0 };
+  function gxDir(A, i) {
+    var dx = A[i], dy = A[i + 1], dz = A[i + 2], c = dx * C.fx + dy * C.fy + dz * C.fz;
+    if (c < 0.42) return false;
+    var s = F / c;
+    GXP.x = CX + (dx * C.rx + dy * C.ry + dz * C.rz) * s; GXP.y = CY - (dx * C.ux + dy * C.uy + dz * C.uz) * s;
+    return true;
+  }
+  function gxBand() {
+    var k = chunkHere(C);
+    if (k !== GX.bandK || !GX.band) { GX.bandK = k; GX.band = gxBandMake(k); }
+    var B = GX.band, bc = B.c, sw = bc.width / BAND_N, BH = bc.height, hy = ship.hyper && !surf ? ship.hyper.k : 0;
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = (Q === 2 ? 0.42 : 0.32) / (1 + hy);
+    for (var j = 0; j < BAND_N; j++) {
+      if (!gxDir(B.D, j * 3)) continue;
+      var x0 = GXP.x, y0 = GXP.y;
+      if (!gxDir(B.D, j * 3 + 3)) continue;
+      var x1 = GXP.x, y1 = GXP.y;
+      if (!gxDir(B.M, j * 3)) continue;
+      var xm = GXP.x, ym = GXP.y;
+      if (!gxDir(B.U, j * 3)) continue;
+      // across the band: square to its line (the line is straight on screen), only as wide as the sky there says,
+      // so the pieces meet without gaps
+      var ddx = x1 - x0, ddy = y1 - y0, dl = Math.sqrt(ddx * ddx + ddy * ddy) || 1, ux = GXP.x - xm, uy = GXP.y - ym;
+      var mg = Math.sqrt(ux * ux + uy * uy) / (BH / 2), Yx = -ddy / dl * mg, Yy = ddx / dl * mg, ext = mg * BH / 2;
+      if (Math.max(x0, x1) + ext < 0 || Math.min(x0, x1) - ext > W || Math.max(y0, y1) + ext < 0 || Math.min(y0, y1) - ext > H) continue;
+      g.setTransform(DPR * (x1 - x0) / sw, DPR * (y1 - y0) / sw, DPR * Yx, DPR * Yy, DPR * (x0 - Yx * BH / 2), DPR * (y0 - Yy * BH / 2));
+      g.drawImage(bc, j * sw, 0, sw, BH, 0, 0, sw, BH);
+    }
+    g.setTransform(DPR, 0, 0, DPR, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  }
+  // far star layers: tiles of faint stars, each sliding at its own rate as you turn and fly, so there's depth
+  function gxLayers() {
+    var n = Q === 2 && !gxSmall() ? 3 : 2, key = DPR * 10 + n;
+    if (GX.layKey !== key) {
+      GX.layKey = key; GX.lay = [];
+      var sz = Math.round(256 * DPR);
+      for (var l = 0; l < n; l++) {
+        var c = document.createElement('canvas'); c.width = c.height = sz;
+        var x = c.getContext('2d'), r = seeded('layer ' + l), cnt = [170, 90, 45][l], ps = DPR * [0.8, 1, 1.3][l];
+        for (var lv = 0; lv < 3; lv++) {
+          x.fillStyle = 'rgba(' + ['205,215,255', '225,230,255', '255,240,225'][lv] + ',' + [[0.22, 0.32, 0.42], [0.3, 0.42, 0.55], [0.38, 0.5, 0.65]][l][lv] + ')'; x.beginPath();
+          for (var i = 0; i < cnt / 3; i++) x.rect(r() * sz, r() * sz, ps, ps);
+          x.fill();
+        }
+        GX.lay.push({ p: g.createPattern(c, 'repeat'), sz: sz, k: [0.86, 0.92, 0.97][l], m: [0.004, 0.008, 0.016][l] });
+      }
+    }
+    // how far you've turned and moved across, kept up frame to frame (a jump, like a hop, doesn't slide them)
+    if (GX.yaw0 === null) { GX.yaw0 = ship.yaw; GX.pitch0 = ship.pitch; }
+    var dyw = wrapA(ship.yaw - GX.yaw0), dp = ship.pitch - GX.pitch0, dt = GX.dt;
+    GX.yaw0 = ship.yaw; GX.pitch0 = ship.pitch;
+    if (Math.abs(dyw) < 0.6 && Math.abs(dp) < 0.6) { GX.ty += dyw * turnSign(); GX.tp += dp; }
+    GX.sx += (ship.vx * C.rx + ship.vy * C.ry + ship.vz * C.rz) * dt; GX.sy += (ship.vx * C.ux + ship.vy * C.uy + ship.vz * C.uz) * dt;
+    var cr = Math.cos(GX.roll), sr = Math.sin(GX.roll), cx = CX * DPR, cy = CY * DPR, Wd = W * DPR, Hd = H * DPR, m = Math.abs(sr) * Math.max(Wd, Hd) + 2;
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = Q === 2 ? 1 : 0.8;
+    for (var j = 0; j < GX.lay.length; j++) {
+      var La = GX.lay[j], T0 = La.sz;
+      var ox = ((-(GX.ty * F * La.k + GX.sx * La.m) * DPR) % T0 + T0) % T0, oy = (((GX.tp * F * La.k + GX.sy * La.m) * DPR) % T0 + T0) % T0;
+      // turned with the view when it banks, round the middle
+      g.setTransform(cr, sr, -sr, cr, cx + cr * (ox - cx) - sr * (oy - cy), cy + sr * (ox - cx) + cr * (oy - cy));
+      g.fillStyle = La.p; g.fillRect(-ox - m, -oy - m, Wd + m * 2, Hd + m * 2);
+    }
+    g.setTransform(DPR, 0, 0, DPR, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  }
+  // behind everything: the band, then the layers (hook in renderScene)
+  function gxSky() {
+    if (Q === 0 || eaten || surf) return;
+    var t0 = performance.now();
+    if (deep) return;
+    gxBand();
+    gxLayers();
+    GX.t += performance.now() - t0;
+  }
+
+  // banking: the view leans a few degrees into a turn and eases back. it turns the camera itself, so everything on
+  // screen (and every tap on it) stays where it's drawn, and words stay upright
+  function gxBank(dt) {
+    GX.dt = dt || 0.016; GX.t = 0; GX.mk = 0;
+    var want = 0;
+    if (!RM && !eaten && !deep && !surf && !ship.landed && GX.yawB !== null && dt > 0) {
+      var dy = wrapA(ship.yaw - GX.yawB);
+      if (Math.abs(dy) < 0.3) want = clamp(dy / dt * 0.035 * turnSign(), -0.07, 0.07);
+    }
+    GX.yawB = ship.yaw;
+    GX.roll = RM ? 0 : GX.roll + (want - GX.roll) * Math.min(1, GX.dt * 2.5);
+    if (Math.abs(GX.roll) < 1e-4) return;
+    var cr = Math.cos(GX.roll), sr = Math.sin(GX.roll), rx = C.rx, ry = C.ry, rz = C.rz, ux = C.ux, uy = C.uy, uz = C.uz;
+    C.rx = rx * cr + ux * sr; C.ry = ry * cr + uy * sr; C.rz = rz * cr + uz * sr;
+    C.ux = ux * cr - rx * sr; C.uy = uy * cr - ry * sr; C.uz = uz * cr - rz * sr;
+  }
+
+  // star colours by heat: hot blue-white, yellow, orange-red. the hue still says the topic, so heat is mixed in
+  var GX_BB = [[255, 168, 98], [255, 200, 140], [255, 236, 208], [242, 242, 255], [206, 219, 255], [172, 194, 255]];
+  function gxHeat(b, part) {
+    if (b.gxT === undefined || b.gxS !== b.stype || b.gxR !== b.R) {
+      b.gxS = b.stype; b.gxR = b.R;
+      var st = b.stype || 'main', R = b.R || 10;
+      b.gxT = st === 'pulsar' || st === 'magnetar' ? -1 : st === 'giant' || st === 'proto' ? 0 : st === 'blue' ? 5 : st === 'dwarf' ? 4
+        : clamp((R < 9 ? 0 : R < 14 ? 1 : R < 24 ? 2 : R < 34 ? 3 : 4) + (hash('heat ' + b.path) % 4 === 0 ? 1 : 0), 0, 5);
+    }
+    return b.gxT < 0 ? -1 : part < 1 ? Math.max(0, b.gxT - 1) : b.gxT;
+  }
+  function gxMix(h, s, l, t, k, a) {
+    var c = hslRgb(h, s, l), bb = GX_BB[t];
+    return 'rgba(' + Math.round(c[0] * 255 * (1 - k) + bb[0] * k) + ',' + Math.round(c[1] * 255 * (1 - k) + bb[1] * k) + ',' + Math.round(c[2] * 255 * (1 - k) + bb[2] * k) + ',' + a + ')';
+  }
+  // kept in arrays by heat and hue, so a frame makes no new strings to find them
+  var GX_GT = [], GX_CT = [], GX_CO = [], GX_RIM = [], GX_GH = [], gxGlintC = null;
+  // one new image a frame at most: making several at once (a big star coming close) stalls a slow phone. until one's
+  // made, the plain one stands in, or the touch is left out for a frame
+  function gxMay() { return GX.mk++ < 1; }
+  function gxGlowS(h, t) {
+    if (t < 0) return glowS(h);
+    var a = GX_GT[t] || (GX_GT[t] = []);
+    if (!a[h] && !gxMay()) return glowS(h);
+    return a[h] || (a[h] = sprite('gt' + h + '_' + t, [[0, gxMix(h, 90, 92, t, 0.35, 1)], [0.07, gxMix(h, 90, 78, t, 0.35, 0.85)], [0.22, gxMix(h, 85, 62, t, 0.3, 0.3)], [0.55, gxMix(h, 80, 50, t, 0.25, 0.07)], [1, gxMix(h, 80, 50, t, 0.25, 0)]]));
+  }
+  function gxCoreS(h, t) {
+    if (t < 0) return coreS(h);
+    var a = GX_CT[t] || (GX_CT[t] = []);
+    if (!a[h] && !gxMay()) return coreS(h);
+    return a[h] || (a[h] = sprite('ct' + h + '_' + t, [[0, gxMix(0, 0, 100, t, 0.3, 1)], [0.55, gxMix(h, 100, 90, t, 0.55, 1)], [0.82, gxMix(h, 90, 70, t, 0.5, 1)], [0.9, gxMix(h, 90, 65, t, 0.5, 0.4)], [1, gxMix(h, 90, 60, t, 0.5, 0)]]));
+  }
+  // a near star's corona: streamers made once per colour, turning and breathing slowly (still, with less motion)
+  function gxCoronaS(h) {
+    if (GX_CO[h]) return GX_CO[h];
+    if (!gxMay()) return null;
+    var key = 'co' + h;
+    var c = document.createElement('canvas'), n = 256, x = c.getContext('2d'), r = seeded(key), m = n / 2;
+    c.width = c.height = n;
+    var gr = x.createRadialGradient(m, m, m * 0.28, m, m, m);
+    gr.addColorStop(0, 'hsla(' + h + ',70%,86%,.4)'); gr.addColorStop(0.3, 'hsla(' + h + ',70%,75%,.1)'); gr.addColorStop(1, 'hsla(' + h + ',70%,70%,0)');
+    x.fillStyle = gr; x.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < 46; i++) {
+      var a = r() * Math.PI * 2, wd = 0.04 + r() * 0.08, ln = m * (0.45 + r() * 0.45);
+      x.globalAlpha = 0.2 + r() * 0.5;
+      x.beginPath(); x.moveTo(m + Math.cos(a - wd * 2) * m * 0.28, m + Math.sin(a - wd * 2) * m * 0.28);
+      x.lineTo(m + Math.cos(a) * ln, m + Math.sin(a) * ln); x.lineTo(m + Math.cos(a + wd * 2) * m * 0.28, m + Math.sin(a + wd * 2) * m * 0.28); x.closePath(); x.fill();
+    }
+    x.globalAlpha = 1;
+    return (GX_CO[h] = c);
+  }
+  function gxCorona(b, x, y, cr, hue, fog) {
+    var t0 = performance.now();
+    gxCoronaIn(b, x, y, cr, hue, fog);
+    GX.t += performance.now() - t0;
+  }
+  function gxCoronaIn(b, x, y, cr, hue, fog) {
+    if (Q < 2 || cr < 3 || b.wild) return;
+    var sd = (hash(b.path) % 628) / 100, s = Math.min(cr * 3, Math.max(W, H) * 1.5), spr = gxCoronaS(hue);
+    if (!spr) return;
+    g.save(); g.translate(x, y);
+    g.rotate(sd + (RM ? 0 : T * 0.04));
+    var k = RM ? 1 : 1 + 0.05 * Math.sin(T * 0.6 + sd);
+    g.globalAlpha = fog * 0.22; g.drawImage(spr, -s * k, -s * k, s * k * 2, s * k * 2);
+    if (!RM) {
+      g.rotate(0.9 - T * 0.1);
+      k = 0.88 * (1 + 0.06 * Math.sin(T * 0.43 + sd * 2));
+      g.globalAlpha = fog * 0.14; g.drawImage(spr, -s * k, -s * k, s * k * 2, s * k * 2);
+    }
+    g.restore();
+  }
+
+  // a planet's lit edge (thin bright air on the side toward its star), made once per colour and size
+  function gxRimS(h, big) {
+    var key = h * 2 + (big ? 1 : 0);
+    if (GX_RIM[key]) return GX_RIM[key];
+    if (!gxMay()) return null;
+    var c = document.createElement('canvas'), S = big ? 192 : 64, x = c.getContext('2d'), R0 = S * 0.4, m = S / 2;
+    c.width = c.height = S;
+    var gr = x.createRadialGradient(m, m, R0 * 0.82, m, m, m);
+    gr.addColorStop(0, 'hsla(' + h + ',80%,80%,0)'); gr.addColorStop(0.35, 'hsla(' + h + ',80%,82%,.5)'); gr.addColorStop(0.42, 'hsla(' + h + ',85%,88%,.9)');
+    gr.addColorStop(0.53, 'hsla(' + h + ',80%,78%,.32)'); gr.addColorStop(0.77, 'hsla(' + h + ',80%,70%,.05)'); gr.addColorStop(1, 'hsla(' + h + ',80%,70%,0)');
+    x.fillStyle = gr; x.fillRect(0, 0, S, S);
+    x.globalCompositeOperation = 'destination-in';
+    var lg = x.createLinearGradient(m - R0 * 0.25, 0, m + R0, 0);
+    lg.addColorStop(0, 'rgba(0,0,0,0)'); lg.addColorStop(1, 'rgba(0,0,0,1)');
+    x.fillStyle = lg; x.fillRect(0, 0, S, S);
+    return (GX_RIM[key] = c);
+  }
+  function gxRim(x, y, pr, la, ph, fog) {
+    var t0 = performance.now();
+    gxRimIn(x, y, pr, la, ph, fog);
+    GX.t += performance.now() - t0;
+  }
+  function gxRimIn(x, y, pr, la, ph, fog) {
+    var s = pr * 1.25, rs = gxRimS(Math.round(ph / 15) * 15 % 360, pr > 20);
+    if (!rs) return;
+    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = fog * 0.85;
+    g.translate(x, y); g.rotate(la);
+    g.drawImage(rs, -s, -s, s * 2, s * 2);
+    g.restore();
+  }
+  // a glint of its star on a watery (blue) planet: where the sphere faces halfway between the star and you
+  function gxGlint(b, x, y, pr, L3, fog) {
+    var t0 = performance.now();
+    gxGlintIn(b, x, y, pr, L3, fog);
+    GX.t += performance.now() - t0;
+  }
+  function gxGlintIn(b, x, y, pr, L3, fog) {
+    var ph = b.ph;
+    if (pr < 5 || Q === 0 || b.cool || b.moon || b.kind === 'moon' || ph < 170 || ph > 250) return;
+    var lr = L3.x * C.rx + L3.y * C.ry + L3.z * C.rz, lu = L3.x * C.ux + L3.y * C.uy + L3.z * C.uz, lv = -(L3.x * C.fx + L3.y * C.fy + L3.z * C.fz);
+    var hx = lr, hy = lu, hz = lv + 1, hl = Math.sqrt(hx * hx + hy * hy + hz * hz);
+    if (hl < 0.05) return;
+    hx /= hl; hy /= hl; hz /= hl;
+    var a = fog * 0.4 * clamp((lv + 0.6) / 1.2, 0, 1) * hz;
+    if (a < 0.02) return;
+    // soft and wide, so it reads as shine on the sea, not one more light
+    var s = pr * 0.34;
+    if (!gxGlintC && !gxMay()) return;
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = a;
+    g.drawImage(gxGlintC || (gxGlintC = sprite('glint', [[0, 'rgba(255,255,250,.75)'], [0.3, 'rgba(235,245,255,.3)'], [1, 'rgba(220,235,255,0)']])), x + hx * pr * 0.9 - s, y - hy * pr * 0.9 - s, s * 2, s * 2);
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  }
+  // rings: the planet's shadow falls across them (away from the star), and theirs falls on the planet
+  // which way its star is, in the view: right, up, toward you (into GXL)
+  var GXL = { r: 0, u: 0, v: 0, x: 0, y: 0, k: 0 };
+  function gxLight(dx, dy, dz) {
+    var l = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
+    GXL.r = (dx * C.rx + dy * C.ry + dz * C.rz) / l; GXL.u = (dx * C.ux + dy * C.uy + dz * C.uz) / l; GXL.v = -(dx * C.fx + dy * C.fy + dz * C.fz) / l;
+    GXL.k = Math.sqrt(GXL.r * GXL.r + GXL.u * GXL.u) || 1e-3; GXL.x = GXL.r / GXL.k; GXL.y = -GXL.u / GXL.k;
+  }
+  // the planet's shadow on a ring: straight away from its star, on the near half when the star is behind the planet
+  // and on the far half (mostly hidden) when it's behind you. sp: how far round it reaches
+  function gxRingShadow(x, y, rx, ry, rot, lw, sp, front) {
+    if (Q === 0) return;
+    var a = -(GXL.r * Math.cos(rot) - GXL.u * Math.sin(rot)), b = -GXL.v;
+    if ((b > 0) !== front) return;
+    var t = Math.atan2(b, a);
+    g.strokeStyle = 'rgba(5,6,12,.5)'; g.lineWidth = lw;
+    g.beginPath(); g.ellipse(x, y, rx, ry, rot, t - sp, t + sp); g.stroke();
+  }
+  // saturn's rings, band by band
+  var GX_SATR = [[2.25, 0.28], [1.85, 0.22], [1.5, 0.14]];
+  function gxSatShadow(o, x, y, r, front) {
+    if (Q === 0 || r < 4) return;
+    gxLight(SOL.x - o.x, SOL.y - o.y, SOL.z - o.z);
+    for (var i = 0; i < 3; i++) gxRingShadow(x, y, r * GX_SATR[i][0], r * GX_SATR[i][0] * 0.32, -0.25, r * GX_SATR[i][1], Math.asin(1 / GX_SATR[i][0]) * 0.85, front);
+  }
+  function gxRingShade(x, y, pr, rx, ry, rot, lx, ly, lw, clip) {
+    var t0 = performance.now();
+    gxRingShadeIn(x, y, pr, rx, ry, rot, lx, ly, lw, clip);
+    GX.t += performance.now() - t0;
+  }
+  function gxRingShadeIn(x, y, pr, rx, ry, rot, lx, ly, lw, clip) {
+    if (Q === 0 || pr < 5) return;
+    // the half of the ring on the far side from the light casts onto the disc, shifted away from the light
+    var side = lx * -Math.sin(rot) + ly * Math.cos(rot), a0 = side > 0 ? Math.PI : 0;
+    g.save();
+    if (clip) { g.beginPath(); g.arc(x, y, pr, 0, Math.PI * 2); g.clip(); }
+    g.strokeStyle = 'rgba(4,5,12,.34)'; g.lineWidth = lw;
+    g.beginPath(); g.ellipse(x - lx * pr * 0.2, y - ly * pr * 0.2, rx, ry, rot, a0, a0 + Math.PI); g.stroke();
+    g.restore();
+  }
+
+  // speed streaks: near dust flashing past when you fly fast, in the meteors' white-to-blue
+  var GXS = (function () { var r = seeded('streaks'), a = new Float32Array(40 * 3); for (var i = 0; i < a.length; i++) a[i] = r() * 400; return a; })();
+  function gxStreakS() {
+    if (sprites.gxStreak) return sprites.gxStreak;
+    var c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 128; c.height = 4;
+    var gr = x.createLinearGradient(0, 0, 128, 0);
+    gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(1, 'rgba(160,200,255,0)');
+    x.fillStyle = gr; x.fillRect(0, 1, 128, 2);
+    return (sprites.gxStreak = c);
+  }
+  function gxStreaks() {
+    if (RM || Q === 0 || eaten || surf || deep || ship.landed || ship.docking) return;
+    var t0 = performance.now(), sp = Math.sqrt(ship.vx * ship.vx + ship.vy * ship.vy + ship.vz * ship.vz), k = ship.hyper ? 1 : clamp((sp - 380) / 900, 0, 1);
+    if (k < 0.02) return;
+    var n = Q === 2 && !gxSmall() ? 40 : 24, spr = gxStreakS(), len = Math.min(170, 40 + sp * 0.08), ux = ship.vx / sp, uy = ship.vy / sp, uz = ship.vz / sp;
+    g.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < n; i++) {
+      var dx = ((GXS[i * 3] - C.x) % 400 + 400) % 400 - 200, dy = ((GXS[i * 3 + 1] - C.y) % 400 + 400) % 400 - 200, dz = ((GXS[i * 3 + 2] - C.z) % 400 + 400) % 400 - 200;
+      var x = C.x + dx, y = C.y + dy, z = C.z + dz;
+      if (!proj(x, y, z) || P.z < 8) continue;
+      var x1 = P.x, y1 = P.y;
+      if (x1 < -50 || y1 < -50 || x1 > W + 50 || y1 > H + 50 || !proj(x - ux * len, y - uy * len, z - uz * len)) continue;
+      var ddx = P.x - x1, ddy = P.y - y1, l = Math.sqrt(ddx * ddx + ddy * ddy);
+      if (l < 3) continue;
+      if (l > 220) { ddx *= 220 / l; ddy *= 220 / l; l = 220; }
+      // fading in from the edge of the box it wraps round in
+      g.globalAlpha = k * 0.5 * clamp((200 - Math.max(Math.abs(dx), Math.abs(dy), Math.abs(dz))) / 60, 0, 1);
+      g.setTransform(DPR * ddx / 128, DPR * ddy / 128, -DPR * ddy / l * 0.45, DPR * ddx / l * 0.45, DPR * x1, DPR * y1);
+      g.drawImage(spr, 0, -2);
+    }
+    g.setTransform(DPR, 0, 0, DPR, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    GX.t += performance.now() - t0;
+  }
+  // lens ghosts' looks: a soft disc with a brighter rim, a plain soft disc, a thin ring
+  function gxGhostS(kind, h) {
+    var k = kind * 360 + h;
+    return GX_GH[k] || (gxMay() ? (GX_GH[k] = gxGhostMake(kind, h)) : null);
+  }
+  function gxGhostMake(kind, h) {
+    var c = 'hsla(' + h + ',70%,75%,';
+    if (kind === 0) return sprite('gh0_' + h, [[0, c + '.18)'], [0.7, c + '.28)'], [0.88, c + '.55)'], [1, c + '0)']]);
+    if (kind === 1) return sprite('gh1_' + h, [[0, c + '.5)'], [0.6, c + '.25)'], [1, c + '0)']]);
+    return sprite('gh2_' + h, [[0, c + '0)'], [0.78, c + '0)'], [0.9, c + '.5)'], [1, c + '0)']]);
+  }
+  var GX_GHOSTS = [[-0.35, 14, 0.14, 1, 40], [-0.75, 9, 0.2, 0, 160], [-1.2, 36, 0.09, 0, 40], [-1.6, 20, 0.07, 2, 200], [0.42, 11, 0.1, 1, 100]];
+  // ---------- (end of looks) ----------
+
   var sparks = [], lastSpark = 0;
   // ---------- ships: each person picks one (looks only, everyone flies the same). a few come with plans, one grows
   // from what you post. a model is parts in the ship's own space: x right, y up, z forward ----------
@@ -3165,7 +3562,7 @@
     drawModel(g, model, function (lx, ly, lz) { return { x: x + ca * lz * size - sa * lx * size, y: y + sa * lz * size + ca * lx * size - ly * size * 0.6, d: -ly }; }, cols, tm, alpha);
   }
   function drawShip() {
-    var f = { x: C.fx, y: C.fy, z: C.fz }, r = { x: C.rx, y: 0, z: C.rz }, u = { x: C.ux, y: C.uy, z: C.uz };
+    var f = { x: C.fx, y: C.fy, z: C.fz }, r = { x: C.rx, y: C.ry, z: C.rz }, u = { x: C.ux, y: C.uy, z: C.uz };
     // the nose turns toward where you're really going (the way the path ahead bends), smoothly
     var vx = ship.vx, vy = ship.vy, vz = ship.vz, vs = Math.sqrt(vx * vx + vy * vy + vz * vz);
     if (!ship.landed && !ship.docking && !ship.trip && vs > 8 && ship.spd >= 0) {
@@ -3177,7 +3574,7 @@
         nd = norm({ x: nd.x + (want.x - nd.x) * k, y: nd.y + (want.y - nd.y) * k, z: nd.z + (want.z - nd.z) * k });
         ship.nose = nd; f = nd;
         r = norm(cross(u, f)); r = { x: -r.x, y: -r.y, z: -r.z };
-        if (r.x * C.rx + r.z * C.rz < 0) r = { x: -r.x, y: -r.y, z: -r.z };
+        if (r.x * C.rx + r.y * C.ry + r.z * C.rz < 0) r = { x: -r.x, y: -r.y, z: -r.z };
         u = cross(f, r); u = { x: -u.x, y: -u.y, z: -u.z };
         if (u.x * C.ux + u.y * C.uy + u.z * C.uz < 0) u = { x: -u.x, y: -u.y, z: -u.z };
       } else ship.nose = null;
@@ -3318,13 +3715,14 @@
   function drawSolPlanet(o, x, y, r, sx, sy) {
     var q = o.q, c = q.c, lx = sx - x, ly = sy - y, ll = Math.sqrt(lx * lx + ly * ly) || 1; lx /= ll; ly /= ll;
     if (r < 2.2) { g.fillStyle = c[0]; g.beginPath(); g.arc(x, y, Math.max(1.2, r), 0, 6.283); g.fill(); return; }
-    if (q.look === 'saturn') solRing(x, y, r, c, true);
+    if (q.look === 'saturn') { solRing(x, y, r, c, true); gxSatShadow(o, x, y, r, false); }
     g.save(); g.beginPath(); g.arc(x, y, r, 0, 6.283); g.clip();
     g.fillStyle = c[0]; g.fillRect(x - r, y - r, r * 2, r * 2);
     var rs = seeded('look ' + q.n);
     if (q.look === 'bands' || q.look === 'saturn') {
       for (var i = 0; i < 9; i++) { g.fillStyle = i % 2 ? c[1] : c[2]; g.globalAlpha = 0.55; var by = y - r + (i + rs() * 0.4) * r * 0.23; g.fillRect(x - r, by, r * 2, r * (0.07 + rs() * 0.08)); }
       if (q.look === 'bands') { g.globalAlpha = 0.85; g.fillStyle = '#c0573a'; g.beginPath(); g.ellipse(x + r * 0.3, y + r * 0.25, r * 0.2, r * 0.11, 0, 0, 6.283); g.fill(); }
+      if (q.look === 'saturn') { gxLight(SOL.x - o.x, SOL.y - o.y, SOL.z - o.z); g.globalAlpha = GXL.k; gxRingShade(x, y, r, r * 1.85, r * 0.59, -0.25, GXL.x, GXL.y, r * 0.45, false); } // looks: the ring's shade
     } else if (q.look === 'earth') {
       g.fillStyle = c[1]; for (var k = 0; k < 6; k++) { g.globalAlpha = 0.9; g.beginPath(); g.ellipse(x + (rs() - 0.5) * r * 1.5, y + (rs() - 0.5) * r * 1.4, r * (0.18 + rs() * 0.3), r * (0.12 + rs() * 0.2), rs() * 3, 0, 6.283); g.fill(); }
       g.fillStyle = '#f4f7ff'; for (var k2 = 0; k2 < 5; k2++) { g.globalAlpha = 0.55; g.beginPath(); g.ellipse(x + (rs() - 0.5) * r * 1.6, y + (rs() - 0.5) * r * 1.6, r * (0.3 + rs() * 0.3), r * 0.06, rs() * 0.6, 0, 6.283); g.fill(); }
@@ -3346,7 +3744,7 @@
     g.fillStyle = sh; g.fillRect(x - r, y - r, r * 2, r * 2);
     g.restore();
     if (q.look === 'earth') { g.strokeStyle = 'rgba(120,180,255,.45)'; g.lineWidth = Math.max(1, r * 0.08); g.beginPath(); g.arc(x, y, r * 1.03, 0, 6.283); g.stroke(); }
-    if (q.look === 'saturn') solRing(x, y, r, c, false);
+    if (q.look === 'saturn') { solRing(x, y, r, c, false); gxSatShadow(o, x, y, r, true); }
   }
   function solRing(x, y, r, c, back) {
     g.save(); g.beginPath();
@@ -3475,7 +3873,7 @@
     if (inView) return;
     // direction on screen, from the camera's own axes
     var dx = tg.x - C.x, dy = tg.y - C.y, dz = tg.z - C.z;
-    var rx = dx * C.rx + dz * C.rz, uy = dx * C.ux + dy * C.uy + dz * C.uz, fz = dx * C.fx + dy * C.fy + dz * C.fz;
+    var rx = dx * C.rx + dy * C.ry + dz * C.rz, uy = dx * C.ux + dy * C.uy + dz * C.uz, fz = dx * C.fx + dy * C.fy + dz * C.fz;
     var ang = Math.atan2(-uy, rx);
     if (fz < 0 && Math.abs(rx) < 1e-3 && Math.abs(uy) < 1e-3) ang = Math.PI / 2;
     var cx = W / 2, cy = H / 2, ex = Math.cos(ang), ey = Math.sin(ang), mx = W / 2 - 34, my = H / 2 - 50;
@@ -3684,7 +4082,7 @@
       if (bad && proj(px, py, pz)) { g.fillStyle = 'rgba(255,120,100,.9)'; g.beginPath(); g.arc(P.x, P.y, 4, 0, Math.PI * 2); g.fill(); }
     }
     // where you're going: the flight-path marker, or an arrow at the edge when it's off screen
-    var fx = vx * C.rx + vz * C.rz, fy = vx * C.ux + vy * C.uy + vz * C.uz, fz = vx * C.fx + vy * C.fy + vz * C.fz;
+    var fx = vx * C.rx + vy * C.ry + vz * C.rz, fy = vx * C.ux + vy * C.uy + vz * C.uz, fz = vx * C.fx + vy * C.fy + vz * C.fz;
     var mx = fz > 0 ? cx + fx / fz * F : 0, my = fz > 0 ? cy - fy / fz * F : 0, label = Math.round(sp) + '';
     g.strokeStyle = 'rgba(160,220,255,.9)'; g.fillStyle = 'rgba(160,220,255,.9)'; g.lineWidth = 1.5;
     g.font = '11px -apple-system, "Segoe UI", Roboto, sans-serif';
@@ -4242,7 +4640,7 @@
       if (!la.lead || la.follow <= 0) continue;
       var vis = proj(la.x, la.y, la.z) && P.x > 20 && P.x < W - 20 && P.y > 90 && P.y < H - 50;
       if (vis) continue;
-      var lx = la.x - C.x, ly = la.y - C.y, lz = la.z - C.z, sx0 = lx * C.rx + lz * C.rz, sy0 = -(lx * C.ux + ly * C.uy + lz * C.uz), sl = Math.sqrt(sx0 * sx0 + sy0 * sy0) || 1;
+      var lx = la.x - C.x, ly = la.y - C.y, lz = la.z - C.z, sx0 = lx * C.rx + ly * C.ry + lz * C.rz, sy0 = -(lx * C.ux + ly * C.uy + lz * C.uz), sl = Math.sqrt(sx0 * sx0 + sy0 * sy0) || 1;
       var ex = clamp(CX + sx0 / sl * W, 70, W - 70), ey = clamp(CY + sy0 / sl * H, 110, H - 60);
       var arrow = Math.abs(sx0) > Math.abs(sy0) ? (sx0 > 0 ? '→' : '←') : (sy0 > 0 ? '↓' : '↑');
       g.font = '600 12px system-ui, sans-serif'; g.textAlign = 'center';
@@ -4453,7 +4851,7 @@
     var ex = exitOf(w), k = w.to, sx = 0, sy = 0;
     function at(dx, dy, dz) {
       var l = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1; dx /= l; dy /= l; dz /= l;
-      var th = Math.acos(clamp(dx * C.fx + dy * C.fy + dz * C.fz, -1, 1)), ph = Math.atan2(dx * C.ux + dy * C.uy + dz * C.uz, dx * C.rx + dz * C.rz);
+      var th = Math.acos(clamp(dx * C.fx + dy * C.fy + dz * C.fz, -1, 1)), ph = Math.atan2(dx * C.ux + dy * C.uy + dz * C.uz, dx * C.rx + dy * C.ry + dz * C.rz);
       var rr = R * Math.pow(th / Math.PI, 0.75);
       sx = cx + Math.cos(ph) * rr; sy = cy - Math.sin(ph) * rr;
       return th;
@@ -5854,16 +6252,17 @@
 
   var gradeC = null, gradeKey = '';
   function drawGrade() {
-    if (RM || Q === 0) return;
+    if (Q === 0) return;
     var key = W + 'x' + H;
     if (key !== gradeKey) {
-      gradeKey = key; gradeC = document.createElement('canvas'); gradeC.width = Math.max(1, Math.round(W / 4)); gradeC.height = Math.max(1, Math.round(H / 4));
+      gradeKey = key; gradeC = document.createElement('canvas'); gradeC.width = Math.max(1, Math.round(W / 2)); gradeC.height = Math.max(1, Math.round(H / 2));
       var x = gradeC.getContext('2d'), w = gradeC.width, hh = gradeC.height;
       var gr = x.createRadialGradient(w / 2, hh / 2, Math.min(w, hh) * 0.35, w / 2, hh / 2, Math.max(w, hh) * 0.75);
       gr.addColorStop(0, 'rgba(6,8,22,0)'); gr.addColorStop(1, 'rgba(6,8,22,.5)');
       x.fillStyle = gr; x.fillRect(0, 0, w, hh);
     }
     g.drawImage(gradeC, 0, 0, W, H);
+    if (RM) return;
     // cool shadows, warm lights, gently
     g.globalCompositeOperation = 'soft-light';
     g.fillStyle = 'rgba(40,70,140,.10)'; g.fillRect(0, 0, W, H);
@@ -6056,7 +6455,7 @@
     var x, y, text = 'the ring: through it, on to the ' + hopTo(h) + ' galaxy';
     if (on) { x = P.x; y = P.y - 18; }
     else {
-      var lx = h.x - C.x, ly = h.y - C.y, lz = h.z - C.z, sx = lx * C.rx + lz * C.rz, sy = -(lx * C.ux + ly * C.uy + lz * C.uz), sl = Math.sqrt(sx * sx + sy * sy) || 1;
+      var lx = h.x - C.x, ly = h.y - C.y, lz = h.z - C.z, sx = lx * C.rx + ly * C.ry + lz * C.rz, sy = -(lx * C.ux + ly * C.uy + lz * C.uz), sl = Math.sqrt(sx * sx + sy * sy) || 1;
       x = clamp(CX + sx / sl * W, 60, W - 60); y = clamp(CY + sy / sl * H, 110, H - 70);
       text = (Math.abs(sx) > Math.abs(sy) ? (sx > 0 ? '→ ' : '← ') : (sy > 0 ? '↓ ' : '↑ ')) + text;
     }
@@ -6094,7 +6493,7 @@
     var u = bhProg.u, k = vp.w / W;
     gl.uniform1i(u.uScene, 0);
     gl.uniform2f(u.uC, CX * k, CY * k); gl.uniform2f(u.uV, vp.w, vp.h); gl.uniform1f(u.uF, F * k); gl.uniform1f(u.uFt, Ft * k);
-    gl.uniform3f(u.uCam, cam.x, cam.y, cam.z); gl.uniform3f(u.uR, C.rx, 0, C.rz); gl.uniform3f(u.uU, C.ux, C.uy, C.uz); gl.uniform3f(u.uFw, C.fx, C.fy, C.fz);
+    gl.uniform3f(u.uCam, cam.x, cam.y, cam.z); gl.uniform3f(u.uR, C.rx, C.ry, C.rz); gl.uniform3f(u.uU, C.ux, C.uy, C.uz); gl.uniform3f(u.uFw, C.fx, C.fy, C.fz);
     gl.uniform3f(u.uN, N.x, N.y, N.z); gl.uniform3f(u.uDiskC, rc[0], rc[1], rc[2]);
     gl.uniform1f(u.uA, h.centre ? SPIN : 0); gl.uniform1f(u.uT, T); gl.uniform1f(u.uSteps, steps); gl.uniform1f(u.uMode, mode);
     gl.uniform1f(u.uRin, R_IN); gl.uniform1f(u.uRing, RING); gl.uniform1f(u.uDisk, ring ? 1 : 0); gl.uniform1f(u.uDiskIn, h.centre ? 1.5 : 2.6);
@@ -6145,7 +6544,7 @@
     var u = bhProg.u;
     gl.uniform1i(u.uScene, 0);
     gl.uniform2f(u.uC, CX * k, CY * k); gl.uniform2f(u.uV, vp.w, vp.h); gl.uniform1f(u.uF, F * k); gl.uniform1f(u.uFt, F * k);
-    gl.uniform3f(u.uCam, (C.x - h.x) / h.Rh, (C.y - h.y) / h.Rh, (C.z - h.z) / h.Rh); gl.uniform3f(u.uR, C.rx, 0, C.rz); gl.uniform3f(u.uU, C.ux, C.uy, C.uz); gl.uniform3f(u.uFw, C.fx, C.fy, C.fz);
+    gl.uniform3f(u.uCam, (C.x - h.x) / h.Rh, (C.y - h.y) / h.Rh, (C.z - h.z) / h.Rh); gl.uniform3f(u.uR, C.rx, C.ry, C.rz); gl.uniform3f(u.uU, C.ux, C.uy, C.uz); gl.uniform3f(u.uFw, C.fx, C.fy, C.fz);
     gl.uniform3f(u.uN, N.x, N.y, N.z); gl.uniform3f(u.uDiskC, rc[0], rc[1], rc[2]);
     gl.uniform1f(u.uA, h.centre ? SPIN : 0); gl.uniform1f(u.uT, T); gl.uniform1f(u.uSteps, Q === 2 ? 170 : 120); gl.uniform1f(u.uMode, 0);
     gl.uniform1f(u.uRin, R_IN); gl.uniform1f(u.uRing, RING); gl.uniform1f(u.uDisk, ring ? 1 : 0); gl.uniform1f(u.uDiskIn, h.centre ? 1.5 : 2.6); gl.uniform1f(u.uCore, 0);
@@ -6319,6 +6718,7 @@
     var c = center();
     CX += (c.x - CX) * Math.min(1, dt * 6); CY += (c.y - CY) * Math.min(1, dt * 6);
     camera();
+    gxBank(dt); // looks: banking
     g.setTransform(DPR, 0, 0, DPR, 0, 0);
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
     g.fillStyle = '#07080d';
@@ -6327,6 +6727,7 @@
     if (deep && bhReady()) F = Fs * DEEP_WIDE;
     pickGlHole();
     setLenses();
+    gxSky(); // looks: milky way and far star layers
     drawSky();
     drawDeep();
     drawGas();
@@ -6346,6 +6747,7 @@
     drawPlacesFront();
     cpDraw(); // cosmos-people: belts, probes, stations, eclipses
     drawDust();
+    gxStreaks(); // looks: streaks at speed
     // close to a black hole: all of it, bent round the hole
     if (!drawDeepGL(Fs)) drawHoleGL();
     F = Fs;
@@ -6354,6 +6756,7 @@
     g.setTransform(DPR, 0, 0, DPR, 0, 0);
     drawFlare();
     drawGrade();
+    gxGrain(); // looks: grain, so gradients show no steps
     if (!eaten && !deep) { drawLabels(); drawGoHint(); }
     solPtr = null;
     if (!noText) { drawSolPointer(); drawHud(dt); if (deep) drawRingMark(); else drawWarn(); }
@@ -10303,6 +10706,8 @@
     window.universe.nearHelper = function () { var a = about.filter(function (x) { return !x.gone; })[0]; if (!a) return 'none of ' + about.length; ship.landed = null; ship.trip = null; ship.x = a.x + 220; ship.y = a.y; ship.z = a.z; ship.vx = ship.vy = ship.vz = 0; ship.spd = ship.cruise = 0; faceTo(a.x, a.y, a.z); return a.h.key; };
     window.universe.met = function () { return met ? met.h.key : null; };
     window.universe.places = placesDebug;
+    // looks: the time they take a frame, and the lean
+    window.universe.gx = { ms: function () { var a = GX.ms.slice().sort(function (x, y) { return x - y; }); GX.ms = []; return a.length ? { n: a.length, mean: +(a.reduce(function (x, y) { return x + y; }, 0) / a.length).toFixed(4), median: +a[a.length >> 1].toFixed(3), p95: +a[Math.floor(a.length * 0.95)].toFixed(3), max: +a[a.length - 1].toFixed(3) } : null; }, roll: function () { return GX.roll; }, band: function () { return GX.bandK; } };
     window.universe.dock = function (path) { var b = byPath[path]; if (!b) return 'no such'; land(b); return 'ok'; };
   }
   // ---------- cosmos-people: four things tied to real people, only for the signed in (the worker's /web/belts,
