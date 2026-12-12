@@ -4244,6 +4244,8 @@
       if (a.gone) continue;
       if (!proj(a.x, a.y, a.z) || P.z > 7000) continue;
       var sx = P.x, sy = P.y, z = P.z, r = clamp(9 * P.s, 3, 16), fog = Math.exp(-z / 4000);
+      // where it is on screen: a tap there talks with it
+      a.sx = sx; a.sy = sy; a.sr = r; a.sz = z; a.drawnAt = Date.now();
       // what it keeps alive: faint lines to them
       if (a.follow > 0) {
         g.strokeStyle = h.col; g.globalAlpha = 0.45; g.lineWidth = 1; g.setLineDash([4, 6]);
@@ -4272,7 +4274,7 @@
         g.stroke();
       }
       g.globalAlpha = 1;
-      if (z < 1800) { g.font = '600 12px system-ui, sans-serif'; g.textAlign = 'center'; g.fillStyle = 'rgba(235,240,252,.9)'; g.fillText('🤖 ' + h.name, sx, sy - r * 2 - 6); g.textAlign = 'left'; }
+      if (z < 1800) { g.font = '600 12px system-ui, sans-serif'; g.textAlign = 'center'; g.fillStyle = 'rgba(235,240,252,.9)'; g.fillText('🤖 ' + h.name, sx, sy - r * 2 - 6); if (met !== a && z < 900) { g.font = '11px system-ui, sans-serif'; g.fillStyle = 'rgba(235,240,252,.6)'; g.fillText('tap to talk', sx, sy + r * 2 + 14); } g.textAlign = 'left'; }
     }
   }
 
@@ -6768,6 +6770,16 @@
     if (surf) { tapSurface(x, y); return; }
     if (eaten || ship.trip) return;
     if (tapTravel(x, y)) return;
+    // a helper tapped: talk with it, wherever you are
+    for (var hi = 0; hi < about.length; hi++) {
+      var ha = about[hi];
+      if (ha.gone || !ha.drawnAt || Date.now() - ha.drawnAt > 400) continue;
+      if (Math.abs(ha.sx - x) < Math.max(18, ha.sr * 2) && Math.abs(ha.sy - y) < Math.max(18, ha.sr * 2)) {
+        if (met === ha) return;
+        if (met) closeMeet();
+        meet(ha); return;
+      }
+    }
     if (solPtr && Math.abs(solPtr.x - x) < 28 && Math.abs(solPtr.y - y) < 28) { goSol(); return; }
     for (var si = solHits.length - 1; si >= 0; si--) { var sh = solHits[si]; if (Math.abs(sh.x - x) < sh.r && Math.abs(sh.y - y) < sh.r) { if (sh.o.egg) { say((sh.o.icon || '🌌') + ' ' + sh.o.text, 9000); sfx('chime'); return; } wentBy(); flyTo(sh.o); return; } }
     for (var i = 0; i < seenPeople.length; i++) {
@@ -9610,6 +9622,9 @@
   // (tests: a body by its path, and docking at it)
   if (window.universe) {
     window.universe.body = function (path) { var b = byPath[path]; return b ? { x: b.x, y: b.y, z: b.z, R: b.R, kind: b.kind, moon: !!b.moon, parent: b.parent && b.parent.path, kids: b.kids.map(function (k) { return k.path; }), rooms: (b.chans || []).map(function (c) { return c.name; }), seen: b.seen, sr: b.sr } : null; };
+    window.universe.helpers = function () { return about.filter(function (a) { return !a.gone && a.drawnAt && Date.now() - a.drawnAt < 400; }).map(function (a) { return { key: a.h.key, x: a.sx, y: a.sy }; }); };
+    window.universe.nearHelper = function () { var a = about.filter(function (x) { return !x.gone; })[0]; if (!a) return 'none of ' + about.length; ship.x = a.x + 220; ship.y = a.y; ship.z = a.z; ship.vx = ship.vy = ship.vz = 0; ship.yaw = Math.atan2(-(a.x - ship.x), (a.z - ship.z)); return a.h.key; };
+    window.universe.met = function () { return met ? met.h.key : null; };
     window.universe.dock = function (path) { var b = byPath[path]; if (!b) return 'no such'; land(b); return 'ok'; };
   }
 })();
