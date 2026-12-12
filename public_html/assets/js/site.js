@@ -341,8 +341,8 @@ window.idealisticHasApp = function () {
     button.setAttribute('aria-expanded', String(!more.hasAttribute('hidden')));
   });
 
-  // the release list (data-release): an email that wants to hear when doremi.chat is out in its apps. the backend
-  // emails it a link to confirm, so the answer is the same either way
+  // the release list (data-release): an email that wants to hear when doremi.chat is out in its apps, or another
+  // product's own list (data-list: sheer). the backend emails it a link to confirm, so the answer is the same either way
   document.addEventListener('submit', function (event) {
     var form = event.target;
 
@@ -370,7 +370,8 @@ window.idealisticHasApp = function () {
       said.textContent = 'That didn\'t work. Check your connection and try again.';
     };
     said.textContent = 'Sending…';
-    xhr.send(JSON.stringify({email: email}));
+    var list = form.getAttribute('data-list');
+    xhr.send(JSON.stringify(list ? {email: email, list: list} : {email: email}));
   });
 
   // questions in a group (data-group): one open at a time

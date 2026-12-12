@@ -185,8 +185,10 @@ def e(value: str) -> str:
 
 
 # the release list: one email when doremi.chat is out in the apps (site.js sends it, the backend emails a link to confirm)
-def release_form(where):
-    return f'''<form class="release" data-release data-api="{API}" novalidate>
+# a release list's form: doremi.chat's, or another product's own list (data-list)
+def release_form(where, list_=""):
+    mark = f' data-list="{list_}"' if list_ else ""
+    return f'''<form class="release" data-release{mark} data-api="{API}" novalidate>
 <label for="release-{where}" hidden>Your email</label>
 <input class="field" id="release-{where}" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="you@example.com">
 <button type="submit" class="btn s">Tell me</button>
@@ -205,14 +207,15 @@ NEWS = [
      ["sheer.wtf is our next product, on its way, next to doremi.chat. You will find it here when it is ready.",
       "A few are trying a preview already.",
       Raw('More on <a href="/sheer.wtf/">sheer.wtf</a>. We will announce the launch date here soon.')]),
-    ("idealistic-chat-launching-soon", "2026-12-09", "idealistic.chat is launching soon",
+    # live now: the story keeps its old address, so links to it still work
+    ("idealistic-chat-launching-soon", "2026-12-09", "idealistic.chat: free in Telegram and Discord now",
      "For owners and admins: keeps your Telegram groups and Discord servers on their topic. Free for 5,000 messages a day.",
-     ["idealistic.chat is our next product, for owners and admins: it keeps your Telegram groups and Discord servers on their topic.",
+     ["idealistic.chat is out now, for owners and admins: it keeps your Telegram groups and Discord servers on their topic.",
       "An admin writes /topic and a few words, like /topic jazz guitar. Off the topic? A short nudge, the message "
       "moved out, or a private report to you. You choose.",
       "It's free for 5,000 messages a day in each group, and it keeps none of your messages.",
       "Not to be confused with doremi.chat, for everyone: where you meet people who love what you love.",
-      Raw('More on <a href="/idealistic.chat/">idealistic.chat</a>. We will announce the launch date here soon.')]),
+      Raw(f'Add it to <a href="{TG_ADD}">Telegram</a> or <a href="{DC_ADD}">Discord</a>. More on <a href="/idealistic.chat/">idealistic.chat</a>.')]),
     ("shop-launching-soon", "2026-12-07", "Shop is launching soon",
      "Rent a name of your own on one of our domains: a website, a page and an email address, for one small price.",
      [f"Shop is our next launch: a name of your own on one of our domains, {', '.join(RENTALS[:-1])} or {RENTALS[-1]}.",
@@ -282,8 +285,9 @@ MAIL_GLYPH = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" wi
 PLAN_PRICE = "4.99"
 PLAN_CHARACTERS = [
     ("plus", "the collector", ["50 saved searches for people", "100 contacts", "Only what you write shapes your discovery"], ["No seat in a full channel", "1 channel at a time"], []),
-    ("vip", "the guest", ["Gets in when a channel is full", "2 channels at once", "Joins the channel a contact is in", "Writes to strangers directly"], ["Only 20 contacts"], ["10 saved searches for people"]),
-    ("red", "the explorer", ["4 channels at once", "Seats la and si in full channels", "Joins any channel by its name"],
+    ("vip", "the guest", ["Gets in when a channel is full", "2 channels at once", "Its links bring a friend into full channels", "First to hear of new channels",
+                          "Arrives with an entrance", "Writes to strangers directly"], ["Only 20 contacts"], ["10 saved searches for people"]),
+    ("red", "the explorer", ["4 channels at once", "Seats la and si in full channels", "Busy nearby, wider", "Wormholes anywhere", "Travel counts double"],
      ["Only 10 saved searches for people", "How closely messages must match you: 60%"], ["20 contacts"]),
     ("navy", "the priority", ["A seat in every full channel"], ["1 channel at a time"],
      ["How closely messages must match you: 80%", "10 saved searches for people, 20 contacts"]),
@@ -341,10 +345,18 @@ HINTS = {
                                                     "more that know your own channels. With Pro, 100 a day, wherever you ask, also answer "
                                                     "about your discoveries, channels and contacts, such as \u201cwhich "
                                                     "of my channels fits me best, and why?\u201d.",
-    # everyone else joins only the channels their discovery found
-    "Joins any channel by its name": "Writing a channel's name, like /music/jazz, takes you to it or opens it. Red "
-                                     "joins any channel by its name, found or not.",
-    "Joins the channel a contact is in": "Vip joins the channel a contact is in: I shows where each one is.",
+    "Busy nearby, wider": "While your channel is quiet, the chat shows busy channels near your discovery, a few "
+                          "lines each. Red sees them from further away, twice as many, and in the strip at the top too.",
+    "Wormholes anywhere": "In sheer.wtf, Red opens a wormhole to any address or channel you search for, and goes "
+                          "through it at once: no flying there first.",
+    "Travel counts double": "Where you go in sheer.wtf shapes your discovery: a dock as much as a message, passing close "
+                            "a fifth of one. With Red, twice that.",
+    "Its links bring a friend into full channels": "A channel's link lets whoever opens it join. When Vip shares it, "
+                                                   "they still get in when all 5 seats are taken, as la or si.",
+    "First to hear of new channels": "A new channel reaches the people who love what it's about. Vip hears of it "
+                                     "first, everyone else a couple of minutes later.",
+    "Arrives with an entrance": "When you join a channel, the others see you arrive in Vip's gold on the web, for a "
+                                "moment. In the apps, it's the usual line.",
     "Writes to strangers directly": "Everyone can write to their contacts alone, with @ and a message. Vip also writes "
                                     "to strangers in a channel you share, @re hi: two messages until they answer, and "
                                     "never to someone who said *nobody.",
@@ -360,7 +372,8 @@ HINTS = {
     # what every plan adds: the radio page's words, and help's
     "Skip songs on Radio": "With a Club plan or a name on our domains, skip songs, and tap any song on Radio to play it.",
     "Channel links work a month, not a week": "When a channel opens, its link comes with it: share it anywhere, and "
-                                              "whoever opens it can join. It works for a week, or a month when you have any plan.",
+                                              "whoever opens it can join. It works for a week, or a month when you have any plan. "
+                                              "With Vip, they get in even when it's full.",
     "Quiet channels stay open 4 weeks": "A channel closes after a week without a message. With Blue in it, it stays "
                                         "open through four, for everyone in it.",
 }
@@ -502,7 +515,7 @@ FAQ = [
      '<a href="/#chat">See how it works, step by step</a>.'),
     ("How long does a channel's link work?",
      'When a channel opens, its link comes with it: share it anywhere, and whoever opens it can join. It works for '
-     'a week, or a month when you have any plan.'),
+     'a week, or a month when you have any plan. With Vip, it lets them in even when the channel is full.'),
     (PROFILE_QUESTION,
      'A link to share, with your doremi.chat name and an Add button anyone can open. Your interests show on it only '
      'if you turn them on. <code>Iprofile</code> in the chat gives you the link, and <code>Iprofile on</code> or '
@@ -1405,6 +1418,11 @@ html .status-warn a, html .status-warn a:visited, html[data-os] .status-warn a {
 .busy-name {{ flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }}
 .busy-top .btn {{ flex: none; margin: 2px 0 2px 8px; }}
 .busy-line {{ overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; line-height: 19px; color: #343434; }}
+/* vip's entrance: its joined line, marked in vip's gold, shining once when it's new (chat.js) */
+.entrance-badge {{ display: inline-block; position: relative; overflow: hidden; margin: 0 0 0 2px; padding: 0 8px; border-radius: 999px; background: #f6c453; background: linear-gradient(135deg, #f6c453, #e0a63a); color: #3d2600; font-size: 12px; font-weight: 700; line-height: 20px; vertical-align: 1px; white-space: nowrap; }}
+.entrance-badge.fresh {{ animation: arrive 0.5s ease-out 1; }}
+.entrance-badge.fresh:after {{ content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0)); animation: shine 1.4s ease-in-out 0.3s 1 both; }}
+@keyframes arrive {{ 0% {{ opacity: 0; transform: scale(0.7); }} 70% {{ transform: scale(1.08); }} 100% {{ opacity: 1; transform: scale(1); }} }}
 /* a phone: smaller, the busiest channel only, its last two lines */
 @media (max-width: 400px) {{
   .live-strip {{ font-size: 12px; }}
@@ -3221,10 +3239,10 @@ def sheer_more():
             + gap(16) + fold)
 
 
-# the release list on sheer.wtf's page too: doremi.chat's, in its words (the list is one, for doremi.chat)
-SHEER_RELEASE = (f'<div class="sp-16"></div>' + card("<span class=\"title\">doremi.chat, in your apps soon.</span>"
-                 "<p class=\"muted small\">Want one email when it's out there? We send your email a link to confirm, and every email "
-                 f"from the list has a link to leave it.</p>{release_form('sheer')}"))
+# sheer.wtf's own release list: one email when it's out, in the same words as doremi.chat's
+SHEER_RELEASE = (f'<div class="sp-16"></div>' + card("<span class=\"title\">Tell me when sheer.wtf is out.</span>"
+                 "<p class=\"muted small\">Want one email when it's out? We send your email a link to confirm, and every email "
+                 f"from the list has a link to leave it.</p>{release_form('sheer', 'sheer')}"))
 
 
 for key, name, _ in [item for item in NAV if item[1] in COMING_SOON]:
@@ -4261,8 +4279,12 @@ LIMITS = [
     ("Ibot questions, a day", 10, 10, 10, 10, 10, 100, 10, 10),
     ("Ibot on your own channels too, a day", 0, 20, 20, 20, 20, 100, 20, 20),
     ("Quiet channels stay open 4 weeks, not 1", False, False, False, False, False, False, False, True),
-    ("Join any channel by its name", False, False, False, True, False, False, False, False),
-    ("Join the channel a contact is in", False, False, True, False, False, False, False, False),
+    ("Busy channels nearby, from further away", False, False, False, True, False, False, False, False),
+    ("Wormholes anywhere in sheer.wtf", False, False, False, True, False, False, False, False),
+    ("Travel in sheer.wtf counts double", False, False, False, True, False, False, False, False),
+    ("Links bring a friend into full channels", False, False, True, False, False, False, False, False),
+    ("First to hear of new channels", False, False, True, False, False, False, False, False),
+    ("An entrance when you join", False, False, True, False, False, False, False, False),
     ("Write to strangers directly", False, False, True, False, False, False, False, False),
     ("Only what you write shapes your discovery", False, True, False, False, False, False, False, True),
     ("Skip songs on Radio", False, True, True, True, True, True, True, True),

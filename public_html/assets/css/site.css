@@ -767,6 +767,11 @@ html .status-warn a, html .status-warn a:visited, html[data-os] .status-warn a {
 .busy-name { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .busy-top .btn { flex: none; margin: 2px 0 2px 8px; }
 .busy-line { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; line-height: 19px; color: #343434; }
+/* vip's entrance: its joined line, marked in vip's gold, shining once when it's new (chat.js) */
+.entrance-badge { display: inline-block; position: relative; overflow: hidden; margin: 0 0 0 2px; padding: 0 8px; border-radius: 999px; background: #f6c453; background: linear-gradient(135deg, #f6c453, #e0a63a); color: #3d2600; font-size: 12px; font-weight: 700; line-height: 20px; vertical-align: 1px; white-space: nowrap; }
+.entrance-badge.fresh { animation: arrive 0.5s ease-out 1; }
+.entrance-badge.fresh:after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0)); animation: shine 1.4s ease-in-out 0.3s 1 both; }
+@keyframes arrive { 0% { opacity: 0; transform: scale(0.7); } 70% { transform: scale(1.08); } 100% { opacity: 1; transform: scale(1); } }
 /* a phone: smaller, the busiest channel only, its last two lines */
 @media (max-width: 400px) {
   .live-strip { font-size: 12px; }
