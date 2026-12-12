@@ -1245,7 +1245,7 @@
   // (on unless switched off on the account). browsers let sound start only after a tap: until then they wait, and the
   // first tap plays them. the radio, or the reading aloud, waits while one plays and comes back after. the sound from
   // space is made once, when one is recorded (voice.js)
-  const VOICE_READY = false; // sending them isn't there yet: the switch shows once it is
+  const VOICE_READY = true; // sending them is here: the switch shows
   const VOICE_KEY = 'doremi-voiceplay';
   const voiceSince = Date.now();
   const voiceQueue = []; // [{a, ch}]
@@ -1712,7 +1712,7 @@
     // their photos go up first (each its own request, the bytes as they are), then the messages in one batch
     Promise.all(batch.map(prepare)).then(function () {
       // a message left with nothing (its only photos refused): it goes, and so does its waiting copy
-      const empty = batch.filter(function (q) { return !q.text && !(q.ids && q.ids.length); });
+      const empty = batch.filter(function (q) { return !q.text && !(q.ids && q.ids.length) && !q.voiceId; });
       empty.forEach(function (q) {
         queue.splice(queue.indexOf(q), 1);
         batch.splice(batch.indexOf(q), 1);
@@ -1727,6 +1727,9 @@
       return post('/web/say', {
         inbox: session.inbox, token: session.token, after: last,
         texts: batch.map(function (q) {
+          if (q.voiceId) {
+            return q.replyTo ? {text: '', voice: q.voiceId, replyTo: q.replyTo} : {text: '', voice: q.voiceId};
+          }
           if (!(q.ids && q.ids.length) && !q.replyTo && !q.control) {
             return q.text;
           }
@@ -1794,7 +1797,7 @@
         return;
       }
       if (error && error.wait) {
-        roomSay('That\'s a lot of photos: the rest go in ' + minutes(error.wait) + '.');
+        roomSay((error.voice ? 'That\'s a lot of voice messages' : 'That\'s a lot of photos') + ': the rest go in ' + minutes(error.wait) + '.');
         setTimeout(function () { flush(''); }, error.wait * 1000);
         return;
       }
@@ -1805,6 +1808,15 @@
 
   // a message's photos, uploaded once (a retry doesn't upload them again)
   function prepare(q) {
+    if (q.voice && !q.voiceId) {
+      return voiceUp(q.voice).then(function (id) {
+        q.voiceId = id;
+        q.voice = null;
+        if (!id && q.el) {
+          q.el.remove();
+        }
+      });
+    }
     if (!q.files || q.ids) {
       return Promise.resolve();
     }
@@ -1842,6 +1854,37 @@
     });
   }
 
+  // a voice message, uploaded once: heard on our side first (its words are checked, never shown). null: it can't go
+  function voiceUp(blob) {
+    return fetch(api + '/web/voice?inbox=' + encodeURIComponent(session.inbox), {
+      method: 'POST',
+      headers: {'content-type': blob.type || 'audio/webm', 'x-doremi-token': session.token},
+      body: blob
+    }).then(function (res) {
+      if (res.status === 401) {
+        throw Object.assign(new Error('out'), {out: true});
+      }
+      if (res.status === 429) {
+        return res.json().catch(function () { return {}; }).then(function (d) {
+          throw Object.assign(new Error('wait'), {wait: d.wait || 60, voice: true});
+        });
+      }
+      if (!res.ok && res.status < 500) {
+        return res.json().catch(function () { return {}; }).then(function (d) {
+          roomSay(d.error === 'email' ? 'Voice messages need an account with an email. Add yours to send them.'
+            : d.error === 'empty' ? 'Nothing heard in that voice message, so it wasn\'t sent.'
+              : d.error === 'size' || d.error === 'long' ? 'That voice message was too long to send.'
+                : 'That voice message couldn\'t be sent.');
+          return null;
+        });
+      }
+      if (!res.ok) {
+        throw new Error('voice');
+      }
+      return res.json().then(function (d) { return d.id || null; });
+    });
+  }
+
   // ---------- where your message goes: shown above the box, a tap changes it ----------
   // a reply goes to its message's channel; otherwise the channel you talk in now, or, outside one, a new place its
   // meaning picks. a tap opens your channels and the nearby ones, or a path typed (/music/jazz): the message goes with
@@ -1850,6 +1893,7 @@
   let pathTo = null; // a channel picked, or a path typed
   let dmTo = null; // {target, label}: only to them
   let aiOn = false; // to the AI helper
+  let voiceButton = null; // the voice message button, once it's there (it hides for the helper and one person)
   const toLine = make('div', 'send-to');
   toLine.id = 'chat-to';
   toLine.setAttribute('aria-live', 'polite');
@@ -1875,6 +1919,9 @@
     }
     field.placeholder = aiOn ? 'Ask the AI helper…' : dmTo ? 'Only to ' + dmTo.label + '…' : placeholder;
     drawTo();
+    if (voiceButton) {
+      buttons();
+    }
   }
 
   function drawTo() {
@@ -2294,7 +2341,12 @@
   function buttons() {
     const nothing = !field.value.trim() && attached.length === 0;
     mic.hidden = !Speech || (!nothing && !listening);
-    send.hidden = Boolean(Speech) && (nothing || Boolean(listening));
+    // the voice button takes send's place while there's nothing to send, so it stays put while it records
+    const voiceHere = Boolean(voiceButton) && (Boolean(recording) || (canRecord && nothing && !listening && !aiOn && !dmTo && !(pathTo && !replyTo)));
+    send.hidden = (Boolean(Speech) && (nothing || Boolean(listening))) || voiceHere;
+    if (voiceButton) {
+      voiceButton.hidden = !voiceHere;
+    }
   }
 
   mic.addEventListener('click', function () {
@@ -2335,6 +2387,193 @@
     mic.setAttribute('aria-label', 'Stop dictating');
     buttons();
   });
+
+  // ---------- voice messages: hold the button to record and let go to send, or tap it to start and again to send.
+  // slide away (or ✕, or Esc) to cancel. a minute at most. the browser makes the voice from space as it records
+  // (voice.js): only that is ever sent ----------
+
+  const canRecord = Boolean(window.doremiVoice && window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  const composer = write.querySelector('.composer');
+  let recording = null; // {rec, at, holding, armed, ended, timer}
+  voiceButton = byId('chat-voice');
+  const recBar = make('div', 'recording-bar');
+  const recTime = make('span', 'rec-time', '0:00');
+  const recHint = make('span', 'rec-hint', '');
+  const recCancel = make('button', 'chip rec-cancel', '✕');
+  recCancel.type = 'button';
+  recCancel.setAttribute('aria-label', 'Cancel the voice message');
+  recBar.appendChild(make('span', 'rec-dot'));
+  recBar.appendChild(recTime);
+  recBar.appendChild(recHint);
+  recBar.appendChild(recCancel);
+  recBar.hidden = true;
+  recBar.setAttribute('role', 'status');
+  composer.insertBefore(recBar, voiceButton);
+
+  function voiceIcon(name, label) {
+    voiceButton.querySelector('use').setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', '#i-' + name);
+    voiceButton.setAttribute('aria-label', label);
+    voiceButton.title = label;
+  }
+
+  function recShow(on) {
+    composer.classList.toggle('recording', on);
+    recBar.hidden = !on;
+    voiceButton.setAttribute('aria-pressed', String(on));
+    voiceIcon(on ? 'send' : 'voice', on ? 'Send the voice message' : 'Record a voice message');
+    buttons();
+  }
+
+  function recTick() {
+    if (!recording) {
+      return;
+    }
+    const s = Math.min(window.doremiVoice.MAX_SECONDS, Math.floor((Date.now() - recording.at) / 1000));
+    recTime.textContent = Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60) + ' / 1:00';
+    recHint.textContent = recording.armed ? 'Let go to cancel' : recording.holding ? 'Let go to send, slide away to cancel' : 'Tap send when you\'re done';
+    recBar.classList.toggle('cancel', recording.armed);
+    if (Date.now() - recording.at >= window.doremiVoice.MAX_SECONDS * 1000) {
+      recEnd(true);
+    }
+  }
+
+  function recStart(holding) {
+    if (recording || !session) {
+      return;
+    }
+    // accounts without an email can't send them: said before anything's recorded
+    if (ticking) {
+      roomSay('Voice messages need an account with an email. Add yours to send them.');
+      return;
+    }
+    if (listening) {
+      listening.stop();
+    }
+    recording = {rec: null, at: Date.now(), holding: holding, armed: false, ended: false, timer: null};
+    const mine = recording;
+    roomSay('');
+    navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true}}).then(function (stream) {
+      if (recording !== mine || mine.ended) {
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        return;
+      }
+      mine.rec = window.doremiVoice.record(stream);
+      mine.at = Date.now();
+      mine.timer = setInterval(recTick, 250);
+      recShow(true);
+      recTick();
+    }).catch(function () {
+      if (recording === mine) {
+        recording = null;
+      }
+      roomSay('The microphone is blocked here. Allow it in the browser\'s settings and try again.');
+    });
+  }
+
+  // done: sent (go) or thrown away
+  function recEnd(go) {
+    const r = recording;
+    if (!r || r.ended) {
+      return;
+    }
+    r.ended = true;
+    recording = null;
+    clearInterval(r.timer);
+    recShow(false);
+    if (!r.rec) {
+      return;
+    }
+    const long = Date.now() - r.at;
+    r.rec.stop().then(function (blob) {
+      if (!go) {
+        return;
+      }
+      if (long < 700 || !blob.size) {
+        roomSay('Too short to send. Hold the button while you speak.');
+        return;
+      }
+      const row = pendingRow('', false);
+      voiceMessage(row, {mine: true, voice: URL.createObjectURL(blob)});
+      toBottom();
+      queue.push({text: '', voice: blob, el: row.tr, replyTo: replyTo ? replyTo.n : null});
+      if (replyTo) {
+        mode('');
+      }
+      choicesNow();
+      flush('');
+    });
+  }
+
+  if (voiceButton) {
+    voiceButton.addEventListener('contextmenu', function (event) { event.preventDefault(); });
+    voiceButton.addEventListener('pointerdown', function (event) {
+      if (event.button) {
+        return;
+      }
+      event.preventDefault();
+      try {
+        voiceButton.setPointerCapture(event.pointerId);
+      } catch (e) {}
+      if (!recording) {
+        recStart(true);
+        if (recording) {
+          recording.downX = event.clientX;
+          recording.downY = event.clientY;
+        }
+      } else {
+        recording.tapEnd = true;
+      }
+    });
+    voiceButton.addEventListener('pointermove', function (event) {
+      if (recording && recording.holding && recording.downX !== undefined) {
+        const far = Math.abs(event.clientX - recording.downX) > 70 || Math.abs(event.clientY - recording.downY) > 70;
+        if (far !== recording.armed) {
+          recording.armed = far;
+          recTick();
+        }
+      }
+    });
+    voiceButton.addEventListener('pointerup', function () {
+      if (!recording) {
+        return;
+      }
+      if (recording.tapEnd) {
+        recEnd(true);
+      } else if (recording.holding) {
+        if (recording.armed) {
+          recEnd(false);
+        } else if (recording.rec && Date.now() - recording.at >= 400) {
+          recEnd(true);
+        } else {
+          // a tap: it keeps recording until the next one
+          recording.holding = false;
+          recTick();
+        }
+      }
+    });
+    voiceButton.addEventListener('pointercancel', function () {
+      if (recording && recording.holding) {
+        recEnd(false);
+      }
+    });
+    // the keyboard: enter or space starts it, and again sends it
+    voiceButton.addEventListener('click', function (event) {
+      if (event.detail !== 0) {
+        return;
+      }
+      if (recording) {
+        recEnd(true);
+      } else {
+        recStart(false);
+      }
+    });
+    recCancel.addEventListener('click', function () { recEnd(false); });
+    document.addEventListener('keydown', function (event) {
+      if (recording && event.key === 'Escape') {
+        recEnd(false);
+      }
+    });
+  }
 
   field.addEventListener('input', buttons);
   buttons();
