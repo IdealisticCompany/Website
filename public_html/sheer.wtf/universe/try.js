@@ -36,7 +36,7 @@
   function size(n) { return n >= MB ? (n / MB).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
   function heft(s) { return s ? clamp((s.R || 20) / 45 + (s.full || 0) / CAP, 0, 3) : 0; }
   function earths(b) {
-    if (b.chan) return Math.max(0.1, Math.round((0.3 + b.chans.reduce(function (n, c) { return n + c.lines.length; }, 0) / 6) * 10) / 10);
+    if (b.chan) return Math.max(0.1, Math.round((0.3 + b.chans.reduce(function (n, c) { return n + (c.lines.length || c.said || 0); }, 0) / 6) * 10) / 10);
     if (b.orbit && !b.hole) return Math.max(0.1, Math.round((b.R || 8) * (1 + (b.posts ? b.posts.length : 0) * 0.2)) / 4);
     return Math.round(333000 * Math.pow(0.3 + heft(b), 1.6));
   }
@@ -176,7 +176,8 @@
     (LIVE.helpers || []).forEach(function (h) {
       var p = livePath(h.path); if (!p) return;
       add(p, h.at);
-      LIVE_ROOMS.push({ id: 'w' + h.v, path: p, open: 1, helpers: true, title: h.title, at: h.at, people: (h.helpers || []).slice(),
+      // older places come without their lines (said: how many), read when docking
+      LIVE_ROOMS.push({ id: 'w' + h.v, path: p, open: 1, helpers: true, title: h.title, at: h.at, people: (h.helpers || []).slice(), said: h.n || 0,
         lines: (h.lines || []).map(function (l, i) { return [l[0], l[1], i ? i - 1 : -1, 0, h.pics && h.pics[i] || null]; }) });
     });
     (LIVE.holes || []).forEach(function (h) {
@@ -1085,7 +1086,7 @@
   function loadRooms(list, then) {
     var left = 0;
     list.forEach(function (c) {
-      if (c.helpers || c.loaded && Date.now() - c.loaded < 30000) return;
+      if (c.helpers && c.lines.length || c.loaded && Date.now() - c.loaded < 30000) return;
       left++;
       fetch(LIVE_API + '/sheer/room?path=/' + c.path).then(function (r) { return r.json(); }).then(function (d) {
         c.loaded = Date.now();
@@ -5936,6 +5937,7 @@
   // ---------- landed: the panel ----------
   var open = null, picked = [];
   function openPanel(b, focusId) {
+    if (open !== b) replaysEnd();
     if (!ship.docking) sfx('open');
     open = b; picked = [];
     $('p-text').value = ''; $('p-msg').textContent = ''; $('p-make-msg').textContent = ''; $('p-name').value = '';
@@ -5945,6 +5947,7 @@
     renderPanel(focusId);
   }
   function closePanel() {
+    replaysEnd();
     open = null;
     $('panel').hidden = true;
     document.body.classList.remove('landed');
@@ -5966,6 +5969,156 @@
     } else { box.appendChild(img); credit.textContent = words; }
     box.appendChild(credit);
     return box;
+  }
+
+  // ---------- a helper place's lines the first time: one after another, as if said now (typing, then the line).
+  // which you've seen is kept per place (its last line seen), so a next visit replays only the new ones. the last
+  // REPLAY_MOST at most; show all, leaving or reduced motion: all at once ----------
+  var SEEN_KEY = 'sheer-seen', SEEN_MOST = 2000, REPLAY_MOST = 8, REPLAYS = {};
+  function lineKey(l) { return hash(l[0] + '\n' + l[1]).toString(36); }
+  function seenOf(path) { try { return (JSON.parse(localStorage.getItem(SEEN_KEY) || '{}') || {})[path] || ''; } catch (e) { return ''; } }
+  function seenMark(path, l) {
+    try {
+      var all = JSON.parse(localStorage.getItem(SEEN_KEY) || '{}') || {};
+      // the latest seen last, the oldest pruned first
+      delete all[path]; all[path] = lineKey(l);
+      var ks = Object.keys(all);
+      ks.slice(0, Math.max(0, ks.length - SEEN_MOST)).forEach(function (k) { delete all[k]; });
+      localStorage.setItem(SEEN_KEY, JSON.stringify(all));
+    } catch (e) {}
+  }
+  // called as a helper room's lines are drawn: els, each line's element by lineKey, in the order said; box holds them
+  function replayRoom(c, els, box) {
+    if (!c.helpers || !c.lines.length) return;
+    listenBtn(c, box);
+    var R = REPLAYS[c.path];
+    if (!R) {
+      var seen = seenOf(c.path), n = c.lines.length, from = 0;
+      for (var i = n - 1; i >= 0; i--) if (lineKey(c.lines[i]) === seen) { from = i + 1; break; }
+      if (from >= n) return;
+      if (RM) { seenMark(c.path, c.lines[n - 1]); return; }
+      R = REPLAYS[c.path] = { path: c.path, q: [], at: 0, typing: false, t: 0, dots: null, all: null, step: 0 };
+      for (var j = Math.max(from, n - REPLAY_MOST); j < n; j++) R.q.push(lineKey(c.lines[j]));
+      R.go = true;
+    }
+    R.c = c; R.els = els; R.box = box;
+    R.by = {}; c.lines.forEach(function (l) { R.by[lineKey(l)] = l; });
+    // the ones before it, already said: at once, a little faded
+    Object.keys(els).forEach(function (k) { if (R.q.indexOf(k) < 0) els[k].style.opacity = '0.6'; });
+    R.all = el('button', 'sug replay-all', 'show all'); R.all.type = 'button';
+    R.all.addEventListener('click', function () { replayEnd(R); });
+    box.insertBefore(R.all, box.firstChild);
+    replayShow(R, false);
+    if (R.go) { R.go = false; replayNext(R); }
+  }
+  function replayShow(R, scroll) {
+    R.q.forEach(function (k, i) { var a = R.els[k]; if (a) a.style.display = i < R.at ? '' : 'none'; });
+    if (R.dots && R.dots.parentNode) R.dots.parentNode.removeChild(R.dots);
+    R.dots = null;
+    var next = R.els[R.q[R.at]], l = R.by[R.q[R.at]];
+    if (R.typing && next && l) {
+      var a = el('article', 'post typing'), p = el('p');
+      whoLine(p, l[0], chanLabel(open || {}, R.c));
+      var d = el('span', 'dots'); d.appendChild(el('i')); d.appendChild(el('i')); d.appendChild(el('i'));
+      p.appendChild(d); a.appendChild(p);
+      next.parentNode.insertBefore(a, next);
+      R.dots = a;
+    }
+    var shown = R.dots || R.els[R.q[R.at - 1]];
+    if (scroll && shown && shown.scrollIntoView) shown.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  function replayNext(R) {
+    clearTimeout(R.t);
+    if (R.at >= R.q.length) return replayEnd(R);
+    // not in view (another channel open, or the panel shut): wait
+    if (!R.box || !document.body.contains(R.box) || R.box.offsetParent === null) { R.t = setTimeout(function () { replayNext(R); }, 500); return; }
+    var l = R.by[R.q[R.at]], prev = R.at ? R.by[R.q[R.at - 1]] : null;
+    if (!l) { R.at++; return replayNext(R); }
+    var gap = !prev ? 350 : prev[0] === l[0] ? 250 : 450 + Math.random() * 700;
+    R.typing = false; replayShow(R, false);
+    var paced = Math.min(5000, 1500 + 30 * l[1].length);
+    function said() { R.typing = false; R.at++; seenMark(R.path, l); replayShow(R, true); }
+    R.t = setTimeout(function () {
+      R.typing = true; replayShow(R, true);
+      if (!sayAuto()) { R.t = setTimeout(function () { said(); replayNext(R); }, paced); return; }
+      // read aloud: the line shows as its voice starts, the next once it's over. no voice: as text, paced
+      var t0 = Date.now(), voiced = false, step = ++R.step, mine = function () { return REPLAYS[R.path] === R && R.step === step; };
+      sayIt(R.path, l, function (on) { voiced = on; if (on && mine()) said(); }, function () {
+        if (!mine()) return;
+        if (voiced) { R.t = setTimeout(function () { replayNext(R); }, 300); return; }
+        R.t = setTimeout(function () { said(); replayNext(R); }, Math.max(0, paced - (Date.now() - t0)));
+      });
+    }, gap);
+  }
+  function replayEnd(R) {
+    clearTimeout(R.t); R.step++;
+    R.at = R.q.length; R.typing = false;
+    if (R.els) replayShow(R, false);
+    if (R.all && R.all.parentNode) R.all.parentNode.removeChild(R.all);
+    var last = R.c && R.c.lines[R.c.lines.length - 1];
+    if (last) seenMark(R.path, last);
+    if (REPLAYS[R.path] === R) { delete REPLAYS[R.path]; sayStop(); }
+  }
+  function replaysEnd() { Object.keys(REPLAYS).forEach(function (k) { replayEnd(REPLAYS[k]); }); sayStop(); }
+
+  // read aloud, each helper in its own voice (HELPERS[].voice), made the first time anyone listens. plays by itself
+  // as the lines come, like doremi.chat's "play voice messages by themselves" (on, unless your account says off), with
+  // sound on and once you've tapped the page (browsers want that); otherwise 🔊 on the place, to listen
+  var SAY_ON = true, TAPPED = false, sayEl = null, sayDone = null;
+  ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, function () { TAPPED = true; }, true); });
+  if (meNow()) mePost('/web/controls').then(function (r) { if (r && r.controls && r.controls.voice === false) SAY_ON = false; });
+  function sayAuto() { return SAY_ON && soundOn && TAPPED && !document.hidden; }
+  function voiceOf(k) { for (var i = 0; i < HELPERS.length; i++) if (HELPERS[i].key === k) return HELPERS[i].voice; return null; }
+  // one line: started() as its voice starts (or right away when there's none), done() once it's over
+  function sayIt(path, l, started, done) {
+    sayStop();
+    if (!voiceOf(l[0])) { started(false); done(); return; }
+    var a = new Audio(LIVE_API + '/sheer/say?path=' + encodeURIComponent('/' + path) + '&k=' + lineKey(l)), R = window.idealisticRadio, on = false, over = false, t = 0;
+    sayEl = a;
+    function end() {
+      if (over) return;
+      over = true; clearTimeout(t);
+      if (R && R.hold) R.hold(false);
+      if (sayEl === a) { sayEl = null; sayDone = null; }
+      if (!on) started(false);
+      done();
+    }
+    sayDone = end;
+    // nothing playing in a while (it didn't come, or the day's voices are used up): go on as text
+    t = setTimeout(end, 8000);
+    a.addEventListener('ended', end); a.addEventListener('error', end);
+    var p = a.play();
+    var go = function () {
+      if (over) return;
+      on = true; clearTimeout(t);
+      // the radio waits while a helper talks
+      if (R && R.hold) R.hold(true);
+      started(true);
+      t = setTimeout(end, (isFinite(a.duration) && a.duration > 0 ? a.duration * 1000 : Math.min(8000, 1500 + 60 * l[1].length)) + 1500);
+    };
+    if (p && p.then) p.then(go, end); else go();
+  }
+  function sayStop() {
+    var d = sayDone;
+    if (sayEl) { try { sayEl.pause(); } catch (e) {} }
+    if (d) d();
+    sayEl = null; sayDone = null;
+  }
+  // 🔊: a place's lines, one after another, in their voices (again: stop)
+  function listenBtn(c, box) {
+    if (!c.helpers || !c.lines.length) return;
+    var bt = el('button', 'replay-all say-btn', '🔊'); bt.type = 'button'; bt.title = 'listen'; bt.setAttribute('aria-label', 'listen');
+    bt.addEventListener('click', function () {
+      if (bt.textContent !== '🔊') { sayStop(); bt.textContent = '🔊'; return; }
+      var R = REPLAYS[c.path]; if (R) replayEnd(R);
+      var i = 0;
+      bt.textContent = '■';
+      (function next() {
+        if (i >= c.lines.length || bt.textContent === '🔊' || !document.body.contains(bt)) { bt.textContent = '🔊'; return; }
+        sayIt(c.path, c.lines[i++], function () {}, function () { if (bt.textContent !== '🔊') setTimeout(next, 300); });
+      })();
+    });
+    box.insertBefore(bt, box.firstChild);
   }
 
   // today, from wikipedia: what's in the news or most read about this star's topic (or its galaxy's)
@@ -6062,12 +6215,15 @@
     if (LIVE_ON && b.talks) b.talks.forEach(function (c) {
       box.appendChild(el('div', 'postsh', (c.helpers ? (c.title || 'the helpers') : 'talking here') + ' · ' + chanState(c)));
       if (!c.lines.length) box.appendChild(el('p', 'small', 'its words show here once doremi.chat lets open channels be read'));
+      var els = {}, tb = el('div');
       c.lines.forEach(function (l) {
         var a = el('article', 'post'), pp = el('p');
         whoLine(pp, l[0], chanLabel(b, c)); pp.appendChild(document.createTextNode(fewLines(l[1]))); a.appendChild(pp);
         if (l[4] && l[4].u) a.appendChild(picView(l[4]));
-        box.appendChild(a);
+        tb.appendChild(a); els[lineKey(l)] = a;
       });
+      box.appendChild(tb);
+      replayRoom(c, els, tb);
     });
     if (LIVE_ON && !b.hole && !b.centre) { var tt = totalOf(b.path); if (tt) $('p-stats').textContent += ' · ' + countText(tt); }
     if (lit) setTimeout(function () { lit.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 60);
@@ -6145,7 +6301,7 @@
         tOf[li] = root; threads[root].items.push(li); threads[root].last = Math.max(threads[root].last, l[3] || li);
       });
       threads.sort(function (a, c) { return c.last - a.last; });
-      var rank = 0, total = x.lines.length;
+      var rank = 0, total = x.lines.length, els = {};
       threads.forEach(function (th) { th.items.forEach(function (li) {
         var l = x.lines[li];
         var a = el('article', 'post' + (l[2] >= 0 ? ' reply' : '') + (rank === 0 ? ' newest' : ''));
@@ -6168,8 +6324,9 @@
           cb.addEventListener('click', function (e) { e.stopPropagation(); cl.hidden = !cl.hidden; });
           a.appendChild(cb); a.appendChild(cl);
         }
-        body.appendChild(a);
+        body.appendChild(a); els[lineKey(l)] = a;
       }); });
+      replayRoom(x, els, body);
     });
   }
 
