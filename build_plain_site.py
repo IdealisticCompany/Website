@@ -347,8 +347,9 @@ HINTS = {
                                                     "of my channels fits me best, and why?\u201d.",
     "Busy nearby, wider": "While your channel is quiet, the chat shows busy channels near your discovery, a few "
                           "lines each. Red sees them from further away, twice as many, and in the strip at the top too.",
-    "Wormholes anywhere": "In sheer.wtf, Red opens a wormhole to any address or channel you search for, and goes "
-                          "through it at once: no flying there first.",
+    "Wormholes anywhere": "In sheer.wtf, Red opens a wormhole to any address or channel you search for, a planet "
+                          "three levels deep (/music/jazz/organ-trios) or a moon of it, four, and goes through it at "
+                          "once: no flying there first.",
     "Travel counts double": "Where you go in sheer.wtf shapes your discovery: a dock as much as a message, passing close "
                             "a fifth of one. With Red, twice that.",
     "Its links bring a friend into full channels": "A channel's link lets whoever opens it join. When Vip shares it, "
@@ -2428,8 +2429,8 @@ SYS_TABS = ["doremi", "club", "shop", "ai", "account"]
 NO_DOCK = {"/", "/sheer.wtf/"}
 # the places in three groups, each with its heading: for everyone, for people meeting people, for those who run a
 # group. the sidebar and the row at the top show them; a phone's tab bar keeps its five
-NAV_GROUPS = [("General", ["club", "shop", "ai", "radio", "news", "faq", "app", "click"]),
-              ("For users", ["doremi", "sheer"]),
+NAV_GROUPS = [("General", ["shop", "ai", "radio", "news", "faq", "app", "click"]),
+              ("For users", ["doremi", "sheer", "club"]),
               ("For owners and admins", ["keeper"])]
 assert sorted(k for _, keys in NAV_GROUPS for k in keys) == sorted(k for k, *_ in SYS_PLACES if k != "account")
 
@@ -3204,7 +3205,7 @@ def shot(img, title, line, alt):
 
 SHEER_SEE = [("galaxy", "Galaxies", "The topics, like /music. Topics close in meaning sit close together.", "A galaxy of stars and coloured gas"),
              ("main", "Stars", "What's inside a topic, like /music/jazz. Fly close to one to read what people say there.", "A star glowing in space"),
-             ("planet", "Planets", "Deeper still, like /music/jazz/piano. Fly down and land on one.", "A blue planet with clouds, seen from space"),
+             ("planet", "Planets", "Deeper still, like /music/jazz/piano, with moons a level deeper. Fly down and land on one. Anyone can make one: dock at a star or a planet and name it.", "A blue planet with clouds, seen from space"),
              ("hole", "Black holes", "Spinning ones sit in the middle of every galaxy, jets streaming from them: fall in and you come out in another galaxy. Still ones are places that went quiet: come too close and you fall in, back away at full power to get out.", "A spinning black hole with a glowing disk and two jets"),
              ("wormhole", "Wormholes", "Shortcuts to other clusters of topics.", "A ring in space with stars seen through it"),
              ("comet", "Comets", "They cross the universe. Pass close and they pull you a little off course.", "A comet's long trail across the stars"),
@@ -3502,6 +3503,10 @@ def discount_sections():
                            f'{pill("Write to us", "/idealistic.help/?subject=" + quote("A discount"), "soft", icon_name="email")}')))
 
 
+# idealistic.chat's free messages a day, and the price past them (its page and Sales)
+KEEPER_FREE = "5,000"
+KEEPER_MILLION = "10"
+
 # ---------- Sales: everything we sell, with its price, each leading to its own page. a section of help (idealistic.sale
 # is gone) ----------
 sales_plans = "\n".join(
@@ -3518,7 +3523,10 @@ sales_body = (pill("Talk to sales", "/idealistic.help/?subject=" + quote("Sales"
 {sales_plans}"""), card(f"""{label("Shop")}
 <span class="title">A name on our domains.</span>
 <p class="muted">&euro;{RENT_PRICE} a month + VAT for each name, leading to your profile or your group.</p>
-{sales_names}""")], 420))
+{sales_names}"""), card(f"""{label("idealistic.chat")}
+<span class="title">Keeps your groups on their topic.</span>
+<p class="muted">Free for {KEEPER_FREE} messages a day. Past that: 1 million a month with a Club plan, then ${KEEPER_MILLION} per million.</p>
+<a class="link-row" href="/idealistic.chat/#packs">{tile("keeper", "keeper", 40)}<span class="words"><span class="title">More messages</span><span class="muted small">${KEEPER_MILLION} per million · soon</span></span></a>""")], 420))
 
 # ---------- FAQ: one question open at a time (site.js closes the others) ----------
 FAQ_IDS = [slug_of(q) for q, _ in FAQ]
@@ -3634,8 +3642,6 @@ KEEPER_RULES = [
     "It keeps none of your messages: only the topic, how close recent messages were (numbers), and how often each "
     "person was off it.",
 ]
-KEEPER_FREE = "5,000"
-KEEPER_MILLION = "10"
 KEEPER_ABOUT = ("idealistic.chat, the topic keeper for owners and admins of Telegram groups and Discord servers: set a "
                 "topic, and it keeps them on it. Free.")
 # for search engines: what it is, where it runs and what it costs, in the page's own words
@@ -3656,7 +3662,7 @@ def keeper_page():
              for cmd, title, text in KEEPER_STEPS]
     add = pill("Add to Telegram", TG_ADD, "solid") + " " + pill("Add to Discord", DC_ADD, "soft")
     more = (f'<p class="muted small" id="packs">It keeps none of your messages. Past {KEEPER_FREE} a day: 1 million a month with a '
-            f'<a href="/idealistic.club/">Club</a> plan, then ${KEEPER_MILLION} per million. <a href="/legal/privacy_policy/#groups">Privacy Policy</a> · <a href="/idealistic.ai/#ai-and-statistics">'
+            f'<a href="/idealistic.club/">Club</a> plan, then ${KEEPER_MILLION} per million (soon). <a href="/legal/privacy_policy/#groups">Privacy Policy</a> · <a href="/idealistic.ai/#ai-and-statistics">'
             'AI and statistics</a></p>')
     page("/idealistic.chat/", f"idealistic.chat | {BRAND}", KEEPER_ABOUT,
          "keeper",
@@ -4517,7 +4523,7 @@ page("/idealistic.help/", f"Help | {BRAND}",
                "three of them may come and talk with you until people do, each in their own way. They talk with each "
                "other in groups of their own, and when you join one of their groups, a helper makes room.")
      + section("sales", "Sales", "What we sell.", sales_body,
-               "Plans for doremi.chat, and names on our domains. Prices are without VAT or sales tax.")
+               "Plans for doremi.chat, names on our domains, and more messages for idealistic.chat. Prices are without VAT or sales tax.")
      + section("contact", "Contact", "Contact us.", grid([card(email_main), card(email_side)], 420),
                f"Signed in, send it from here. Or write to {SEND_EMAIL} from your own email: Gmail, Outlook, Yahoo or the mail app on this device. Humans read every message."),
      scripts=("email",),
