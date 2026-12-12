@@ -929,6 +929,10 @@
     return fetch(LIVE_API + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), keepalive: true })
       .then(function (r) { return r.status === 200 ? r.json() : null; }).catch(function () { return null; });
   }
+  // what your plan lets you do here (red: wormholes anywhere), asked once when you're signed in
+  var PERKS = null;
+  if (meNow()) mePost('/web/perks').then(function (r) { if (r) PERKS = r; });
+  function anywhere() { return !!(PERKS && PERKS.wormholes); }
   function dotEl(colour) {
     var d = el('span', 'dot dot-' + colour); d.title = DOT_WORDS[colour] || ''; d.setAttribute('role', 'img'); d.setAttribute('aria-label', d.title);
     return d;
@@ -4362,11 +4366,29 @@
   }
   // typing an address: a wormhole opens just ahead, to there
   function openWordHole(c) {
+    if (anywhere()) { warpNow(c, c.words ? c.words.join(' · ') : coordsText(c)); return; }
     HOLES_W = HOLES_W.filter(function (w) { return !w.temp; });
     var f = forward(ship.yaw, ship.pitch), w = { from: chunkHere(ship), to: chunkHere(c), x: ship.x + f.x * WR * 7, y: ship.y + f.y * WR * 7, z: ship.z + f.z * WR * 7, dest: { x: c.x, y: c.y, z: c.z }, words: c.words ? c.words.join(' · ') : coordsText(c), small: true, temp: true };
     HOLES_W.push(w);
     if (ship.landed) takeOff(true);
     say('🌀 a wormhole opened just ahead, to ' + w.words + '. fly in', 4500);
+  }
+  // red: a wormhole to anywhere, opened right where you are and gone through at once. a place: out beside it,
+  // facing it; an address: right there
+  function warpNow(to, words) {
+    if (eaten || warp) return;
+    if (ship.landed) takeOff(true);
+    HOLES_W = HOLES_W.filter(function (w) { return !w.temp; });
+    var dest = { x: to.x, y: to.y, z: to.z };
+    if (to.R != null && !to.point) {
+      var r = seeded('arrive ' + (to.path || words)), dd = norm({ x: r() - 0.5, y: (r() - 0.5) * 0.4, z: r() - 0.5 }), doff = (to.R || 20) * 3 + 140;
+      dest = { x: to.x + dd.x * doff, y: to.y + dd.y * doff, z: to.z + dd.z * doff, face: to };
+    }
+    var w = { from: chunkHere(ship), to: chunkHere(to), x: ship.x, y: ship.y, z: ship.z, dest: dest, words: words, small: true, temp: true };
+    HOLES_W.push(w);
+    warp = { t: 0, dur: RM ? 0.8 : 3.2, w: w, moved: false }; sfx('warp');
+    ship.trip = null; ship.docking = null; keys = {};
+    say('🌀 a wormhole, at once, to ' + words, 2600);
   }
   function stepWormholes(dt) {
     if (!surf) stepTraffic(dt);
@@ -6600,7 +6622,7 @@
     var pw = parseWords(q);
     if (pw) {
       var wb = el('button'); wb.type = 'button';
-      wb.appendChild(el('b', null, '🌀 ' + pw.words.join(' · '))); wb.appendChild(el('div', 'small', 'open a wormhole to there'));
+      wb.appendChild(el('b', null, '🌀 ' + pw.words.join(' · '))); wb.appendChild(el('div', 'small', anywhere() ? 'a wormhole there, at once' : 'open a wormhole to there'));
       wb.addEventListener('click', function () { $('q').value = ''; $('results').hidden = true; $('q').blur(); openWordHole(pw); });
       box.appendChild(wb);
     }
@@ -6616,7 +6638,7 @@
     found.forEach(function (r) {
       var bt = el('button');
       bt.type = 'button';
-      bt.appendChild(el('b', null, '/' + r.b.path));
+      bt.appendChild(el('b', null, (anywhere() && !r.b.hole ? '🌀 /' : '/') + r.b.path));
       var sub = kindName(r.b);
       if (r.b.hole) sub += ' · an archive, read from a safe distance';
       else sub += ' · ' + r.b.posts.length + (r.b.posts.length === 1 ? ' post' : ' posts');
@@ -6666,12 +6688,15 @@
   $('q').addEventListener('blur', function () { clearTimeout(aheadTimer); if (!$('q').value.trim()) setTimeout(function () { if (document.activeElement !== $('q')) $('results').hidden = true; }, 150); });
   function go(r) {
     $('q').value = ''; $('results').hidden = true; $('q').blur();
+    // red: through a wormhole, at once (a black hole stays something to fly up to carefully)
+    if (anywhere() && !r.b.hole) { warpNow(r.b, '/' + r.b.path); return; }
     flyTo(r.b, r.hit ? r.hit.id : null);
   }
   var qTimer = 0;
   $('q').addEventListener('input', function () { clearTimeout(qTimer); qTimer = setTimeout(showResults, 120); });
   $('q').addEventListener('focus', function () { showResults(); });
   function goCoords(c, label) {
+    if (anywhere()) { warpNow({ x: c.x, y: c.y, z: c.z, point: true }, label || coordsText(c)); $('q').value = ''; $('q').blur(); return; }
     flyTo({ x: c.x, y: c.y, z: c.z, R: 0, hole: null, point: true, label: label || coordsText(c) });
     $('q').value = ''; $('q').blur();
   }

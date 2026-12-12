@@ -1024,6 +1024,24 @@
     }
   }
 
+  // vip's entrance: its joined line comes with an invisible mark (the apps get the line plain). the mark goes, and a
+  // small "Vip arrived" in vip's gold shows with it; it shines once when it's new, never with less motion
+  function entrance(row, m) {
+    const walk = document.createTreeWalker(row.text, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (n.nodeValue.indexOf('\u2064') >= 0) {
+        n.nodeValue = n.nodeValue.replace(/\u2064/g, '');
+      }
+    }
+    row.tr.classList.add('entrance');
+    const badge = make('span', 'entrance-badge', 'Vip arrived');
+    if (m.at && Date.now() - m.at < 60000) {
+      badge.classList.add('fresh');
+    }
+    row.text.appendChild(document.createTextNode(' '));
+    row.text.appendChild(badge);
+  }
+
   // a name's channel: with you while it's the one you talk in, nearby otherwise. it changes as you move
   function whereNow(at) {
     const ch = at.getAttribute('data-ch'), mine = ch === currentChannel();
@@ -1173,6 +1191,9 @@
         seatName(row.text, m.channel, /^nearby\b/.test(raw));
       } else if (!m.channel) {
         dmReply(row.tr, row.text);
+      }
+      if (!m.mine && raw.indexOf('\u2064') >= 0) {
+        entrance(row, m);
       }
       if (m.images && m.images.length) {
         row.text.appendChild(pictures(m.images));
@@ -4982,6 +5003,9 @@
   let busyCard = null;
   let busyAsked = 0;
   let busyOff = 0;
+  // red: busy channels nearby reach further, and show in the strip too (the backend says so with them: wide)
+  let nearWide = null;
+  let nearList = [];
 
   // the directory (and a few words) in the box, the cursor after it: what you write next goes there
   function liveFill(words) {
@@ -5029,14 +5053,19 @@
     const opened = dirs.filter(function (x) { return now - x.at < LIVE_OPENED && (totals[x.path] || 0) <= 3; })
       .sort(function (a, b) { return b.at - a.at; }).slice(0, 2)
       .map(function (x) { return {path: x.path, words: x.path + ' just opened'}; });
+    // red's: busy near your discovery, first
+    const near = nearList.slice(0, 6).map(function (c) { return {path: c.path, words: c.people + ' talking in ' + c.path + ', near you'}; });
     const out = [];
-    // not the one you're in
+    // not the one you're in, and each place once
     const seen = {};
     const mine = currentChannel();
-    for (let i = 0; i < 4; i++) {
-      [talking[i], helpers[i], opened[i]].forEach(function (it) {
-        if (it && !seen[it.words] && it.path !== mine) {
+    for (let i = 0; i < 6; i++) {
+      [near[i], talking[i], helpers[i], opened[i]].forEach(function (it) {
+        if (it && !seen[it.words] && !seen[it.path] && it.path !== mine) {
           seen[it.words] = true;
+          if (it === near[i]) {
+            seen[it.path] = true;
+          }
           out.push(it);
         }
       });
@@ -5139,15 +5168,23 @@
     busyCard = null;
   }
 
+  // the card while yours is quiet; red's strip any time (asked once to find out who's red)
   function busyCheck() {
-    const quiet = Date.now() - lastTalk > BUSY_AFTER;
-    if (!quiet || !liveOn() || area || Date.now() < busyOff || Date.now() - busyAsked < BUSY_EVERY) {
+    const card = Date.now() - lastTalk > BUSY_AFTER && !area && Date.now() >= busyOff;
+    if ((!card && nearWide === false) || !liveOn() || Date.now() - busyAsked < BUSY_EVERY) {
       return;
     }
     busyAsked = Date.now();
     post('/web/nearby', {inbox: session.inbox, token: session.token}).then(function (r) {
       const list = r.status === 200 && r.data.busy ? r.data.busy : [];
-      if (!list.length || Date.now() - lastTalk <= BUSY_AFTER) {
+      nearWide = r.status === 200 && r.data.wide === true;
+      nearList = nearWide ? list : [];
+      if (nearWide && helperFeed) {
+        liveItems = liveList(helperFeed);
+        liveFrom = liveItems.length ? liveFrom % liveItems.length : 0;
+        liveDraw();
+      }
+      if (!list.length || Date.now() - lastTalk <= BUSY_AFTER || area || Date.now() < busyOff) {
         busyGone();
         return;
       }
@@ -5257,6 +5294,10 @@
       startersDraw();
       busyGone();
     }
+    // another account may have another plan
+    nearWide = null;
+    nearList = [];
+    busyAsked = 0;
     liveStart();
   });
   window.addEventListener('idealistic-page', liveStart);

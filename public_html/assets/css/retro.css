@@ -974,6 +974,11 @@ html[data-retro="ios7"][data-form="phone"] .chat-page .sys-window, html[data-ret
 html[data-retro="blackberry"][data-form="phone"] .chat-page .sys-window, html[data-retro="symbian"][data-form="phone"] .chat-page .sys-window {
   display: block !important; position: fixed; z-index: 35; top: 0; left: 0; right: 0; height: 44px; padding: 0 110px; overflow: hidden; white-space: nowrap; text-align: center;
 }
+/* narrow (320 to 400 wide): the name takes the middle of what's left of the buttons on the right, not of the bar */
+@media (max-width: 400px) {
+  html[data-retro="ios7"][data-form="phone"] .chat-page .sys-window, html[data-retro="ios6"][data-form="phone"] .chat-page .sys-window,
+  html[data-retro="blackberry"][data-form="phone"] .chat-page .sys-window { padding: 0 128px 0 8px; }
+}
 html[data-retro][data-form="phone"] .chat-page .win-controls { display: none; }
 html[data-retro="ios7"][data-form="phone"] .chat-page .sys-window { background: #f7f7f7; border-bottom: 1px solid #b2b2b2; }
 html[data-retro="ios7"][data-form="phone"] .chat-page .win-title { color: #000000; font: 600 17px/44px "Helvetica Neue", Helvetica, Arial, sans-serif; }

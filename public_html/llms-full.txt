@@ -48,8 +48,8 @@ How to install it, device by device: https://idealistic.company/idealistic.app/#
 Free: 10 saved searches for people and 20 contacts, and messages that match you 70% or more.
 
 - €4.99 a month: idealistic.plus, the collector. Good at: 50 saved searches for people, 100 contacts, only what you write shapes your discovery. Gives up: no seat in a full channel, 1 channel at a time.
-- €4.99 a month: idealistic.vip, the guest. Good at: gets in when a channel is full, 2 channels at once, joins the channel a contact is in, writes to strangers directly. Gives up: only 20 contacts.
-- €4.99 a month: idealistic.red, the explorer. Good at: 4 channels at once, seats la and si in full channels, joins any channel by its name. Gives up: only 10 saved searches for people, how closely messages must match you: 60%.
+- €4.99 a month: idealistic.vip, the guest. Good at: gets in when a channel is full, 2 channels at once, its links bring a friend into full channels, first to hear of new channels, arrives with an entrance, writes to strangers directly. Gives up: only 20 contacts.
+- €4.99 a month: idealistic.red, the explorer. Good at: 4 channels at once, seats la and si in full channels, busy nearby, wider, wormholes anywhere, travel counts double. Gives up: only 10 saved searches for people, how closely messages must match you: 60%.
 - €4.99 a month: idealistic.navy, the priority. Good at: a seat in every full channel. Gives up: 1 channel at a time.
 - €4.99 a month: idealistic.pro, the thinker. Good at: 100 ibot questions a day, on your own channels too. Gives up: no seat in a full channel.
 - €4.99 a month: idealistic.pink, the open heart. Good at: more people reach you. Gives up: how closely messages must match you: 30%, 1 channel at a time.
@@ -73,7 +73,7 @@ Send it your email address, then click the link it emails you (or paste the link
 
 ### How long does a channel's link work?
 
-When a channel opens, its link comes with it: share it anywhere, and whoever opens it can join. It works for a week, or a month when you have any plan.
+When a channel opens, its link comes with it: share it anywhere, and whoever opens it can join. It works for a week, or a month when you have any plan. With Vip, it lets them in even when the channel is full.
 
 ### What's my profile link?
 
@@ -175,11 +175,11 @@ A few are trying a preview already.
 
 More on sheer.wtf. We will announce the launch date here soon.
 
-### idealistic.chat is launching soon
+### idealistic.chat: free in Telegram and Discord now
 
 9 December 2026. https://idealistic.company/idealistic.news/idealistic-chat-launching-soon/
 
-idealistic.chat is our next product, for owners and admins: it keeps your Telegram groups and Discord servers on their topic.
+idealistic.chat is out now, for owners and admins: it keeps your Telegram groups and Discord servers on their topic.
 
 An admin writes /topic and a few words, like /topic jazz guitar. Off the topic? A short nudge, the message moved out, or a private report to you. You choose.
 
@@ -187,7 +187,7 @@ It's free for 5,000 messages a day in each group, and it keeps none of your mess
 
 Not to be confused with doremi.chat, for everyone: where you meet people who love what you love.
 
-More on idealistic.chat. We will announce the launch date here soon.
+Add it to Telegram or Discord. More on idealistic.chat.
 
 ### Warren Buffett, in how this website is made
 
@@ -237,7 +237,7 @@ Plans open soon. Start free now.
 
 - [News](https://idealistic.company/idealistic.news/): News and announcements from iDEALISTIC®.
 - [sheer.wtf is launching soon](https://idealistic.company/idealistic.news/sheer-wtf-launching-soon/): A new product by iDEALISTIC®, on its way, next to doremi.chat. The launch date comes soon.
-- [idealistic.chat is launching soon](https://idealistic.company/idealistic.news/idealistic-chat-launching-soon/): For owners and admins: keeps your Telegram groups and Discord servers on their topic. Free for 5,000 messages a day.
+- [idealistic.chat: free in Telegram and Discord now](https://idealistic.company/idealistic.news/idealistic-chat-launching-soon/): For owners and admins: keeps your Telegram groups and Discord servers on their topic. Free for 5,000 messages a day.
 - [Warren Buffett, in how this website is made](https://idealistic.company/idealistic.news/warren-buffett-in-our-design/): Plain CSS, so this website works even in the oldest browsers: to him, the trajectory always mattered more than the speed.
 - [Shop is launching soon](https://idealistic.company/idealistic.news/shop-launching-soon/): Rent a name of your own on one of our domains: a website, a page and an email address, for one small price.
 - [doremi.chat: free on the web now, in your apps soon](https://idealistic.company/idealistic.news/doremi-chat-launching-soon/): Meet people who share your interests. Free on the web now. In your apps soon.
@@ -260,8 +260,8 @@ Plans open soon. Start free now.
 - [Company](https://idealistic.company/about/): Idealistic OÜ, registry code 17320016, registered in Estonia, and iDEALISTIC®, EU trademark no. 019353308. And how this website is made: each device's own look, an app to install, back to Internet Explorer 11.
 - [Club](https://idealistic.company/idealistic.club/): idealistic.club: seven plans for doremi.chat, €4.99 a month each, each with its own character: plus (the collector), vip (the guest), red (the explorer), navy (the priority), pro (the thinker), pink (the open heart), blue (the keeper). Prices without VAT.
 - [idealistic.plus, the collector | Club](https://idealistic.company/idealistic.plus/): idealistic.plus, the collector: a doremi.chat plan at €4.99 a month + VAT. Good at: 50 saved searches for people, 100 contacts, only what you write shapes your discovery. Gives up: no seat in a full channel, 1 channel at a time.
-- [idealistic.vip, the guest | Club](https://idealistic.company/idealistic.vip/): idealistic.vip, the guest: a doremi.chat plan at €4.99 a month + VAT. Good at: gets in when a channel is full, 2 channels at once, joins the channel a contact is in, writes to strangers directly. Gives up: only 20 contacts.
-- [idealistic.red, the explorer | Club](https://idealistic.company/idealistic.red/): idealistic.red, the explorer: a doremi.chat plan at €4.99 a month + VAT. Good at: 4 channels at once, seats la and si in full channels, joins any channel by its name. Gives up: only 10 saved searches for people, how closely messages must match you: 60%.
+- [idealistic.vip, the guest | Club](https://idealistic.company/idealistic.vip/): idealistic.vip, the guest: a doremi.chat plan at €4.99 a month + VAT. Good at: gets in when a channel is full, 2 channels at once, its links bring a friend into full channels, first to hear of new channels, arrives with an entrance, writes to strangers directly. Gives up: only 20 contacts.
+- [idealistic.red, the explorer | Club](https://idealistic.company/idealistic.red/): idealistic.red, the explorer: a doremi.chat plan at €4.99 a month + VAT. Good at: 4 channels at once, seats la and si in full channels, busy nearby, wider, wormholes anywhere, travel counts double. Gives up: only 10 saved searches for people, how closely messages must match you: 60%.
 - [idealistic.navy, the priority | Club](https://idealistic.company/idealistic.navy/): idealistic.navy, the priority: a doremi.chat plan at €4.99 a month + VAT. Good at: a seat in every full channel. Gives up: 1 channel at a time.
 - [idealistic.pro, the thinker | Club](https://idealistic.company/idealistic.pro/): idealistic.pro, the thinker: a doremi.chat plan at €4.99 a month + VAT. Good at: 100 ibot questions a day, on your own channels too. Gives up: no seat in a full channel.
 - [idealistic.pink, the open heart | Club](https://idealistic.company/idealistic.pink/): idealistic.pink, the open heart: a doremi.chat plan at €4.99 a month + VAT. Good at: more people reach you. Gives up: how closely messages must match you: 30%, 1 channel at a time.
