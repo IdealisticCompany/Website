@@ -5553,3 +5553,17 @@ _chars = sum(len(t) for t in _new.values())
 print(f"read aloud: {len(SPEECH)} paragraphs, {len(_new)} new ({_chars:,} characters): "
       f"${_chars / 1000 * SPEECH_PRICE:.2f} a voice, ${_chars / 1000 * SPEECH_PRICE * len(SPEECH_VOICES):.2f} for our "
       f"{len(SPEECH_VOICES)}")
+
+# the universe's tour (sheer.wtf/universe/try.js, TOUR): its 🤖 guide's lines, read aloud only in that helper's own
+# voice. speech_tour.json: the voice and its lines by hash; speech_sync.py sends them and makes each in that one voice
+_try_js = (ROOT / "sheer.wtf/universe/try.js").read_text(encoding="utf-8")
+_tour = _json.loads(re.search(r"/\*tour\*/(\{.*?\})/\*end\*/", _try_js, re.S).group(1))
+_helpers = _json.loads(re.search(r"/\*helpers\*/(\[.*?\])/\*end\*/", _try_js, re.S).group(1))
+_tour_voice = next(h["voice"] for h in _helpers if h["key"] == _tour["guide"])
+assert _tour_voice in dict(SPEECH_VOICES), _tour_voice
+TOUR_SPEECH = {__import__("hashlib").sha256(t.encode("utf-8")).hexdigest()[:16]: t for t in _tour["lines"].values()}
+(ROOT.parent / "speech_tour.json").write_text(_json.dumps({"voice": _tour_voice, "texts": TOUR_SPEECH}, ensure_ascii=False, indent=0, sort_keys=True), encoding="utf-8")
+_tour_new = {h: t for h, t in TOUR_SPEECH.items() if h not in _sent}
+_tour_chars = sum(len(t) for t in _tour_new.values())
+print(f"the tour: {len(TOUR_SPEECH)} lines, {len(_tour_new)} new ({_tour_chars:,} characters): "
+      f"${_tour_chars / 1000 * SPEECH_PRICE:.2f} in {_tour_voice} only")

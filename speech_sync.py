@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 # read aloud, after a build: the paragraphs the backend doesn't have yet are sent to it (the admin token, from
 # ~/.idealistic-admin-token, never printed), and its scheduler is told to make what the site has now, in every voice. what's sent is kept in
-# speech_sent.json: the next build counts only what's new, and says what it costs
+# speech_sent.json: the next build counts only what's new, and says what it costs. the universe's tour lines go up
+# too, but are made only in their guide's voice, right away
 #   python3 speech_sync.py            send the new ones
 #   python3 speech_sync.py --dry      only say how many, and what it would cost
-import json, sys, urllib.request
+import json, sys, time, urllib.request
 from pathlib import Path
 
 API = "https://api.doremi.chat"
@@ -19,11 +20,19 @@ sent = set(json.loads(sent_file.read_text(encoding="utf-8"))) if sent_file.exist
 new = {h: t for h, t in texts.items() if h not in sent}
 chars = sum(len(t) for t in new.values())
 print(f"{len(new)} new paragraphs, {chars:,} characters: ${chars / 1000 * PRICE * len(VOICES):.2f} for {len(VOICES)} voices")
-if not new or "--dry" in sys.argv:
+# the universe's tour: its guide's lines, in that helper's voice only (speech_tour.json, from the build)
+tour_file = HERE / "speech_tour.json"
+tour = json.loads(tour_file.read_text(encoding="utf-8")) if tour_file.exists() else {"voice": "", "texts": {}}
+tour_new = {h: t for h, t in tour["texts"].items() if h not in sent}
+tour_chars = sum(len(t) for t in tour_new.values())
+if tour_new:
+    print(f"the tour: {len(tour_new)} new lines, {tour_chars:,} characters: ${tour_chars / 1000 * PRICE:.2f} in {tour['voice']} only")
+if not (new or tour_new) or "--dry" in sys.argv:
     sys.exit(0)
 
 token = (Path.home() / ".idealistic-admin-token").read_text().strip()
-items = list(new.items())
+# the tour's lines go up with the rest; the list below leaves them out, so the scheduler doesn't make every voice
+items = list(new.items()) + list(tour_new.items())
 for i in range(0, len(items), 100):
     req = urllib.request.Request(API + "/admin/speech/texts", method="POST",
                                  data=json.dumps({"texts": dict(items[i:i + 100])}).encode(),
@@ -37,6 +46,21 @@ req = urllib.request.Request(API + "/admin/speech/queue", method="POST", data=js
 with urllib.request.urlopen(req, timeout=120) as r:
     print("waiting to be made", json.loads(r.read())["waiting"])
 
+# the tour's lines, made now in their one voice: asking for one makes it, and it's kept (a file from then on)
+made = set()
+for h in tour_new:
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(f"{API}/speech/{tour['voice']}/{h}.mp3", headers=UA), timeout=120) as r:
+                if r.status == 200 and len(r.read()) > 200:
+                    made.add(h)
+                    break
+        except Exception as e:  # 503: busy, again in a moment
+            print("tour line", h, "not yet:", e)
+            time.sleep(5)
+if tour_new:
+    print(f"the tour: {len(made)} of {len(tour_new)} lines made in {tour['voice']}")
+
 # made by the backend's scheduler from here (every 15 minutes), and on the spot when someone listens first
-sent_file.write_text(json.dumps(sorted(sent | set(new))), encoding="utf-8")
+sent_file.write_text(json.dumps(sorted(sent | set(new) | made)), encoding="utf-8")
 print("sent: the scheduler makes them in every voice, within a few hours")
