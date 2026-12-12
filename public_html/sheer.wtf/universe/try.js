@@ -5392,7 +5392,8 @@
   // supernovae: a very busy star that went deeper (split, or full so someone went under it) or closed after a big run:
   // a flash seen from afar the first time it's in view, then a shell, fading over two days, seeding its new planets.
   // rogue planets: a planet whose star closed leaves the black hole and drifts between galaxies, its talk with it, the
-  // same for everyone (by the clock). dock with one and it settles there, in your cluster, for you.
+  // same for everyone (by the clock). the first one signed in to dock with one settles it there for everyone (the
+  // worker keeps it while it's rogue, the feed's settled); signed out, it settles for you only.
   // the quasar: the day's busiest galaxy by people talking (helpers never count) beams from its middle, seen from
   // anywhere; tap the beam to fly there
   // (set on first use: the first build comes before this part of the file runs)
@@ -5476,6 +5477,7 @@
     if (d.bursts) LIVE.bursts = d.bursts;
     if (d.crowd !== undefined) LIVE.crowd = d.crowd;
     if (d.born) LIVE.born = d.born;
+    roguesFeed(d.settled);
     placesBursts();
     var cr = LIVE.crowd, root = cr && livePath(cr.root), G = root && galaxies[root];
     PL.quasar = G ? { G: G, fam: root, people: +cr.people || 0, path: livePath(cr.path), sx: 0, sy: 0, on: false } : null;
@@ -5502,7 +5504,7 @@
         pts[o + 2] = G.z + (G.e1.z * Math.cos(a) + G.e2.z * Math.sin(a)) * rr + G.n.z * up;
       }
     });
-    var R = { pts: pts, n: n, cum: new Float64Array(n * ROGUE_STEPS + 1), len: 0, ph: rs(), home: PL.home[b.path] || null, col: 'hsl(' + b.ph + ',45%,72%)' };
+    var R = { pts: pts, n: n, cum: new Float64Array(n * ROGUE_STEPS + 1), len: 0, ph: rs(), home: rogueHome(b.path), col: 'hsl(' + b.ph + ',45%,72%)' };
     crPt(R, 0, PLV);
     for (var s = 1; s <= n * ROGUE_STEPS; s++) {
       crPt(R, s / ROGUE_STEPS, PLW);
@@ -5536,18 +5538,39 @@
     b.x = PLV[0]; b.y = PLV[1]; b.z = PLV[2];
     b.vx = (PLW[0] - PLV[0]) * 20; b.vy = (PLW[1] - PLV[1]) * 20; b.vz = (PLW[2] - PLV[2]) * 20;
   }
-  // docked: it stops drifting and stays where you met it (in this browser)
+  // where it's settled: by someone signed in, for everyone (a galaxy and how far from its middle), else in this browser
+  function rogueHome(path) {
+    var s = LIVE && LIVE.settled && LIVE.settled['/' + path], G = s && s.d && galaxies[s.g];
+    if (G) return { x: G.x + s.d[0], y: G.y + s.d[1], z: G.z + s.d[2], at: s.at, shared: true };
+    return PL.home[path] || null;
+  }
+  // the feed again: settled by someone else since, it moves there (for everyone the same)
+  function roguesFeed(settled) {
+    if (!LIVE || !settled) return;
+    LIVE.settled = settled;
+    PL.rogues.forEach(function (b) { var h = rogueHome(b.path); if (h && h.shared && (!b.rogue.home || !b.rogue.home.shared)) b.rogue.home = h; });
+  }
+  // docked: it stops drifting and stays where you met it. signed in, for everyone: the nearest galaxy and how far
   function reviveRogue(b) {
     var R = b.rogue;
     if (!R || R.home) return;
     R.home = PL.home[b.path] = { x: Math.round(b.x), y: Math.round(b.y), z: Math.round(b.z), at: Date.now() };
     try { localStorage.setItem('sheer-rogues', JSON.stringify(PL.home)); } catch (e) {}
     b.vx = b.vy = b.vz = 0;
+    var G = null;
+    famList.forEach(function (f) { var o = galaxies[f]; if (o && (!G || dist(o, b) < dist(G, b))) G = o; });
+    if (G && meNow() && dist(G, b) < 8500) mePost('/web/rogue', { path: b.path, g: G.fam, d: [b.x - G.x, b.y - G.y, b.z - G.z] }).then(function (r) {
+      if (!r || !r.settled || !LIVE) return;
+      LIVE.settled = LIVE.settled || {};
+      LIVE.settled['/' + b.path] = r.settled;
+      var h = rogueHome(b.path);
+      if (h && b.rogue) b.rogue.home = h;
+    });
     // (after what docking itself says)
     var words = '/' + b.path + ' stops drifting: it stays here, in ' + chunkName(chunkHere(b)) + ', with its talk';
     setTimeout(function () { say(words, 5000); }, b.chan ? 5200 : 0);
   }
-  function rogueNote(b) { return b.rogue.home ? 'its star closed · it stays where you docked' : 'rogue planet · its star closed, it drifts between galaxies'; }
+  function rogueNote(b) { return b.rogue.home ? 'its star closed · it stays where ' + (b.rogue.home.shared ? 'it was docked' : 'you docked') : 'rogue planet · its star closed, it drifts between galaxies'; }
 
   function nebAt(N) {
     var x = 0, y = 0, z = 0, m = N.mem, i, r = 0;
@@ -5813,7 +5836,7 @@
     return {
       neb: PL.neb.map(function (N) { return { main: N.main, n: N.items.length, k: +N.k.toFixed(2), r: Math.round(N.r), x: Math.round(N.body.x), y: Math.round(N.body.y), z: Math.round(N.body.z), on: N.on, sx: Math.round(N.sx), sy: Math.round(N.sy), sr: Math.round(N.sr) }; }),
       bursts: PL.bursts.map(function (S) { return { p: S.p, kind: S.kind, to: S.to.map(function (t) { return t.path; }), on: S.on, sx: Math.round(S.sx), sy: Math.round(S.sy), sr: Math.round(S.sr), seen: PL.seen[S.id] != null }; }),
-      rogues: PL.rogues.map(function (b) { return { p: b.path, x: Math.round(b.x), y: Math.round(b.y), z: Math.round(b.z), home: !!b.rogue.home, len: Math.round(b.rogue.len), seen: b.seen, sx: Math.round(b.sx), sy: Math.round(b.sy) }; }),
+      rogues: PL.rogues.map(function (b) { return { p: b.path, x: Math.round(b.x), y: Math.round(b.y), z: Math.round(b.z), home: b.rogue.home ? (b.rogue.home.shared ? 'shared' : 'local') : false, len: Math.round(b.rogue.len), seen: b.seen, sx: Math.round(b.sx), sy: Math.round(b.sy) }; }),
       quasar: PL.quasar && { fam: PL.quasar.fam, people: PL.quasar.people, path: PL.quasar.path, on: PL.quasar.on, sx: Math.round(PL.quasar.sx), sy: Math.round(PL.quasar.sy), segs: PL.segN, seg: Array.prototype.slice.call(PL.segs, 0, PL.segN * 5).map(Math.round), G: { x: Math.round(PL.quasar.G.x), y: Math.round(PL.quasar.G.y), z: Math.round(PL.quasar.G.z), n: PL.quasar.G.n } },
       rm: RM, flashes: PL.flashN, knots: PL.knotN,
       ms: ms.length ? { p50: +ms[ms.length >> 1].toFixed(3), p95: +ms[Math.floor(ms.length * 0.95)].toFixed(3), n: ms.length } : null
@@ -7160,8 +7183,9 @@
 
   // ---------- saved places ----------
   // your contacts (from doremi.chat): only they show here, and where they are. nobody else sees you either, unless
-  // you're their contact
-  var CONTACTS = ['quiet-fox', 'north-pine', 'paper-moon', 'tidal-moss'];
+  // you're their contact. live: your real ones (the worker's /web/stations, signed in), each with their dot by the
+  // dots' rules and a go where they talk; none signed out or with none. the sample people only in the offline demo
+  var CONTACTS = LIVE_ON ? [] : ['quiet-fox', 'north-pine', 'paper-moon', 'tidal-moss'], liveContacts = [];
   function isContact(n) { return CONTACTS.indexOf(n) >= 0; }
   function contactAt(pp) {
     if (pp.spot) return pp.spot;
@@ -7169,6 +7193,22 @@
   }
   function renderContacts() {
     var box = $('contactList'); box.textContent = '';
+    if (LIVE_ON) {
+      liveContacts.forEach(function (c) {
+        var row = el('div', 'place'), sp = el('span');
+        if (c.dot && DOT_WORDS[c.dot]) sp.appendChild(dotEl(c.dot));
+        sp.appendChild(document.createTextNode(c.who));
+        if (c.path) sp.appendChild(el('span', 'small coord', 'talking in ' + c.path));
+        row.appendChild(sp);
+        if (c.path && bodyAt(c.path)) {
+          var goB = el('button', null, 'go'); goB.type = 'button';
+          goB.addEventListener('click', function () { var b = bodyAt(c.path); if (b) { closeMenus(); flyTo(b); } else say('they moved on'); });
+          row.appendChild(goB);
+        }
+        box.appendChild(row);
+      });
+      return;
+    }
     PEOPLE.forEach(function (pp) {
       if (!isContact(pp[0])) return;
       var at = contactAt(pp); if (!at || !isFinite(at.x)) return;
@@ -10275,7 +10315,11 @@
   function cpLoad(kind) {
     if (!LIVE_ON || !meNow() || document.hidden) return;
     if (kind === 'belts') mePost('/web/belts').then(function (r) { if (r && r.belts) cpBelts(r.belts); });
-    else if (kind === 'stations') mePost('/web/stations').then(function (r) { if (r && r.stations) cpStations(r.stations); });
+    else if (kind === 'stations') mePost('/web/stations').then(function (r) {
+      if (r && r.stations) cpStations(r.stations);
+      // the menu's list of contacts too
+      if (r && r.contacts) { liveContacts = r.contacts.filter(function (c) { return c && typeof c.who === 'string'; }); if (!$('settings').hidden) renderContacts(); }
+    });
     else if (kind === 'probes') mePost('/web/probes').then(function (r) { if (r && r.mine) cpProbes(r); });
     else if (kind === 'eclipse' && !CP.ecl && !eaten && !surf) mePost('/web/eclipse', { near: cpNear() }).then(cpEclipse);
   }
