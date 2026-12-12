@@ -3394,12 +3394,27 @@
     fetchCtl();
   }
 
-  // the lists, from the backend: for the open list, the person card, the channel's bar and where a message goes
-  function fetchCtl() {
+  // the lists, from the backend: for the open list, the person card, the channel's bar and where a message goes.
+  // one that doesn't come is asked for twice more, a little later each time, before the list says so (what came
+  // before stays usable)
+  function fetchCtl(tries) {
     if (!session) {
       return;
     }
+    const n = typeof tries === 'number' ? tries : 0;
     const mine = ++ctlLoading;
+    function again(trouble) {
+      if (n < 2) {
+        setTimeout(function () {
+          if (mine === ctlLoading) {
+            fetchCtl(n + 1);
+          }
+        }, n ? 4000 : 1500);
+        return;
+      }
+      drawArea(trouble);
+      ctlDrawn();
+    }
     post('/web/controls', {inbox: session.inbox, token: session.token}).then(function (r) {
       if (mine !== ctlLoading) {
         return;
@@ -3408,15 +3423,18 @@
         signedOut('You were signed out. Sign in again to carry on.');
         return;
       }
-      if (r.status === 200) {
-        ctl = r.data.controls;
-        ctlAt = Date.now();
+      if (r.status !== 200 || !r.data || !r.data.controls) {
+        again('That didn\'t load. Try again in a moment.');
+        return;
       }
-      drawArea(r.status === 200 ? '' : 'That didn\'t load. Try again in a moment.');
+      ctl = r.data.controls;
+      ctlAt = Date.now();
+      // some of it didn't come: the rest shows, and it says so
+      drawArea(ctl.missing && ctl.missing.length ? 'Some of this didn\'t load. Try again in a moment.' : '');
       ctlDrawn();
     }).catch(function () {
       if (mine === ctlLoading) {
-        drawArea('That didn\'t load. Check your connection and try again.');
+        again('That didn\'t load. Check your connection and try again.');
       }
     });
   }
@@ -3641,7 +3659,15 @@
       panel.appendChild(saidBox());
     }
     if (trouble) {
-      panel.appendChild(make('p', 'muted small', trouble));
+      const p = make('p', 'muted small', trouble + ' ');
+      const retry = make('button', 'btn s plain', 'Try again');
+      retry.type = 'button';
+      retry.addEventListener('click', function () {
+        drawArea();
+        fetchCtl();
+      });
+      p.appendChild(retry);
+      panel.appendChild(p);
     }
     if (!ctl) {
       if (!trouble) {
@@ -4795,22 +4821,38 @@
         .catch(function () {})
         .then(function () { ctlSend(go); });
     }
-    // the conversation so far, in one request (the socket brings the rest)
-    post('/web/history', {inbox: session.inbox, token: session.token, after: last}).then(function (r) {
-      if (r.status === 401) {
-        signedOut('You were signed out. Sign in again to carry on.');
-        return;
-      }
-      show(r.data.said);
-      useHints(r.data.hints);
+    // the conversation so far, in one request (the socket brings the rest). one that fails is asked for twice more,
+    // a little later each time; either way the page carries on with what it has
+    const mine = session;
+    function history(n) {
+      post('/web/history', {inbox: mine.inbox, token: mine.token, after: last}).then(function (r) {
+        if (session !== mine) {
+          return;
+        }
+        if (r.status === 401) {
+          signedOut('You were signed out. Sign in again to carry on.');
+          return;
+        }
+        if (r.status !== 200 && n < 2) {
+          setTimeout(function () { history(n + 1); }, n ? 4000 : 1500);
+          return;
+        }
+        if (r.status === 200) {
+          show(r.data.said || []);
+          if (r.data.hints) {
+            useHints(r.data.hints);
+          }
+        }
 
-      toBottom();
-      useInvite();
-      useAdd();
-      useShared();
-    }).catch(function () {
-      // the socket catches up when it connects
-    });
+        toBottom();
+        useInvite();
+        useAdd();
+        useShared();
+      }).catch(function () {
+        // the socket catches up when it connects
+      });
+    }
+    history(0);
   }
 
   // signed out (here, or the session ran out): the message box signs in again, saying why. elsewhere: it was another
