@@ -661,7 +661,7 @@
     ['observatory', 'space saturn stars moon sky telescope orbit night'], ['stacks', 'story book read ending chapter write old years history'],
     ['chess', 'game chess blitz knight opening play lost row'], ['track', 'ran run marathon race legs fast rest sport'],
     ['spire', 'happy proud love best fun joy bright'], ['arch', 'question why how what anyone next path road travel'],
-    ['stones', 'sad died lost alone tired sore ancient']
+    ['stones', 'sad died lost alone tired sore ancient'], ['dome', '']
   ];
   var GROWTH_V = null, BIOME_V = null, CREATURE_V = null;
   var CREATURES = [['bird', 'sky mountain travel fast space climb far'], ['jelly', 'water sea night calm quiet question rain'], ['blob', 'food home garden happy game music']];
@@ -1160,9 +1160,11 @@
           Object.keys(dots).forEach(function (k) { ROOM_DOTS[k] = dots[k]; });
           (r && r.names || []).forEach(function (n) { byAt[n.at] = n.who; });
           c.lines.forEach(function (l) { if (HELPER_KEYS.indexOf(l[0]) < 0 && byAt[l[3]]) l[0] = byAt[l[3]]; });
+          // (planets-steady) lines from anyone they blocked or muted, or the room removed: not shown on its land
+          var hide = r && r.hide || []; c.lines.forEach(function (l) { if (hide.indexOf(l[3]) >= 0) l.hid = 1; });
           c.people = []; c.lines.forEach(function (l) { if (c.people.indexOf(l[0]) < 0) c.people.push(l[0]); });
         }) : null;
-      }).catch(function () {}).then(function () { if (--left === 0 && then) then(); });
+      }).catch(function () {}).then(function () { LAND_V++; if (--left === 0 && then) then(); });
     });
   }
   function addChannels() {
@@ -7632,7 +7634,7 @@
   function plSearch(q) {
     var s = surf, box = $('results'), v = meaningOf(q), ql = q.toLowerCase().trim(), any = false;
     for (var i = 0; i < v.length; i++) if (v[i]) any = true;
-    s.glow = ql ? { score: function (ft) { var k = any ? cosV(v, ft.s.v) : 0; if (ft.s.text.toLowerCase().indexOf(ql) >= 0) k = Math.max(k, 0.9); return k > 0.35 ? k : 0; } } : null;
+    s.glow = ql ? { score: function (ft) { if (!ft.s.text) return 0; var k = any ? cosV(v, ft.s.v) : 0; if (ft.s.text.toLowerCase().indexOf(ql) >= 0) k = Math.max(k, 0.9); return k > 0.35 ? k : 0; } } : null;
     box.textContent = '';
     if (!ql) { box.hidden = true; return; }
     var hits = s.P.feats.map(function (ft) { return { ft: ft, k: s.glow.score(ft) }; }).filter(function (x) { return x.k > 0; }).sort(function (a, c) { return c.k - a.k; }).slice(0, 6);
@@ -8061,6 +8063,146 @@
   hold('thrust', 'fwd');
   hold('brake', 'rev');
 
+  // ---------- planets-steady: a planet's land is the same for everyone and only grows. each message leaves its mark
+  // (what it grows, how big, when, a helper's or a person's, no words), kept for good by doremi.chat (/sheer/land);
+  // where a mark stands comes from its own key and when it was said, never from what else is loaded, so a new line
+  // only adds and an old one scrolling out of the room leaves its mark where it was. the reading of meaning is the
+  // worker's too (src/land.ts): keep the two in step ----------
+  var LAND = {}, LAND_V = 0, THREAD_SPAN = 1800, LBL_IN = 170, LBL_OUT = 230;
+  function lh(s) { return hash(s) / 4294967296; }
+  // a line's key: a helper's by who and what (as /sheer/say's), a person's by when and what
+  function landKey(l) { return hash(HELPER_KEYS.indexOf(l[0]) >= 0 ? l[0] + '\n' + l[1] : (l[3] || 0) + '\n' + l[1]).toString(36); }
+  function landUnit(v) { var s = 0; v.forEach(function (x) { s += x * x; }); s = Math.sqrt(s) || 1; return v.map(function (x) { return x / s; }); }
+  function landMeaning(text) {
+    var v = [], words = String(text).toLowerCase().match(/[a-z][a-z'-]*|[?!]/g) || [];
+    for (var i = 0; i < IDEA_N; i++) v.push(0);
+    words.forEach(function (w) { var hit = IDEA_W[w]; if (!hit && w.length > 4) hit = IDEA_W[w.replace(/'s$|s$|es$|ed$|ing$/, '')]; if (hit) hit.forEach(function (j) { v[j] += 1; }); });
+    return landUnit(v);
+  }
+  function landHue(v) { var x = 0, y = 0; v.forEach(function (k, i) { var a = i / IDEA_N * 6.283; x += Math.cos(a) * k; y += Math.sin(a) * k; }); return ((Math.atan2(y, x) * 180 / Math.PI) + 360) % 360; }
+  var LAND_GV = null;
+  // [growth, hue, mood]: by the line and its directory's own words only
+  function landLook(path, text, key) {
+    if (!LAND_GV) LAND_GV = GROWTHS.map(function (g) { return landMeaning(g[1]); });
+    var t = String(text).toLowerCase(), mood = (SF_GOOD.test(t) ? 1 : 0) - (SF_SAD.test(t) ? 1 : 0);
+    var pv = landMeaning(path.replace(/[\/-]/g, ' ')), mv = landUnit(landMeaning(text).map(function (x, i) { return x + pv[i] * 0.12; })), gi = -1, gs = -2;
+    LAND_GV.forEach(function (g, i) { var s = 0; for (var j = 0; j < IDEA_N; j++) s += g[j] * mv[j]; if (s > gs) { gs = s; gi = i; } });
+    var hue = landHue(mv) * 0.6 + (mood > 0 ? 40 : mood < 0 ? 210 : landHue(pv)) * 0.4;
+    return [gs > 0.2 ? gi : [15, 12, 13][parseInt(key, 36) % 3], Math.round(hue) % 360, mood];
+  }
+  // a loaded line's mark, as the worker keeps it: [key, growth, size, seconds, who, hue, mood]
+  function landRecOf(path, l, at) {
+    var k = landKey(l), lk = landLook(path, l[1], k), hk = HELPER_KEYS.indexOf(l[0]) >= 0;
+    return [k, lk[0], Math.min(94, String(l[1]).length), Math.floor((l[3] || at || 0) / 1000), hk ? l[0] : 'p', lk[1], lk[2]];
+  }
+  function landFetch(b, then) {
+    var have = LAND[b.path];
+    if (!LIVE_ON || !b.path || have && Date.now() - have.at < 15000) { if (then) then(); return; }
+    LAND[b.path] = { at: Date.now(), chans: have ? have.chans : null };
+    fetch(LIVE_API + '/sheer/land?path=/' + b.path).then(function (r) { return r.json(); }).then(function (d) {
+      LAND[b.path] = { at: Date.now(), chans: d && d.chans || [] }; LAND_V++;
+    }).catch(function () {}).then(function () { if (then) then(); });
+  }
+  // a planet's continents, in the order they first had something said: each with its marks (the kept ones, and the
+  // lines loaded since), and its lines by key
+  function planetLand(b) {
+    var got = LAND[b.path], out = [], seen = {}, chans = b.chans || [];
+    if (b.landC && b.landC.v === LAND_V && b.landC.n === chans.length && b.landC.lines === chans.reduce(function (n, c) { return n + c.lines.length; }, 0)) return b.landC.out;
+    (got && got.chans || []).forEach(function (L) {
+      var p = livePath(L.p); if (!p || seen[p]) return; seen[p] = 1;
+      var c = chans.filter(function (x) { return x.path === p; })[0], kn = b.path.split('/').length, parts = p.split('/');
+      out.push({ p: p, c: c || { id: 'land:' + p, path: p, name: parts.length > kn ? parts.slice(kn).join(' · ') : 'here', open: 0, lines: [], people: [] }, open: !!(c && c.open), recs: L.recs.slice(), towns: L.towns || [] });
+    });
+    chans.filter(function (c) { return !seen[c.path] && !(out.length && !c.lines.length && !c.open); }).sort(function (a, c) { return a.path < c.path ? -1 : a.path > c.path ? 1 : 0; })
+      .forEach(function (c) { out.push({ p: c.path, c: c, open: !!c.open, recs: [], towns: [] }); });
+    out.forEach(function (L) {
+      var keys = {}, newest = -1;
+      L.recs.forEach(function (r) { keys[r[0]] = 1; newest = Math.max(newest, r[3]); });
+      L.byKey = {};
+      (L.c.lines || []).forEach(function (l) {
+        var k = landKey(l); L.byKey[k] = l;
+        if (keys[k]) return;
+        var r = landRecOf('/' + L.p, l, L.c.at);
+        // older than what's kept and not among it: merged into a town already
+        if (r[3] < newest) return;
+        keys[k] = 1; L.recs.push(r);
+      });
+      L.recs.sort(function (a, c) { return a[3] - c[3] || (a[0] < c[0] ? -1 : 1); });
+    });
+    b.landC = { v: LAND_V, n: chans.length, lines: chans.reduce(function (n, c) { return n + c.lines.length; }, 0), out: out };
+    return out;
+  }
+  // twelve places for continents, well apart, taken in this order; turned by the planet's own path
+  var LAND_SLOTS = null;
+  function contDir(path, j) {
+    if (!LAND_SLOTS) {
+      var pts = [];
+      for (var i = 0; i < 12; i++) { var y = 1 - 2 * (i + 0.5) / 12, r = Math.sqrt(1 - y * y), a = i * 2.39996; pts.push(vnorm(v3(Math.cos(a) * r, y * 0.8, Math.sin(a) * r))); }
+      pts.sort(function (a, c) { return Math.abs(a.y - 0.3) - Math.abs(c.y - 0.3); });
+      LAND_SLOTS = [pts.shift()];
+      while (pts.length) { pts.sort(function (a, c) { return near(a) - near(c); }); LAND_SLOTS.push(pts.shift()); }
+    }
+    function near(p) { var m = -2; LAND_SLOTS.forEach(function (q) { m = Math.max(m, vdot(p, q)); }); return m; }
+    var s = LAND_SLOTS[j % 12], yaw = lh('spin ' + path) * 6.283, c = Math.cos(yaw), sn = Math.sin(yaw), d = v3(s.x * c - s.z * sn, s.y, s.x * sn + s.z * c);
+    if (j >= 12) { var t3 = tangents(d), a2 = lh('more ' + path + ' ' + j) * 6.283; d = vadd(vadd(d, t3.e1, Math.cos(a2) * 0.3), t3.e2, Math.sin(a2) * 0.3); }
+    return vnorm(d);
+  }
+  // where a mark stands: its talk (the half hour it was said in) somewhere on the continent, or now and then out on an
+  // island of its own, and the mark round that by its own key
+  function landSpot(P, C, k, t) {
+    var bucket = Math.floor(t / THREAD_SPAN), th = hash(C.p + ' ' + bucket), t3 = tangents(C.d), isl = th % 5 === 0, ang, dd, reg = C.reg;
+    if (isl) { ang = ((th >>> 8) % 7) / 7 * 6.283 + lh('isl ' + C.p) * 6.283; dd = C.crad * 1.75; reg = landIsland(P, C, (th >>> 8) % 7, ang, dd); }
+    else { ang = lh('ta ' + C.p + ' ' + bucket) * 6.283; dd = C.crad * (0.1 + 0.45 * Math.sqrt(lh('td ' + C.p + ' ' + bucket))); }
+    var c = vnorm(vadd(vadd(C.d, t3.e1, Math.cos(ang) * dd), t3.e2, Math.sin(ang) * dd)), t4 = tangents(c), a2 = lh('a ' + k) * 6.283;
+    var d2 = isl ? 0.012 + 0.05 * Math.sqrt(lh('d ' + k)) : 0.015 + 0.075 * Math.sqrt(lh('d ' + k));
+    return { d: vnorm(vadd(vadd(c, t4.e1, Math.cos(a2) * d2), t4.e2, Math.sin(a2) * d2)), reg: reg };
+  }
+  // an island: one of seven fixed spots round its continent, the same size, so two talks out there share it
+  function landIsland(P, C, slot, ang, dd) {
+    var id = C.p + '#' + slot;
+    if (P.isl[id]) return P.isl[id];
+    var t3 = tangents(C.d), R = { d: vnorm(vadd(vadd(C.d, t3.e1, Math.cos(ang) * dd), t3.e2, Math.sin(ang) * dd)), rad: 0.22, ci: C.ci, isl: true };
+    R.cosC = Math.cos(Math.min(3, R.rad * 2.6));
+    P.regions.push(R); P.isl[id] = R; C.threads.push({ island: true }); P.islNew = R;
+    return R;
+  }
+  // a mark into what stands on the land: r a kept mark [key, growth, size, s, who, hue, mood], or a town of them
+  // [first's key, growth, how many, first's s, who most, hue, mean size]
+  function landFeat(P, C, r, town) {
+    var k = r[0], g = r[1], n = town ? r[2] : 1, kind = (GROWTHS[g] || GROWTHS[15])[0], line = C.byKey && C.byKey[k] || null, sp = landSpot(P, C, k, r[3]);
+    if (town) kind = kind === 'mountain' ? 'range' : kind === 'sea' ? 'sea' : 'town';
+    var sz = (50 + Math.min(150, (town ? r[6] : r[2]) * 1.6)) * 0.3 * (town ? 1 + Math.min(1.5, Math.sqrt(n) * 0.25) : 1), seen = line && !line.hid;
+    var s = { k: k, who: seen ? line[0] : r[4] !== 'p' ? r[4] : null, w: r[4], text: seen ? line[1] : '', hid: !!(line && line.hid), kind: kind, mood: town ? 0 : r[6], v: seen ? meaningOf(line[1]) : GROWTH_V[g] || GROWTH_V[15],
+      size: sz / 0.3, heard: 0, age: clamp((Date.now() / 1000 - r[3]) / (30 * 86400), 0, 1), ci: C.ci, t: r[3], n: n, hue: r[5] };
+    var f = { s: s, kind: kind === 'range' ? 'mountain' : kind, d: sp.d, reg: sp.reg, sz: sz, cool: C.cool, no: (hash('n ' + k) % 1000) / 37, H: 0, base: 0 };
+    if (f.kind === 'mountain') f.H = sz * 1.9; else if (f.kind === 'sea') f.H = 10 + sz * 0.25;
+    f.ar = (f.kind === 'mountain' ? sz * 2.4 : f.kind === 'sea' ? sz * 3.2 : sz * 1.3) / PL_R; f.cosR = Math.cos(f.ar);
+    var out = [f];
+    // a range: the main peak and two more beside it
+    if (kind === 'range') for (var i = 0; i < 2; i++) {
+      var t3 = tangents(f.d), a = lh('r' + i + ' ' + k) * 6.283, dq = f.ar * (0.45 + 0.3 * lh('rd' + i + ' ' + k));
+      var q = { s: s, part: true, kind: 'mountain', d: vnorm(vadd(vadd(f.d, t3.e1, Math.cos(a) * dq), t3.e2, Math.sin(a) * dq)), reg: f.reg, sz: sz * 0.7, cool: C.cool, no: f.no + i + 1, base: 0 };
+      q.H = q.sz * 1.9; q.ar = q.sz * 2.4 / PL_R; q.cosR = Math.cos(q.ar); out.push(q);
+    }
+    return out;
+  }
+  // the land under a mark before anything stands on it: its own continent's or island's only, so another one coming
+  // near never lifts or sinks it
+  function plBaseAt(P, d, R) {
+    var s = P.seed, n = fbm3(d.x * 2.3 + s, d.y * 2.3 - s * 0.7, d.z * 2.3 + s * 0.3, 5), n2 = fbm3(d.x * 9 + s, d.y * 9, d.z * 9 - s, 3), c = vdot(d, R.d), land = 0;
+    if (c >= R.cosC) { var a = Math.acos(Math.min(1, c)) / R.rad * (1 + 0.45 * n); land = Math.exp(-a * a * 2.2); }
+    return plBaseH(P, d, land, n, n2);
+  }
+  // what changes the land, in the order it's applied: mountains, then seas, then the ground each thing stands on,
+  // the newest first so the oldest always has the last word under itself
+  function plSortFeats(P) {
+    P.feats.sort(function (a, c) { return a.s.t - c.s.t || (a.s.k < c.s.k ? -1 : a.s.k > c.s.k ? 1 : (a.part ? 1 : 0) - (c.part ? 1 : 0)); });
+    P.mtn = P.feats.filter(function (f) { return f.kind === 'mountain'; });
+    P.seas = P.feats.filter(function (f) { return f.kind === 'sea'; });
+    P.flat = P.feats.filter(function (f) { return f.kind !== 'mountain' && f.kind !== 'sea'; }).reverse();
+  }
+  // ---------- end planets-steady (land) ----------
+
   // ---------- down on a channel's planet: dock with one and the view drops to low flight over its land. each message
   // grew something by what it's about (mountains, forests, seas, crystals, towers...), bigger the longer it is,
   // warm or cool by its mood. everyone in it has a creature shaped by what they write, roaming near what they said;
@@ -8084,34 +8226,22 @@
   }
   function sfMood(text) { var t = text.toLowerCase(); return (SF_GOOD.test(t) ? 1 : 0) - (SF_SAD.test(t) ? 1 : 0); }
   function sfWorld(b) {
-    var c = b.chan, r = seeded('land ' + c.id), mood = 0, shapes = [], people = {}, moons = 0, depth = [];
-    c.lines.forEach(function (l, i) {
-      var m = sfMood(l[1]); mood += m;
-      var a = i * 2.4 + r() * 0.6, rad = 160 + i * 95 + r() * 60;
-      var s = { i: i, who: l[0], text: l[1], kind: sfKind(l[1], i), mood: m, x: Math.cos(a) * rad, z: Math.sin(a) * rad,
-        size: 50 + Math.min(150, l[1].length * 1.6), hue: m > 0 ? 34 + r() * 20 : m < 0 ? 205 + r() * 25 : b.ph, seed: r(), heard: 0 };
-      shapes.push(s);
-      (people[l[0]] = people[l[0]] || { name: l[0], chars: 0, q: 0, nat: 0, last: s, mood: 0 });
-      var pp = people[l[0]]; pp.chars += l[1].length; pp.last = s; pp.mood += m;
-      if (/\?/.test(l[1])) pp.q++;
-      if (s.kind === 'forest' || s.kind === 'sea' || s.kind === 'mountain') pp.nat++;
-      depth[i] = l[2] >= 0 ? (depth[l[2]] || 0) + 1 : 0;
-      if (depth[i] === 2) moons++;
-    });
-    // things hatched from messages: a wisp from a question, a hopper from a joke, a lantern from a long one
-    var hatch = [];
-    shapes.forEach(function (s) {
-      var t = s.text.toLowerCase(), kind = /\?/.test(t) ? 'wisp' : /\b(haha|lol)\b|:\)/.test(t) ? 'hopper' : s.text.length > 48 ? 'lantern' : null;
-      if (kind) hatch.push({ kind: kind, home: s, ph: s.seed * 6.28 });
-    });
-    var crit = Object.keys(people).map(function (n) {
-      var p = people[n], h = hash('creature ' + n + c.id);
-      return { name: n, home: p.last, size: 9 + Math.min(16, p.chars / 14), hue: (h % 360), style: p.q ? 'jelly' : p.nat > 1 ? 'bird' : 'blob', ph: (h % 628) / 100, x: p.last.x, z: p.last.z };
+    // (planets-steady) the flat one too: each mark where its own key puts it, from the kept land; nobody roams it
+    var c = b.chan, mood = 0, shapes = [], moons = 0, conts = planetLand(b), L = conts.filter(function (x) { return x.p === c.path; })[0] || conts[0];
+    var FLAT = { orchard: 'forest', observatory: 'dome', circuit: 'tower', pipes: 'spire', stacks: 'tower', chess: 'spire', track: 'dome', stones: 'crystal', town: 'tower', range: 'mountain' };
+    c.lines.forEach(function (l) { mood += sfMood(l[1]); if (l[2] >= 0 && c.lines[l[2]] && c.lines[l[2]][2] >= 0) moons++; });
+    if (L) L.towns.map(function (r) { return [r, true]; }).concat(L.recs.map(function (r) { return [r, false]; })).forEach(function (x) {
+      var r = x[0], town = x[1], k = r[0], line = L.byKey[k], seen = line && !line.hid, bucket = Math.floor(r[3] / THREAD_SPAN);
+      var a = lh('ta ' + L.p + ' ' + bucket) * 6.283 + (lh('a ' + k) - 0.5) * 0.5, rad = 160 + Math.sqrt(lh('td ' + L.p + ' ' + bucket)) * 1300 + lh('d ' + k) * 90;
+      var kind = (GROWTHS[r[1]] || GROWTHS[15])[0];
+      if (town) kind = kind === 'mountain' ? 'range' : kind === 'sea' ? 'sea' : 'town';
+      shapes.push({ i: shapes.length, k: k, who: seen ? line[0] : r[4] !== 'p' ? r[4] : null, w: r[4], text: seen ? line[1] : '', hid: !!(line && line.hid), kind: FLAT[kind] || kind,
+        mood: town ? 0 : r[6], x: sfWrap(Math.cos(a) * rad), z: sfWrap(Math.sin(a) * rad), size: 50 + Math.min(150, (town ? r[6] : r[2]) * 1.6), hue: r[5], seed: lh('s ' + k), heard: 0, t: r[3], n: town ? r[2] : 1 });
     });
     var t = c.lines.map(function (l) { return l[1]; }).join(' ').toLowerCase();
     var weather = !c.open ? 'snow' : /\b(storm|thunder|angry)\b/.test(t) ? 'storm' : /\b(snow|winter|ice)\b/.test(t) ? 'snow' : mood < 0 || /\brain\b/.test(t) ? 'rain' : mood >= 3 ? 'aurora' : 'calm';
     var lively = c.open ? Math.min(1, (c.people.length * c.lines.length) / 24) : 0;
-    return { shapes: shapes, crit: crit, hatch: hatch, weather: weather, day: !!c.open && lively > 0.35, lively: lively, moons: moons, mood: mood };
+    return { shapes: shapes, crit: [], hatch: [], weather: weather, day: !!c.open && lively > 0.35, lively: lively, moons: moons, mood: mood };
   }
   function startSurface(b) {
     if (plReady()) { plStart(b); return; }
@@ -8169,24 +8299,37 @@
   }
   function plHeight(P, d) {
     if (P.hf) return P.hf(d);
-    var s = P.seed, B = P.bio;
+    if (!P.mtn) plSortFeats(P);
+    var s = P.seed;
     var n = fbm3(d.x * 2.3 + s, d.y * 2.3 - s * 0.7, d.z * 2.3 + s * 0.3, 5), n2 = fbm3(d.x * 9 + s, d.y * 9, d.z * 9 - s, 3);
-    var land = plLand(P, d, n);
-    var h = -24 + B.lift * land + n * B.amp * (0.3 + 0.7 * land) + n2 * B.rough;
+    var h = plBaseH(P, d, plLand(P, d, n), n, n2), i, f, c, k;
+    // (planets-steady) mountains, then seas, then the ground under each thing, the oldest last
+    for (i = 0; i < P.mtn.length; i++) {
+      f = P.mtn[i]; c = vdot(d, f.d); if (c < f.cosR) continue;
+      k = 1 - Math.acos(Math.min(1, c)) / f.ar; k = k * k * (3 - 2 * k);
+      h += f.H * Math.pow(k, 1.5) * (0.85 + 0.3 * Math.abs(fbm3(d.x * 14 + f.no, d.y * 14, d.z * 14, 3)));
+    }
+    for (i = 0; i < P.seas.length; i++) {
+      f = P.seas[i]; c = vdot(d, f.d); if (c < f.cosR) continue;
+      k = 1 - Math.acos(Math.min(1, c)) / f.ar; k = k * k * (3 - 2 * k);
+      h = h + (Math.min(h, -f.H) - h) * k;
+    }
+    for (i = 0; i < P.flat.length; i++) {
+      f = P.flat[i]; c = vdot(d, f.d); if (c < f.cosR) continue;
+      k = 1 - Math.acos(Math.min(1, c)) / f.ar; k = k * k * (3 - 2 * k);
+      h = h + (Math.max(f.base, 4) - h) * Math.min(1, k * 1.4);
+    }
+    return h;
+  }
+  // the land before anything stands on it: rolling by the world's kind, terraced, cratered
+  function plBaseH(P, d, land, n, n2) {
+    var B = P.bio, h = -24 + B.lift * land + n * B.amp * (0.3 + 0.7 * land) + n2 * B.rough;
     if (B.terrace > 0.05 && h > 0) h += (Math.round(h / 11) * 11 - h) * B.terrace;
     for (var j = 0; j < P.craters.length; j++) {
       var cr = P.craters[j], cc = vdot(d, cr.d);
       if (cc < cr.cos) continue;
       var x = Math.acos(Math.min(1, cc)) / cr.ar;
       h += cr.depth * (x < 1 ? x * x - 1 : 0.35 * Math.exp(-(x - 1) * (x - 1) * 12));
-    }
-    for (var i = 0; i < P.feats.length; i++) {
-      var f = P.feats[i], c = vdot(d, f.d);
-      if (c < f.cosR) continue;
-      var k = 1 - Math.acos(Math.min(1, c)) / f.ar; k = k * k * (3 - 2 * k);
-      if (f.kind === 'mountain') h += f.H * Math.pow(k, 1.5) * (0.85 + 0.3 * Math.abs(fbm3(d.x * 14 + i, d.y * 14, d.z * 14, 3)));
-      else if (f.kind === 'sea') h = h + (Math.min(h, -f.H) - h) * k;
-      else h = h + (Math.max(f.base, 4) - h) * Math.min(1, k * 1.4);
     }
     return h;
   }
@@ -8203,10 +8346,11 @@
   }
   // where each channel's continent sits on its world (the same from space as on the ground)
   function chanDirs(b) {
-    if (b.cdirs && b.cdirs.n === b.chans.length) return b.cdirs;
-    var nC = b.chans.length, off = seeded('planet ' + b.path)() * 6.283, out = [];
-    for (var ci = 0; ci < nC; ci++) { var y = nC === 1 ? 0.35 : 1 - 2 * (ci + 0.5) / nC, rad = Math.sqrt(1 - y * y), a = ci * 2.39996 + off; out.push(vnorm(v3(Math.cos(a) * rad, y * 0.8, Math.sin(a) * rad))); }
-    out.n = nC; return (b.cdirs = out);
+    // (planets-steady) each channel's continent where its place in the planet's land puts it, the same every time
+    var conts = planetLand(b), key = LAND_V + ':' + b.chans.map(function (c) { return c.path; }).join(',');
+    if (b.cdirs && b.cdirs.key === key) return b.cdirs;
+    var out = b.chans.map(function (c) { var j = 0; conts.forEach(function (L, i) { if (L.p === c.path) j = i; }); return contDir(b.path, j); });
+    out.key = key; return (b.cdirs = out);
   }
   // the channel whose continent faces a point: a world's name depends on the side you look at it from
   function facingChan(b, x, y, z) {
@@ -8215,120 +8359,110 @@
     ds.forEach(function (d, i) { var k = vdot(d, v); if (k > bd) { bd = k; best = i; } });
     return best;
   }
-  // built once per visit: the land (flat-shaded, a colour per face), what stands on it, who's about
+  // built once per visit: the land (flat-shaded, a colour per face) and what stands on it. (planets-steady) all of it
+  // from the planet's kept marks, each where its own key puts it: built again from another window of loaded lines, or
+  // by someone else, it's the same land. nobody roams it: the planet is the people's words, not creatures
   function plBuild(b) {
     plNoiseInit(); meaningsReady();
-    var r = seeded('planet ' + b.path), wv = worldMeaning(b), B = biomeOf(wv);
-    var P = { b: b, seed: (hash('seed ' + b.path) % 1000) / 37, feats: [], regions: [], craters: [], bio: B, v: wv, chans: [] };
-    // each channel a continent, spread round the globe; its threads its regions
-    var nC = b.chans.length, people = {}, allLines = 0, lively = 0, mood = 0, moonsN = 0, dirs = chanDirs(b); r();
-    b.chans.forEach(function (c, ci) {
-      var cd = dirs[ci], t3 = tangents(cd);
-      var cv = meaningOf(c.path.replace(/[\/-]/g, ' ') + ' ' + c.lines.map(function (l) { return l[1]; }).join(' '));
-      var C = { c: c, ci: ci, d: cd, v: cv, cool: !c.open, threads: [] };
-      P.chans.push(C);
-      // threads: a line that answers nothing starts one; answers join their thread
-      var tOf = [], depth = [];
-      c.lines.forEach(function (l, li) {
-        var t = l[2] >= 0 ? tOf[l[2]] : C.threads.length;
-        if (l[2] < 0) C.threads.push({ lines: [], v: null });
-        tOf[li] = t; C.threads[t].lines.push(li);
-        depth[li] = l[2] >= 0 ? (depth[l[2]] || 0) + 1 : 0;
-        if (depth[li] === 2) moonsN++;
-      });
-      var crad = 0.32 + 0.035 * Math.sqrt(c.lines.length);
-      C.threads.forEach(function (th, ti) {
-        th.v = meaningOf(th.lines.map(function (li) { return c.lines[li][1]; }).join(' '));
-        // close to the channel's topic: part of the continent. far off it: an island of its own
-        var near = cosV(th.v, cv), far = ti > 0 && near < 0.45, ang = ti * 2.4 + r() * 0.6, dist0 = ti === 0 ? 0 : far ? crad * 1.9 : crad * 0.55;
-        th.d = vnorm(vadd(vadd(cd, t3.e1, Math.cos(ang) * dist0), t3.e2, Math.sin(ang) * dist0));
-        th.island = far;
-        var tr = (far ? 0.6 : 1) * (crad * 0.55 + 0.03 * th.lines.length);
-        P.regions.push({ d: th.d, rad: tr, cosC: Math.cos(Math.min(3, tr * 2.6)), ci: ci });
-      });
-      // time, in layers: the channel's talk in a few stretches, oldest first, each its colour by what it was about
-      var nP = Math.min(4, c.lines.length), per = [];
-      for (var pi = 0; pi < nP; pi++) {
-        var from = Math.floor(pi * c.lines.length / nP), to = Math.floor((pi + 1) * c.lines.length / nP);
-        per.push(hueOfV(meaningOf(c.lines.slice(from, to).map(function (l) { return l[1]; }).join(' '))));
-      }
-      C.periods = per;
-      // what each message grows: the thing closest to it in meaning (a little of the channel's meaning too)
-      c.lines.forEach(function (l, li) {
-        var mv = mixV([meaningOf(l[1]), cv], [1, 0.12]), g2 = bestOf(GROWTH_V, mv), kind = g2.s > 0.2 ? GROWTHS[g2.i][0] : ['dome', 'spire', 'arch'][li % 3];
-        var th = C.threads[tOf[li]], t4 = tangents(th.d), an = li * 2.1 + r() * 0.8, dd = depth[li] * 0.075 + (li === th.lines[0] ? 0 : 0.05) + r() * 0.03;
-        var d = vnorm(vadd(vadd(th.d, t4.e1, Math.cos(an) * dd), t4.e2, Math.sin(an) * dd));
-        var m = sfMood(l[1]), sz = (50 + Math.min(150, l[1].length * 1.6)) * 0.3;
-        var s = { i: li, k: ci + ':' + li, who: l[0], text: l[1], kind: kind, mood: m, v: mv, size: sz / 0.3, seed: r(), heard: 0, age: 1 - li / Math.max(1, c.lines.length - 1), ci: ci,
-          hue: (hueOfV(mv) * 0.6 + (m > 0 ? 40 : m < 0 ? 210 : hueOfV(cv)) * 0.4) };
-        var f = { s: s, kind: kind, d: d, sz: sz, H: kind === 'mountain' ? sz * 1.9 : kind === 'sea' ? 10 + sz * 0.25 : 0, base: 0, cool: C.cool };
-        f.ar = (kind === 'mountain' ? sz * 2.4 : kind === 'sea' ? sz * 3.2 : sz * 1.3) / PL_R; f.cosR = Math.cos(f.ar);
-        P.feats.push(f);
-        mood += m;
-        var pp = people[l[0]] || (people[l[0]] = { name: l[0], vs: [], chars: 0, feats: [] });
-        pp.vs.push(mv); pp.chars += l[1].length; pp.feats.push(f);
-      });
-      allLines += c.lines.length;
-      if (c.open) lively += c.people.length * c.lines.length;
+    var wv = worldMeaning(b), pv = meaningOf(b.path.replace(/[\/-]/g, ' ')), anyV = false;
+    for (var q0 = 0; q0 < pv.length; q0++) if (pv[q0]) anyV = true;
+    // its kind of land by its path's words (or, with none we know, one picked by its path): never by what's said lately
+    var B = biomeOf(anyV ? pv : meaningOf(BIOMES[hash('biome ' + b.path) % BIOMES.length].text));
+    var P = { b: b, seed: (hash('seed ' + b.path) % 1000) / 37, feats: [], regions: [], craters: [], bio: B, v: wv, chans: [], isl: {}, grows: [], newDraw: true };
+    var conts = planetLand(b), mood = 0, moonsN = 0, lively = 0;
+    P.noLand = LIVE_ON && !(LAND[b.path] && LAND[b.path].chans);
+    conts.forEach(function (L, ci) {
+      var C = plCont(P, L, ci);
+      L.towns.forEach(function (tw) { landFeat(P, C, tw, true).forEach(function (f) { P.feats.push(f); }); });
+      L.recs.forEach(function (r) { landFeat(P, C, r, false).forEach(function (f) { P.feats.push(f); }); });
+      var c = L.c;
+      c.lines.forEach(function (l, li) { mood += sfMood(l[1]); if (l[2] >= 0 && c.lines[l[2]] && c.lines[l[2]][2] >= 0) moonsN++; });
+      if (c.open) lively += (c.people || []).length * c.lines.length;
     });
     // craters, for the moon-like
-    if (B.crater > 0.25) for (var q = 0; q < 26; q++) { var cd2 = vnorm(v3(r() - 0.5, r() - 0.5, r() - 0.5)), ar = (0.03 + r() * 0.09) * B.crater; P.craters.push({ d: cd2, ar: ar, cos: Math.cos(ar * 1.6), depth: 6 + ar * 160 }); }
-    // the plateau each thing stands on: the land's own height there, before it's levelled
-    var keep = P.feats; P.feats = [];
-    keep.forEach(function (f) { f.base = plHeight(P, f.d); });
-    P.feats = keep;
-    // who's about: each person's creature, by the meaning of all they wrote; it wanders between the things of theirs
-    // and the things closest to what they care about
-    var crit = Object.keys(people).map(function (n) {
-      var p = people[n], v = mixV(p.vs), st = bestOf(CREATURE_V, v);
-      var near = P.feats.slice().sort(function (a, c) { return cosV(c.s.v, v) - cosV(a.s.v, v); });
-      var pc = personColour(n);
-      return { name: whoName(n), helper: !!pc.helper, size: 9 + Math.min(16, p.chars / 14), hue: pc.hue, css: pc.css, style: CREATURES[st.i][0], ph: (hash('creature ' + n + b.path) % 628) / 100, homeF: p.feats[p.feats.length - 1], awayF: near[0] === p.feats[p.feats.length - 1] ? near[1] || near[0] : near[0] };
-    });
-    var hatch = [];
-    P.feats.forEach(function (f) {
-      var t = f.s.text.toLowerCase(), kind = /\?/.test(t) ? 'wisp' : /\b(haha|lol)\b|:\)/.test(t) ? 'hopper' : f.s.text.length > 48 ? 'lantern' : null;
-      if (kind) hatch.push({ kind: kind, homeF: f, home: f.s, ph: f.s.seed * 6.28 });
-    });
-    var anyOpen = b.chans.some(function (c) { return c.open; }), txt = b.chans.map(function (c) { return c.lines.map(function (l) { return l[1]; }).join(' '); }).join(' ').toLowerCase();
+    var rc = seeded('craters ' + b.path);
+    if (B.crater > 0.25) for (var q = 0; q < 26; q++) { var cd2 = vnorm(v3(rc() - 0.5, rc() - 0.5, rc() - 0.5)), ar = (0.03 + rc() * 0.09) * B.crater; P.craters.push({ d: cd2, ar: ar, cos: Math.cos(ar * 1.6), depth: 6 + ar * 160 }); }
+    // the plateau each thing stands on: its own land there, before anything's levelled
+    P.feats.forEach(function (f) { f.base = plBaseAt(P, f.d, f.reg); });
+    plSortFeats(P);
+    var anyOpen = conts.some(function (L) { return L.open; }), txt = conts.map(function (L) { return L.c.lines.map(function (l) { return l[1]; }).join(' '); }).join(' ').toLowerCase();
     var weather = B.frozen > 0.5 || !anyOpen ? 'snow' : /\b(storm|thunder|angry)\b/.test(txt) ? 'storm' : B.cover > 0.5 || mood < 0 ? 'rain' : mood >= 3 ? 'aurora' : 'calm';
     var live = anyOpen ? Math.min(1, lively / 30) : 0;
-    P.w = { crit: crit, hatch: hatch, weather: weather, day: anyOpen && live > 0.3 && B.id !== 'neon', lively: live, moons: Math.min(4, moonsN + Math.round(B.moons || 0)), mood: mood };
+    P.w = { crit: [], hatch: [], weather: weather, day: anyOpen && live > 0.3 && B.id !== 'neon', lively: live, moons: Math.min(4, moonsN + Math.round(B.moons || 0)), mood: mood };
     // the land, a colour per face: by height (sand, its own ground, rock, snow), layered rock on the steep sides (old
     // talk at the bottom, new on top), a frozen continent where a channel closed, glowing lines where it's a city or code
-    var ico = icosphere(5), hs = [], who = [];
-    ico.v.forEach(function (d, i) { hs[i] = plHeight(P, d); plLand(P, d, 0); who[i] = P.lastWho; });
+    var ico = PL_ICO || (PL_ICO = icosphere(5));
+    P.ico = ico; P.hs = new Float32Array(ico.v.length); P.who = new Int16Array(ico.v.length);
+    ico.v.forEach(function (d, i) { P.hs[i] = plHeight(P, d); plLand(P, d, 0); P.who[i] = P.lastWho; });
+    P.landN = ico.f.length * 3;
     var data = [];
+    P.data = null;
+    var fd = new Float32Array(30);
+    for (var fi = 0; fi < ico.f.length; fi++) { plFace(P, fi, fd, 0); for (var z = 0; z < 30; z++) data.push(fd[z]); }
+    plEmit(P, P.feats, data);
+    P.n = data.length / 10; P.data = new Float32Array(data);
+    P.buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, P.buf); gl.bufferData(gl.ARRAY_BUFFER, P.data, gl.STATIC_DRAW);
+    P.landV = LAND_V;
+    plBall();
+    var sh2 = starHue(b.parent); P.sunC = hslRgb(sh2, 35, 88);
+    // its sun is where its star really is, so day and night match the sky
+    var st0 = b.star && b.star !== b ? b.star : b.parent, sd0 = st0 ? v3(st0.x - b.x, st0.y - b.y, st0.z - b.z) : null;
+    P.sun = sd0 && vlen(sd0) > 1 ? vnorm(sd0) : vnorm(v3(0.8, 0.35, 0.5));
+    P.sunB = st0 || null;
+    P.cover = Math.min(0.6, B.cover + (P.w.weather === 'storm' ? 0.15 : 0));
+    var rm = seeded('moons ' + b.path);
+    P.moons = []; for (var m = 0; m < P.w.moons; m++) P.moons.push({ r: PL_R * (2.1 + m * 0.7), s: 26 - m * 5, a: rm() * 6.283, tilt: (rm() - 0.5) * 0.6, sp: 0.02 + rm() * 0.02 });
+    // the sky's constellations: the worlds closest in meaning, shining in their real direction from here
+    P.rel = bodies.filter(function (o) { return o.chans && o !== b; }).map(function (o) { return { b: o, s: cosV(worldMeaning(o), wv) }; })
+      .sort(function (a, c) { return c.s - a.s; }).slice(0, 4).map(function (x) { return { b: x.b, s: x.s, dir: vnorm(v3(x.b.x - b.x, x.b.y - b.y, x.b.z - b.z)) }; });
+    return P;
+  }
+  var PL_ICO = null;
+  // a continent: where it is (by the order channels there first spoke), its land, its rock's layers
+  function plCont(P, L, ci) {
+    var cd = contDir(P.b.path, ci), crad = 0.42 + 0.08 * lh('crad ' + L.p);
+    var C = { c: L.c, ci: ci, p: L.p, d: cd, crad: crad, cool: !L.open, threads: [], byKey: L.byKey };
+    C.reg = { d: cd, rad: crad * 1.7, cosC: Math.cos(Math.min(3, crad * 1.7 * 2.6)), ci: ci };
+    P.regions.push(C.reg); P.chans.push(C);
+    // its rock in layers: the hue of its first mark, its 9th, 33rd and 129th (oldest lowest), so they never change
+    var all = L.towns.concat(L.recs), per = [];
+    [0, 8, 32, 128].forEach(function (i) { if (all[i]) per.push(all[i][5]); });
+    C.periods = per.length ? per : [hueOfV(meaningOf(L.p.replace(/[\/-]/g, ' ')))];
+    return C;
+  }
+  // one face of the land: its corners at their heights, its colour (each face's own little difference, by its number)
+  function plFace(P, fi, out, at) {
+    var ico = P.ico, f = ico.f[fi], hs = P.hs, B = P.bio, pal = B.pal;
+    var p0 = vscale(ico.v[f[0]], PL_R + hs[f[0]]), p1 = vscale(ico.v[f[1]], PL_R + hs[f[1]]), p2 = vscale(ico.v[f[2]], PL_R + hs[f[2]]);
+    var h = (hs[f[0]] + hs[f[1]] + hs[f[2]]) / 3, v0 = ico.v[f[0]], n = fbm3(v0.x * 30, v0.y * 30, v0.z * 30, 2) + 0.5;
+    var nn = vnorm(vcross(vadd(p1, p0, -1), vadd(p2, p0, -1))), up = vnorm(vadd(vadd(p0, p1), p2)), steep = 1 - Math.abs(vdot(nn, up));
+    if (vdot(nn, up) < 0) nn = vscale(nn, -1);
+    var C = P.chans[P.who[f[0]]], col, e = 0, rn = hashRand(fi, 7, 13);
+    function lerp3(a, c, k) { return [a[0] + (c[0] - a[0]) * k, a[1] + (c[1] - a[1]) * k, a[2] + (c[2] - a[2]) * k]; }
+    if (h < PL_SEA + 2.5) col = lerp3(pal[0], pal[1], 0.15 * n);
+    else if (h > B.snow) col = pal[4];
+    else col = lerp3(lerp3(pal[1], pal[2], n), pal[3], clamp((h - 30) / 50, 0, 1));
+    // the rock's layers: a band per stretch of the channel's talk, oldest lowest
+    if (C && steep > 0.32 && h > 4) {
+      var nb = C.periods.length, band = clamp(Math.floor((h - 4) / 9), 0, 40), pk = Math.min(nb - 1, Math.floor(band * nb / 6));
+      col = lerp3(col, hslRgb(C.periods[pk], 32, 40 + (band % 2) * 8), 0.75);
+    }
+    if (C && C.cool) col = lerp3(col, h < PL_SEA + 2.5 ? [0.82, 0.88, 0.95] : [0.88, 0.92, 0.97], 0.75);
+    var g0 = rn(), g1 = rn();
+    if (B.glow > 0.005 && B.glowC && h > 2 && steep < 0.2 && g0 < B.glow) { col = B.glowC; e = 0.55; }
+    var k = 0.9 + g1 * 0.2;
+    [p0, p1, p2].forEach(function (p, j) { out.set([p.x, p.y, p.z, nn.x, nn.y, nn.z, col[0] * k, col[1] * k, col[2] * k, e], at + j * 10); });
+  }
+  // what stands on the land: each mark's thing, into data (the land's own list of numbers)
+  function plEmit(P, feats, data) {
+    var b = P.b, ctr = v3(0, 0, 0);
     function put(p, nn, col, e) { data.push(p.x, p.y, p.z, nn.x, nn.y, nn.z, col[0], col[1], col[2], e || 0); }
-    var ctr = v3(0, 0, 0);
     function tri(a, b2, c2, col, e) {
       var nn = vnorm(vcross(vadd(b2, a, -1), vadd(c2, a, -1)));
       if (vdot(nn, vadd(vscale(vadd(vadd(a, b2), c2), 1 / 3), ctr, -1)) < 0) nn = vscale(nn, -1);
       put(a, nn, col, e); put(b2, nn, col, e); put(c2, nn, col, e);
     }
-    function lerp3(a, c, k) { return [a[0] + (c[0] - a[0]) * k, a[1] + (c[1] - a[1]) * k, a[2] + (c[2] - a[2]) * k]; }
     function shade(c, k) { return [c[0] * k, c[1] * k, c[2] * k]; }
-    var pal = B.pal, rr2 = seeded('faces ' + b.path);
-    ico.f.forEach(function (f) {
-      var p = f.map(function (k) { return vscale(ico.v[k], PL_R + hs[k]); });
-      var h = (hs[f[0]] + hs[f[1]] + hs[f[2]]) / 3, v0 = ico.v[f[0]], n = fbm3(v0.x * 30, v0.y * 30, v0.z * 30, 2) + 0.5;
-      var nn = vnorm(vcross(vadd(p[1], p[0], -1), vadd(p[2], p[0], -1))), up = vnorm(vadd(vadd(p[0], p[1]), p[2])), steep = 1 - Math.abs(vdot(nn, up));
-      var ci = who[f[0]], C = P.chans[ci], col, e = 0;
-      if (h < PL_SEA + 2.5) col = lerp3(pal[0], pal[1], 0.15 * n);
-      else if (h > B.snow) col = pal[4];
-      else col = lerp3(lerp3(pal[1], pal[2], n), pal[3], clamp((h - 30) / 50, 0, 1));
-      // the rock's layers: a band per stretch of the channel's talk, oldest lowest
-      if (C && steep > 0.32 && h > 4) {
-        var nb = C.periods.length, band = clamp(Math.floor((h - 4) / 9), 0, 40), pk = Math.min(nb - 1, Math.floor(band * nb / 6));
-        col = lerp3(col, hslRgb(C.periods[pk], 32, 40 + (band % 2) * 8), 0.75);
-      }
-      if (C && C.cool) col = lerp3(col, h < PL_SEA + 2.5 ? [0.82, 0.88, 0.95] : [0.88, 0.92, 0.97], 0.75);
-      if (B.glow > 0.005 && B.glowC && h > 2 && steep < 0.2 && rr2() < B.glow) { col = B.glowC; e = 0.55; }
-      col = shade(col, 0.9 + rr2() * 0.2);
-      ctr = v3(0, 0, 0);
-      tri(p[0], p[1], p[2], col, e);
-    });
-    // what stands on the land
     function frameAt(d, lift) { var t3 = tangents(d), hh = plHeight(P, d); t3.o = vscale(d, PL_R + Math.max(hh, PL_SEA) + (lift || 0)); return t3; }
     function L(fr, x, y, z) { return vadd(vadd(vadd(fr.o, fr.e1, x), fr.u, y), fr.e2, z); }
     function hsl3(h, s, l) { return hslRgb(((h % 360) + 360) % 360, s, l); }
@@ -8376,10 +8510,10 @@
       fs.forEach(function (f) { tri(pts[f[0]], pts[f[1]], pts[f[2]], col, e); });
     }
     function sub(fr, x, z, lift) { var d = vnorm(vadd(vadd(fr.o, fr.e1, x), fr.e2, z)); var f2 = frameAt(d, lift); f2.e1 = vnorm(vadd(fr.e1, f2.u, -vdot(fr.e1, f2.u))); f2.e2 = vcross(f2.u, f2.e1); return f2; }
-    P.feats.forEach(function (f, i) {
+    feats.forEach(function (f, i) {
       var s = f.s, sz = f.sz, rr = seeded('prop ' + b.path + s.k), cool = f.cool, hue = cool ? 205 : s.hue, sat = cool ? 12 : 55;
-      // older talk has sunk a little into the ground and faded
-      var fr = frameAt(f.d, -sz * 0.12 * s.age), fade = cool ? 0.85 : 1 - 0.25 * s.age;
+      // older talk has faded a little (and sits a little into the ground, the same however old)
+      var fr = frameAt(f.d, -sz * 0.06), fade = cool ? 0.85 : 1 - 0.25 * s.age;
       function hc(h, sa, l) { return shade(hsl3(h, sa * fade, l), cool ? 1 : 0.92 + 0.08 * (1 - s.age)); }
       f.top = sz;
       if (f.kind === 'forest' || f.kind === 'orchard') {
@@ -8514,24 +8648,17 @@
         }
         ball(fr, 0, sz * 0.15, 0, sz * 0.06, hsl3(210, 60, 75), 0.8);
         f.top = sz * 0.8;
+      } else if (f.kind === 'town') {
+        // (planets-steady) the oldest talk, merged: a town, a house for every few messages, some windows lit
+        for (var hq = 0, nh = Math.min(16, 3 + Math.round(s.n / 2)); hq < nh; hq++) {
+          var ha = rr() * 6.283, hd = Math.sqrt(rr()) * sz * 0.9, hw = sz * (0.1 + rr() * 0.08), hh2 = sz * (0.12 + rr() * 0.35);
+          box(fr, Math.cos(ha) * hd, -1, Math.sin(ha) * hd, hw, hh2, hw * (0.8 + rr() * 0.5), rr() * 1.57, hc(hue + (rr() - 0.5) * 30, sat * 0.5, 45 + rr() * 15), rr() < 0.3 ? 0.4 : 0);
+        }
+        f.top = sz * 0.6;
       } else if (f.kind === 'mountain') f.top = 8;
       else if (f.kind === 'sea') f.top = 4;
       f.pos = vscale(f.d, PL_R + Math.max(plHeight(P, f.d), PL_SEA) + f.top);
     });
-    P.landN = 0; P.n = data.length / 10;
-    P.buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, P.buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
-    plBall();
-    var sh2 = starHue(b.parent); P.sunC = hslRgb(sh2, 35, 88);
-    // its sun is where its star really is, so day and night match the sky
-    var st0 = b.star && b.star !== b ? b.star : b.parent, sd0 = st0 ? v3(st0.x - b.x, st0.y - b.y, st0.z - b.z) : null;
-    P.sun = sd0 && vlen(sd0) > 1 ? vnorm(sd0) : vnorm(v3(0.8, 0.35, 0.5));
-    P.sunB = st0 || null;
-    P.cover = Math.min(0.6, B.cover + (P.w.weather === 'storm' ? 0.15 : 0));
-    P.moons = []; for (var m = 0; m < P.w.moons; m++) P.moons.push({ r: PL_R * (2.1 + m * 0.7), s: 26 - m * 5, a: r() * 6.283, tilt: (r() - 0.5) * 0.6, sp: 0.02 + r() * 0.02 });
-    // the sky's constellations: the worlds closest in meaning, shining in their real direction from here
-    P.rel = bodies.filter(function (o) { return o.chans && o !== b; }).map(function (o) { return { b: o, s: cosV(worldMeaning(o), wv) }; })
-      .sort(function (a, c) { return c.s - a.s; }).slice(0, 4).map(function (x) { return { b: x.b, s: x.s, dir: vnorm(v3(x.b.x - b.x, x.b.y - b.y, x.b.z - b.z)) }; });
-    return P;
   }
   var PL_BALL = null, plProg = null, plSky = null, plFailed = false;
   var PL_SCATTER = [
@@ -8571,7 +8698,7 @@
   var PL_FS = [
     'precision highp float;',
     'varying vec3 vW, vN, vC, vIns, vTr; varying float vE;',
-    'uniform vec3 uCam, uSun, uSunC, uAirT, uSeaC; uniform float uMode, uT, uCover, uCool, uStorm, uDis; uniform vec4 uHole;',
+    'uniform vec3 uCam, uSun, uSunC, uAirT, uSeaC; uniform float uMode, uT, uCover, uCool, uStorm, uDis; uniform vec4 uHole, uEdge;',
     PL_NOISE,
     'void main(){',
     '  vec3 N = normalize(vN), up = normalize(vW), V = normalize(uCam - vW), col; float a = 1.0;',
@@ -8579,7 +8706,11 @@
     '  if (uMode < 0.5) {',
     '    if (uHole.w > 0.0 && dot(up, uHole.xyz) > uHole.w) discard;',
     // new ground near you comes in as a dissolve, a few more of its pixels each frame, not all at once
-    '    if (uDis < 0.999 && fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453) > uDis) discard;',
+    '    float rn = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453);',
+    // (planets-steady) below -1: going, the pixels the one coming in doesn't take yet. and near ground's things thin
+    // out toward its edge, so none appears or goes all at once as it moves along with you
+    '    if (uDis < -0.5 ? rn < -uDis - 1.0 : (uDis < 0.999 && rn > uDis)) discard;',
+    '    if (uEdge.w > 0.0 && rn > 1.0 - smoothstep(0.78, 0.97, acos(clamp(dot(up, uEdge.xyz), -1.0, 1.0)) * uEdge.w)) discard;',
     '    float dif = max(dot(N, uSun), 0.0), hemi = 0.7 + 0.3 * dot(N, up);',
     '    vec3 fill = mix(vec3(0.24, 0.26, 0.34), skyA * 0.55 + vec3(0.14, 0.14, 0.15), day) * hemi;',
     '    col = vC * (fill + uSunC * dif * 1.1 * smoothstep(-0.05, 0.12, dot(up, uSun))) + vC * vE * (1.6 - day * 1.1);',
@@ -8715,6 +8846,8 @@
   }
   var BIOME_WORDS = { ice: 'an ice world', alpine: 'mountains', jungle: 'jungle', ocean: 'islands', desert: 'desert', neon: 'a neon city', meadow: 'golden fields', circuit: 'circuit plateaus', moon: 'craters', canyon: 'canyons', plains: 'plains' };
   function plStart(b) {
+    // (planets-steady) the kept land, if it isn't here yet: it comes in while you glide down
+    landFetch(b);
     var P = plBuild(b);
     // arrive over the day side if it's lively, the night side if not, the line between them in sight
     var side = P.w.day ? 1 : -1, t3 = tangents(P.sun), d = vnorm(vadd(vscale(P.sun, side * 0.75), t3.e1, 0.66));
@@ -8776,6 +8909,7 @@
   }
   function plEnd() {
     if (surf && surf.P && surf.P.buf && gl) gl.deleteBuffer(surf.P.buf);
+    if (surf && surf.P) plGrowFree(surf.P);
     if (surf && gl) { patchFree(surf); if (surf.P && surf.P.lmGL) { glFree(surf.P.lmGL); surf.P.lmGL = undefined; } }
   }
   function plBall() {
@@ -9663,7 +9797,7 @@
     }
     if (!s.pjob && !s.patchIn) {
       var want = vnorm(vadd(vscale(up, PL_R), s.h, 130 * 0.3));
-      if (!s.patch || Math.acos(clamp(vdot(want, s.patch.c), -1, 1)) * PL_R > 130 * 0.3) patchStart(s);
+      if (!s.patch || s.patchStale || Math.acos(clamp(vdot(want, s.patch.c), -1, 1)) * PL_R > 130 * 0.3) { s.patchStale = false; patchStart(s); }
     }
     if (s.pjob) { patchWork(s, performance.now() + (s.patch ? 5 : 40)); if (s.pjob.phase === 'done') patchSwap(s); }
   }
@@ -9715,7 +9849,14 @@
       if (U.uDis) gl.uniform1f(U.uDis, pt.k == null ? 1 : pt.k);
       gl.bindBuffer(gl.ARRAY_BUFFER, pt.gnd.buf); plAttrib(plProg); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, pt.gnd.ibuf);
       gl.drawElements(gl.TRIANGLES, pt.gnd.n, gl.UNSIGNED_SHORT, 0);
-      if (pt.things) { gl.bindBuffer(gl.ARRAY_BUFFER, pt.things.buf); plAttrib(plProg); gl.drawArrays(gl.TRIANGLES, 0, pt.things.n); }
+      if (pt.things) {
+        // (planets-steady) the old ground's things go pixel for pixel as the new one's come, so the same tree in both
+        // never blinks, and each thins out toward its ground's edge
+        if (U.uDis) gl.uniform1f(U.uDis, pt === s.patch && s.patchIn ? -1 - s.patchIn.k : pt.k == null ? 1 : pt.k);
+        if (U.uEdge) gl.uniform4f(U.uEdge, pt.c.x, pt.c.y, pt.c.z, PL_R / pt.R);
+        gl.bindBuffer(gl.ARRAY_BUFFER, pt.things.buf); plAttrib(plProg); gl.drawArrays(gl.TRIANGLES, 0, pt.things.n);
+        if (U.uEdge) gl.uniform4f(U.uEdge, 0, 0, 0, 0);
+      }
     });
     if (U.uDis) gl.uniform1f(U.uDis, 1);
     if (s.patch) {
@@ -10220,6 +10361,101 @@
     s.flash = Math.max(0, s.flash - dt * 3);
     P.moons.forEach(function (m) { m.a += dt * m.sp; });
   }
+  // ---------- planets-steady: new marks while you're there. each rises in its own spot (the land under it eases up or
+  // down, the thing grows from the ground; reduced motion: it's just there); nothing else moves. merging old marks into
+  // towns waits for the next visit ----------
+  function linesOf(b) { return (b.chans || []).reduce(function (n, c) { return n + c.lines.length; }, 0); }
+  function plAddNew(s) {
+    var P = s.P, b = s.b, n = linesOf(b), now = performance.now();
+    // looked at again now and then while you're there
+    if (now - (s.landAt || 0) > 20000) { s.landAt = now; landFetch(b); if (LIVE_ON) loadRooms((b.chans || []).concat(b.talks || [])); }
+    if (P.landV === LAND_V && P.linesN === n) return;
+    var first = P.noLand && LAND[b.path] && LAND[b.path].chans;
+    P.landV = LAND_V; P.linesN = n;
+    // the kept land came while still coming in from orbit: built again, nobody near enough to see it change
+    if (first && s.t < 4) { plRebuild(s); return; }
+    if (first) P.noLand = false;
+    var conts = planetLand(b), have = {}, add = [], r0 = P.regions.length;
+    P.feats.forEach(function (f) { have[f.s.k] = 1; });
+    conts.forEach(function (L) {
+      var C = P.chans.filter(function (x) { return x.p === L.p; })[0] || plCont(P, L, P.chans.length);
+      C.byKey = L.byKey;
+      if (first) L.towns.forEach(function (tw) { if (!have[tw[0]]) { have[tw[0]] = 1; add = add.concat(landFeat(P, C, tw, true)); } });
+      L.recs.forEach(function (r) { if (!have[r[0]]) { have[r[0]] = 1; add = add.concat(landFeat(P, C, r, false)); } });
+    });
+    // lines loaded since: names and words for the marks already there
+    P.feats.forEach(function (f) {
+      var C = P.chans[f.s.ci], l = C && C.byKey && C.byKey[f.s.k];
+      if (!l) return;
+      f.s.hid = !!l.hid; f.s.text = l.hid ? '' : l[1]; f.s.who = l.hid ? (f.s.w !== 'p' ? f.s.w : null) : l[0];
+      if (!l.hid) f.s.v = meaningOf(l[1]);
+    });
+    if (!add.length) return;
+    add.forEach(function (f) { f.base = plBaseAt(P, f.d, f.reg); P.feats.push(f); });
+    plSortFeats(P);
+    var regs = P.regions.slice(r0);
+    add.filter(function (f) { return !f.part; }).forEach(function (f, i) { plGrowStart(s, f, i ? [] : regs); });
+  }
+  function plRebuild(s) {
+    var P0 = s.P;
+    if (P0.buf && gl) gl.deleteBuffer(P0.buf);
+    plGrowFree(P0); patchFree(s);
+    s.P = plBuild(s.b); s.w = s.P.w; s.P.linesN = linesOf(s.b);
+  }
+  function plGrowStart(s, f, regs) {
+    var P = s.P, ico = P.ico, parts = P.feats.filter(function (q) { return q.s === f.s; }), vs = [], old = [], nw = [], fs = {};
+    var cosA = parts.map(function (q) { return Math.cos(Math.min(3, q.ar * 1.15 + 0.02)); });
+    if (!P.vf) { P.vf = ico.v.map(function () { return []; }); ico.f.forEach(function (fc, fi) { P.vf[fc[0]].push(fi); P.vf[fc[1]].push(fi); P.vf[fc[2]].push(fi); }); }
+    for (var i = 0; i < ico.v.length; i++) {
+      var d = ico.v[i], hit = false;
+      for (var j = 0; j < parts.length && !hit; j++) if (vdot(d, parts[j].d) > cosA[j]) hit = true;
+      for (var k = 0; k < regs.length && !hit; k++) if (vdot(d, regs[k].d) > regs[k].cosC) hit = true;
+      if (!hit) continue;
+      vs.push(i); old.push(P.hs[i]); nw.push(plHeight(P, d));
+      if (regs.length) { plLand(P, d, 0); P.who[i] = P.lastWho; }
+      P.vf[i].forEach(function (fi) { fs[fi] = 1; });
+    }
+    // the thing itself, made where it stands, then drawn growing from the ground
+    var T = []; plEmit(P, parts, T);
+    var o = vscale(f.d, PL_R + Math.max(plHeight(P, f.d), PL_SEA)), gw = { f: f, o: o, n: T.length / 10, buf: null, k: RM ? 1 : 0, e: RM ? 1 : 0, vs: vs, old: old, nw: nw,
+      faces: Object.keys(fs).map(Number).sort(function (a, c) { return a - c; }) };
+    if (gw.n) {
+      for (var q = 0; q < T.length; q += 10) { T[q] -= o.x; T[q + 1] -= o.y; T[q + 2] -= o.z; }
+      gw.buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, gw.buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(T), gl.STATIC_DRAW);
+    }
+    P.grows.push(gw);
+    // the near ground's detail there is made again
+    if (s.patch && vdot(f.d, s.patch.c) > Math.cos((s.patch.R + f.sz * 3) / PL_R)) s.patchStale = true;
+  }
+  function plGrowStep(s, dt) {
+    var P = s.P, lo = 1e9, hi = -1;
+    P.grows.forEach(function (gw) {
+      if (gw.done) return;
+      gw.k = RM ? 1 : Math.min(1, gw.k + dt / 1.6); gw.e = gw.k * gw.k * (3 - 2 * gw.k);
+      for (var i = 0; i < gw.vs.length; i++) P.hs[gw.vs[i]] = gw.old[i] + (gw.nw[i] - gw.old[i]) * gw.e;
+      gw.faces.forEach(function (fi) { plFace(P, fi, P.data, fi * 30); if (fi < lo) lo = fi; if (fi > hi) hi = fi; });
+      if (gw.k >= 1) gw.done = true;
+    });
+    if (hi >= lo) { gl.bindBuffer(gl.ARRAY_BUFFER, P.buf); gl.bufferSubData(gl.ARRAY_BUFFER, lo * 120, P.data.subarray(lo * 30, (hi + 1) * 30)); }
+  }
+  function plGrowDraw(s, U) {
+    s.P.grows.forEach(function (gw) {
+      if (!gw.buf) return;
+      gl.bindBuffer(gl.ARRAY_BUFFER, gw.buf); plAttrib(plProg);
+      gl.uniform3f(U.uO, gw.o.x, gw.o.y, gw.o.z); gl.uniform1f(U.uS, Math.max(0.02, gw.e)); gl.drawArrays(gl.TRIANGLES, 0, gw.n);
+    });
+    gl.uniform3f(U.uO, 0, 0, 0); gl.uniform1f(U.uS, 1);
+  }
+  function plGrowFree(P) { if (P && P.grows && gl) P.grows.forEach(function (gw) { if (gw.buf) gl.deleteBuffer(gw.buf); }); if (P) P.grows = []; }
+  // what a mark says when tapped: its line, or what's left to know of it
+  function plRead(o) {
+    if (o.text) return whoName(o.who || o.w) + ': ' + o.text;
+    if (o.hid) return 'from someone you don\'t see';
+    if (o.n > 1) return o.n + ' messages, the first ' + ago(o.t * 1000);
+    return (o.w && o.w !== 'p' ? whoName(o.w) + ', ' : '') + ago(o.t * 1000) + '. no longer in the room to read';
+  }
+  // ---------- end planets-steady (growing) ----------
+
   function plAttrib(prog, stride) {
     var st = 40;
     [['aP', 3, 0], ['aN', 3, 12], ['aC', 3, 24], ['aE', 1, 36]].forEach(function (a) { var loc = prog[a[0]]; if (loc < 0) return; gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, a[1], gl.FLOAT, false, st, a[2]); });
@@ -10252,11 +10488,16 @@
     P.moons.forEach(function (m) { ball(v3(Math.cos(m.a) * m.r, Math.sin(m.a) * m.r * m.tilt, Math.sin(m.a) * m.r), m.s, 3, 0); });
     // the land and what stands on it
     if (U.uDis) gl.uniform1f(U.uDis, 1);
+    if (P.newDraw) { plAddNew(s); plGrowStep(s, dt); }
     patchTick(s);
     gl.bindBuffer(gl.ARRAY_BUFFER, P.buf); plAttrib(plProg);
     gl.uniform3f(U.uO, 0, 0, 0); gl.uniform1f(U.uS, 1); gl.uniform1f(U.uMode, 0); gl.uniform1f(U.uAir, 1);
     if (U.uHole) { if (s.patch && s.patch.k >= 1) gl.uniform4f(U.uHole, s.patch.c.x, s.patch.c.y, s.patch.c.z, s.patch.hole); else gl.uniform4f(U.uHole, 0, 0, 0, 0); }
-    gl.drawArrays(gl.TRIANGLES, 0, P.n);
+    gl.drawArrays(gl.TRIANGLES, 0, P.landN || P.n);
+    // (planets-steady) what stands on the land is never cut out with the ground under the near detail: nothing blinks
+    // out as that moves along with you
+    if (P.landN && P.n > P.landN) { if (U.uHole) gl.uniform4f(U.uHole, 0, 0, 0, 0); gl.drawArrays(gl.TRIANGLES, P.landN, P.n - P.landN); }
+    if (P.grows && P.grows.length) plGrowDraw(s, U);
     nearDraw(s, U, Tm);
     // the sea, then the clouds, see-through
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -10286,19 +10527,6 @@
     // what's drawn over it: the creatures, the little hatched things, names, what you can tap
     var w = P.w, list = [];
     function onGroundD(d0, dx, dz, lift) { var t3 = tangents(d0), d = vnorm(vadd(vadd(vscale(d0, PL_R), t3.e1, dx), t3.e2, dz)); return vscale(d, plGround(P, d) + lift); }
-    w.crit.forEach(function (o) {
-      var A = o.homeF, Bf = o.awayF || A; if (!A) return;
-      var u = 0.5 - 0.5 * Math.cos(Tm * 0.04 + o.ph), d0 = vnorm(vadd(vscale(A.d, 1 - u), Bf.d, u)), an = o.ph + Tm * 0.25;
-      var lift = o.style === 'bird' ? 22 + Math.sin(Tm * 0.7 + o.ph) * 8 : o.style === 'jelly' ? 10 + Math.sin(Tm * 1.3 + o.ph) * 3 : 2 + Math.abs(Math.sin(Tm * 2.2 + o.ph)) * 3;
-      var p = onGroundD(d0, Math.cos(an) * A.sz * 1.2, Math.sin(an * 1.3) * A.sz * 1.2, lift);
-      if (plProj(cam, s, p)) list.push({ d: PP.d, f: drawCreature, o: o, x: PP.x, y: PP.y, k: Math.min(0.9, PP.k * 0.28) });
-    });
-    w.hatch.forEach(function (o) {
-      var ft = o.homeF; if (!ft) return;
-      var an = o.ph + Tm * 0.5, lift = o.kind === 'hopper' ? Math.abs(Math.sin(Tm * 4 + o.ph)) * 6 + 1 : 14 + Math.sin(Tm + o.ph) * 3;
-      var p = onGroundD(ft.d, Math.cos(an) * ft.sz, Math.sin(an) * ft.sz, lift);
-      if (plProj(cam, s, p)) list.push({ d: PP.d, f: drawHatch, o: o, x: PP.x, y: PP.y, k: Math.min(0.5, PP.k * 0.2) });
-    });
     if (P.sol) { s.cities = []; solOverlay(cam, s, list, Tm); if (P.dirs) { var l0 = list.length; drawEarthDirs(cam, s, list, Tm); thinLabels(list, l0, 3); } solPeople(cam, s, list, Tm); }
     (surf.b.folk || []).forEach(function (n, i) {
       var pc = personColour(n); if (pc.helper) return;
@@ -10325,17 +10553,26 @@
       s.stars.push({ x: sx, y: sy, rl: rl });
     });
     s.hits = [];
+    var dtl = Math.min(0.1, dt || 0.016);
     P.feats.forEach(function (ft) {
-      if (!plProj(cam, s, ft.pos)) return;
-      var d = PP.d;
+      if (ft.part || !ft.pos) return;
+      var on = plProj(cam, s, ft.pos), d = on ? PP.d : vlen(vadd(ft.pos, s.p, -1));
+      // (planets-steady) near: who made it, softly, in at one distance and out a little further, so it never blinks.
+      // from afar the land stays clean
+      var want = d < (ft.near ? LBL_OUT : LBL_IN) ? 1 : 0; ft.near = want > 0;
+      ft.la = RM ? want : (ft.la || 0) + (want - (ft.la || 0)) * Math.min(1, dtl * 4);
+      if (!on) return;
       s.hits.push({ o: ft.s, x: PP.x, y: PP.y, r: Math.max(18, ft.sz * PP.k * 1.2), d: d });
       // searched for: what's close in meaning glows
       var gk = s.glow ? s.glow.score(ft) : 0;
       if (gk > 0) { var gr2 = Math.max(26, ft.sz * PP.k * 1.6) * (1 + 0.15 * Math.sin(Tm * 4)); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, gk * 1.3); g.drawImage(glowS(52), PP.x - gr2, PP.y - gr2, gr2 * 2, gr2 * 2); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
-      // close by: who said it, and the start of what they said
-      if (d < 380 || gk > 0.5) {
-        var al = Math.max(clamp((380 - d) / 140, 0, 1), gk > 0.5 ? 1 : 0), ftc = chanLabel(P.b, P.chans[ft.s.ci] && P.chans[ft.s.ci].c), txt = whoName(ft.s.who) + ' · ' + ftc + (isMine(ftc) ? ' (with you)' : '') + ': ' + (ft.s.text.length > 54 ? ft.s.text.slice(0, 52) + '…' : ft.s.text);
-        list.push({ d: d - 1e5, label: txt, x: PP.x, y: PP.y - 8, a: al });
+      if (ft.la > 0.01 || gk > 0.5) {
+        // a glow in its maker's colour (a helper's is white), and their name: 🤖 and the helper's, or the person's as
+        // the room shows them (a username, or their seat)
+        var who = ft.s.who, pc = who ? personColour(who) : null, gr3 = Math.max(22, ft.sz * PP.k * 1.3), al = Math.max(ft.la, gk > 0.5 ? 1 : 0);
+        g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * (who ? 0.5 : 0.2); g.drawImage(glowS(pc ? pc.hue : 215), PP.x - gr3, PP.y - gr3, gr3 * 2, gr3 * 2); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+        var lb = ft.s.n > 1 ? ft.s.n + ' messages' : who ? whoName(who) : '';
+        if (lb) list.push({ d: d - 1e5 - (ft.la > 0.98 ? 1e4 : 0), label: lb, x: PP.x, y: PP.y - 8, a: al });
       }
     });
     var taken = [];
@@ -10609,10 +10846,13 @@
     var best = null;
     surf.hits.forEach(function (h) { var d = Math.sqrt((h.x - x) * (h.x - x) + (h.y - y) * (h.y - y)); if (d < h.r && (!best || h.d < best.d)) best = h; });
     if (!best) return true;
-    surf.read = best.o.who + ': ' + best.o.text;
+    surf.read = plRead(best.o);
+    // (planets-steady) its line in the panel, found by its key
+    var dk = null;
+    if (best.o.k) (surf.b.chans || []).forEach(function (c, ci) { c.lines.forEach(function (l, li) { if (!dk && landKey(l) === best.o.k) dk = ci + ':' + li; }); });
     clearTimeout(surf.readT); surf.readT = setTimeout(function () { if (surf) surf.read = null; }, 6000);
     var arts = $('p-posts').querySelectorAll('article'), lit = null;
-    for (var i = 0; i < arts.length; i++) { var on = best.o.k ? arts[i].getAttribute('data-k') === best.o.k : i === best.o.i; arts[i].classList.toggle('lit', on); if (on) lit = arts[i]; }
+    for (var i = 0; i < arts.length; i++) { var on = !!dk && arts[i].getAttribute('data-k') === dk; arts[i].classList.toggle('lit', on); if (on) lit = arts[i]; }
     // in a closed channel: that one opens, the others close
     if (lit && lit.parentNode && lit.parentNode.hidden && lit.parentNode.previousSibling && lit.parentNode.previousSibling.click) lit.parentNode.previousSibling.click();
     if (lit) lit.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -11218,6 +11458,16 @@
   if (/[?&]debug\b/.test(location.search)) window.light = { well: function (x, y, z) { return wellAt(x, y, z); }, here: function () { return [Math.round(wellAt(ship.x, ship.y, ship.z)), +hyperMax(ship.x, ship.y, ship.z).toFixed(1)]; }, on: function (k) { return hyperOn(k); }, off: function () { hyperOff('test'); }, st: function () { return ship.hyper && { k: +ship.hyper.k.toFixed(2), swept: Math.round(ship.hyper.swept) }; }, c: function () { return [document.getElementById('speedC').textContent, document.getElementById('clockNote').textContent]; } };
   if (/[?&]debug\b/.test(location.search)) window.solar = { probe: function (la, lo) { var m = earthAt(la, lo); return { mtn: +m.mtn.toFixed(2), land: +m.land.toFixed(2), h: surf && surf.P ? +solHeight(surf.P, ll2v(la, lo)).toFixed(1) : null }; }, sol: function () { return solSetup(); }, eggs: function () { solSetup(); return solEggs(); }, ac: function () { return AC && { state: AC.state, rec: amb ? Object.keys(amb.rec).map(function (k) { var r = amb.rec[k]; return [k, !r.el.paused, r.el.readyState, +r.g.gain.value.toFixed(3)]; }) : null, eng: engine ? +engine.g.gain.value.toFixed(3) : null }; }, land: function (n) { if (surf) { endSurface(); ship.landed = null; } var S = solSetup(); solMove(); var o = n === 'Moon' ? S.moon : S.planets.filter(function (p) { return p.name === n; })[0]; ship.x = o.x + 300; ship.y = o.y; ship.z = o.z; solArrive(o); return !!surf; }, go: function (n) { var S = solSetup(); var o = n === 'Sun' ? S : n === 'Moon' ? S.moon : S.planets.filter(function (p) { return p.name === n; })[0]; ship.x = o.x + 200; ship.y = o.y + 60; ship.z = o.z + 200; flyTo(o); }, surf: function () { return surf && surf.sol && { name: surf.sol.name, alt: Math.round(vlen(surf.p) - PL_R), form: surf.form, over: surf.overC && surf.overC.n, hits: (surf.solHits || []).length, thru: surf.thru }; }, set: function (alt, la, lo, pitch) { var d = ll2v(la, lo); surf.p = vscale(d, plGround(surf.P, d) + alt); var t3 = tangents(d); surf.h = t3.e1; surf.pitch = pitch == null ? -0.3 : pitch; surf.t = 5; }, tap: function (x, y) { tapSurface(x, y); }, hitsAt: function () { return (surf.solHits || []).map(function (h) { return [h.n, Math.round(h.x), Math.round(h.y)]; }); } };
   if (/[?&]debug\b/.test(location.search)) window.universe = { holes: function () { return HOLES_W; }, holeAt: function (still) { var h = bodies.filter(function (o) { return o.hole && (!still || !o.spin); })[0]; return h && { x: h.x, y: h.y, z: h.z, Rh: h.Rh, warnR: h.warnR }; }, stype: function (path, k) { var b = byPath[path]; if (b) b.stype = k; return !!b; }, at: function (x, y, z, yaw, pitch, spd) { ship.landed = null; ship.trip = null; ship.x = x; ship.y = y; ship.z = z; ship.yaw = yaw || 0; ship.pitch = pitch || 0; var f = forward(ship.yaw, ship.pitch); ship.spd = ship.cruise = spd || 0; ship.vx = f.x * ship.spd; ship.vy = f.y * ship.spd; ship.vz = f.z * ship.spd; }, where: function () { var c = chunkNear(ship); return { x: ship.x, y: ship.y, z: ship.z, k: c.k, d: Math.round(c.d), spd: Math.round(Math.sqrt(ship.vx * ship.vx + ship.vy * ship.vy + ship.vz * ship.vz)), yaw: +ship.yaw.toFixed(2) }; }, land: function (i) { var S = solSetup(); if (!S) return 'no'; var b = S.planets[i]; solMove(); var out = norm({ x: 0.3, y: 0.4, z: 0.8 }), off = standoff(b); b.vx = b.vy = b.vz = 0; b.GM = 0; ship.landed = { b: b, ox: out.x * off, oy: out.y * off, oz: out.z * off }; ship.x = b.x + ship.landed.ox; ship.y = b.y + ship.landed.oy; ship.z = b.z + ship.landed.oz; return solStart(b, null) ? 'ok' : 'no'; }, landAt: function (path) { var b = bodies.filter(function (x) { return x.chans && x.chans.length && (!path || x.path === path); })[0]; if (!b) return 'no such'; startSurface(b); return surf ? 'ok ' + b.path : 'no'; }, feats: function () { return surf && surf.P.places ? surf.P.places.filter(function (p) { return p.kind === 'mark'; }).map(function (p) { return p.n + (p.m3 ? '*' : ''); }).join(', ') : ''; }, fall: function () { var h = bodies.filter(function (b) { return b.hole; })[0]; if (!h) return 'no hole'; eat(h); return 'falling into /' + h.path; }, hAt: function (la, lo) { var d = ll2v(la, lo), m = earthAt(la, lo), out = { land: +m.land.toFixed(2), h: +plHeight(surf.P, d).toFixed(2), g: +(plGround(surf.P, d) - PL_R).toFixed(2) }; if (typeof elevKm === 'function' && ELEV) out.ek = +elevKm(la, lo).toFixed(2); return JSON.stringify(out); }, panel: function (mine, k) { var all = bodies.concat(Object.keys(chanBodies).map(function (q) { return chanBodies[q]; })).filter(function (x) { return x.chans && x.chans.length; }); var b = all[k || 0]; if (!b) { var c0 = { id: 'x1', name: '/music/jazz', path: 'music/jazz', open: 1, n: 2, lines: [['re', 'anyone up for some coltrane?', -1], ['plus', 'a love supreme, start to finish', -1]], people: ['re', 'plus'] }, c1 = { id: 'x2', name: '/music/jazz/bebop', path: 'music/jazz/bebop', open: 1, n: 1, lines: [['mi', 'bird or dizzy?', -1]], people: ['mi'] }; b = Object.assign({}, bodies.filter(function (x) { return x.path === 'music'; })[0] || bodies[0], { chans: [c0, c1], chan: c0, kind: 'planet', posts: [], kids: [] }); if (mine) localStorage.setItem(MY_CHAN, '/music/jazz'); openPanel(b); return 'made up'; } if (mine) localStorage.setItem(MY_CHAN, chanLabel(b, b.chans[0])); loadRooms(b.chans.concat(b.talks || []), function () { openPanel(b); }); openPanel(b); return b.path + ' of ' + all.length; }, approach: function (kind, d) { if (/^sol:/.test(kind)) { solSetup(); solMove(); } var b = /^sol:/.test(kind) ? SOL.planets.filter(function (q) { return q.name === kind.slice(4); })[0] : kind === 'hole' ? (window.__h = bodies.filter(function (o) { return o.hole; })[0]) : byPath[kind] ? byPath[kind] : kind === 'worm' ? HOLES_W.filter(function (w) { return w.from === chunkHere(ship) && !w.owner; })[0] : bodies.filter(function (o) { return o.kind === kind && !o.hole && !o.chan; }).sort(function (a, c) { return c.R - a.R; })[0]; if (!b) return null; ship.landed = null; ship.trip = null; ship.vx = ship.vy = ship.vz = 0; ship.x = b.x; ship.y = b.y; ship.z = b.z - d; faceTo(b.x, b.y, b.z); return { path: b.path || 'worm', R: b.R }; }, hopOut: function (yaw, pitch) { var h = bodies.filter(function (b) { return b.hole; })[0]; if (!h) return null; ship.yaw = yaw; ship.pitch = pitch; hop({ h: h, to: hopTo(h) }); var v = norm({ x: ship.vx, y: ship.vy, z: ship.vz }); return { yaw: +ship.yaw.toFixed(3), pitch: +ship.pitch.toFixed(3), v: [+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(3)], f: noseDir() }; }, comet: function (miss) { wanderNext = 0; stepWanderers(0); var c = wanderers[wanderers.length - 1]; if (c && miss != null) { var f0 = forward(ship.yaw, ship.pitch), off = norm(cross(c.d, f0)); c.d = norm(cross(off, f0)); c.x = ship.x + f0.x * 0 - c.d.x * c.v * 1.5 + off.x * miss; c.y = ship.y - c.d.y * c.v * 1.5 + off.y * miss; c.z = ship.z - c.d.z * c.v * 1.5 + off.z * miss; } return wanderers.length; }, say: say, clusters: function () { return CHUNKS.map(function (c, i) { return chunkName(i); }); }, solClear: function () { var S = solSetup(); if (!S) return 'no sol'; var inside = bodies.filter(function (b) { return dist(b, S) < 1700; }).map(function (b) { return b.path; }); return Math.round(Math.sqrt((S.x - ship.x) * (S.x - ship.x) + (S.y - ship.y) * (S.y - ship.y) + (S.z - ship.z) * (S.z - ship.z))) + ' away, inside: ' + (inside.length ? inside.slice(0, 8).join(' ') : 'nothing'); }, marks: function () { if (!surf || !surf.P) return 'none'; var P = surf.P, lm = P.lmGL, pt = surf.patch; return (P.m3 ? P.m3.length : 0) + ' landmarks (' + (lm ? lm.n / 3 : 0) + ' tris), patch ' + (pt ? pt.gnd.n / 3 + ' ground tris, ' + (pt.things ? pt.things.n / 3 : 0) + ' thing tris, ' + pt.life.length + ' life' : 'none') + (surf.pjob ? ', building ' + surf.pjob.phase : ''); }, goto: function (la, lo, h, back) { if (!surf) return 'not on a planet'; var d = ll2v(la, lo), b = ll2v(la - (back || 0.3), lo); surf.p = vscale(b, plGround(surf.P, b) + h); surf.h = vnorm(vadd(d, b, -vdot(d, b))); surf.pitch = -0.25; surf.v = 0; return 'ok'; }, who: function () { return about.map(function (a) { return a.h.key + ' ' + Math.round(dist(a, ship)) + ' ' + (a.hop ? a.hop.b.path + (a.hop.at ? ' (there)' : ' (flying)') : '-'); }); }, tvs: function () { return travelsHere().map(function (tv) { return tv.id + ' ' + tv.stops.join(' > '); }); }, sky: function () { return [meteors.length, flares.length, comets.length]; }, planet: function () { return surf && surf.gl && { alt: Math.round(vlen(surf.p) - PL_R), v: Math.round(surf.v), pitch: +surf.pitch.toFixed(2), feats: surf.P.feats.map(function (f) { return f.kind + ':' + f.s.text.slice(0, 18); }), bio: surf.P.bio.id + '+' + surf.P.bio.second + ' ' + surf.P.bio.k.toFixed(2), chans: surf.P.chans.map(function (c) { return c.c.name + (c.threads.some(function (th) { return th.island; }) ? ' (island)' : ''); }), rel: surf.P.rel.map(function (r) { return r.b.name + ' ' + r.s.toFixed(2); }), crit: surf.P.w.crit.map(function (c) { return c.name + ':' + c.style; }), over: surf.over && surf.over.c.name, hits: surf.hits.length, weather: surf.P.w.weather, day: surf.P.w.day }; }, setPlanet: function (o) { for (var k in o) surf[k] = o[k]; }, plGo: function (alt, pitch) { var ft = surf.P.feats[0]; var d = vnorm(vadd(ft.d, tangents(ft.d).e1, 0.25)); surf.p = vscale(d, PL_R + Math.max(plHeight(surf.P, d), PL_SEA) + alt); surf.h = vnorm(vadd(ft.d, d, -vdot(ft.d, d))); surf.pitch = pitch; surf.t = 5; }, plReady: function () { return plReady(); }, state: state, ship: ship, byPath: byPath, flyTo: flyTo, eat: eat, collapse: collapse, save: save, build: build, q: function () { return Q; }, ghosts: function () { return ghostList(); }, mine: function () { return mine; }, keepTrail: keepTrail, wilds: function () { return wilds; }, eaten: function () { return eaten; }, wormholes: function () { return HOLES_W; }, warp: function () { return warp; }, setMove: function (id, s) { var m = MOVES.filter(function (x) { return x.id === id; })[0]; moveShift += s - moveAt(m); }, stypes: function () { return bodies.filter(function (b) { return b.kind === 'core'; }).map(function (b) { return [b.path, b.stype]; }); }, moves: function () { return MOVES.map(function (m) { return [m.id, Math.round(moveAt(m) * 10) / 10]; }); }, travels: function () { return travelsHere().map(function (tv) { var a = travelAt(tv); return [tv.id, a.live, a.at, Math.round(tv.sx), Math.round(tv.sy)]; }); }, openTravel: function (id) { openTravel(TRAVELS.filter(function (tv) { return tv.id === id; })[0]); }, surf: function () { return surf && { name: surf.b.chan.name, t: Math.round(surf.t * 10) / 10, x: Math.round(surf.x), z: Math.round(surf.z), yaw: surf.yaw, alt: surf.alt, weather: surf.w.weather, day: surf.w.day, moons: surf.w.moons, shapes: surf.w.shapes.map(function (s) { return s.kind; }), crit: surf.w.crit.map(function (c) { return c.style; }), hatch: surf.w.hatch.map(function (h) { return h.kind; }), hits: (surf.hits || []).length }; }, surfHits: function () { return (surf.hits || []).map(function (h) { return [Math.round(h.x), Math.round(h.y), h.o.who]; }); }, surfRead: function () { return surf && surf.read; }, setSurf: function (o) { for (var k in o) surf[k] = o[k]; }, tap: tapAt, chan: function (k) { return chanBodies[k]; }, chans: function () { return CHANNELS.map(function (c) { var b = chanBodies[c.path + '#' + c.name]; return b && [b.path, Math.round(b.R), b.orbit && Math.round(b.orbit.r), b.cool]; }); }, contactsAt: function () { return PEOPLE.filter(function (pp) { return isContact(pp[0]); }).map(function (pp) { var a = contactAt(pp); return [pp[0], a, a && coordsOf(a)]; }); }, people: function () { return PEOPLE.map(function (pp) { return [pp[0], pp.spot, isContact(pp[0])]; }); }, coords: function () { return coordsText(ship); }, parseCoords: parseCoords, heading: function () { return [heading(), ahead()]; }, centre: function (f) { return centres[f]; }, leadTest: function (k, id) { var a = about.filter(function (x) { return x.h.key === k; })[0], st = talkOf(a.h); st.task = id; a.follow = 600; a.x = ship.x + 30; a.y = ship.y; a.z = ship.z + 30; a.lead = leadTo(a, a.h.n[id].task); return a.lead && a.lead.b.path; }, leadAt: function (k) { var a = about.filter(function (x) { return x.h.key === k; })[0]; return a && [Math.round(dist(a, ship)), a.lead && a.lead.wait, a.lead && a.lead.at]; }, deep: function () { return deep && { zone: deep.zone, r: Math.sqrt(deep.p.x * deep.p.x + deep.p.y * deep.p.y + deep.p.z * deep.p.z), tide: deep.tide, back: deep.back }; }, setDeep: function (o) { for (var k in o) deep[k] = o[k]; }, rings: function () { return bodies.filter(function (b) { return b.hole; }).map(function (b) { return [b.path, b.ring && b.ring.hue]; }); }, setT: function (v) { T = v; }, fallAt: function (s) { if (eaten) eaten.t = s; }, glOk: function () { return bhReady(); }, orbits: function () { return bodies.filter(function (b) { return b.orbit; }).map(function (b) { return [b.path, b.orbit.kind, +b.orbit.e.toFixed(2)]; }); }, lenses: function () { return L.map(function (l) { return [l.b.path, Math.round(Math.sqrt(l.e2))]; }); }, route: function () { return tvFollow && [tvFollow.tv.id, tvFollow.i, tvFollow.here]; }, follow: function (id) { openTravel(TRAVELS.filter(function (tv) { return tv.id === id; })[0]); $('t-follow').click(); }, travelOpen: function () { return tvOpen && tvOpen.id; }, tracks: function () { return tracks.map(function (tr) { return [tr.f.name, !!tr.el && !tr.el.paused, Math.round(tr.g.gain.value * 1000) / 1000]; }); }, putFiles: putFiles, audio: function () { return AC && { state: AC.state, voices: voices.map(function (v) { return [v.src && v.src.path, Math.round(v.o1.frequency.value), Math.round(v.out.gain.value * 1000) / 1000]; }) }; }, helpers: function () { return about; }, meet: meet, talks: function () { return talks; }, choose: function (k, to) { var a = about.filter(function (x) { return x.h.key === k; })[0] || met; choose(a, metNode, to); } };
+  // (planets-steady) for checks: the land's marks, building it from what's loaded, the kept land set by hand
+  if (/[?&]debug\b/.test(location.search)) window.universe.steady = {
+    surf: function () { return surf; },
+    feats: function (P) { P = P || surf && surf.P; return P && P.feats ? P.feats.filter(function (f) { return !f.part; }).map(function (f) { return [f.s.k, f.kind, f.d.x, f.d.y, f.d.z, f.pos ? f.pos.x : 0, f.pos ? f.pos.y : 0, f.pos ? f.pos.z : 0, f.s.who, f.s.w]; }) : null; },
+    recOf: function (path, l) { return landRecOf(path, l); }, look: landLook, key: landKey,
+    set: function (path, chans) { LAND[path] = { at: Date.now() + 1e9, chans: chans }; LAND_V++; return 1; },
+    build: function (path) { var b = byPath[path]; b.landC = null; var P = plBuild(b), out = window.universe.steady.feats(P); gl.deleteBuffer(P.buf); return out; },
+    flat: function (path) { var b = byPath[path]; b.landC = null; return sfWorld(b).shapes.map(function (o) { return [o.k, o.kind, o.x, o.z, o.who]; }); },
+    bump: function () { LAND_V++; return LAND_V; }, leave: function () { endSurface(); return 1; }, v: function () { return LAND_V; }
+  };
   // (tests: a body by its path, and docking at it)
   if (window.universe) {
     window.universe.body = function (path) { var b = byPath[path]; return b ? { x: b.x, y: b.y, z: b.z, R: b.R, kind: b.kind, moon: !!b.moon, parent: b.parent && b.parent.path, kids: b.kids.map(function (k) { return k.path; }), rooms: (b.chans || []).map(function (c) { return c.name; }), seen: b.seen, sr: b.sr } : null; };
