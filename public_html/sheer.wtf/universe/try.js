@@ -6550,7 +6550,7 @@
     if (last) seenMark(R.path, last);
     if (REPLAYS[R.path] === R) { delete REPLAYS[R.path]; sayStop(); }
   }
-  function replaysEnd() { Object.keys(REPLAYS).forEach(function (k) { replayEnd(REPLAYS[k]); }); sayStop(); }
+  function replaysEnd() { Object.keys(REPLAYS).forEach(function (k) { replayEnd(REPLAYS[k]); }); sayHalt(); }
 
   // read aloud, each helper in its own voice (HELPERS[].voice), made the first time anyone listens. plays by itself
   // as the lines come, like doremi.chat's "play voice messages by themselves" (on, unless your account says off), with
@@ -6589,6 +6589,9 @@
     };
     if (p && p.then) p.then(go, end); else go();
   }
+  // stopped from outside (leaving, show all, a second tap): any chain of lines waiting for the next one ends too
+  var SAY_GEN = 0;
+  function sayHalt() { SAY_GEN++; sayStop(); }
   function sayStop() {
     var d = sayDone;
     if (sayEl) { try { sayEl.pause(); } catch (e) {} }
@@ -6600,13 +6603,13 @@
     if (!c.helpers || !c.lines.length) return;
     var bt = el('button', 'replay-all say-btn', '🔊'); bt.type = 'button'; bt.title = 'listen'; bt.setAttribute('aria-label', 'listen');
     bt.addEventListener('click', function () {
-      if (bt.textContent !== '🔊') { sayStop(); bt.textContent = '🔊'; return; }
+      if (bt.textContent !== '🔊') { bt.textContent = '🔊'; sayHalt(); return; }
       var R = REPLAYS[c.path]; if (R) replayEnd(R);
-      var i = 0;
+      var i = 0, gen = ++SAY_GEN;
       bt.textContent = '■';
       (function next() {
-        if (i >= c.lines.length || bt.textContent === '🔊' || !document.body.contains(bt)) { bt.textContent = '🔊'; return; }
-        sayIt(c.path, c.lines[i++], function () {}, function () { if (bt.textContent !== '🔊') setTimeout(next, 300); });
+        if (gen !== SAY_GEN || i >= c.lines.length || bt.textContent === '🔊' || !document.body.contains(bt) || $('panel').hidden) { bt.textContent = '🔊'; return; }
+        sayIt(c.path, c.lines[i++], function () {}, function () { if (gen === SAY_GEN && bt.textContent !== '🔊') setTimeout(next, 300); });
       })();
     });
     box.insertBefore(bt, box.firstChild);
@@ -10157,6 +10160,7 @@
     x.moveTo(M, M - 7 * s0); x.lineTo(M + 5 * s0, M + 5 * s0); x.lineTo(M, M + 2.5 * s0); x.lineTo(M - 5 * s0, M + 5 * s0); x.closePath(); x.fill();
     x.restore();
   }
+  var wasDocked = false;
   function frame(t) {
     if (!running) return;
     // the next frame is asked for first: whatever goes wrong in this one, the universe keeps going
@@ -10164,6 +10168,9 @@
     // aiming lower than the screen: skip frames to hold that rate (and save the battery)
     var goal = +state.fps || 60;
     if (goal > 0 && t - last < 1000 / goal - 2) return;
+    var docked = !!(ship.landed || ship.docking);
+    if (wasDocked && !docked) replaysEnd();
+    wasDocked = docked;
     try { frameBody(t); } catch (e) {
       frameErrs++;
       if (frameErrs < 4 && window.console) console.error(e);
