@@ -2411,8 +2411,8 @@ SYS_TABS = ["doremi", "club", "shop", "ai", "account"]
 NO_DOCK = {"/", "/sheer.wtf/"}
 # the places in three groups, each with its heading: for everyone, for people meeting people, for those who run a
 # group. the sidebar and the row at the top show them; a phone's tab bar keeps its five
-NAV_GROUPS = [("General", ["club", "shop", "ai", "radio", "news", "faq", "app", "click"]),
-              ("For users", ["doremi", "sheer"]),
+NAV_GROUPS = [("General", ["shop", "ai", "radio", "news", "faq", "app", "click"]),
+              ("For users", ["doremi", "sheer", "club"]),
               ("For owners and admins", ["keeper"])]
 assert sorted(k for _, keys in NAV_GROUPS for k in keys) == sorted(k for k, *_ in SYS_PLACES if k != "account")
 
@@ -3485,6 +3485,10 @@ def discount_sections():
                            f'{pill("Write to us", "/idealistic.help/?subject=" + quote("A discount"), "soft", icon_name="email")}')))
 
 
+# idealistic.chat's free messages a day, and the price past them (its page and Sales)
+KEEPER_FREE = "5,000"
+KEEPER_MILLION = "10"
+
 # ---------- Sales: everything we sell, with its price, each leading to its own page. a section of help (idealistic.sale
 # is gone) ----------
 sales_plans = "\n".join(
@@ -3501,7 +3505,10 @@ sales_body = (pill("Talk to sales", "/idealistic.help/?subject=" + quote("Sales"
 {sales_plans}"""), card(f"""{label("Shop")}
 <span class="title">A name on our domains.</span>
 <p class="muted">&euro;{RENT_PRICE} a month + VAT for each name, leading to your profile or your group.</p>
-{sales_names}""")], 420))
+{sales_names}"""), card(f"""{label("idealistic.chat")}
+<span class="title">Keeps your groups on their topic.</span>
+<p class="muted">Free for {KEEPER_FREE} messages a day. Past that: 1 million a month with a Club plan, then ${KEEPER_MILLION} per million.</p>
+<a class="link-row" href="/idealistic.chat/#packs">{tile("keeper", "keeper", 40)}<span class="words"><span class="title">More messages</span><span class="muted small">${KEEPER_MILLION} per million · soon</span></span></a>""")], 420))
 
 # ---------- FAQ: one question open at a time (site.js closes the others) ----------
 FAQ_IDS = [slug_of(q) for q, _ in FAQ]
@@ -3617,8 +3624,6 @@ KEEPER_RULES = [
     "It keeps none of your messages: only the topic, how close recent messages were (numbers), and how often each "
     "person was off it.",
 ]
-KEEPER_FREE = "5,000"
-KEEPER_MILLION = "10"
 KEEPER_ABOUT = ("idealistic.chat, the topic keeper for owners and admins of Telegram groups and Discord servers: set a "
                 "topic, and it keeps them on it. Free.")
 # for search engines: what it is, where it runs and what it costs, in the page's own words
@@ -3639,7 +3644,7 @@ def keeper_page():
              for cmd, title, text in KEEPER_STEPS]
     add = pill("Add to Telegram", TG_ADD, "solid") + " " + pill("Add to Discord", DC_ADD, "soft")
     more = (f'<p class="muted small" id="packs">It keeps none of your messages. Past {KEEPER_FREE} a day: 1 million a month with a '
-            f'<a href="/idealistic.club/">Club</a> plan, then ${KEEPER_MILLION} per million. <a href="/legal/privacy_policy/#groups">Privacy Policy</a> · <a href="/idealistic.ai/#ai-and-statistics">'
+            f'<a href="/idealistic.club/">Club</a> plan, then ${KEEPER_MILLION} per million (soon). <a href="/legal/privacy_policy/#groups">Privacy Policy</a> · <a href="/idealistic.ai/#ai-and-statistics">'
             'AI and statistics</a></p>')
     page("/idealistic.chat/", f"idealistic.chat | {BRAND}", KEEPER_ABOUT,
          "keeper",
@@ -4496,7 +4501,7 @@ page("/idealistic.help/", f"Help | {BRAND}",
                "three of them may come and talk with you until people do, each in their own way. They talk with each "
                "other in groups of their own, and when you join one of their groups, a helper makes room.")
      + section("sales", "Sales", "What we sell.", sales_body,
-               "Plans for doremi.chat, and names on our domains. Prices are without VAT or sales tax.")
+               "Plans for doremi.chat, names on our domains, and more messages for idealistic.chat. Prices are without VAT or sales tax.")
      + section("contact", "Contact", "Contact us.", grid([card(email_main), card(email_side)], 420),
                f"Signed in, send it from here. Or write to {SEND_EMAIL} from your own email: Gmail, Outlook, Yahoo or the mail app on this device. Humans read every message."),
      scripts=("email",),
