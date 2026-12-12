@@ -3234,6 +3234,17 @@ SHEER_STARS = [("main", "Star", "Like our Sun: steady, burning for billions of y
                ("proto", "Protostar", "A star still forming from gas and dust. Here, a new place, just started.", "A young star with a thin jet")]
 
 
+# what happens there, a line each, no pictures: each from something real in doremi.chat
+SHEER_HAPPENS = [("Nebulae", "Where several new places opened in the last day. They fade as the places settle."),
+                 ("Supernovae", "A busy place that went deeper, or closed after a big run. You see the flash from far away."),
+                 ("Rogue planets", "A planet whose star closed. It drifts between galaxies until someone docks with it, then stays there."),
+                 ("The quasar", "The day's busiest galaxy beams from its middle. Tap the beam to fly there."),
+                 ("Asteroid belts", "Messages nobody answered yet, around their star. Tap one to read it and answer."),
+                 ("Probes", "Your messages flying out to where you wrote them, and replies flying back to you."),
+                 ("Space stations", "Where your contacts are talking, with their dots."),
+                 ("Eclipses", "Someone whose interests are close to yours is talking nearby. Never who.")]
+
+
 # on the page: three of what you see, short. the rest folded under a link (opened by a shared #part, site.js)
 SHEER_FIRST = {"galaxy": None, "main": None, "hole": "Spinning ones sit in the middle of every galaxy: fall in and you come out in another galaxy."}
 
@@ -3243,6 +3254,9 @@ def sheer_more():
     rest = [shot(*x) for x in SHEER_SEE if x[0] not in SHEER_FIRST]
     fold = (f'<details class="sheer-more" id="more"><summary>More of the universe</summary>'
             + section("what-else", "In the universe", "What else you see", grid(rest, 300))
+            + section("what-happens", "In the universe", "What happens there",
+                      cards([f'<span class="title">{t}</span><p class="muted">{line}</p>' for t, line in SHEER_HAPPENS], 300),
+                      "Belts, probes, space stations and eclipses show when you're signed in.")
             + section("kinds-of-stars", "Stars", "Every kind of star",
                       grid([shot(*x) for x in SHEER_STARS], 300),
                       "Each star is one of these, and each sounds different too. A new place starts as a protostar; one that's nearly full swells into a red giant.")
@@ -4109,6 +4123,9 @@ legal("privacy_policy", "/legal/privacy_policy/", "Privacy Policy",
           "while you're here, blue while you fly in sheer.wtf, yellow within a day, red after that, orange while "
           "paused, grey without an email. We keep only when you were last here, and where, for it. Hide it in "
           "settings, and then you don't see others' either.",
+          "<strong>Eclipses in sheer.wtf:</strong> now and then one hints that someone whose interests are close to "
+          "yours is talking nearby. It uses your discovery and never names anyone. Hiding your dot keeps you out of "
+          "them, and out of your contacts' space stations too.",
           "<strong>Visitors to sheer.wtf:</strong> anyone there can read the recent messages of an open channel, "
           "each shown under its writer's seat (do, re…). Signed in, people see the usernames there as in the "
           "channel, unless the writer turned theirs off. Never your name, phone number or email address. Messages "

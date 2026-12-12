@@ -1206,11 +1206,11 @@ window.idealisticHasApp = function () {
   // an account without an email, signed out on this browser: remembered here until it's deleted, so whoever signed
   // out can continue where they left off (the chat's sign-in and the account page offer it). never sent anywhere
   // until they continue
-  const RESUME = 'doremi-web-resume';
+  var RESUME = 'doremi-web-resume';
 
   function resumeGet() {
     try {
-      const r = JSON.parse(localStorage.getItem(RESUME) || 'null');
+      var r = JSON.parse(localStorage.getItem(RESUME) || 'null');
 
       if (r && r.inbox && r.token && r.until > Date.now()) {
         return r;
@@ -1273,7 +1273,7 @@ window.idealisticHasApp = function () {
       }
     },
     take: function () {
-      const r = resumeGet();
+      var r = resumeGet();
 
       try {
         localStorage.removeItem(RESUME);
