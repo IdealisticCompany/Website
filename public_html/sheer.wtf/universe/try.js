@@ -564,6 +564,7 @@
     placeStars();
     addCentres();
     setOrbits();
+    markPlaces();
     moveBodies(T || 0);
     genWild();
     if (typeof ghosts !== 'undefined') ghosts = null;
@@ -1296,6 +1297,7 @@
   function moveBodies(T) {
     for (var i = 0; i < bodies.length; i++) {
       var b = bodies[i], o = b.orbit;
+      if (b.rogue) { rogueAt(b); continue; }
       if (!o) { b.vx = b.vy = b.vz = 0; continue; }
       if (b.oc) continue;
       var p = b.parent;
@@ -1954,6 +1956,8 @@
   }
 
   function land(b, fell, focusId) {
+    if (b.nebula) { landNebula(b); return; }
+    if (b.rogue) reviveRogue(b);
     ship.trip = null;
     var o = norm({ x: ship.x - b.x, y: ship.y - b.y, z: ship.z - b.z }), off = standoff(b);
     if (b.hole) off = Math.max(off, Math.min(dist(b, ship), readRange(b)));
@@ -3588,6 +3592,7 @@
       else if (b.chan) t2 = (LIVE_ON ? countText(b.total || 0) + ' · ' : '') + chanState(b.chan) + (near ? ' · docking to read' : '');
       else if (near) t2 = b.posts.length + (b.posts.length === 1 ? ' post' : ' posts') + ' · docking';
       else if (b.busy && list[i].d < list[i].range * 0.6) t2 = 'busy in doremi.chat';
+      if (b.rogue && !b.rogue.home) t2 = 'rogue planet · its star closed' + (t2 ? ' · ' + t2 : '');
       if (far) t2 = '';
       var y = b.sy - Math.max(b.sr * (b.hole ? 2.8 : 1.2), 5) - 10;
       g.font = (near || b.hole ? '600 ' : '') + (far ? '11px' : '12px') + ' -apple-system, "Segoe UI", Roboto, sans-serif';
@@ -5211,6 +5216,7 @@
         if (!LIVE || !d) return;
         LIVE.helpersAt = d.helpersAt || LIVE.helpersAt; LIVE.moves = d.moves || LIVE.moves; LIVE.news = d.news || LIVE.news;
         LIVE.helpers = d.helpers || LIVE.helpers; LIVE_TV = null;
+        placesFeed(d);
       } catch (e) {}
     };
     x.send();
@@ -5377,6 +5383,443 @@
     openTravel(hit);
     return true;
   }
+
+  // ---------- cosmos places: nebulae, supernovae, rogue planets and the quasar. each stands for something that really
+  // happened in doremi.chat (the feed's born, bursts and crowd; its black holes for the rogues), never made up. kept
+  // together here; the rest of the universe only calls in (build, moveBodies, renderScene, tapAt, land, the panel) ----------
+  // nebulae: three or more directories that opened within a day under one star or neighbouring ones, a soft cloud
+  // round them that fades as they settle (a day old: plain stars). fly in and the panel lists what's being born.
+  // supernovae: a very busy star that went deeper (split, or full so someone went under it) or closed after a big run:
+  // a flash seen from afar the first time it's in view, then a shell, fading over two days, seeding its new planets.
+  // rogue planets: a planet whose star closed leaves the black hole and drifts between galaxies, its talk with it, the
+  // same for everyone (by the clock). dock with one and it settles there, in your cluster, for you.
+  // the quasar: the day's busiest galaxy by people talking (helpers never count) beams from its middle, seen from
+  // anywhere; tap the beam to fly there
+  // (set on first use: the first build comes before this part of the file runs)
+  var PL, PLV, PLW, PLS, NEB_LEAST, NEB_NEAR, ROGUE_SPEED, ROGUE_STEPS, QJ_LEN, QJ_SEGS;
+  function plInit() {
+    if (PL) return;
+    PLV = new Float64Array(3); PLW = new Float64Array(3); PLS = new Float64Array(6);
+    NEB_LEAST = 3; NEB_NEAR = 1400; ROGUE_SPEED = 30; ROGUE_STEPS = 12; QJ_LEN = 9000; QJ_SEGS = 8;
+    var home = {};
+    try { home = JSON.parse(localStorage.getItem('sheer-rogues') || '{}') || {}; } catch (e) { home = {}; }
+    PL = { neb: [], bursts: [], rogues: [], quasar: null, home: home, seen: {}, segs: new Float32Array(2 * QJ_SEGS * 5), segN: 0, ms: new Float32Array(300), msN: 0, t0: 0, flashN: 0, knotN: 0 };
+  }
+  // after every build: what's a rogue, where the nebulae are, which stars burst, which galaxy beams
+  function markPlaces() {
+    plInit();
+    var i, j, b;
+    PL.rogues = [];
+    for (i = 0; i < bodies.length; i++) {
+      b = bodies[i]; b.rogue = null;
+      if (!LIVE_ON || b.depth !== 3 || b.hole || b.centre || !b.chans || !b.parent || !b.parent.hole || !galaxies[b.fam]) continue;
+      b.rogue = rogueRoute(b); b.orbit = null; PL.rogues.push(b);
+    }
+    // nebulae: the day's new directories, grouped by star (or stars close by)
+    var items = [], born = (LIVE && LIVE.born) || [];
+    for (i = 0; i < born.length; i++) {
+      var p = livePath(born[i].path), bb = byPath[bodyPath(p)], st = byPath[p.split('/').slice(0, 2).join('/')];
+      if (!p || !bb || bb.hole || !st || !(+born[i].at)) continue;
+      items.push({ p: p, b: bb, s: st, at: +born[i].at, g: items.length });
+    }
+    function top(k) { while (items[k].g !== k) k = items[k].g = items[items[k].g].g; return k; }
+    for (i = 0; i < items.length; i++) for (j = i + 1; j < items.length; j++) {
+      if (items[i].s === items[j].s || (items[i].s.fam === items[j].s.fam && dist(items[i].s, items[j].s) < NEB_NEAR)) items[top(j)].g = top(i);
+    }
+    var groups = {};
+    items.forEach(function (it, k) { var r = top(k); (groups[r] = groups[r] || []).push(it); });
+    var was = {};
+    PL.neb.forEach(function (N) { was[N.key] = N; });
+    PL.neb = [];
+    Object.keys(groups).forEach(function (r) {
+      var its = groups[r];
+      if (its.length < NEB_LEAST) return;
+      its.sort(function (a, c) { return c.at - a.at; });
+      var mem = [], stars = {};
+      its.forEach(function (it) { if (mem.indexOf(it.b) < 0) mem.push(it.b); stars[it.s.path] = (stars[it.s.path] || 0) + 1; });
+      var main = Object.keys(stars).sort(function (a, c) { return stars[c] - stars[a] || (a < c ? -1 : 1); })[0], key = main + ':' + its.length;
+      var rs = seeded('nebula ' + main), puffs = new Float32Array(7 * 4), hues = [[345, 175], [330, 200], [12, 185], [290, 170]][hash(main) % 4];
+      for (var q = 0; q < 7; q++) {
+        var u = rs() * 2 - 1, a = rs() * 6.283, w = Math.sqrt(1 - u * u), k = q ? 0.35 + rs() * 0.45 : 0;
+        puffs[q * 4] = w * Math.cos(a) * k; puffs[q * 4 + 1] = u * k * 0.5; puffs[q * 4 + 2] = w * Math.sin(a) * k; puffs[q * 4 + 3] = 0.55 + rs() * 0.4;
+      }
+      var N = was[key] || { key: key, r: 0 };
+      N.items = its; N.mem = mem; N.main = main; N.fam = main.split('/')[0]; N.puffs = puffs; N.h1 = hues[0]; N.h2 = hues[1]; N.k = 0; N.sx = N.sy = N.sr = 0; N.on = false;
+      N.body = N.body || { nebula: N, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, R: 60, GM: 0, kids: [], posts: [], depth: 2, seen: false, sx: 0, sy: 0, sr: 0 };
+      N.body.path = main; N.body.fam = N.fam; N.body.name = 'a nebula round /' + main;
+      nebAt(N);
+      PL.neb.push(N);
+    });
+    placesBursts();
+    // the quasar
+    var cr = LIVE && LIVE.crowd, root = cr && livePath(cr.root), G = root && galaxies[root];
+    PL.quasar = G ? { G: G, fam: root, people: +cr.people || 0, path: livePath(cr.path), sx: 0, sy: 0, on: false } : null;
+  }
+  // supernovae: those of the last two days whose star is here
+  function placesBursts() {
+    plInit();
+    PL.bursts = [];
+    ((LIVE && LIVE.bursts) || []).forEach(function (x) {
+      var p = livePath(x.path), b = byPath[bodyPath(p)];
+      if (!p || !b || !(+x.at) || Date.now() - x.at > 2 * DAY) return;
+      var to = (x.to || []).map(function (q) { return byPath[bodyPath(livePath(q))]; }).filter(Boolean);
+      var id = x.kind + ':' + p + ':' + x.at, close = x.kind === 'close';
+      var rs = seeded('burst ' + id), knots = new Float32Array(18 * 2);
+      for (var k = 0; k < 18; k++) { knots[k * 2] = rs() * 6.283; knots[k * 2 + 1] = 0.82 + rs() * 0.22; }
+      PL.bursts.push({ id: id, p: p, b: b, at: +x.at, kind: x.kind, people: +x.people || 0, said: +x.said || 0, to: to,
+        hue: close ? 22 : 205, h2: close ? 350 : 185, rmax: close ? 900 : 650, knots: knots, sx: 0, sy: 0, sr: 0, on: false });
+    });
+  }
+  // the feed again (every half minute): a new supernova shows as it happens, the busiest galaxy can change
+  function placesFeed(d) {
+    if (!LIVE || !d) return;
+    if (d.bursts) LIVE.bursts = d.bursts;
+    if (d.crowd !== undefined) LIVE.crowd = d.crowd;
+    if (d.born) LIVE.born = d.born;
+    placesBursts();
+    var cr = LIVE.crowd, root = cr && livePath(cr.root), G = root && galaxies[root];
+    PL.quasar = G ? { G: G, fam: root, people: +cr.people || 0, path: livePath(cr.path), sx: 0, sy: 0, on: false } : null;
+  }
+  function burstWords(S) {
+    var where = '/' + S.p, when = ' · ' + agoText(S.at), to = S.to.length ? ', to ' + S.to.map(function (t) { return '/' + t.path; }).join(', ') : '';
+    if (S.kind === 'close') return '💥 a supernova: ' + where + ' closed after ' + (S.said ? countText(S.said).replace(' ever', '') + ' from ' : '') + S.people + ' people' + when;
+    if (S.kind === 'full') return '💥 a supernova: ' + where + ' was full' + (S.people ? ' (' + S.people + ' people)' : '') + ', so people went deeper' + to + when;
+    return '💥 a supernova: ' + where + ' was busy' + (S.people ? ' (' + S.people + ' people)' : '') + ' and some went deeper together' + to + when;
+  }
+
+  // ---------- rogue planets: a closed loop past a few galaxies of its cluster, its own and the nearest ----------
+  function rogueRoute(b) {
+    var G0 = galaxies[b.fam], k = chunkOf(b.fam), rs = seeded('rogue ' + b.path), near = [];
+    famList.forEach(function (f) { if (f !== b.fam && galaxies[f] && chunkOf(f) === k) near.push(galaxies[f]); });
+    near.sort(function (p, q) { return dist(p, G0) - dist(q, G0); });
+    var gs = [G0].concat(near.slice(0, 2 + Math.floor(rs() * 2))), per = gs.length === 1 ? 4 : 2, n = gs.length * per, pts = new Float64Array(n * 3);
+    gs.forEach(function (G, gi) {
+      var a0 = rs() * 6.283;
+      for (var h = 0; h < per; h++) {
+        var a = a0 + h * 6.283 / per * (per === 4 ? 1 : 0.4), rr = G.r * (1.25 + rs() * 0.4), up = (rs() - 0.5) * G.r * 0.5, o = (gi * per + h) * 3;
+        pts[o] = G.x + (G.e1.x * Math.cos(a) + G.e2.x * Math.sin(a)) * rr + G.n.x * up;
+        pts[o + 1] = G.y + (G.e1.y * Math.cos(a) + G.e2.y * Math.sin(a)) * rr + G.n.y * up;
+        pts[o + 2] = G.z + (G.e1.z * Math.cos(a) + G.e2.z * Math.sin(a)) * rr + G.n.z * up;
+      }
+    });
+    var R = { pts: pts, n: n, cum: new Float64Array(n * ROGUE_STEPS + 1), len: 0, ph: rs(), home: PL.home[b.path] || null, col: 'hsl(' + b.ph + ',45%,72%)' };
+    crPt(R, 0, PLV);
+    for (var s = 1; s <= n * ROGUE_STEPS; s++) {
+      crPt(R, s / ROGUE_STEPS, PLW);
+      R.cum[s] = R.cum[s - 1] + Math.sqrt((PLW[0] - PLV[0]) * (PLW[0] - PLV[0]) + (PLW[1] - PLV[1]) * (PLW[1] - PLV[1]) + (PLW[2] - PLV[2]) * (PLW[2] - PLV[2]));
+      PLV[0] = PLW[0]; PLV[1] = PLW[1]; PLV[2] = PLW[2];
+    }
+    R.len = R.cum[n * ROGUE_STEPS];
+    return R;
+  }
+  // a smooth closed curve through its points (catmull-rom); s from 0 to n
+  function crPt(R, s, out) {
+    var n = R.n, P0 = R.pts, f = Math.floor(s), t = s - f, i1 = ((f % n) + n) % n, i0 = (i1 + n - 1) % n, i2 = (i1 + 1) % n, i3 = (i1 + 2) % n, t2 = t * t, t3 = t2 * t;
+    for (var c = 0; c < 3; c++) {
+      var p0 = P0[i0 * 3 + c], p1 = P0[i1 * 3 + c], p2 = P0[i2 * 3 + c], p3 = P0[i3 * 3 + c];
+      out[c] = 0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (3 * p1 - p0 - 3 * p2 + p3) * t3);
+    }
+  }
+  // where it is along its way, d from the start
+  function rogueAlong(R, d, out) {
+    d = ((d % R.len) + R.len) % R.len;
+    var lo = 0, hi = R.cum.length - 1;
+    while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (R.cum[mid] <= d) lo = mid; else hi = mid; }
+    var span = R.cum[hi] - R.cum[lo] || 1;
+    crPt(R, (lo + (d - R.cum[lo]) / span) / ROGUE_STEPS, out);
+  }
+  function rogueAt(b) {
+    var R = b.rogue;
+    if (R.home) { b.x = R.home.x; b.y = R.home.y; b.z = R.home.z; b.vx = b.vy = b.vz = 0; return; }
+    var d = Date.now() / 1000 * ROGUE_SPEED + R.ph * R.len;
+    rogueAlong(R, d, PLV); rogueAlong(R, d + ROGUE_SPEED * 0.05, PLW);
+    b.x = PLV[0]; b.y = PLV[1]; b.z = PLV[2];
+    b.vx = (PLW[0] - PLV[0]) * 20; b.vy = (PLW[1] - PLV[1]) * 20; b.vz = (PLW[2] - PLV[2]) * 20;
+  }
+  // docked: it stops drifting and stays where you met it (in this browser)
+  function reviveRogue(b) {
+    var R = b.rogue;
+    if (!R || R.home) return;
+    R.home = PL.home[b.path] = { x: Math.round(b.x), y: Math.round(b.y), z: Math.round(b.z), at: Date.now() };
+    try { localStorage.setItem('sheer-rogues', JSON.stringify(PL.home)); } catch (e) {}
+    b.vx = b.vy = b.vz = 0;
+    // (after what docking itself says)
+    var words = '/' + b.path + ' stops drifting: it stays here, in ' + chunkName(chunkHere(b)) + ', with its talk';
+    setTimeout(function () { say(words, 5000); }, b.chan ? 5200 : 0);
+  }
+  function rogueNote(b) { return b.rogue.home ? 'its star closed · it stays where you docked' : 'rogue planet · its star closed, it drifts between galaxies'; }
+
+  function nebAt(N) {
+    var x = 0, y = 0, z = 0, m = N.mem, i, r = 0;
+    for (i = 0; i < m.length; i++) { x += m[i].x; y += m[i].y; z += m[i].z; }
+    x /= m.length; y /= m.length; z /= m.length;
+    for (i = 0; i < m.length; i++) { var dx = m[i].x - x, dy = m[i].y - y, dz = m[i].z - z, d = Math.sqrt(dx * dx + dy * dy + dz * dz); if (d > r) r = d; }
+    r += 600;
+    N.r = N.r ? N.r + (r - N.r) * 0.02 : r;
+    N.body.x = x; N.body.y = y; N.body.z = z; N.body.R = N.r * 0.3;
+  }
+  // as talk settles: three new ones fully lit, nothing once they're all a day old
+  function nebK(N, now) {
+    var s = 0;
+    for (var i = 0; i < N.items.length; i++) s += clamp(1 - (now - N.items[i].at) / DAY, 0, 1);
+    return clamp(s / 2.2, 0, 1);
+  }
+  function nebPuffS(h) { return sprite('pn' + h, [[0, 'hsla(' + h + ',70%,66%,.55)'], [0.25, 'hsla(' + h + ',65%,56%,.3)'], [0.6, 'hsla(' + h + ',60%,46%,.09)'], [1, 'hsla(' + h + ',60%,40%,0)']]); }
+  function shellS(h) { return sprite('sh' + h, [[0, 'hsla(' + h + ',80%,70%,0)'], [0.62, 'hsla(' + h + ',80%,65%,.05)'], [0.84, 'hsla(' + h + ',90%,78%,.55)'], [0.9, 'hsla(' + h + ',90%,72%,.25)'], [1, 'hsla(' + h + ',90%,65%,0)']]); }
+
+  // a stretch of a line in space, cut where it passes behind you, on screen: PLS = x0, y0, s0, x1, y1, s1
+  function segOn(ax, ay, az, bx, by, bz) {
+    var za = (ax - C.x) * C.fx + (ay - C.y) * C.fy + (az - C.z) * C.fz, zb = (bx - C.x) * C.fx + (by - C.y) * C.fy + (bz - C.z) * C.fz, nz = 4, k;
+    if (za < nz && zb < nz) return false;
+    if (za < nz) { k = (nz - za) / (zb - za); ax += (bx - ax) * k; ay += (by - ay) * k; az += (bz - az) * k; }
+    else if (zb < nz) { k = (nz - zb) / (za - zb); bx += (ax - bx) * k; by += (ay - by) * k; bz += (az - bz) * k; }
+    if (!proj(ax, ay, az)) return false;
+    PLS[0] = P.x; PLS[1] = P.y; PLS[2] = P.s;
+    if (!proj(bx, by, bz)) return false;
+    PLS[3] = P.x; PLS[4] = P.y; PLS[5] = P.s;
+    return true;
+  }
+
+  // behind the bodies: the nebulae's gas, the quasar's beams, the rogues' wake
+  function drawPlacesBack() {
+    plInit();
+    PL.t0 = performance.now();
+    if (eaten) return;
+    var now = Date.now(), cap = 3 * Math.max(W, H), i, q;
+    g.globalCompositeOperation = 'lighter';
+    for (i = 0; i < PL.neb.length; i++) {
+      var N = PL.neb[i];
+      nebAt(N);
+      N.k = nebK(N, now); N.on = false;
+      if (N.k < 0.01) continue;
+      var c = N.body, d = dist(c, C);
+      if (!proj(c.x, c.y, c.z)) continue;
+      N.sx = P.x; N.sy = P.y; N.sr = N.r * P.s; N.on = true;
+      var far = clamp(1.4 - d / 30000, 0, 1), inside = clamp((d - N.r * 0.2) / (N.r * 0.9), 0.3, 1), br = RM ? 0 : T * 0.05;
+      for (q = 0; q < 7; q++) {
+        var o = q * 4, cb = Math.cos(br + q), sb = Math.sin(br + q), ox = N.puffs[o] * cb - N.puffs[o + 2] * sb, oz = N.puffs[o] * sb + N.puffs[o + 2] * cb;
+        if (!proj(c.x + ox * N.r, c.y + N.puffs[o + 1] * N.r, c.z + oz * N.r)) continue;
+        // far off, still a small soft patch
+        var rr = Math.min(cap, Math.max(q ? 6 : 14, N.r * N.puffs[o + 3] * P.s));
+        g.globalAlpha = N.k * far * inside * (q ? 0.42 : 0.5);
+        g.drawImage(nebPuffS(q % 3 ? N.h1 : N.h2), P.x - rr, P.y - rr, rr * 2, rr * 2);
+      }
+      // what's being born: each new place a small bright spark
+      for (q = 0; q < N.mem.length; q++) {
+        var mb = N.mem[q];
+        if (!proj(mb.x, mb.y, mb.z)) continue;
+        var sr = Math.max(4, Math.min(40, (mb.R || 8) * 3 * P.s)) * (RM ? 1 : 0.85 + 0.15 * Math.sin(T * 2 + q));
+        g.globalAlpha = N.k * far * 0.8;
+        g.drawImage(glowS(N.h2), P.x - sr, P.y - sr, sr * 2, sr * 2);
+      }
+    }
+    var Qd = PL.quasar;
+    PL.segN = 0;
+    if (Qd) drawQuasar(Qd, now);
+    // a rogue's wake: where it drifted the last minute or so
+    for (i = 0; i < PL.rogues.length; i++) {
+      var b = PL.rogues[i], R = b.rogue;
+      if (R.home || dist(b, C) > 6000) continue;
+      var d0 = now / 1000 * ROGUE_SPEED + R.ph * R.len, px = 0, py = 0, has = false;
+      g.strokeStyle = R.col; g.lineCap = 'round';
+      for (q = 0; q <= 10; q++) {
+        rogueAlong(R, d0 - q * 240, PLV);
+        if (!proj(PLV[0], PLV[1], PLV[2])) { has = false; continue; }
+        if (has) { g.globalAlpha = 0.2 * (1 - q / 11) * nearFade(P.z, 40); g.lineWidth = clamp((b.R || 6) * P.s * (0.9 - q * 0.06), 1, 5); g.beginPath(); g.moveTo(px, py); g.lineTo(P.x, P.y); g.stroke(); }
+        px = P.x; py = P.y; has = true;
+      }
+    }
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.lineCap = 'butt';
+    PL.t0 = performance.now() - PL.t0;
+  }
+  // two beams from the galaxy's middle along its axis, a bright core, knots going out
+  function drawQuasar(Qd, now) {
+    var G = Qd.G, nx = G.n.x, ny = G.n.y, nz = G.n.z, segs = Q === 0 ? 5 : QJ_SEGS, w0 = 28;
+    g.lineCap = 'butt';
+    for (var sd = -1; sd <= 1; sd += 2) {
+      for (var i = 0; i < segs; i++) {
+        var t0 = i / segs, t1 = (i + 1) / segs, l0 = t0 * t0 * QJ_LEN * sd, l1 = t1 * t1 * QJ_LEN * sd;
+        if (!segOn(G.x + nx * l0, G.y + ny * l0, G.z + nz * l0, G.x + nx * l1, G.y + ny * l1, G.z + nz * l1)) continue;
+        // right next to it, it thins out rather than filling the view
+        var ss = (PLS[2] + PLS[5]) / 2, a = Math.pow(1 - (t0 + t1) / 2, 1.4) * clamp((F / ss - 80) / 600, 0.15, 1), w = Math.max(1.2, w0 * (1 - t0 * 0.5) * ss);
+        g.beginPath(); g.moveTo(PLS[0], PLS[1]); g.lineTo(PLS[3], PLS[4]);
+        g.strokeStyle = 'rgb(120,170,255)'; g.globalAlpha = 0.07 * a; g.lineWidth = Math.min(90, w * 3.5 + 3); g.stroke();
+        g.strokeStyle = 'rgb(170,210,255)'; g.globalAlpha = 0.2 * a; g.lineWidth = Math.min(36, w * 1.5 + 1.5); g.stroke();
+        g.strokeStyle = 'rgb(235,245,255)'; g.globalAlpha = 0.85 * a; g.lineWidth = Math.max(1, Math.min(8, w * 0.45)); g.stroke();
+        if (PL.segN < PL.segs.length / 5) { var o = PL.segN * 5; PL.segs[o] = PLS[0]; PL.segs[o + 1] = PLS[1]; PL.segs[o + 2] = PLS[3]; PL.segs[o + 3] = PLS[4]; PL.segs[o + 4] = w; PL.segN++; }
+      }
+      // knots of light going out along it
+      if (!RM) for (var k = 0; k < 4; k++) {
+        var u = (now / 1000 * 0.06 + k / 4) % 1, l = u * u * QJ_LEN * sd;
+        if (!proj(G.x + nx * l, G.y + ny * l, G.z + nz * l)) continue;
+        var kr = clamp(w0 * 3 * P.s, 2, 12);
+        g.globalAlpha = 0.7 * (1 - u); g.drawImage(glowS(210), P.x - kr, P.y - kr, kr * 2, kr * 2); PL.knotN++;
+      }
+    }
+    Qd.on = false;
+    if (proj(G.x, G.y, G.z)) {
+      // the core: seen from anywhere, never smaller than a bright point
+      var cr = Math.min(2 * Math.max(W, H), Math.max(12, 260 * P.s));
+      Qd.on = true; Qd.sx = P.x; Qd.sy = P.y;
+      g.globalAlpha = 0.95; g.drawImage(glowS(210), P.x - cr, P.y - cr, cr * 2, cr * 2);
+      g.globalAlpha = 0.6; g.drawImage(spikeS(210), P.x - cr * 1.6, P.y - cr * 1.6, cr * 3.2, cr * 3.2);
+    }
+  }
+  // on top: the supernovae (flash, shell, seeds), and the few words near them
+  function drawPlacesFront() {
+    plInit();
+    var t1 = performance.now();
+    if (!eaten) {
+      // (nothing drawn bigger than a few screens: right up close, P.s gets huge)
+      var now = Date.now(), pn = performance.now(), i, k, cap = 3 * Math.max(W, H);
+      g.globalCompositeOperation = 'lighter';
+      for (i = 0; i < PL.bursts.length; i++) {
+        var S = PL.bursts[i], b = S.b, age = now - S.at;
+        S.on = false;
+        if (age > 2 * DAY || age < 0) continue;
+        var d = dist(b, C), fade = 1 - age / (2 * DAY), far = clamp(1.5 - d / 40000, 0, 1);
+        if (far <= 0 || !proj(b.x, b.y, b.z)) continue;
+        var x = P.x, y = P.y, s = P.s, R = S.rmax * (1 - Math.exp(-age / (3 * 3600000))) + (b.R || 10) * 3, sr = clamp(R * s, 3, cap);
+        if (x + sr < 0 || y + sr < 0 || x - sr > W || y - sr > H) continue;
+        S.on = true; S.sx = x; S.sy = y; S.sr = sr;
+        // the first time it's in view: the burst
+        if (PL.seen[S.id] == null) PL.seen[S.id] = pn;
+        var ft = (pn - PL.seen[S.id]) / 1000;
+        if (!RM && ft < 2.6) {
+          var fk = ft < 0.25 ? ft / 0.25 : Math.pow(1 - (ft - 0.25) / 2.35, 2), fr = Math.min(cap, Math.max(70, 1400 * s) * (0.6 + ft * 0.5));
+          g.globalAlpha = fk * far; g.drawImage(glowS('w'), x - fr, y - fr, fr * 2, fr * 2); PL.flashN++;
+          g.globalAlpha = fk * 0.8 * far; g.drawImage(spikeS(S.hue), x - fr * 1.4, y - fr * 1.4, fr * 2.8, fr * 2.8);
+        }
+        // the shell, and what's left in the middle
+        g.globalAlpha = 0.75 * fade * far; g.drawImage(shellS(S.hue), x - sr, y - sr, sr * 2, sr * 2);
+        g.globalAlpha = 0.35 * fade * far; g.drawImage(shellS(S.h2), x - sr * 0.86, y - sr * 0.86, sr * 1.72, sr * 1.72);
+        var cr = clamp((b.R || 10) * 4 * s, 5, cap);
+        g.globalAlpha = 0.6 * fade * far; g.drawImage(glowS(S.hue), x - cr, y - cr, cr * 2, cr * 2);
+        if (sr > 14) {
+          g.fillStyle = S.kind === 'close' ? 'rgb(255,200,160)' : 'rgb(200,230,255)'; g.globalAlpha = 0.7 * fade * far;
+          for (k = 0; k < 18; k++) { var an = S.knots[k * 2] + (RM ? 0 : age / 3600000 * 0.02), kr = sr * S.knots[k * 2 + 1] * 0.88; g.fillRect(x + Math.cos(an) * kr - 1, y + Math.sin(an) * kr - 1, 2, 2); }
+        }
+        // its seeds, going out to the new planets (the first day)
+        if (age < DAY) for (k = 0; k < S.to.length; k++) {
+          var tb = S.to[k];
+          if (!segOn(b.x, b.y, b.z, tb.x, tb.y, tb.z)) continue;
+          g.strokeStyle = 'rgb(190,225,255)'; g.globalAlpha = 0.22 * (1 - age / DAY) * far; g.lineWidth = 1; g.beginPath(); g.moveTo(PLS[0], PLS[1]); g.lineTo(PLS[3], PLS[4]); g.stroke();
+          var u = RM ? 1 : ((pn / 1000 + k * 0.7) % 3) / 3, sx = PLS[0] + (PLS[3] - PLS[0]) * u, sy = PLS[1] + (PLS[4] - PLS[1]) * u, ss = 4 + 4 * (1 - u);
+          g.globalAlpha = 0.9 * (1 - age / DAY) * far; g.drawImage(glowS(S.h2), sx - ss, sy - ss, ss * 2, ss * 2);
+        }
+      }
+      g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+      if (!noText) placesWords();
+    }
+    var ms = PL.t0 + (performance.now() - t1);
+    PL.ms[PL.msN++ % PL.ms.length] = ms;
+  }
+  // a few words, only near (on a phone, only the closest), never one over another
+  var PLB = new Float32Array(48), plbN = 0;
+  function plWord(t, x, y) {
+    var w = g.measureText(t).width / 2 + 4;
+    for (var k = 0; k < plbN; k++) { var o = k * 4; if (x - w < PLB[o + 2] && PLB[o] < x + w && y - 12 < PLB[o + 3] && PLB[o + 1] < y + 4) return; }
+    if (plbN < 12) { var q = plbN++ * 4; PLB[q] = x - w; PLB[q + 1] = y - 12; PLB[q + 2] = x + w; PLB[q + 3] = y + 4; }
+    g.strokeText(t, x, y); g.fillText(t, x, y);
+  }
+  function placesWords() {
+    var small = W < 500, i;
+    plbN = 0;
+    g.font = '11px -apple-system, "Segoe UI", Roboto, sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round';
+    g.strokeStyle = 'rgba(7,8,13,.85)'; g.lineWidth = 3;
+    var Qd = PL.quasar;
+    if (Qd && Qd.on && (!small || dist(Qd.G, C) < 9000)) {
+      var t3 = 'quasar · /' + Qd.fam + ', the busiest today';
+      g.globalAlpha = 0.85; g.fillStyle = '#d8ecff';
+      plWord(t3, Qd.sx, Qd.sy + 26);
+    }
+    for (i = 0; i < PL.bursts.length; i++) {
+      var S = PL.bursts[i];
+      if (!S.on || dist(S.b, C) > (small ? 2500 : 6000)) continue;
+      var t = S.kind === 'close' ? 'supernova · it closed after a big run' : 'supernova · it went deeper';
+      g.globalAlpha = 0.85; g.fillStyle = S.kind === 'close' ? '#ffc8a8' : '#cfe6ff';
+      plWord(t, S.sx, S.sy + Math.min(S.sr, H * 0.3) + 14);
+    }
+    for (i = 0; i < PL.neb.length; i++) {
+      var N = PL.neb[i], d = dist(N.body, C);
+      if (!N.on || N.k < 0.05 || d > (small ? 5000 : 14000) || d < N.r * 0.8) continue;
+      var t2 = 'nebula · ' + N.items.length + ' new places';
+      g.globalAlpha = 0.8 * N.k; g.fillStyle = '#f6d6ec';
+      plWord(t2, N.sx, N.sy - Math.min(N.sr * 0.5, H * 0.3) - 6);
+    }
+    g.globalAlpha = 1;
+  }
+
+  // tapped where no body was: a supernova's shell, the quasar's beam, a nebula
+  function tapPlaces(x, y) {
+    plInit();
+    var i, best = null, bz = Infinity;
+    for (i = 0; i < PL.bursts.length; i++) {
+      var S = PL.bursts[i];
+      if (!S.on) continue;
+      var d = Math.sqrt((S.sx - x) * (S.sx - x) + (S.sy - y) * (S.sy - y));
+      if (d < Math.max(24, S.sr) && d < bz) { bz = d; best = S; }
+    }
+    if (best) { say(burstWords(best), 7000); wentBy(); flyTo(best.b); return true; }
+    var Qd = PL.quasar;
+    if (Qd) {
+      var hit = Qd.on && Math.abs(Qd.sx - x) < 22 && Math.abs(Qd.sy - y) < 22;
+      for (i = 0; i < PL.segN && !hit; i++) {
+        var o = i * 5, ax = PL.segs[o], ay = PL.segs[o + 1], dx = PL.segs[o + 2] - ax, dy = PL.segs[o + 3] - ay, L2 = dx * dx + dy * dy || 1;
+        var u = clamp(((x - ax) * dx + (y - ay) * dy) / L2, 0, 1), ex = ax + dx * u - x, ey = ay + dy * u - y;
+        if (ex * ex + ey * ey < Math.pow(Math.max(14, Math.min(40, PL.segs[o + 4])), 2)) hit = true;
+      }
+      if (hit) {
+        var to = byPath[bodyPath(Qd.path)] || byPath[Qd.fam];
+        say('the busiest galaxy today: /' + Qd.fam + ', ' + Qd.people + ' people talking' + (to && to.path !== Qd.fam ? ', the most at /' + to.path : '') + '. flying there', 6000);
+        if (to) { wentBy(); flyTo(to); }
+        return true;
+      }
+    }
+    for (i = 0; i < PL.neb.length; i++) {
+      var N = PL.neb[i];
+      if (!N.on || N.k < 0.05) continue;
+      if ((N.sx - x) * (N.sx - x) + (N.sy - y) * (N.sy - y) < Math.pow(Math.max(30, N.sr * 0.7), 2)) { wentBy(); flyTo(N.body); return true; }
+    }
+    return false;
+  }
+  // docked in a nebula: not a place itself, so nothing's recorded; the panel lists the new places
+  function landNebula(b) {
+    ship.trip = null;
+    var o = norm({ x: ship.x - b.x, y: ship.y - b.y, z: ship.z - b.z }), off = standoff(b);
+    ship.landed = { b: b, ox: o.x * off, oy: o.y * off, oz: o.z * off };
+    ship.x = b.x + ship.landed.ox; ship.y = b.y + ship.landed.oy; ship.z = b.z + ship.landed.oz;
+    faceTo(b.x, b.y, b.z);
+    openPanel(b); sfx('dock');
+  }
+  function renderNebula(b) {
+    var N = b.nebula;
+    // (the path alone in the title: the panel breaks long paths anywhere)
+    $('p-kind').textContent = 'a nebula in the ' + N.fam + ' galaxy' + (N.mem.length > 1 ? ', round' : '');
+    $('p-path').textContent = '/' + N.main;
+    $('p-stats').textContent = N.items.length + ' new places opened here in the last day. as their talk settles, they turn into plain stars';
+    $('p-news').hidden = true; $('p-meet').hidden = true; $('p-new').hidden = true; $('p-lock').hidden = true;
+    $('p-off').textContent = 'fly off';
+    var subs = $('p-subs'); subs.textContent = '';
+    N.items.forEach(function (it) {
+      var bt = el('button', null, '/' + it.p + ' · opened ' + agoText(it.at)); bt.type = 'button';
+      bt.addEventListener('click', function () { flyTo(it.b); }); subs.appendChild(bt);
+    });
+    $('p-postsh').textContent = ''; $('p-postsh').className = 'postsh'; $('p-posts').textContent = '';
+  }
+  function placesDebug() {
+    plInit();
+    var ms = Array.prototype.slice.call(PL.ms, 0, Math.min(PL.msN, PL.ms.length)).sort(function (a, c) { return a - c; });
+    return {
+      neb: PL.neb.map(function (N) { return { main: N.main, n: N.items.length, k: +N.k.toFixed(2), r: Math.round(N.r), x: Math.round(N.body.x), y: Math.round(N.body.y), z: Math.round(N.body.z), on: N.on, sx: Math.round(N.sx), sy: Math.round(N.sy), sr: Math.round(N.sr) }; }),
+      bursts: PL.bursts.map(function (S) { return { p: S.p, kind: S.kind, to: S.to.map(function (t) { return t.path; }), on: S.on, sx: Math.round(S.sx), sy: Math.round(S.sy), sr: Math.round(S.sr), seen: PL.seen[S.id] != null }; }),
+      rogues: PL.rogues.map(function (b) { return { p: b.path, x: Math.round(b.x), y: Math.round(b.y), z: Math.round(b.z), home: !!b.rogue.home, len: Math.round(b.rogue.len), seen: b.seen, sx: Math.round(b.sx), sy: Math.round(b.sy) }; }),
+      quasar: PL.quasar && { fam: PL.quasar.fam, people: PL.quasar.people, path: PL.quasar.path, on: PL.quasar.on, sx: Math.round(PL.quasar.sx), sy: Math.round(PL.quasar.sy), segs: PL.segN, seg: Array.prototype.slice.call(PL.segs, 0, PL.segN * 5).map(Math.round), G: { x: Math.round(PL.quasar.G.x), y: Math.round(PL.quasar.G.y), z: Math.round(PL.quasar.G.z), n: PL.quasar.G.n } },
+      rm: RM, flashes: PL.flashN, knots: PL.knotN,
+      ms: ms.length ? { p50: +ms[ms.length >> 1].toFixed(3), p95: +ms[Math.floor(ms.length * 0.95)].toFixed(3), n: ms.length } : null
+    };
+  }
+  // ---------- (end of cosmos places) ----------
 
   function toggleSound() {
     soundOn = !soundOn;
@@ -5865,6 +6308,7 @@
     drawDeep();
     drawGas();
     drawGalaxies();
+    drawPlacesBack();
     drawTraffic();
     drawOrbits();
     drawSol();
@@ -5876,6 +6320,7 @@
     drawHelpers();
     drawTravels();
     drawMoves();
+    drawPlacesFront();
     drawDust();
     // close to a black hole: all of it, bent round the hole
     if (!drawDeepGL(Fs)) drawHoleGL();
@@ -6161,6 +6606,7 @@
   function renderPanel(focusId) {
     var b = open;
     if (!b) return;
+    if (b.nebula) return renderNebula(b);
     if (b.chan) return renderChan(b);
     var G = b.fam;
     $('p-kind').textContent = (b.slot ? b.slot + ', ' : '') + kindName(b) + ' in the ' + G + ' galaxy';
@@ -6276,7 +6722,7 @@
     var cs = b.chans || [b.chan], c = b.chan, many = cs.length > 1, msgs = 0, live = 0;
     cs.forEach(function (x) { msgs += x.lines.length; if (x.open) live++; });
     $('p-kind').textContent = (b.slot ? b.slot + ': ' : '') + (many ? cs.length + ' channels' : kindName(b)) + ' around /' + c.path;
-    if (LIVE_ON) { var nr = cs.filter(function (x) { return x.name !== 'here'; }).length, nm = b.kids.filter(function (k) { return !k.hole; }).length; $('p-kind').textContent = (b.slot ? b.slot + ', ' : '') + (b.moon ? 'a moon of /' : 'a planet of /') + (b.parent ? b.parent.path : b.fam) + (nr ? ', ' + nr + (nr === 1 ? ' region' : ' regions') : '') + (nm ? ', ' + nm + (nm === 1 ? ' moon' : ' moons') : ''); }
+    if (LIVE_ON) { var nr = cs.filter(function (x) { return x.name !== 'here'; }).length, nm = b.kids.filter(function (k) { return !k.hole; }).length; $('p-kind').textContent = (b.slot ? b.slot + ', ' : '') + (b.moon ? 'a moon of /' : 'a planet of /') + (b.parent ? b.parent.path : b.fam) + (nr ? ', ' + nr + (nr === 1 ? ' region' : ' regions') : '') + (nm ? ', ' + nm + (nm === 1 ? ' moon' : ' moons') : ''); if (b.rogue) $('p-kind').textContent += ' · ' + rogueNote(b); }
     $('p-path').textContent = LIVE_ON ? '/' + b.path : many ? cs.map(function (x) { return '#' + x.name; }).join(' · ') : '#' + c.name;
     $('p-stats').textContent = 'weighs ' + earthsText(earths(b)) + ' · ' + (many ? live + ' live · ' + msgs + ' messages · each channel a continent' : '') + (many ? '' : chanState(c) + ' · ' + c.lines.length + ' messages' + (c.open ? '' : ' · read only, like everything here'));
     if (LIVE_ON) $('p-stats').textContent = countText(b.total || 0) + ' · ' + (many ? live + ' of ' + cs.length + ' places live' : chanState(c)) + (msgs ? ' · ' + msgs + ' to read here' : '');
@@ -6973,7 +7419,7 @@
       var d = Math.sqrt((b.sx - x) * (b.sx - x) + (b.sy - y) * (b.sy - y));
       if (d < Math.max(16, b.sr * 1.3) && b.sz < bz) { bz = b.sz; best = b; }
     });
-    if (!best) return;
+    if (!best) { tapPlaces(x, y); return; }
     if (ship.landed && ship.landed.b === best) return;
     wentBy(); flyTo(best);
   }
@@ -9807,6 +10253,7 @@
     window.universe.helpers = function () { return about.filter(function (a) { return !a.gone && a.drawnAt && Date.now() - a.drawnAt < 400; }).map(function (a) { return { key: a.h.key, x: a.sx, y: a.sy }; }); };
     window.universe.nearHelper = function () { var a = about.filter(function (x) { return !x.gone; })[0]; if (!a) return 'none of ' + about.length; ship.landed = null; ship.trip = null; ship.x = a.x + 220; ship.y = a.y; ship.z = a.z; ship.vx = ship.vy = ship.vz = 0; ship.spd = ship.cruise = 0; faceTo(a.x, a.y, a.z); return a.h.key; };
     window.universe.met = function () { return met ? met.h.key : null; };
+    window.universe.places = placesDebug;
     window.universe.dock = function (path) { var b = byPath[path]; if (!b) return 'no such'; land(b); return 'ok'; };
   }
 })();
