@@ -5,6 +5,7 @@
 # too, but are made only in their guide's voice, right away
 #   python3 speech_sync.py            send the new ones
 #   python3 speech_sync.py --dry      only say how many, and what it would cost
+#   python3 speech_sync.py --tour     only the tour's lines, in their one voice
 import json, sys, time, urllib.request
 from pathlib import Path
 
@@ -17,7 +18,7 @@ PRICE = 0.03  # dollars per 1,000 characters
 texts = json.loads((HERE / "speech.json").read_text(encoding="utf-8"))
 sent_file = HERE / "speech_sent.json"
 sent = set(json.loads(sent_file.read_text(encoding="utf-8"))) if sent_file.exists() else set()
-new = {h: t for h, t in texts.items() if h not in sent}
+new = {} if "--tour" in sys.argv else {h: t for h, t in texts.items() if h not in sent}
 chars = sum(len(t) for t in new.values())
 print(f"{len(new)} new paragraphs, {chars:,} characters: ${chars / 1000 * PRICE * len(VOICES):.2f} for {len(VOICES)} voices")
 # the universe's tour: its guide's lines, in that helper's voice only (speech_tour.json, from the build)
@@ -31,20 +32,28 @@ if not (new or tour_new) or "--dry" in sys.argv:
     sys.exit(0)
 
 token = (Path.home() / ".idealistic-admin-token").read_text().strip()
-# the tour's lines go up with the rest; the list below leaves them out, so the scheduler doesn't make every voice
-items = list(new.items()) + list(tour_new.items())
-for i in range(0, len(items), 100):
-    req = urllib.request.Request(API + "/admin/speech/texts", method="POST",
-                                 data=json.dumps({"texts": dict(items[i:i + 100])}).encode(),
+# the tour's lines go up on their own, marked for their one voice: the backend never makes them in another
+def send(items, voices=None):
+    for i in range(0, len(items), 100):
+        body = {"texts": dict(items[i:i + 100]), **({"voices": voices} if voices else {})}
+        req = urllib.request.Request(API + "/admin/speech/texts", method="POST", data=json.dumps(body).encode(),
+                                     headers={"authorization": "Bearer " + token, "content-type": "application/json", **UA})
+        with urllib.request.urlopen(req, timeout=120) as r:
+            print("sent", json.loads(r.read()))
+
+
+if new:
+    send(list(new.items()))
+if tour_new:
+    send(list(tour_new.items()), [tour["voice"]])
+
+# the scheduler's list becomes just what the website has now, in the build's order (older wording isn't made).
+# (not for the tour alone: the list stays as it was)
+if "--tour" not in sys.argv:
+    req = urllib.request.Request(API + "/admin/speech/queue", method="POST", data=json.dumps({"hashes": list(texts)}).encode(),
                                  headers={"authorization": "Bearer " + token, "content-type": "application/json", **UA})
     with urllib.request.urlopen(req, timeout=120) as r:
-        print("sent", json.loads(r.read()))
-
-# the scheduler's list becomes just what the website has now, in the build's order (older wording isn't made)
-req = urllib.request.Request(API + "/admin/speech/queue", method="POST", data=json.dumps({"hashes": list(texts)}).encode(),
-                             headers={"authorization": "Bearer " + token, "content-type": "application/json", **UA})
-with urllib.request.urlopen(req, timeout=120) as r:
-    print("waiting to be made", json.loads(r.read())["waiting"])
+        print("waiting to be made", json.loads(r.read())["waiting"])
 
 # the tour's lines, made now in their one voice: asking for one makes it, and it's kept (a file from then on)
 made = set()
@@ -63,4 +72,5 @@ if tour_new:
 
 # made by the backend's scheduler from here (every 15 minutes), and on the spot when someone listens first
 sent_file.write_text(json.dumps(sorted(sent | set(new) | made)), encoding="utf-8")
-print("sent: the scheduler makes them in every voice, within a few hours")
+if new:
+    print("sent: the scheduler makes them in every voice, within a few hours")
