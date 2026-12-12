@@ -893,6 +893,28 @@ body.chat-page { background: #c6ccdf; }
 .rec-hint { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; opacity: .75; }
 .recording-bar.cancel .rec-hint { color: #c62828; opacity: 1; }
 .recording-bar .rec-cancel { flex: none; margin-left: 8px; }
+/* email perks: what an email opens, shown locked to an account without one (chat.js, account.js): muted, a small
+lock, and a tap says what it does with the email right there */
+.locked { opacity: 0.6; }
+.lock-i { width: 14px; height: 14px; vertical-align: -2px; }
+.btn .lock-i { margin: 0 5px 0 -1px; }
+#chat-voice { position: relative; }
+#chat-voice .lock-badge { position: absolute; right: -2px; bottom: -2px; width: 15px; height: 15px; padding: 2px; box-sizing: border-box; border-radius: 50%; background: #dbdbdb; color: #0a0a0a; }
+/* a system's look draws small icon buttons: the lock beside its corner, no disc */
+html[data-os] #chat-voice .lock-badge { right: -8px; bottom: -3px; width: 10px; height: 10px; padding: 0; background: none; }
+.lock-top { display: flex; align-items: flex-start; justify-content: space-between; }
+.lock-line { flex: 1 1 auto; min-width: 0; margin: 2px 6px 8px 0; font-size: 14px; line-height: 1.4; }
+.lock-keep { display: flex; flex-wrap: wrap; align-items: center; }
+.lock-keep .field { flex: 1 1 150px; width: auto; min-width: 0; margin: 3px 8px 3px 0; padding: 7px 10px; }
+.lock-keep .btn { flex: none; margin: 3px 0; }
+.lock-said { margin: 0; }
+.lock-said:not(:empty) { margin: 6px 0 0; }
+.ctl-group .lock-mail { margin: 8px 4px 0; }
+.lock-row .ctl-what { color: #343434; }
+.you-perks { margin: 0 0 12px; padding: 0; list-style: none; font-size: 14px; }
+#names-none .lock-i, #you-mail .lock-i { margin: 0 5px 0 0; }
+#you-keep-status + .label { margin-top: 14px; }
+.you-perks li { padding: 3px 0; }
 /* the tutorial, signed in: a card above the box you write in, the step they're on (its chapter lit, do to si), a
    picture and what to send. a command in it, tapped, goes into the box */
 .tour-card { margin: 0 0 8px; padding: 10px 12px; border-radius: 20px; border-left: 4px solid #4f46e5; background: #dbdbdb; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }

@@ -1547,6 +1547,28 @@ body.chat-page {{ background: #c6ccdf; }}
 .rec-hint {{ flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; opacity: .75; }}
 .recording-bar.cancel .rec-hint {{ color: #c62828; opacity: 1; }}
 .recording-bar .rec-cancel {{ flex: none; margin-left: 8px; }}
+/* email perks: what an email opens, shown locked to an account without one (chat.js, account.js): muted, a small
+lock, and a tap says what it does with the email right there */
+.locked {{ opacity: 0.6; }}
+.lock-i {{ width: 14px; height: 14px; vertical-align: -2px; }}
+.btn .lock-i {{ margin: 0 5px 0 -1px; }}
+#chat-voice {{ position: relative; }}
+#chat-voice .lock-badge {{ position: absolute; right: -2px; bottom: -2px; width: 15px; height: 15px; padding: 2px; box-sizing: border-box; border-radius: 50%; background: #dbdbdb; color: #0a0a0a; }}
+/* a system's look draws small icon buttons: the lock beside its corner, no disc */
+html[data-os] #chat-voice .lock-badge {{ right: -8px; bottom: -3px; width: 10px; height: 10px; padding: 0; background: none; }}
+.lock-top {{ display: flex; align-items: flex-start; justify-content: space-between; }}
+.lock-line {{ flex: 1 1 auto; min-width: 0; margin: 2px 6px 8px 0; font-size: 14px; line-height: 1.4; }}
+.lock-keep {{ display: flex; flex-wrap: wrap; align-items: center; }}
+.lock-keep .field {{ flex: 1 1 150px; width: auto; min-width: 0; margin: 3px 8px 3px 0; padding: 7px 10px; }}
+.lock-keep .btn {{ flex: none; margin: 3px 0; }}
+.lock-said {{ margin: 0; }}
+.lock-said:not(:empty) {{ margin: 6px 0 0; }}
+.ctl-group .lock-mail {{ margin: 8px 4px 0; }}
+.lock-row .ctl-what {{ color: #343434; }}
+.you-perks {{ margin: 0 0 12px; padding: 0; list-style: none; font-size: 14px; }}
+#names-none .lock-i, #you-mail .lock-i {{ margin: 0 5px 0 0; }}
+#you-keep-status + .label {{ margin-top: 14px; }}
+.you-perks li {{ padding: 3px 0; }}
 /* the tutorial, signed in: a card above the box you write in, the step they're on (its chapter lit, do to si), a
    picture and what to send. a command in it, tapped, goes into the box */
 .tour-card {{ margin: 0 0 8px; padding: 10px 12px; border-radius: {R_L}px; border-left: 4px solid #4f46e5; background: #dbdbdb; box-shadow: 0 1px 2px rgba(0, 0, 80, 0.10); }}
@@ -5316,6 +5338,14 @@ guest_box = f"""<span class="title">Or without an email</span>
 {action("Continue", "solid", "s", None, ' id="you-resume-go"')} {action("Forget it", "soft", "s", None, ' id="you-resume-forget"')}<div class="sp-16"></div></div>
 <p class="muted small">An account right away, deleted after 24 hours with everything in it. Add your email any time before then to keep it.</p>
 {action("Start without an email", "page", "s", None, ' id="you-guest"')}"""
+# email perks: what an email opens, one line each, for an account without one (chat.js has the same lines)
+EMAIL_PERKS = ["Keep your account past today", "Contacts: connect with people, and see when they're here", "Voice messages",
+               "New channels reach everyone into them, not only the closest 3",
+               "More than 5 saved discoveries and 30 messages an hour",
+               "Links to people who aren't your contacts, after a few days",
+               "Your dot: green when you're here, blue in sheer.wtf, not grey",
+               "Up to 7 accounts on one email, each with its own plan", "Names on our domains, like alice.needs.mom",
+               "Sign in with it on any browser"]
 email_box = f"""<span class="title">Your email</span>
 <p class="muted small"><b id="you-email">…</b></p>
 <div id="you-left" hidden>
@@ -5331,6 +5361,8 @@ email_box = f"""<span class="title">Your email</span>
 </form>
 {keep_with}
 <p class="muted small" id="you-keep-status" role="status"></p>
+<span class="label">With an email you can…</span>
+<ul class="you-perks">{"".join(f'<li>{icon("lock", "i lock-i")} {e(w)}</li>' for w in EMAIL_PERKS)}</ul>
 </div>
 <div id="you-mail" hidden>
 <label class="pick toggle"><input type="checkbox" id="you-mail-on" switch> Email me now and then about messages nothing else could bring me</label>
