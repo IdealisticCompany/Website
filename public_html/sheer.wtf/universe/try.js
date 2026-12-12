@@ -938,6 +938,62 @@
     var d = el('span', 'dot dot-' + colour); d.title = DOT_WORDS[colour] || ''; d.setAttribute('role', 'img'); d.setAttribute('aria-label', d.title);
     return d;
   }
+  // ---------- email perks: what an account, and an email, open here, shown where each is to whoever can't use it yet:
+  // locked, a line on what it does, and the way in (doremi.chat's sign-in, or the account page for an email). nothing
+  // pretends to work ----------
+  var PERK_ACCOUNT = ['where you fly shapes your discovery in doremi.chat', 'waypoints: fly back to each discovery you save',
+    'make a planet or a moon, and name it', 'dock a rogue planet and it stays there for everyone',
+    'belts: messages round a star nobody answered yet', 'probes: write somewhere far off, see the answers fly back',
+    'eclipses: someone into what you\'re into, talking near you', 'who wrote in a place, by username, with their dots'];
+  var PERK_MAIL = ['keep your account past today', 'stations: where your contacts are talking, each with their dot',
+    'your dot shows blue while you fly here, not grey', 'in doremi.chat: contacts, voice messages, channels that reach everyone into them'];
+  // 'out' signed out, 'mail' signed in without an email (the account says, /web/perks), '' all of it open
+  function perkState() { return !meNow() ? 'out' : PERKS && PERKS.mail === false ? 'mail' : ''; }
+  function perkIcon() {
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    svg.setAttribute('class', 'i lock-i'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+    use.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', '#i-lock'); svg.appendChild(use);
+    return svg;
+  }
+  // the way in: signing in at doremi.chat, or the account page, where the email goes
+  function perkGo(state, words) {
+    var b = el('button', 'solid', words || (state === 'out' ? 'sign in at doremi.chat' : 'add your email')); b.type = 'button';
+    b.addEventListener('click', function () { warpOut('#dbdbdb', function () { location.href = state === 'out' ? '/' : '/account/'; }); });
+    return b;
+  }
+  // a row in a list, locked: what it does, what opens it, and the way in
+  function perkRow(box, words, state, needs) {
+    var row = el('div', 'place perk-locked'), sp = el('span', 'small');
+    sp.appendChild(perkIcon()); sp.appendChild(document.createTextNode(' ' + words + ' · ' + (needs || (state === 'out' ? 'with an account' : 'with an email'))));
+    row.appendChild(sp); row.appendChild(perkGo(state, state === 'out' ? 'sign in' : 'add email')); box.appendChild(row);
+  }
+  // the settings' list, only for whoever hasn't all of it: what an account opens (signed out), and an email
+  function perkRender() {
+    var box = $('perkBox'); if (!box) return;
+    var st = perkState();
+    box.textContent = ''; box.hidden = !st;
+    if (!st) return;
+    function lines(list) { list.forEach(function (w) { var p = el('p', 'small perk-line'); p.appendChild(perkIcon()); p.appendChild(el('span', null, w)); box.appendChild(p); }); }
+    if (st === 'out') { box.appendChild(el('h3', null, 'with an account you can…')); lines(PERK_ACCOUNT); box.appendChild(el('h3', null, 'and with an email')); }
+    else box.appendChild(el('h3', null, 'with an email you can…'));
+    lines(PERK_MAIL);
+    var go = perkGo(st); go.className += ' perk-go'; box.appendChild(go);
+  }
+  // your contacts, when they can't show yet: where they'd be
+  function perkContacts(box) {
+    var st = perkState();
+    if (st) perkRow(box, 'your contacts, and where they talk', st, st === 'out' ? 'with an account and an email' : '');
+  }
+  // make a planet here, signed out: the button locked, its tap says so with the way in
+  function perkNew() {
+    var b = $('p-new-btn'), lock = perkState() === 'out', had = b.querySelector('.lock-i');
+    b.classList.toggle('perk-lock', lock);
+    if (lock && !had) b.insertBefore(perkIcon(), b.firstChild);
+    else if (!lock && had) b.removeChild(had);
+  }
+  function perkSay(box, words) { box.textContent = words + ' '; box.appendChild(perkGo('out')); }
+  // ---------- end email perks ----------
+
   // where you've been: docked at, or the closest you came to on the way (kept here until you're signed in, then on
   // your account, where it shapes your discovery: a dock as much as a message, a pass a fifth of one)
   var travels = [];
@@ -1044,7 +1100,7 @@
   function renderTravelled() {
     var box = $('travelList'); if (!box) return;
     box.textContent = '';
-    if (!travels.length) { box.appendChild(el('p', 'small', 'none yet. dock somewhere, or fly close past a place')); return; }
+    if (!travels.length) { box.appendChild(el('p', 'small', 'none yet. dock somewhere, or fly close past a place')); if (!meNow()) perkRow(box, 'these go to your account and shape your discovery', 'out'); return; }
     var last = travels[0], back = el('button', 'solid', 'to doremi.chat, in /' + last.path); back.type = 'button';
     back.addEventListener('click', function () {
       try { localStorage.setItem(MY_CHAN, '/' + last.path); } catch (e) {}
@@ -1059,11 +1115,11 @@
       go.addEventListener('click', function () { var b = bodyAt(x.path); if (b) { closeMenus(); flyTo(b); } else say('that place is gone'); });
       row.appendChild(go); box.appendChild(row);
     });
-    if (!meNow()) box.appendChild(el('p', 'small', 'sign in at doremi.chat in this browser: these go to your account and shape your discovery'));
+    if (!meNow()) perkRow(box, 'these go to your account and shape your discovery', 'out');
   }
   function loadWaypoints() {
     var box = $('wayList'); if (!box) return;
-    if (!meNow()) { box.textContent = ''; box.appendChild(el('p', 'small', 'signed in at doremi.chat, each discovery you save is a waypoint here')); return; }
+    if (!meNow()) { box.textContent = ''; perkRow(box, 'each discovery you save is a waypoint here', 'out'); return; }
     mePost('/web/travels').then(function (r) {
       box.textContent = '';
       var list = r && r.waypoints || [];
@@ -5567,7 +5623,7 @@
       if (h && b.rogue) b.rogue.home = h;
     });
     // (after what docking itself says)
-    var words = '/' + b.path + ' stops drifting: it stays here, in ' + chunkName(chunkHere(b)) + ', with its talk';
+    var words = '/' + b.path + ' stops drifting: it stays here, in ' + chunkName(chunkHere(b)) + ', with its talk' + (meNow() ? '' : '. for you only: signed in, it stays here for everyone');
     setTimeout(function () { say(words, 5000); }, b.chan ? 5200 : 0);
   }
   function rogueNote(b) { return b.rogue.home ? 'its star closed · it stays where ' + (b.rogue.home.shared ? 'it was docked' : 'you docked') : 'rogue planet · its star closed, it drifts between galaxies'; }
@@ -7005,12 +7061,12 @@
   function renderNew(b) {
     var what = !LIVE_ON || b.hole || b.centre || b.wild ? '' : b.depth === 2 && !b.chan ? 'planet' : b.depth === 3 && b.chan && !b.moon ? 'moon' : '';
     $('p-new').hidden = !what; $('p-new-form').hidden = true; $('p-new-msg').textContent = ''; $('p-new-name').value = '';
-    if (what) { $('p-new-btn').textContent = 'make a ' + what + ' here'; $('p-new-btn').hidden = false; $('p-new').setAttribute('data-what', what); }
+    if (what) { $('p-new-btn').textContent = 'make a ' + what + ' here'; $('p-new-btn').hidden = false; $('p-new').setAttribute('data-what', what); perkNew(); }
   }
   $('p-new-btn').addEventListener('click', function () {
     if (!open) return;
     var what = $('p-new').getAttribute('data-what');
-    if (!meNow()) { $('p-new-msg').textContent = 'sign in at doremi.chat in this browser first, then make it here'; return; }
+    if (!meNow()) { perkSay($('p-new-msg'), 'that comes with an account: sign in first, then make it here'); return; }
     $('p-new-btn').hidden = true; $('p-new-form').hidden = false;
     $('p-new-name').placeholder = 'name it, like ' + (what === 'moon' ? 'late-sets' : 'organ-trios');
     $('p-new-name').setAttribute('aria-label', 'the ' + what + '\'s name');
@@ -7022,7 +7078,7 @@
     var name = $('p-new-name').value.toLowerCase().trim().replace(/[\s_]+/g, '-').replace(/^\/+|\/+$/g, '');
     if (!name) return;
     if (!PART_OK.test(name) || /--/.test(name)) { $('p-new-msg').textContent = 'lowercase words joined by hyphens, 2 to 20 letters, starting with a letter'; return; }
-    if (!meNow()) { $('p-new-msg').textContent = 'sign in at doremi.chat in this browser first, then make it here'; return; }
+    if (!meNow()) { perkSay($('p-new-msg'), 'that comes with an account: sign in first, then make it here'); return; }
     var to = '/' + open.path.split('#')[0] + '/' + name, there = byPath[to.slice(1)];
     if (there && there.hole) { $('p-new-msg').textContent = to + ' closed a while ago. pick another name'; return; }
     try { localStorage.setItem(MY_CHAN, to); } catch (er) {}
@@ -7194,6 +7250,7 @@
   function renderContacts() {
     var box = $('contactList'); box.textContent = '';
     if (LIVE_ON) {
+      perkContacts(box);
       liveContacts.forEach(function (c) {
         var row = el('div', 'place'), sp = el('span');
         if (c.dot && DOT_WORDS[c.dot]) sp.appendChild(dotEl(c.dot));
@@ -7221,7 +7278,7 @@
     });
   }
   function renderPlaces() {
-    renderContacts(); renderHelpers(); renderTravelled(); loadWaypoints();
+    renderContacts(); renderHelpers(); renderTravelled(); loadWaypoints(); perkRender();
     var box = $('placeList');
     box.textContent = '';
     var home = el('div', 'place sol'), hb = el('button', null, 'go');

@@ -338,6 +338,15 @@
     .touchy .launch { bottom: 96px; bottom: calc(96px + env(safe-area-inset-bottom)); }
     .touchy .radar { bottom: 128px; bottom: calc(128px + env(safe-area-inset-bottom)); left: 14px; width: 96px; height: 96px; }
   }
+  /* email perks: what an account or an email opens, locked till then (try.js) */
+  svg.i.lock-i { display: inline-block; width: 13px; height: 13px; vertical-align: -2px; stroke-width: 2; }
+  .perk-locked > span { white-space: normal; color: var(--dim); }
+  #perkBox .perk-line { display: flex; gap: 7px; align-items: baseline; margin: 5px 4px 0; color: var(--dim); }
+  #perkBox .perk-line svg.lock-i { flex: none; }
+  #perkBox .perk-go { display: block; margin: 12px 0 2px; padding: 7px 14px; font-size: 13px; }
+  .perk-lock { opacity: .6; }
+  .perk-lock svg.lock-i { margin-right: 5px; }
+  #p-new-msg .solid { margin-left: 4px; padding: 4px 12px; font-size: 13px; }
 </style>
 </head>
 <body>
@@ -350,6 +359,7 @@
   <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
   <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.2" fill="none" stroke="currentColor" stroke-width="3.2" stroke-dasharray="2.9 2.75"/><circle cx="12" cy="12" r="5.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
   <symbol id="i-places" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
 </svg>
 <canvas id="c"></canvas>
@@ -420,6 +430,7 @@
   <!-- directories come from doremi.chat channels now -->
   <form id="make" hidden><input id="makePath" maxlength="400" autocomplete="off" aria-label="make a directory"></form>
   <div class="msg" id="makeMsg" hidden></div>
+  <div id="perkBox" hidden></div>
   <h3>today</h3>
   <div class="small" id="usage"></div>
   <h3>settings · how it plays</h3>

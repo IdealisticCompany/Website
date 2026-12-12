@@ -373,6 +373,7 @@
         session.expires = r.data.email ? 0 : r.data.expires || 0;
         keep(session);
       }
+      mailNow = Boolean(r.data.email);
       fillLists(r.data);
       showName(r.data);
       showStanding(r.data.standing);
@@ -553,9 +554,51 @@
   const mailOn = $('you-mail-on');
 
   function showMail(index) {
-    $('you-mail').hidden = !index.email;
+    // email perks: without an email it shows too, locked
+    $('you-mail').hidden = false;
+    mailOn.disabled = !index.email;
+    $('you-mail').classList.toggle('locked', !index.email);
+    lockMark($('you-mail').querySelector('label'), !index.email);
     mailOn.checked = Boolean(index.emailNotes);
   }
+
+  // ---------- email perks: what an email opens, shown locked to an account without one. a tap says what it does in
+  // a line, by the email's field above, and goes there ----------
+  let mailNow = true;
+
+  function lockMark(el, on) {
+    const had = el.querySelector('.lock-i');
+    if (on && !had) {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('class', 'i lock-i');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('aria-hidden', 'true');
+      const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+      use.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', '#i-lock');
+      svg.appendChild(use);
+      el.insertBefore(svg, el.firstChild);
+    } else if (!on && had) {
+      had.parentNode.removeChild(had);
+    }
+  }
+
+  function lockSay(line) {
+    keepStatus.textContent = line + ' An email unlocks it: add yours here.';
+    if (keepEmail.scrollIntoView) {
+      keepEmail.scrollIntoView({block: 'center'});
+    }
+    if (!keepEmail.hidden) {
+      keepEmail.focus({preventScroll: true});
+    }
+  }
+
+  $('you-mail').addEventListener('click', function (event) {
+    if (!mailNow) {
+      event.preventDefault();
+      lockSay('An email now and then about messages nothing else could bring you.');
+    }
+  });
+  // ---------- end email perks ----------
 
   mailOn.addEventListener('change', function () {
     post('/web/email-notes', {inbox: session.inbox, token: session.token, on: mailOn.checked}).then(function (r) {
@@ -822,6 +865,12 @@
       box.removeChild(row);
     });
     none.hidden = list.length > 0;
+    // email perks: names sit on an email
+    if (!none.hasAttribute('data-was')) {
+      none.setAttribute('data-was', none.textContent);
+    }
+    none.textContent = mailNow ? none.getAttribute('data-was') : 'Names you rent sit on your email: add yours above, and they show here.';
+    lockMark(none, !mailNow);
     list.forEach(function (r) {
       const site = r.name + '.' + r.domain;
       const row = document.createElement('div');
@@ -984,7 +1033,10 @@
       v.accounts.forEach(function (a) {
         accList.appendChild(accountRow(a));
       });
-      accNew.disabled = !v.email || v.left <= 0 || Boolean(v.next);
+      // email perks: without an email it's there, locked
+      accNew.disabled = v.email && (v.left <= 0 || Boolean(v.next));
+      accNew.classList.toggle('locked', !v.email);
+      lockMark(accNew, !v.email);
       accStatus.textContent = keep || (!v.email ? 'Extra accounts sign in with your email: keep this one with an email first.'
         : v.left <= 0 ? 'That\'s all 7 (deleted ones count for 30 days).'
           : v.next ? 'The next one from ' + day(v.next) + '.' : v.left + ' more possible.');
@@ -994,6 +1046,10 @@
   }
 
   accNew.addEventListener('click', function () {
+    if (!mailNow) {
+      lockSay('Extra accounts: up to 7 on one email, each with its own plan.');
+      return;
+    }
     post('/web/accounts/new', {inbox: session.inbox, token: session.token}).then(function (r) {
       const said = {
         done: 'Added: ' + (r.data.handle || 'a new account') + '. Get it a plan on the club with its number, then switch to it.',

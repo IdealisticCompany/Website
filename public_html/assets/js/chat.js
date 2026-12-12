@@ -1892,6 +1892,10 @@
       }
       if (!res.ok && res.status < 500) {
         return res.json().catch(function () { return {}; }).then(function (d) {
+          // email perks: no email after all, so the email's asked for right there
+          if (d.error === 'email') {
+            lockNote(write, LOCK_VOICE, true);
+          }
           roomSay(d.error === 'email' ? 'Voice messages need an account with an email. Add yours to send them.'
             : d.error === 'empty' ? 'Nothing heard in that voice message, so it wasn\'t sent.'
               : d.error === 'size' || d.error === 'long' ? 'That voice message was too long to send.'
@@ -2462,9 +2466,9 @@
     if (recording || !session) {
       return;
     }
-    // accounts without an email can't send them: said before anything's recorded
-    if (ticking) {
-      roomSay('Voice messages need an account with an email. Add yours to send them.');
+    // accounts without an email can't send them: said before anything's recorded, with the email right there
+    if (mailless || ticking) {
+      lockNote(write, LOCK_VOICE, true);
       return;
     }
     if (listening) {
@@ -2667,6 +2671,7 @@
   function useHints(h) {
     if (h && typeof h === 'object') {
       countdown(h.expires || 0);
+      mailUse(h);
 
       if (!h.expires && session && !ticking) {
         who.textContent = session.email ? 'signed in as ' + session.email : 'signed in';
@@ -2690,6 +2695,240 @@
       useDrift(h.drift);
     }
   }
+
+  // ---------- email perks: what an email opens, shown to an account without one where each control is, locked. a tap
+  // says what it does in a line and takes the email right there (its code, or the link in it, as the account page
+  // does). nothing changes until the email is confirmed ----------
+  var mailless = false; // no email yet (the hints carry how long the account has left)
+  // one line each, for the settings' list
+  const MAIL_LINES = [
+    'Keep your account past today',
+    'Contacts: connect with people, and see when they\'re here',
+    'Voice messages',
+    'New channels reach everyone into them, not only the closest 3',
+    'More than 5 saved discoveries and 30 messages an hour',
+    'Links to people who aren\'t your contacts, after a few days',
+    'Your dot: green when you\'re here, blue in sheer.wtf, not grey',
+    'Up to 7 accounts on one email, each with its own plan',
+    'Names on our domains, like alice.needs.mom',
+    'Sign in with it on any browser'
+  ];
+  const LOCK_VOICE = 'Voice messages: hold to record, let go to send.';
+  const LOCK_CONTACTS = 'Contacts: connect with people, write to them alone, and see when they\'re here.';
+
+  function mailUse(h) {
+    const now = Boolean(session) && Object.prototype.hasOwnProperty.call(h, 'expires');
+    if (now !== mailless) {
+      mailless = now;
+      mailLocks();
+    }
+  }
+
+  function lockIcon() {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'i lock-i');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', '#i-lock');
+    svg.appendChild(use);
+    return svg;
+  }
+
+  // a button that shows what it would do, locked: a tap says so, under where it is
+  function lockedButton(words, line, near) {
+    const b = make('button', 'btn s soft locked', words);
+    b.type = 'button';
+    b.insertBefore(lockIcon(), b.firstChild);
+    b.setAttribute('aria-label', words + ': needs an email');
+    b.addEventListener('click', function () { lockNote(near ? near(b) : b.closest('.ctl-row') || b, line); });
+    return b;
+  }
+
+  // the voice button (and whatever else shows locked) as the account is now
+  function mailLocks() {
+    if (voiceButton) {
+      voiceButton.classList.toggle('locked', mailless);
+      const badge = voiceButton.querySelector('.lock-badge');
+      if (mailless && !badge) {
+        const i = lockIcon();
+        i.setAttribute('class', 'i lock-i lock-badge');
+        voiceButton.appendChild(i);
+      } else if (!mailless && badge) {
+        voiceButton.removeChild(badge);
+      }
+      if (!recording) {
+        voiceButton.title = mailless ? 'Voice messages: with an email' : 'Record a voice message';
+      }
+    }
+    if (!mailless) {
+      lockClose();
+    }
+    if (area) {
+      drawArea();
+    }
+    drawPerson();
+  }
+
+  let lockBox = null;
+
+  function lockClose() {
+    if (lockBox && lockBox.parentNode) {
+      lockBox.parentNode.removeChild(lockBox);
+    }
+    lockBox = null;
+  }
+
+  // the line, and the email: after the place it's about (before it, for the message box)
+  function lockNote(anchor, line, before) {
+    lockClose();
+    const box = make('div', 'tour-card lock-note');
+    const top = make('div', 'lock-top');
+    const p = make('p', 'lock-line');
+    p.appendChild(lockIcon());
+    p.appendChild(document.createTextNode(' ' + line + ' An email unlocks it, and keeps your account.'));
+    top.appendChild(p);
+    const x = make('button', 'send-to-off', '×');
+    x.type = 'button';
+    x.setAttribute('aria-label', 'Close');
+    x.addEventListener('click', lockClose);
+    top.appendChild(x);
+    box.appendChild(top);
+    box.appendChild(mailForm());
+    anchor.parentNode.insertBefore(box, before ? anchor : anchor.nextSibling);
+    lockBox = box;
+    if (box.scrollIntoView) {
+      box.scrollIntoView({block: 'nearest'});
+    }
+  }
+
+  // the email, then its code (or the link in it, clicked): the account page's way, here. one form, moved where it's
+  // needed, so a list drawn again doesn't lose where it was
+  let mailWrap = null;
+
+  function mailForm() {
+    if (mailWrap && mailWrap.getAttribute('data-for') === (session ? session.inbox : '')) {
+      return mailWrap;
+    }
+    mailWrap = mailMake();
+    mailWrap.setAttribute('data-for', session ? session.inbox : '');
+    return mailWrap;
+  }
+
+  function mailMake() {
+    const wrap = make('div', 'lock-mail');
+    const form = make('form', 'lock-keep');
+    form.setAttribute('data-no-veil', '');
+    form.noValidate = true;
+    const email = document.createElement('input');
+    email.className = 'field';
+    email.type = 'email';
+    email.autocomplete = 'email';
+    email.inputMode = 'email';
+    email.maxLength = 254;
+    email.placeholder = 'you@example.com';
+    email.setAttribute('aria-label', 'Your email');
+    const code = document.createElement('input');
+    code.className = 'field';
+    code.autocomplete = 'one-time-code';
+    code.maxLength = 600;
+    code.placeholder = 'The link or code from your email';
+    code.setAttribute('aria-label', 'Code');
+    code.hidden = true;
+    const go = make('button', 'btn s', 'Add');
+    go.type = 'submit';
+    const said = make('p', 'muted small lock-said');
+    said.setAttribute('role', 'status');
+    form.appendChild(email);
+    form.appendChild(code);
+    form.appendChild(go);
+    wrap.appendChild(form);
+    wrap.appendChild(said);
+    let typed = '';
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      if (!session) {
+        return;
+      }
+      if (code.hidden) {
+        typed = email.value.trim();
+        if (!typed) {
+          email.focus();
+          return;
+        }
+        go.disabled = true;
+        post('/web/email', {inbox: session.inbox, token: session.token, email: typed}).then(function (r) {
+          go.disabled = false;
+          if (r.status === 401) {
+            signedOut('You were signed out. Sign in again to carry on.');
+          } else if (r.status !== 200) {
+            said.textContent = 'That doesn\'t look like an email. Try again.';
+          } else if (r.data.result === 'has') {
+            mailDone('');
+          } else {
+            email.hidden = true;
+            code.hidden = false;
+            code.focus();
+            go.textContent = 'Confirm';
+            said.textContent = 'I emailed ' + typed + '. Paste its code or link here, or click the link in it.';
+          }
+        }).catch(function () {
+          go.disabled = false;
+          said.textContent = 'That didn\'t work. Check your connection and try again.';
+        });
+        return;
+      }
+      const c = codeOf(code.value);
+      if (c.length !== 6) {
+        code.focus();
+        return;
+      }
+      go.disabled = true;
+      post('/web/email', {inbox: session.inbox, token: session.token, code: c}).then(function (r) {
+        go.disabled = false;
+        if (r.data.result === 'done') {
+          said.textContent = 'Done: ' + typed + ' keeps this account now.';
+          mailDone(typed);
+        } else {
+          said.textContent = 'That code doesn\'t match, or it ran out. Check the latest email.';
+        }
+      }).catch(function () {
+        go.disabled = false;
+        said.textContent = 'That didn\'t work. Check your connection and try again.';
+      });
+    });
+    return wrap;
+  }
+
+  // confirmed: everything opens (the hints say so too), the account page follows
+  function mailDone(email) {
+    if (session && email && session.email !== email) {
+      session.email = email;
+      session.expires = 0;
+      keep(session);
+    }
+    mailless = false;
+    countdown(0);
+    who.textContent = session && session.email ? 'signed in as ' + session.email : 'signed in';
+    drawMyDot();
+    setTimeout(mailLocks, 2500);
+    refreshHints();
+    fetchCtl();
+  }
+
+  // the settings' list: what an email opens, one line each, and the email right under it
+  function drawMailLines(into) {
+    const g = group(into, 'With an email you can…', MAIL_LINES.map(function (line) {
+      const row = make('div', 'ctl-row lock-row');
+      const what = make('div', 'ctl-what');
+      what.appendChild(lockIcon());
+      what.appendChild(document.createTextNode(' ' + line));
+      row.appendChild(what);
+      return row;
+    }));
+    g.appendChild(mailForm());
+  }
+  // ---------- end email perks ----------
 
   // ---------- their discovery as a whole, above the chat: a wave of boxes, one a topic, each as tall as its %, the
   // strongest in the middle and the rest falling away on either side (the next strongest to its right, then left,
@@ -3781,7 +4020,8 @@
       ctlSend(cmd);
     };
     const tier = tierPick(contact ? contact.tier : 'contact', 'How close');
-    const connect = ctlButton(asked ? 'Say yes' : contact ? 'Change how close' : waiting ? 'Asked' : 'Connect', 'solid', function () {
+    // email perks: without an email, connecting shows locked
+    const connect = mailless && !contact ? lockedButton(asked ? 'Say yes' : 'Connect', LOCK_CONTACTS, function () { return acts; }) : ctlButton(asked ? 'Say yes' : contact ? 'Change how close' : waiting ? 'Asked' : 'Connect', 'solid', function () {
       send('Iconnect ' + arg + (contact ? ' ' + tier.value.toLowerCase() : tierWords(tier.value)));
     });
     if (waiting && !contact) {
@@ -4547,7 +4787,7 @@
       group(into, 'Asking you', ctl.requests.map(function (q) {
         const tier = tierPick('contact', 'What they are to you');
         return ctlRow(named(q), 'asked to be your contact', [tier,
-          ctlButton('Accept', '', function () { ctlSend('Iconnect ' + seatOf(q) + tierWords(tier.value)); }),
+          mailless ? lockedButton('Accept', LOCK_CONTACTS) : ctlButton('Accept', '', function () { ctlSend('Iconnect ' + seatOf(q) + tierWords(tier.value)); }),
           ctlButton('Decline', 'plain', function () { ctlSend('Iconnect -' + seatOf(q)); })]);
       }));
     }
@@ -4588,8 +4828,9 @@
       addPrefill = '';
     }
     const tier = tierPick('contact', 'What they are to you');
-    const go = ctlButton('Connect', '', function () {});
-    go.type = 'submit';
+    // email perks: without an email, shown locked
+    const go = mailless ? lockedButton('Connect', LOCK_CONTACTS) : ctlButton('Connect', '', function () {});
+    go.type = mailless ? 'button' : 'submit';
     const doing = make('div', 'ctl-do');
     doing.appendChild(tier);
     doing.appendChild(go);
@@ -4598,6 +4839,10 @@
     add.addEventListener('submit', function (event) {
       event.preventDefault();
       const who = field.value.trim().replace(/^@/, '');
+      if (mailless) {
+        lockNote(add, LOCK_CONTACTS);
+        return;
+      }
       if (/^\S+$/.test(who) && !ctlWait) {
         ctlSend('Iconnect ' + who + tierWords(tier.value));
       }
@@ -4640,6 +4885,9 @@
 
   // settings: notifications, who can reach you, others' AI, who's muted or blocked, and every browser out
   function drawSettings(into) {
+    if (mailless) {
+      drawMailLines(into);
+    }
     const n = ctl.notifications;
     const rows = [ctlSwitch('Notifications', !n.paused, function (on) { ctlSend(on ? (n.share || 100) + '%' : '0%'); })];
     if (!n.paused) {
@@ -4858,6 +5106,9 @@
   // signed out (here, or the session ran out): the message box signs in again, saying why. elsewhere: it was another
   // page or tab, which has already changed what's kept
   function signedOut(text, elsewhere) {
+    // email perks: nothing locked for nobody
+    mailless = false;
+    lockClose();
     if (driftBox) {
       driftBox.hidden = true;
       tucked = false;
