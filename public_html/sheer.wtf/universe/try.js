@@ -9805,7 +9805,7 @@
   if (window.universe) {
     window.universe.body = function (path) { var b = byPath[path]; return b ? { x: b.x, y: b.y, z: b.z, R: b.R, kind: b.kind, moon: !!b.moon, parent: b.parent && b.parent.path, kids: b.kids.map(function (k) { return k.path; }), rooms: (b.chans || []).map(function (c) { return c.name; }), seen: b.seen, sr: b.sr } : null; };
     window.universe.helpers = function () { return about.filter(function (a) { return !a.gone && a.drawnAt && Date.now() - a.drawnAt < 400; }).map(function (a) { return { key: a.h.key, x: a.sx, y: a.sy }; }); };
-    window.universe.nearHelper = function () { var a = about.filter(function (x) { return !x.gone; })[0]; if (!a) return 'none of ' + about.length; ship.x = a.x + 220; ship.y = a.y; ship.z = a.z; ship.vx = ship.vy = ship.vz = 0; ship.yaw = Math.atan2(-(a.x - ship.x), (a.z - ship.z)); return a.h.key; };
+    window.universe.nearHelper = function () { var a = about.filter(function (x) { return !x.gone; })[0]; if (!a) return 'none of ' + about.length; ship.landed = null; ship.trip = null; ship.x = a.x + 220; ship.y = a.y; ship.z = a.z; ship.vx = ship.vy = ship.vz = 0; ship.spd = ship.cruise = 0; faceTo(a.x, a.y, a.z); return a.h.key; };
     window.universe.met = function () { return met ? met.h.key : null; };
     window.universe.dock = function (path) { var b = byPath[path]; if (!b) return 'no such'; land(b); return 'ok'; };
   }
